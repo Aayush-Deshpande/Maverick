@@ -9,18 +9,22 @@ service reports UNAVAILABLE with the command that trains it - it never invents a
 from __future__ import annotations
 
 import pickle
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 
 S_PER_H = 3600.0
+SEED_DIR = Path(__file__).resolve().parents[2] / "data" / "models"
 
 
 class RULService:
     def __init__(self, engine_id: str, path: Optional[Any] = None) -> None:
-        from backend.runtime.paths import var_path          # lazy: backend.runtime imports this module
+        from backend.runtime.paths import seeded_file       # lazy: backend.runtime imports this module
         self.engine_id = engine_id
-        self.path = path or var_path("models") / f"rul_{engine_id}.pkl"
+        # var/models/rul_<id>.pkl (a local retrain) wins; otherwise the tracked model trained on the current physics
+        # (data/models/rul_<id>.seed.pkl) is copied in once, so a fresh container (Render) has RUL without training
+        self.path = path or seeded_file(SEED_DIR / f"rul_{engine_id}.seed.pkl", "models", f"rul_{engine_id}.pkl")
         self.bundle: Optional[Dict[str, Any]] = None
         if self.path.exists():
             with self.path.open("rb") as fh:
