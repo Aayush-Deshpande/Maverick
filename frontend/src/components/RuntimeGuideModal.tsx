@@ -72,7 +72,7 @@ export const RuntimeGuideModal: React.FC<RuntimeGuideModalProps> = ({ open, onCl
               When an operator triggers a fault (such as an ignition misfire or boost leak), the software does not pass a cheat flag to the diagnostic algorithms or 3D viewer. It only alters the engine's internal physical parameters—like cutting fuel delivery to cylinder #2 or opening an intake manifold air leak over 6 seconds.
             </p>
             <p className="text-[11px] text-slate-600 leading-relaxed">
-              The 20 Hz Unscented Kalman Filter and Bayesian classifier receive <strong>only noisy simulated sensor telemetry</strong>. The system has to deduce the failure on its own by calculating the mathematical gap between expected and actual sensor readings (<code className="text-slate-800 font-mono">r = y - ŷ</code>).
+              The Unscented Kalman Filter state observer and the Bayesian fault isolator receive <strong>only noisy simulated sensor telemetry</strong>. The system has to deduce the failure on its own by calculating the mathematical gap between expected and actual sensor readings (<code className="text-slate-800 font-mono">r = y - ŷ</code>).
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 font-mono text-[10px]">
               <div className="p-2 rounded-xs bg-white/70 border border-emerald-600/20">
@@ -190,7 +190,7 @@ export const RuntimeGuideModal: React.FC<RuntimeGuideModalProps> = ({ open, onCl
               <span>8. Mission Reliability &amp; Risk Forecasting</span>
             </div>
             <p className="mt-1.5 text-xs">
-              Before or during a flight mission, ANUMAAN simulates 10,000 potential flight outcomes based on current engine wear and the planned flight route (takeoff, climb, cruise, loiter, return). It provides the exact probability of finishing the mission without engine failure and highlights which component carries the highest risk.
+              Before or during a flight mission, ANUMAAN simulates several thousand potential flight outcomes (the trial count is shown with the result) based on current engine wear and the planned flight route (takeoff, climb, cruise, loiter, return). It provides the exact probability of finishing the mission without engine failure and highlights which component carries the highest risk.
             </p>
           </div>
 

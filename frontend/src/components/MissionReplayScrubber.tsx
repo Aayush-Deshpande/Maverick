@@ -72,7 +72,7 @@ Marker Proximity: Δt = |t_scrub - t_event_marker|
 Playback Dynamic Step: t_next = t_current + Δt_wall · Speed_Multiplier`}
                 calculationSteps={[
                   { label: 'Blackbox Manifest', detail: 'Loads recorded CSV telemetry frames and extracts mission duration and channel schemas.' },
-                  { label: 'Frame Interpolation', detail: 'Performs linear interpolation between 20 Hz sample points to provide jitter-free scrubber seeking.' },
+                  { label: 'Recorded Frame', detail: 'Shows the recorded frame at or just before the scrubbed time; nothing is interpolated or filled in.' },
                   { label: 'Event Marker Extraction', detail: 'Identifies timestamps where anomalies, warnings, or commanded faults occurred during the flight.' },
                   { label: 'Synchronized State Broadcasting', detail: 'Pushes reconstructed telemetry across all GCS panels for comprehensive accident investigation.' },
                 ]}

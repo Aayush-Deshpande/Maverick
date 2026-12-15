@@ -398,7 +398,8 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
     };
   }, []);
 
-  const faultName = state.active_commanded_fault_name || 'NOMINAL';
+  const diagnosis = state.analytics.diagnosed_fault_code
+    ? `${state.analytics.diagnosed_fault_code} ${state.analytics.diagnosed_fault_name ?? ''}`.trim() : 'none';
   const rpmRaw = state.telemetry.ENGINE_RPM;
   const healthRaw = state.analytics.health_index;
   const rpm = typeof rpmRaw === 'number' && Number.isFinite(rpmRaw) ? Math.round(rpmRaw) : 'NO DATA';
@@ -445,19 +446,18 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
             title="MAVERICK Tactical AI Copilot"
             subtitle="Conversational RAG Grounding & Local Tool Calling"
             description="Engine-health copilot agent: it calls read-only tools over the live state of the selected engine (get_engine_state, get_hypotheses, get_prognosis, get_limits, get_fault_knowledge, get_work_orders, search_manuals) and answers in seven sections with the manual pages it used. A local Ollama model or Gemini phrases the answer when configured; otherwise the answer is built deterministically from the same tool results. It never sees which fault was injected."
-            formula={`Semantic Similarity: CosineSim(q, d_i) = (q · d_i) / (||q|| · ||d_i||)
-Prompt Context: Context = [Top-3 Manual Chunks] + [20 Hz Live Telemetry JSON]
-Local Synthesis: P(token_t | prompt, tools, context) ~ Ollama Qwen2.5 7B
-Decision Posterior: Confidence = α · RAG_Score + (1 - α) · Diagnostic_Posterior`}
+            formula={`Tools: read-only calls over the live state message (no tool can inject faults or move levers)
+Manual search: TF-IDF (word 1-2 grams) over the local manual pages (configs/knowledge/manuals.json)
+Answer: 7 sections built from the tool results; an LLM only rephrases them when configured`}
             calculationSteps={[
-              { label: 'Voice STT Ingestion', detail: 'Transcribes operator speech via browser Web Speech API / local Whisper.cpp.' },
-              { label: 'Manual RAG Retrieval', detail: 'Performs vector cosine search over Rotax Line/Heavy manuals to extract pertinent ATA procedures.' },
-              { label: 'Telemetry Grounding', detail: 'Injects real-time 20 Hz engine state, active faults, and p10 RUL estimates into LLM context window.' },
-              { label: 'Tactical Voice Synthesis', detail: 'Synthesizes concise, actionable aeronautical directives and emergency checklist responses.' },
+              { label: 'Question', detail: 'Typed, or spoken through the browser speech API.' },
+              { label: 'Tool Calls', detail: 'Engine state, hypotheses, prognosis, limits, fault knowledge, work orders and manual search for the selected engine.' },
+              { label: 'Answer', detail: 'Seven sections: what is happening, why, mitigation, fix, prognosis, confidence, sources.' },
+              { label: 'Phrasing', detail: 'Ollama (local) or Gemini (cloud) when configured (ANUMAAN_LLM_PROVIDER); otherwise deterministic.' },
             ]}
-            sensorInputs={['20 Hz Telemetry State', 'Active Fault IDs', 'RUL Predictions', 'Rotax Manual Vector Store']}
-            thresholds="Inference Latency: < 250ms streaming | Top-K Chunks: 3 | Local Security: 100% offline (127.0.0.1:11434)"
-            provenance="Rotax 912 iSc Sport OM/MM, DRDO PS-26054 System Architecture, and Ollama Qwen2.5"
+            sensorInputs={['state message', 'hypotheses', 'prognostics', 'fault registry', 'work orders', 'manual index']}
+            thresholds="The copilot is advisory: it never makes a diagnosis, status or maintenance decision (D31, D45)"
+            provenance="backend/agent (orchestrator, tools); configs/faults.json; local manual index"
           />
 
           {/* Hands-Free Voice Mode Toggle Pill (Image 1 & 3) */}
@@ -571,7 +571,7 @@ Decision Posterior: Confidence = α · RAG_Score + (1 - α) · Diagnostic_Poster
               <div className="flex items-center gap-2">
                 <span className="text-xs font-mono font-medium text-slate-200">
                   {convState === 'LISTENING' && 'Listening to operator...'}
-                  {convState === 'THINKING' && 'Synthesizing response with Gemini / Local LLM...'}
+                  {convState === 'THINKING' && 'Calling the engine tools...'}
                   {convState === 'SPEAKING' && 'MAVERICK speaking directive aloud...'}
                   {convState === 'IDLE' && 'Continuous voice active — speak naturally'}
                 </span>
@@ -617,7 +617,7 @@ Decision Posterior: Confidence = α · RAG_Score + (1 - α) · Diagnostic_Poster
       <div className="space-y-3">
         <div className="flex items-center justify-between border-b border-surface-border/60 pb-1.5">
           <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-            CONVERSATION <span className="text-slate-500 font-sans font-normal">(context preserved across follow-ups — active fault: {faultName})</span>
+            CONVERSATION <span className="text-slate-500 font-sans font-normal">(context preserved across follow-ups — diagnosis: {diagnosis})</span>
           </span>
           <span className="text-[11px] font-mono text-slate-500">
             Grounding: ATA 72-00 + 20 Hz Bus
@@ -685,10 +685,7 @@ Decision Posterior: Confidence = α · RAG_Score + (1 - α) · Diagnostic_Poster
                       <span className="text-slate-500 uppercase tracking-wider font-semibold flex items-center gap-1">
                         <FileText className="w-3 h-3 text-accent" /> SOURCES:
                       </span>
-                      {(m.sources && m.sources.length > 0
-                        ? m.sources
-                        : ['Rotax 912 iSc Maintenance Manual (Line / Heavy)', 'DRDO PS-26054 FMECA Diagnostic Registry (ATA 72-00)']
-                      ).map((s, idx) => (
+                      {(m.sources && m.sources.length > 0 ? m.sources : ['none cited']).map((s, idx) => (
                         <span key={idx} className="px-1.5 py-0.5 rounded-sm bg-white/5 border border-surface-border text-slate-300">
                           {s}
                         </span>
@@ -699,17 +696,14 @@ Decision Posterior: Confidence = α · RAG_Score + (1 - α) · Diagnostic_Poster
                         <span className="text-slate-500 uppercase tracking-wider font-semibold flex items-center gap-1">
                           <Database className="w-3 h-3 text-accent" /> TOOLS:
                         </span>
-                        {(m.tools && m.tools.length > 0
-                          ? m.tools
-                          : ['tool:get_engine_state', 'tool:get_hypotheses', 'tool:get_prognosis']
-                        ).map((t, idx) => (
+                        {(m.tools && m.tools.length > 0 ? m.tools : ['none reported']).map((t, idx) => (
                           <span key={idx} className="px-1.5 py-0.5 rounded-sm bg-accent/10 border border-accent/20 text-accent">
                             {t}
                           </span>
                         ))}
                       </div>
                       <span className="text-slate-500">
-                        {m.provider ? `Phrased by ${m.provider}` : 'Phrased by Ollama / Qwen2.5 Local'}
+                        {m.provider ? `Phrased by ${m.provider}` : 'Deterministic answer (no LLM)'}
                       </span>
                     </div>
                   </div>
@@ -725,7 +719,7 @@ Decision Posterior: Confidence = α · RAG_Score + (1 - α) · Diagnostic_Poster
               </div>
               <div className="bg-surface-card border border-surface-border rounded-sm p-3.5 flex items-center gap-2 text-slate-400">
                 <Loader2 className="w-4 h-4 animate-spin text-ai-accent" />
-                <span className="font-sans text-xs">MAVERICK synthesizing response with Gemini / Local LLM...</span>
+                <span className="font-sans text-xs">MAVERICK is calling the engine tools...</span>
               </div>
             </div>
           )}

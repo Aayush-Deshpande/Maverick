@@ -1,42 +1,27 @@
 import React from 'react';
 import { Activity, Gauge } from 'lucide-react';
 import { UnifiedTelemetryState } from '../types/telemetry';
-import { pct } from '../utils/format';
+import { useEngineConfig, limitStatus, limitText, type LimitSpec } from '../hooks/useEngineConfig';
+import { channelLabel, useLabels } from '../utils/labels';
 import { PanelInfoModal } from './PanelInfoModal';
+
+/* Live readings of the focus engine (Phase 2): every row is a reading in the v1 state message, so the panel shows
+   exactly the channels this engine has (2 or 4 cylinders, carburettor or common rail). Limits come from the engine
+   config (configs/engines/*.json with their source), the residual z from the detector; nothing is a literal here. */
 
 interface ReadingsPanelProps {
   state: UnifiedTelemetryState;
+  serverUrl: string;
 }
 
 type Status = 'NOMINAL' | 'WARNING' | 'CRITICAL';
 
-const statusColor: Record<Status, string> = {
-  NOMINAL: 'text-slate-200',
-  WARNING: 'text-warning',
-  CRITICAL: 'text-critical',
-};
+const statusColor: Record<Status, string> = { NOMINAL: 'text-slate-200', WARNING: 'text-warning', CRITICAL: 'text-critical' };
+const statusDot: Record<Status, string> = { NOMINAL: 'bg-success/70', WARNING: 'bg-warning', CRITICAL: 'bg-critical' };
+const THERMAL = /^(cht|egt)\[|^(oil_t|coolant_t|gearbox_t|fuel_t)$/;
 
-const statusDot: Record<Status, string> = {
-  NOMINAL: 'bg-success/70',
-  WARNING: 'bg-warning',
-  CRITICAL: 'bg-critical',
-};
-
-/** One physics-modeled residual channel: doc §2 nominal range + §4.1 z-score divisor. */
-type ChannelTest = (actual: number, expected: number, residual: number, z: number) => boolean;
-
-interface ChannelSpec {
-  key: string;          // residuals dict key, e.g. "d_CHT_2"
-  label: string;
-  actual: number;
-  unit: string;
-  divisor: number;      // z-score normalisation divisor (doc §4.1)
-  criticalTest: ChannelTest;
-  warningTest: ChannelTest;
-  nominalRange: string;
-}
-
-const fmt = (v: number, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '--');
+const fmt = (v: number | null | undefined, d = 1) => (v != null && Number.isFinite(v) ? v.toFixed(d) : '--');
+const decimals = (unit: string) => (unit === 'bar' || unit === 'V' ? 2 : unit === 'rpm' ? 0 : 1);
 
 const StatChip: React.FC<{ label: string; value: string; sub?: string }> = ({ label, value, sub }) => (
   <div className="border border-surface-border bg-surface-card px-3 py-2 flex flex-col gap-0.5 min-w-0 hover:border-surface-border-strong hover:bg-surface-card-hover transition-all duration-150 rounded-xs">
@@ -54,60 +39,42 @@ const SectionLabel: React.FC<{ index: string; title: string; caption: string }> 
   </div>
 );
 
-export const ReadingsPanel: React.FC<ReadingsPanelProps> = ({ state }) => {
+/** cht[2] -> limits.cht and residual cht_2; scalars use their own name. */
+function keys(name: string): { limit: string; residual: string } {
+  const m = /^(\w+)\[(\d+)\]$/.exec(name);
+  return m ? { limit: m[1], residual: `${m[1]}_${m[2]}` } : { limit: name, residual: name };
+}
+
+export const ReadingsPanel: React.FC<ReadingsPanelProps> = ({ state, serverUrl }) => {
+  const labels = useLabels();
+  const cfg = useEngineConfig(serverUrl, state.engine_id);
+  const m = state.v1;
   const t = state.telemetry;
-  const res = state.analytics.residuals || {};
+  const residuals = m?.residuals ?? {};
+  const limits: Record<string, LimitSpec> = cfg?.limits ?? {};
+  // the status evaluator's own verdict per channel wins (it applies rpm-dependent and transient rules the static
+  // config band cannot show); the config band is the fallback for channels it says nothing about
+  const level = m?.status?.level;
+  const flagged = new Map<string, { text: string; status: Status }>();
+  for (const r of m?.status?.reasons ?? []) {
+    if (r.channel) flagged.set(r.channel, { text: r.text, status: level === 'NO-GO' ? 'CRITICAL' : 'WARNING' });
+  }
 
-  const channels: ChannelSpec[] = [
-    { key: 'd_CHT_1', label: 'CHT #1', actual: t.CHT_1, unit: '°C', divisor: 4.0, nominalRange: '85 – 110',
-      criticalTest: (a) => a > 135, warningTest: (a, _e, _r, z) => z >= 1.0 || a > 118 },
-    { key: 'd_CHT_2', label: 'CHT #2', actual: t.CHT_2, unit: '°C', divisor: 4.0, nominalRange: '85 – 110',
-      criticalTest: (a) => a > 135, warningTest: (a, _e, _r, z) => z >= 1.0 || a > 118 },
-    { key: 'd_CHT_3', label: 'CHT #3', actual: t.CHT_3, unit: '°C', divisor: 4.0, nominalRange: '85 – 110',
-      criticalTest: (a) => a > 135, warningTest: (a, _e, _r, z) => z >= 1.0 || a > 118 },
-    { key: 'd_CHT_4', label: 'CHT #4', actual: t.CHT_4, unit: '°C', divisor: 4.0, nominalRange: '85 – 110',
-      criticalTest: (a) => a > 135, warningTest: (a, _e, _r, z) => z >= 1.0 || a > 118 },
-    { key: 'd_EGT_1', label: 'EGT #1', actual: t.EGT_1, unit: '°C', divisor: 15.0, nominalRange: '740 – 820',
-      criticalTest: (a, _e, r) => a > 880 || Math.abs(r) > 65, warningTest: (_a, _e, _r, z) => z >= 1.0 },
-    { key: 'd_EGT_2', label: 'EGT #2', actual: t.EGT_2, unit: '°C', divisor: 15.0, nominalRange: '740 – 820',
-      criticalTest: (a, _e, r) => a > 880 || Math.abs(r) > 65, warningTest: (_a, _e, _r, z) => z >= 1.0 },
-    { key: 'd_EGT_3', label: 'EGT #3', actual: t.EGT_3, unit: '°C', divisor: 15.0, nominalRange: '740 – 820',
-      criticalTest: (a, _e, r) => a > 880 || Math.abs(r) > 65, warningTest: (_a, _e, _r, z) => z >= 1.0 },
-    { key: 'd_EGT_4', label: 'EGT #4', actual: t.EGT_4, unit: '°C', divisor: 15.0, nominalRange: '740 – 820',
-      criticalTest: (a, _e, r) => a > 880 || Math.abs(r) > 65, warningTest: (_a, _e, _r, z) => z >= 1.0 },
-    { key: 'd_OIL_PRESS', label: 'Oil Pressure', actual: t.OIL_PRESS, unit: 'bar', divisor: 0.30, nominalRange: '2.0 – 5.0',
-      criticalTest: (a) => a < 2.0, warningTest: (a, _e, _r, z) => z >= 1.0 || a < 2.4 },
-    { key: 'd_OIL_TEMP', label: 'Oil Temperature', actual: t.OIL_TEMP, unit: '°C', divisor: 5.0, nominalRange: '75 – 110',
-      criticalTest: (a) => a > 130, warningTest: (a, _e, _r, z) => z >= 1.0 || a > 115 },
-    { key: 'd_FUEL_FLOW', label: 'Fuel Flow', actual: t.FUEL_FLOW, unit: 'L/hr', divisor: 1.5, nominalRange: '14.0 – 25.0',
-      criticalTest: (_a, e, r) => e > 0.1 && Math.abs(r) / e > 0.20, warningTest: (_a, _e, _r, z) => z >= 1.0 },
-    { key: 'd_MAP', label: 'Manifold Press.', actual: t.MAP, unit: 'kPa', divisor: 3.0, nominalRange: '80 – 100',
-      criticalTest: (_a, _e, r) => Math.abs(r) > 8.0, warningTest: (_a, _e, _r, z) => z >= 1.0 },
-    { key: 'd_VIB_RMS', label: 'Gearbox Vibration', actual: t.VIB_GEARBOX_RMS, unit: 'mm/s', divisor: 0.25, nominalRange: '0.20 – 1.50',
-      criticalTest: (a) => a > 1.80, warningTest: (a, _e, _r, z) => z >= 1.0 || a > 1.5 },
-    { key: 'd_BUS_VOLTAGE', label: 'DC Bus Voltage', actual: t.BUS_VOLTAGE, unit: 'V', divisor: 0.35, nominalRange: '13.8 – 14.2',
-      criticalTest: (a) => a < 12.8, warningTest: (a, _e, _r, z) => z >= 1.0 || a < 13.5 },
-  ];
-
-  const rows = channels.map((c) => {
-    const rawResidual = res[c.key] ?? res[c.key.replace('d_', '').toLowerCase()] ?? res[c.key.toLowerCase()] ?? 0;
-    const residual = typeof rawResidual === 'number' && Number.isFinite(rawResidual) ? rawResidual : 0;
-    const hasActual = typeof c.actual === 'number' && Number.isFinite(c.actual);
-    const expected = hasActual ? c.actual - residual : null;
-    const z = hasActual ? Math.abs(residual) / c.divisor : null;
-    let status: Status = 'NOMINAL';
-    if (hasActual) {
-      if (c.criticalTest(c.actual, expected!, residual, z!)) status = 'CRITICAL';
-      else if (c.warningTest(c.actual, expected!, residual, z!)) status = 'WARNING';
-    }
-    return { ...c, residual: hasActual ? residual : null, expected, z, status, hasActual };
+  const rows = Object.entries(m?.readings ?? {}).map(([name, r]) => {
+    const k = keys(name);
+    const spec = limits[k.limit];
+    const z = residuals[k.residual];
+    const verdict = flagged.get(name) ?? flagged.get(k.residual);
+    return {
+      name, label: channelLabel(labels, name), value: r.value, unit: r.unit, quality: r.quality ?? 'OK',
+      z: typeof z === 'number' ? z : null, status: verdict?.status ?? (limitStatus(r.value, spec) as Status | null),
+      limit: verdict ? verdict.text : limitText(spec),
+    };
   });
-
-  const thermalRows = rows.filter((r) => r.key.includes('CHT') || r.key.includes('EGT'));
-  const fluidRows = rows.filter((r) => !r.key.includes('CHT') && !r.key.includes('EGT'));
-
-  const sanity = state.analytics.sensor_sanity;
+  const thermalRows = rows.filter((r) => THERMAL.test(r.name));
+  const otherRows = rows.filter((r) => !THERMAL.test(r.name));
   const anomalyScore = state.analytics.anomaly_score;
+  const suspect = rows.filter((r) => r.quality !== 'OK' && r.quality !== 'VIRTUAL');
 
   const renderChannelTable = (list: typeof rows) => (
     <div className="overflow-x-auto">
@@ -115,58 +82,33 @@ export const ReadingsPanel: React.FC<ReadingsPanelProps> = ({ state }) => {
         <thead>
           <tr className="text-xs uppercase tracking-wider text-slate-500 border-b border-surface-border">
             <th className="text-left font-medium py-1.5 pr-2">Channel</th>
-            <th className="text-right font-medium py-1.5 px-2">
-              Actual<div className="text-xs text-slate-600 normal-case">sensor reading</div>
-            </th>
-            <th className="text-right font-medium py-1.5 px-2">
-              Expected<div className="text-xs text-slate-600 normal-case">physics baseline</div>
-            </th>
-            <th className="text-right font-medium py-1.5 px-2">
-              Δ Residual<div className="text-xs text-slate-600 normal-case">actual − expected</div>
-            </th>
-            <th className="text-right font-medium py-1.5 px-2">
-              Z-score<div className="text-xs text-slate-600 normal-case">|Δ| / tolerance</div>
-            </th>
-            <th className="text-left font-medium py-1.5 pl-2">
-              Status<div className="text-xs text-slate-600 normal-case">vs. nominal range</div>
-            </th>
+            <th className="text-right font-medium py-1.5 px-2">Reading<div className="text-xs text-slate-600 normal-case">sensor value</div></th>
+            <th className="text-right font-medium py-1.5 px-2">Residual z<div className="text-xs text-slate-600 normal-case">vs engine model, σ</div></th>
+            <th className="text-left font-medium py-1.5 px-2">Limits<div className="text-xs text-slate-600 normal-case">engine config</div></th>
+            <th className="text-left font-medium py-1.5 pl-2">Status<div className="text-xs text-slate-600 normal-case">vs limits</div></th>
           </tr>
         </thead>
         <tbody>
           {list.map((r) => (
-            <tr key={r.key} className="border-b border-surface-border/60 last:border-0 hover:bg-black/[0.03] transition-colors">
+            <tr key={r.name} className="border-b border-surface-border/60 last:border-0 hover:bg-black/[0.03] transition-colors">
               <td className="py-1.5 pr-2 font-medium text-slate-300">
                 {r.label}
-                <span className="text-slate-600 font-mono text-xs ml-1">({r.nominalRange} {r.unit})</span>
+                {r.quality !== 'OK' && <span className="ml-1.5 text-xs font-mono text-warning">{r.quality}</span>}
               </td>
-              <td className={`text-right py-1.5 px-2 font-mono font-semibold ${r.hasActual ? statusColor[r.status] : 'text-slate-500'}`}>
-                {r.hasActual ? (
-                  <>
-                    {fmt(r.actual, r.unit === 'bar' ? 2 : r.unit === 'mm/s' ? 2 : 1)}{' '}
-                    <span className="text-slate-600 font-normal">{r.unit}</span>
-                  </>
-                ) : (
-                  <span className="text-slate-500 font-normal">--</span>
-                )}
-              </td>
-              <td className="text-right py-1.5 px-2 font-mono text-slate-500">
-                {r.expected !== null ? fmt(r.expected, r.unit === 'bar' ? 2 : r.unit === 'mm/s' ? 2 : 1) : '--'}
+              <td className={`text-right py-1.5 px-2 font-mono font-semibold ${r.status ? statusColor[r.status] : 'text-slate-300'}`}>
+                {r.value != null ? <>{fmt(r.value, decimals(r.unit))} <span className="text-slate-600 font-normal">{r.unit}</span></> : <span className="text-slate-500 font-normal">NO DATA</span>}
               </td>
               <td className="text-right py-1.5 px-2 font-mono text-slate-400">
-                {r.residual !== null ? `${r.residual > 0 ? '+' : ''}${fmt(r.residual, r.unit === 'bar' ? 2 : r.unit === 'mm/s' ? 2 : 1)}` : '--'}
+                {r.z !== null ? `${r.z > 0 ? '+' : ''}${r.z.toFixed(2)}σ` : '--'}
               </td>
-              <td className="text-right py-1.5 px-2 font-mono text-slate-400">
-                {r.z !== null ? `${r.z.toFixed(2)}σ` : '--'}
-              </td>
+              <td className="py-1.5 px-2 font-mono text-slate-500">{r.limit}</td>
               <td className="py-1.5 pl-2">
-                {r.hasActual ? (
+                {r.status ? (
                   <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${statusColor[r.status]}`}>
                     <span className={`w-1.5 h-1.5 rounded-full ${statusDot[r.status]}`} />
                     {r.status}
                   </span>
-                ) : (
-                  <span className="text-slate-500 font-mono text-xs">NO DATA</span>
-                )}
+                ) : <span className="text-slate-500 font-mono text-xs">{r.value == null ? 'NO DATA' : 'no limit'}</span>}
               </td>
             </tr>
           ))}
@@ -186,80 +128,68 @@ export const ReadingsPanel: React.FC<ReadingsPanelProps> = ({ state }) => {
             <div className="flex items-center gap-1.5">
               <h2 className="text-xs font-semibold text-white">Live Engine Readings &amp; Residuals</h2>
               <PanelInfoModal
-                title="Live Engine Readings & Physics Residuals"
-                subtitle="20 Hz Telemetry & Analytical Residual Observer"
-                description="Monitors 20 Hz high-frequency telemetry across 14 engine channels and compares each measurement against an independent thermodynamic baseline model (Expectation Model). Computes channel residuals and normalized z-scores to isolate thermal imbalances, pressure decays, and electrical drifts before conventional alarms trip."
-                formula={`Residual Vector: r_i(t) = y_actual,i(t) - y_expected,i(t)
-Normalized Z-Score: z_i(t) = |r_i(t)| / σ_i
-
-Tolerance Divisors (σ_i):
-  σ_CHT = 4.0 °C         σ_EGT = 15.0 °C
-  σ_OIL_PRESS = 0.30 bar  σ_OIL_TEMP = 5.0 °C
-  σ_FUEL_FLOW = 1.5 L/hr  σ_MAP = 3.0 kPa
-  σ_VIB = 0.25 mm/s       σ_BUS_VOLTAGE = 0.35 V`}
+                title="Live Engine Readings & Model Residuals"
+                subtitle="Measured channels against the calibrated engine model"
+                description={`Every channel this engine reports (${rows.length} on ${cfg?.display_name ?? 'this engine'}). Each reading is compared with what the calibrated engine model expects at the same rpm, manifold pressure, altitude and outside air temperature; the difference, divided by the channel's measured noise, is the residual z. Limits are the engine's published operating limits from its config file.`}
+                formula={`Residual z:  z_i = (y_measured,i − y_model,i) / σ_i
+σ_i: the channel's noise, measured during calibration of this engine
+Status: CRITICAL outside the warning (red-line) limits, WARNING outside the normal band`}
                 calculationSteps={[
-                  { label: 'CAN Bus Stream', detail: 'Acquires 20 Hz telemetry frames from ECU CAN 2.0B / MAVLink bus.' },
-                  { label: 'Physics Expectation', detail: 'Calculates expected steady-state and transient physics values conditioned on RPM, MAP, altitude, and OAT.' },
-                  { label: 'Residual Extraction', detail: 'Subtracts expected physics values from actual sensor readings: r = actual - expected.' },
-                  { label: 'Statistical Z-Score', detail: 'Normalizes residuals by factory tolerance divisors (z = |r| / σ) to enable multi-channel comparison.' },
+                  { label: 'State message', detail: 'Readings arrive on /ws/v1 with unit and sensor quality (OK, SUSPECT, QUARANTINED, VIRTUAL).' },
+                  { label: 'Engine model', detail: 'The calibrated reference predicts each channel from the operating point (backend/detect/calibration.py).' },
+                  { label: 'Residual', detail: 'Measured minus predicted, in noise sigmas; the detector and the fault isolator use the same z.' },
+                  { label: 'Limits', detail: 'Normal band and warning limits from configs/engines/<engine>.json, each with its source document.' },
                 ]}
-                sensorInputs={['CHT_1..4', 'EGT_1..4', 'OIL_PRESS', 'OIL_TEMP', 'FUEL_FLOW', 'MAP', 'VIB_RMS', 'BUS_VOLTAGE']}
-                thresholds="Nominal: z < 1.0σ | Caution: 1.0σ ≤ z < 2.5σ | Critical: z ≥ 2.5σ or Absolute Redline Breach"
-                provenance="Rotax 912 iS Sport Thermodynamic Baseline & DRDO PS-26054 Sensor Specification"
+                sensorInputs={rows.map((r) => r.name)}
+                thresholds={cfg ? Object.entries(cfg.limits).map(([k, v]) => `${k}: ${limitText(v)}`).join(' | ') : 'loading engine config'}
+                provenance={cfg ? Array.from(new Set(Object.values(cfg.limits).map((v) => v.ref).filter(Boolean))).join('; ') : '--'}
               />
             </div>
-            <p className="text-xs text-slate-500">20 Hz sensor stream against the RotaxThermoModel physics baseline</p>
+            <p className="text-xs text-slate-500">{cfg?.display_name ?? state.engine_id ?? 'engine'}: measured channels against the engine model</p>
           </div>
         </div>
         <div className="flex items-center gap-3 text-xs">
           <span className="text-slate-500">
-            Composite anomaly score:{' '}
-            <span className={`font-mono font-semibold ${anomalyScore == null ? 'text-slate-500' : anomalyScore >= 0.65 ? 'text-critical' : anomalyScore >= 0.35 ? 'text-warning' : 'text-success'}`}>
-              {pct(anomalyScore, 1)}
-            </span>
+            Detector score:{' '}
+            <span className="font-mono font-semibold text-slate-300">{fmt(anomalyScore, 2)}</span>
           </span>
           <span className="text-slate-500">
-            Sensor sanity:{' '}
-            <span className={`font-mono font-semibold ${sanity?.all_sensors_valid === false ? 'text-critical' : 'text-success'}`}>
-              {sanity?.all_sensors_valid === false ? `${sanity.failed_channels.length} FAILED` : 'ALL VALID'}
+            Sensor quality:{' '}
+            <span className={`font-mono font-semibold ${suspect.length ? 'text-warning' : 'text-success'}`}>
+              {rows.length === 0 ? 'NO DATA' : suspect.length ? `${suspect.length} SUSPECT` : 'ALL OK'}
             </span>
           </span>
         </div>
       </div>
 
-      {/* Group 1 — Raw flight & kinematic inputs */}
       <div>
-        <SectionLabel index="01" title="Raw Flight & Kinematic Inputs" caption="drive the physics twin; not residual-checked" />
+        <SectionLabel index="01" title="Operating Point" caption="what the engine model is conditioned on" />
         <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-2">
           <StatChip label="Engine RPM" value={fmt(t.ENGINE_RPM, 0)} sub="crankshaft" />
-          <StatChip label="Prop RPM" value={fmt(t.PROP_RPM, 0)} sub="i = 2.43" />
-          <StatChip label="Throttle (TPS)" value={`${fmt(t.TPS, 0)}%`} sub="command" />
-          <StatChip label="Altitude MSL" value={`${fmt(t.ALTITUDE_FT / 1000, 1)}k ft`} />
-          <StatChip label="OAT" value={`${fmt(t.OAT_C, 1)}°C`} />
-          <StatChip label="True Airspeed" value={`${fmt(t.TAS_KNOTS, 0)} kt`} />
-          <StatChip label="Fuel Rail Press." value={t.FUEL_RAIL_P != null ? `${fmt(t.FUEL_RAIL_P, 2)} bar` : '-- bar'} />
-          <StatChip label="Battery Current" value={`${t.BATTERY_CURRENT > 0 ? '+' : ''}${fmt(t.BATTERY_CURRENT, 1)} A`} />
-          <StatChip label="FADEC Lane" value={t.FADEC_ACTIVE_LANE || 'NO DATA'} />
-          <StatChip label="Flight Phase" value={t.FLIGHT_PHASE ? t.FLIGHT_PHASE.replace('_', ' ') : 'NO DATA'} />
+          <StatChip label="Prop RPM" value={fmt(t.PROP_RPM, 0)} sub={cfg?.gearbox_ratio ? `i = ${cfg.gearbox_ratio}` : 'direct / no ratio in config'} />
+          <StatChip label="Throttle" value={t.TPS != null ? `${fmt(t.TPS, 0)}%` : 'NO DATA'} sub="lever" />
+          <StatChip label="Altitude" value={t.ALTITUDE_FT != null ? `${fmt(t.ALTITUDE_FT / 1000, 1)}k ft` : 'NO DATA'} />
+          <StatChip label="OAT" value={t.OAT_C != null ? `${fmt(t.OAT_C, 1)}°C` : 'NO DATA'} />
+          <StatChip label="True Airspeed" value={t.TAS_KNOTS != null ? `${fmt(t.TAS_KNOTS, 0)} kt` : 'NO DATA'} />
+          <StatChip label="Indicated power" value={t.POWER_KW != null ? `${fmt(t.POWER_KW, 1)} kW` : 'NO DATA'} sub="twin estimate" />
+          <StatChip label="Flight Phase" value={t.FLIGHT_PHASE ?? 'manual'} sub={t.FLIGHT_PHASE ? 'mission profile' : 'no mission flying'} />
         </div>
       </div>
 
-      {/* Group 2 — Physics-correlated channels (the 14-channel residual vector, doc §4.1) */}
       <div>
-        <SectionLabel index="02" title="Thermal Channels — Actual vs. Physics-Expected" caption="8 of 14 residual-checked channels" />
+        <SectionLabel index="02" title="Thermal Channels" caption={`${thermalRows.length} channels`} />
         {renderChannelTable(thermalRows)}
       </div>
-
       <div>
-        <SectionLabel index="03" title="Fluids, Pressure & Electrical — Actual vs. Physics-Expected" caption="remaining 6 of 14 residual-checked channels" />
-        {renderChannelTable(fluidRows)}
+        <SectionLabel index="03" title="Speed, Pressure, Fuel & Electrical" caption={`${otherRows.length} channels`} />
+        {renderChannelTable(otherRows)}
       </div>
 
       <div className="pt-1 flex items-start gap-2 text-xs text-slate-600 border-t border-surface-border">
         <Gauge className="w-3 h-3 mt-0.5 shrink-0" />
         <span>
-          Expected values are solved live by <span className="font-mono text-slate-500">RotaxThermoModel.compute_expected_state()</span> from
-          altitude, OAT, throttle and airspeed — see the Detection Logic panel below for the composite anomaly formula built from these residuals.
+          Readings, residuals and limits are the same values the engine console, 3D twin and copilot read. A channel this engine
+          does not have is not listed; a sensor that reports nothing shows NO DATA.
         </span>
       </div>
     </div>

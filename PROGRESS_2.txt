@@ -31,9 +31,15 @@ Also done (15 Dec, later): 20f1736 Tactical copilot text+voice on the v1 agent (
   (markers: status, first detection, diagnosis); ac6fbf3 Blender client follows focus, INJECTED parts for every fault,
   camera on lit nodes; b29404a real phone QR + CAN inspector serverUrl. archive_tracked/ is not read by any runtime
   code (excluded by .dockerignore; only history scripts name it).
-Next steps: follow docs/plan/MASTER_PLAN_2026-12-15.md (approved 15 Dec) phase by phase; current: Phase 1.
-Known failing (accepted): test_calibration_is_per_tail (Q1 b); runtime_hub concurrent load under CPU load.
-Still failing to fix: T-DYN-1 scan (frontend *.test.tsx engine ids; PropulsionEngineerPanel fallbacks), ratchet.
+Phase 1 baseline (15 Dec, before Phase 2): backend 751 passed, 5 failed, 5 skipped, 5 xfailed (13 min); tsc clean;
+  Vitest 52/16 files. Failures: test_calibration_is_per_tail (Q1 b), runtime_hub 5-engine concurrent load (timing),
+  ratchet literals (engine_service.py/copilot.py, archived in Phase 3), T-DYN-1 + ratchet-stale (both fixed in Phase 2).
+Phase 2 DONE (commit "PH2"): Tactical GCS runs on /ws/v1 + store (src/utils/v1ToTactical.ts, hooks/useTacticalState,
+  components/TacticalWorkspace.tsx); invented values/claims removed; work-order sqlite race fixed (found in browser).
+Next steps: docs/plan/MASTER_PLAN_2026-12-15.md Phase 3 (retire legacy: git mv useTelemetrySocket.ts, legacy_adapter,
+  engine_service + MissionCopilot path, old endpoints, dead frontend CopilotPanel/VoiceCopilot/DiagnosticCard...).
+Known failing (accepted): test_calibration_is_per_tail (Q1 b); runtime_hub concurrent load under CPU load;
+  ratchet literals in engine_service.py/copilot.py until Phase 3 archives them.
 Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_service_dynamic_subsystems to tick
               through the full 6 s legacy fault ramp (140 ticks instead of 40). Thresholds unchanged. Please confirm.
 =====================================================================================================================
@@ -431,3 +437,30 @@ Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_s
   * Vitest: 52/52 tests passed across 16 test files (100% PASS).
   * Vite Production Build: `cd frontend; npm run build` passed in 16.0s (0 errors).
   * All work committed strictly on `Beta`. Zero touches to `main`. Zero deployments.
+
+---------------------------------------------------------------------------------------------------------------------
+15 Dec 2026  PH2  Tactical GCS natively on /api/v1 + /ws/v1 (master plan Phase 2)
+- One socket: App no longer opens /ws/telemetry; TacticalWorkspace runs useEngineRuntime (the /ws/v1 socket, shared focus
+  engine) and maps each StateMessage with utils/v1ToTactical.ts (null = NO DATA, never a default; diagnosis only above
+  configs/status.json posterior; health from residuals via configs/ui/tactical.json curve, ASSUMED, ported from
+  legacy_adapter). New GET /api/v1/ui/tactical (curve + posterior + LeverRequest bounds). Header reads the same store
+  (rate_hz_actual, data age, live altitude/OAT instead of a fixed "Ladakh" theater).
+- Panels rewritten engine-agnostic: ReadingsPanel (rows = the engine's readings, limits from config, status from the
+  status evaluator reasons), CalculationsPanel (real pipeline: FDI, detector ratios, isolator, RUL/MC), MissionReadiness
+  (status, conformal RUL, time-to-limit, MC trials shown), SubsystemHealth (no 1.0 default), PropulsionEngineer (config
+  ratings, UKF parameters, virtual sensors, detection-vs-limit lead time in sim time, vibration orders), Maintenance
+  (engine RUL + component survival instead of invented 500/650/800 h and TBOs; sensor quality from readings; directive
+  from open work orders; refetch on state change instead of 5 s polling), EngineControls (mission profiles from
+  /api/v1/missions replace the 422 SET_REGIME buttons; lever bounds from the API), FaultMatrix (registry defaults,
+  cylinder picker), CommandPalette (registry faults, prop), UnifiedCopilot (shows diagnosis, not the injected fault; no
+  invented sources/tools/provider).
+- Claims fixed: Navier-Stokes, encrypted datalink, 10,000 MC (code: 4000), "20 Hz UKF" (every 5 ticks), replay
+  interpolation. 20 Hz kept where it is the configured tick (configs/runtime.json).
+- Bug: WorkOrderStore get/list read the shared sqlite connection without the lock -> InterfaceError 500 under load; now
+  RLock + single query. Test: tests/maintenance/test_work_orders.py::test_reads_while_the_runtime_writes_never_fail
+  (failed before the fix).
+- Tests: src/utils/v1ToTactical.test.ts (5), tests/api/test_ui_tactical.py (2); CommandPalette.test.tsx ported (D38):
+  asserted invented fault titles, now asserts the registry list it is given (stronger). tests/dynamic/scan.py exempts
+  *.test.ts(x) (AGENTS rule 5). Ratchet baseline lowered only (6 entries).
+- Verified in the browser (Playwright, AE300): F23 injected via API -> F23 posterior 1.00, NO-GO, oil sump/filter/sensor
+  lit NO-GO; all five tabs render, 0 console errors. tsc clean; Vitest 57/17 files.

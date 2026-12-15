@@ -73,3 +73,34 @@ def test_api_misfire_opens_order_and_sign_off_repairs(tmp_path):
             assert c.get(f"/api/v1/engines/{ENGINE}/state").json()["active_faults"] == []
     finally:
         api_v1._services = None
+
+
+def test_reads_while_the_runtime_writes_never_fail(tmp_path):
+    """The runtime thread opens orders while API worker threads list them (one sqlite connection): every read must
+    succeed and return whole orders (found in the browser 15 Dec: a concurrent list raised InterfaceError -> 500)."""
+    import threading
+    store = WorkOrderStore(tmp_path / "m.sqlite")
+    errors, stop = [], threading.Event()
+
+    def writer():
+        for i in range(300):
+            store.open_from_time_to_limit("e1", "T1", [{"channel": f"ch{i}", "limit": 1.0, "time_to_limit_s": 60.0,
+                                                        "low_s": 30.0, "high_s": 90.0}], sim_t=float(i))
+        stop.set()
+
+    def reader():
+        while not stop.is_set():
+            try:
+                rows = store.list("e1")
+                assert all(isinstance(w, dict) and w["id"] for w in rows)
+            except Exception as exc:                      # noqa: BLE001 - any failure is the bug
+                errors.append(repr(exc))
+                return
+
+    threads = [threading.Thread(target=writer)] + [threading.Thread(target=reader) for _ in range(4)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert not errors, errors[:3]
+    assert len(store.list("e1")) == 300

@@ -539,7 +539,7 @@ export default function TwinStage(p: Props) {
             </button>
             <InfoTooltip
               title="Architecture Reference Guide"
-              content="Opens the comprehensive operational guide explaining 20 Hz Navier-Stokes physics, sensor FDI, UKF state observer, and CAN bus datalinks."
+              content="Opens the comprehensive operational guide explaining the lumped-parameter engine physics, sensor FDI, UKF state observer, and CAN bus datalinks."
               shortcut="?"
               placement="bottom"
               width={260}
@@ -932,6 +932,7 @@ export default function TwinStage(p: Props) {
       <CommandPalette
         isOpen={commandPaletteOpen}
         engines={p.engines}
+        faults={p.faults.map((f) => ({ id: f.id, name: f.name, scope: f.scope as 'ENGINE' | 'CYLINDER' | 'CHANNEL' | undefined }))}
         onClose={() => setCommandPaletteOpen(false)}
         selectedEngineId={p.engineId}
         onSelectEngine={(id) => {

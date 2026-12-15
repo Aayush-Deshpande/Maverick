@@ -1,20 +1,20 @@
 import React from 'react';
 import { FunctionSquare, ChevronRight } from 'lucide-react';
 import { UnifiedTelemetryState } from '../types/telemetry';
+import { channelLabel, useLabels } from '../utils/labels';
 import { PanelInfoModal } from './PanelInfoModal';
+
+/* The four calculations between a reading and the Go/No-Go, with the numbers the runtime computed this tick (the v1
+   state message): detector scores against their fitted thresholds, sensor validation, fault isolation, prognostics.
+   Nothing is recomputed or re-derived here. */
 
 interface CalculationsPanelProps {
   state: UnifiedTelemetryState;
 }
 
-const DIVISORS: Record<string, number> = {
-  d_CHT_1: 4.0, d_CHT_2: 4.0, d_CHT_3: 4.0, d_CHT_4: 4.0,
-  d_EGT_1: 15.0, d_EGT_2: 15.0, d_EGT_3: 15.0, d_EGT_4: 15.0,
-  d_OIL_PRESS: 0.30, d_OIL_TEMP: 5.0, d_FUEL_FLOW: 1.5,
-  d_MAP: 3.0, d_VIB_RMS: 0.25, d_BUS_VOLTAGE: 0.35,
-};
+type Tone = 'nominal' | 'warning' | 'critical' | 'accent';
 
-const fmt = (v: number, d = 2) => (Number.isFinite(v) ? v.toFixed(d) : '--');
+const fmt = (v: number | null | undefined, d = 2) => (v != null && Number.isFinite(v) ? v.toFixed(d) : '--');
 
 const Formula: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <div className="font-mono text-[12px] leading-relaxed text-accent bg-black/25 border border-surface-border px-3 py-2">
@@ -28,7 +28,7 @@ const CalcCard: React.FC<{
   purpose: string;
   formula: React.ReactNode;
   inputs: { label: string; value: string }[];
-  result: { label: string; value: string; tone: 'nominal' | 'warning' | 'critical' | 'accent' };
+  result: { label: string; value: string; tone: Tone };
 }> = ({ step, title, purpose, formula, inputs, result }) => {
   const toneClass = {
     nominal: 'text-success border-success-muted bg-success-dim',
@@ -46,18 +46,15 @@ const CalcCard: React.FC<{
           <p className="text-xs text-slate-500 leading-snug">{purpose}</p>
         </div>
       </div>
-
       {formula}
-
       <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
         {inputs.map((inp) => (
           <div key={inp.label} className="flex justify-between gap-2 border-b border-surface-border/50 py-0.5">
             <span className="text-slate-500">{inp.label}</span>
-            <span className="font-mono text-slate-300">{inp.value}</span>
+            <span className="font-mono text-slate-300 text-right">{inp.value}</span>
           </div>
         ))}
       </div>
-
       <div className={`mt-auto flex items-center justify-between px-2.5 py-1.5 border text-xs font-medium ${toneClass}`}>
         <span className="flex items-center gap-1"><ChevronRight className="w-3 h-3" />{result.label}</span>
         <span className="font-mono font-semibold">{result.value}</span>
@@ -66,34 +63,36 @@ const CalcCard: React.FC<{
   );
 };
 
+interface Detections {
+  confirmed?: boolean;
+  raw_alarm?: boolean;
+  top_channels?: [string, number][];
+  scores?: Record<string, number>;
+  ratios?: Record<string, number>;
+  drift?: { alarm?: boolean; channel?: string | null } | null;
+  novelty?: { ratio?: number; alarm?: boolean } | null;
+}
+
+const levelTone = (level: string | null | undefined): Tone =>
+  level === 'GO' ? 'nominal' : level === 'ADVISORY' ? 'accent' : level === 'CAUTION' ? 'warning' : level === 'NO-GO' ? 'critical' : 'accent';
+
 export const CalculationsPanel: React.FC<CalculationsPanelProps> = ({ state }) => {
-  const t = state.telemetry;
+  const labels = useLabels();
   const a = state.analytics;
-  const res = a.residuals || {};
-  const getResidual = (key: string): number => {
-    const raw = res[key] ?? res[key.replace('d_', '').toLowerCase()] ?? res[key.toLowerCase()] ?? 0;
-    return typeof raw === 'number' && Number.isFinite(raw) ? raw : 0;
-  };
+  const m = state.v1;
+  const det = (m?.detections ?? null) as Detections | null;
+  const ratios = det?.ratios ?? {};
+  const worstScorer = Object.entries(ratios).sort((x, y) => y[1] - x[1])[0];
+  const top = (det?.top_channels ?? []).slice(0, 3);
 
-  const zScores = Object.entries(DIVISORS).map(([key, div]) => Math.abs(getResidual(key)) / div);
-  const zMax = zScores.length ? Math.max(...zScores) : 0;
-  const zRms = zScores.length ? Math.sqrt(zScores.reduce((s, z) => s + z * z, 0) / zScores.length) : 0;
-  const zComposite = 0.65 * zMax + 0.35 * zRms;
-  const computedAnomaly = 1 - Math.exp(-0.45 * zComposite);
+  const readings = Object.entries(m?.readings ?? {});
+  const flagged = readings.filter(([, r]) => r.quality === 'SUSPECT' || r.quality === 'QUARANTINED');
+  const virtual = readings.filter(([, r]) => r.quality === 'VIRTUAL');
 
-  const effectiveAnomaly = typeof a.anomaly_score === 'number' && a.anomaly_score > 0 ? Math.min(1.0, a.anomaly_score / 3.0) : computedAnomaly;
-  const anomalyTone = effectiveAnomaly >= 0.65 ? 'critical' : effectiveAnomaly >= 0.35 ? 'warning' : 'nominal';
-
-  const dCht2 = getResidual('d_CHT_2');
-  const expectedCht2 = t.CHT_2 - dCht2;
-
-  const sanity = a.sensor_sanity;
-  const sanityTone = sanity?.all_sensors_valid === false ? 'warning' : 'nominal';
-
-  const planned = a.planned_sortie_hours ?? 18.0;
-  const safetyMargin = 2.0;
-  const p10 = a.rul_p10_hours;
-  const goNoGoTone = a.go_no_go === 'GO' ? 'nominal' : a.go_no_go === 'CAUTION' ? 'warning' : 'critical';
+  const hyps = a.hypotheses ?? [];
+  const lead = hyps[0];
+  const rel = a.mission_reliability;
+  const reasons = m?.status?.reasons ?? [];
 
   return (
     <div className="surface-panel p-4 sm:p-5 space-y-4">
@@ -105,117 +104,92 @@ export const CalculationsPanel: React.FC<CalculationsPanelProps> = ({ state }) =
           <div className="flex items-center gap-1.5">
             <h2 className="text-xs font-semibold text-white">Detection Logic &amp; Prognostic Calculations</h2>
             <PanelInfoModal
-              title="Multi-Stage Anomaly Detection & Prognostics Pipeline"
-              subtitle="4-Step Statistical, Physics, & Deep Learning Consensus"
-              description="How the digital twin catches faults without cheating: The system constantly solves a nominal physics model in the background, forecasting what healthy sensors ought to read at the current throttle and altitude. We subtract the twin's forecast from incoming sensor readings to get the residual gap (r = y - ŷ). If real exhaust cools down while the twin expects heat, or vibration harmonics drift away from normal, these four checks confirm the failure mathematically before raising an alarm."
-              formula={`Step 1: Sanity Check: y_min ≤ y_i ≤ y_max and |dy_i/dt| ≤ slew_limit
-Step 2: Residual Z-Score: z_i = |y_i - ŷ_i| / σ_i
-Step 3: Autoencoder Score: S_AE = (1/N) · Σ (x_i - x̂_i)²
-Step 4: Whiteness / NIS: χ² = Σ ν_k^T · S_k^(-1) · ν_k ~ χ²_m
-
-Consensus Alarm: Alarm = (z_max ≥ 2.5) ∧ (S_AE ≥ 0.45) ∧ (p_value(χ²) < 0.05)`}
+              title="Detection, Isolation and Prognostics Pipeline"
+              subtitle="What runs on every tick, in order"
+              description="The twin never reads the injected fault. It compares every measured channel with the calibrated engine model, scores the residual vector with several detectors whose thresholds were fitted on this engine's own healthy data, waits for the alarm to persist, then ranks fault hypotheses by how well each fault's calibrated signature explains the residuals. Prognostics and mission reliability run on the same evidence."
+              formula={`Residual: z_i = (y_i − ŷ_i) / σ_i            (ŷ: calibrated engine model)
+Detectors: score_s(z) vs threshold_s     (split-conformal threshold, α from configs/detect.json)
+Confirmed: k of the last n raw alarms   (persistence gate, configs/detect.json)
+Isolation: P(fault | z) ∝ P(z | signature_fault) · P(fault)
+Status: limits, engine state and confident hypotheses (configs/status.json)`}
               calculationSteps={[
-                { label: '1. Sensor Sanity', detail: 'Catches disconnected wires or frozen sensors immediately, preventing wiring glitches from masquerading as engine breakdowns.' },
-                { label: '2. Physics Residuals', detail: 'Calculates the difference between what the twin expects and what sensors report across all 14 engine channels.' },
-                { label: '3. Neural Autoencoder', detail: 'Evaluates multi-sensor coupling; flags unusual combinations of pressure and temperature that violate normal aerodynamics.' },
-                { label: '4. Innovation Whiteness', detail: 'Performs Kalman filter Chi-Square testing to ensure anomalies persist and are not just harmless electrical noise.' },
+                { label: '1. Sensor validation', detail: 'Range, rate and stuck checks per sensor (configs/detect.json fdi); a bad sensor is quarantined so it cannot pass as an engine fault.' },
+                { label: '2. Detection', detail: 'Mahalanobis, max |z|, fly-bloom readout and CUSUM drift scorers, each against its own fitted threshold, behind a persistence gate.' },
+                { label: '3. Isolation', detail: 'Bayesian ranking of registry faults by their measured signatures (configs/diagnose/signatures).' },
+                { label: '4. Prognostics', detail: 'Time-to-limit from residual trends, RUL from the conformal model, mission reliability by Monte Carlo over the planned profile.' },
               ]}
-              sensorInputs={['Residual Vector r_1..14', 'Innovation Sequence ν_k', 'Sensor Range & Slew Clamps']}
-              thresholds="Autoencoder Threshold: S_AE > 0.45 | Z-Score Alarm: z ≥ 2.50 | NIS Chi-Square: p < 0.05"
-              provenance="DRDO PS-26054 Anomaly Detection Architecture & IEEE Aerospace Anomaly Standards"
+              sensorInputs={readings.map(([k]) => k)}
+              thresholds="Detector thresholds are fitted per engine on healthy data; ratio > 1 means over threshold"
+              provenance="backend/detect, backend/diagnose, backend/status, backend/prognose"
             />
           </div>
-          <p className="text-xs text-slate-500">The four calculations that turn raw residuals into the Go/No-Go certification</p>
+          <p className="text-xs text-slate-500">The four calculations between a reading and the Go/No-Go, with this tick's numbers</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
         <CalcCard
           step="01"
-          title="Channel Z-Score & Composite Anomaly Score"
-          purpose="Normalizes each of the 14 physics residuals by its flight tolerance, then blends peak stress with whole-engine RMS stress."
-          formula={
-            <Formula>
-              z_composite = 0.65·z_max + 0.35·z_rms &nbsp;→&nbsp; score = 1 − exp(−0.45·z_composite)
-            </Formula>
-          }
+          title="Sensor Validation"
+          purpose="A failed or stuck sensor is quarantined before detection, so a wiring fault cannot masquerade as an engine fault."
+          formula={<Formula>range: y_min ≤ y ≤ y_max · rate: |dy/dt| ≤ slew · stuck: var(y) ≥ noise floor</Formula>}
           inputs={[
-            { label: 'z_max (worst channel)', value: `${fmt(zMax)}σ` },
-            { label: 'z_rms (14-channel)', value: `${fmt(zRms)}σ` },
-            { label: 'z_composite', value: `${fmt(zComposite)}σ` },
-            { label: 'Regime bands', value: '<0.35 / 0.35–0.65 / ≥0.65' },
+            { label: 'Channels reporting', value: String(readings.length) },
+            { label: 'Suspect / quarantined', value: flagged.length ? flagged.map(([k]) => channelLabel(labels, k)).join(', ') : 'none' },
+            { label: 'Virtual (model-estimated)', value: String(virtual.length) },
+            { label: 'Source', value: m?.source ?? '--' },
           ]}
-          result={{ label: 'Composite anomaly score', value: `${effectiveAnomaly.toFixed(3)} (${(effectiveAnomaly * 100).toFixed(1)}%)`, tone: anomalyTone }}
+          result={{ label: 'Sensor validation', value: readings.length === 0 ? 'NO DATA' : flagged.length ? `${flagged.length} FLAGGED` : 'ALL OK', tone: flagged.length ? 'warning' : 'nominal' }}
         />
 
         <CalcCard
           step="02"
-          title="Sensor Sanity — Physical Ramp vs. Electrical Artifact"
-          purpose="Rejects thermocouple open-circuits and frozen ADCs before they can masquerade as an engine fault (DRDO PS-26054 req. #4)."
-          formula={
-            <Formula>
-              dT/dt ≤ 1.5°C/s = real thermal ramp
-              <br />
-              Δ&gt;10°C/50ms or variance&lt;floor = sensor fault
-            </Formula>
-          }
+          title="Residual Detection"
+          purpose="Each detector scores the residual vector against a threshold fitted on this engine's healthy data; an alarm must persist to be confirmed."
+          formula={<Formula>ratio_s = score_s / threshold_s · raw alarm: any ratio_s &gt; 1 · confirmed: k of last n</Formula>}
           inputs={[
-            { label: 'All channels valid', value: sanity?.all_sensors_valid === false ? 'NO' : 'YES' },
-            { label: 'Failed channels', value: sanity?.failed_channels?.length ? sanity.failed_channels.join(', ') : 'none' },
-            { label: 'Anomaly suppressed', value: sanity?.suppressed_anomaly ? 'YES — sensor fault masked' : 'no' },
-            { label: 'Monitored channels', value: '14 (rate + frozen-ADC + cross-correlation)' },
+            ...Object.entries(ratios).slice(0, 4).map(([k, v]) => ({ label: `${k} ratio`, value: fmt(v) })),
+            { label: 'Top channels', value: top.length ? top.map(([c, z]) => `${channelLabel(labels, c)} ${fmt(z, 1)}σ`).join(', ') : '--' },
           ]}
-          result={{ label: 'Sensor sanity advisory', value: sanity?.all_sensors_valid === false ? `${sanity.failed_channels.length} FAILED` : 'ALL VALID', tone: sanityTone }}
+          result={{
+            label: det ? (det.confirmed ? 'Confirmed anomaly' : det.raw_alarm ? 'Raw alarm (not yet persistent)' : 'No anomaly') : 'Detector',
+            value: det ? (worstScorer ? `${worstScorer[0]} ${fmt(worstScorer[1])}×` : '--') : 'NO DATA (calibrating)',
+            tone: det?.confirmed ? 'critical' : det?.raw_alarm ? 'warning' : 'nominal',
+          }}
         />
 
         <CalcCard
           step="03"
-          title="Cylinder Head Thermal Equilibrium"
-          purpose="Physics-shadow baseline: heat generated by fuel flow and RPM vs. convective cooling from airspeed and air density."
-          formula={
-            <Formula>
-              CHT_expected = OAT + 75 + 35·(heat_gen / heat_dissip), heat_dissip ∝ ρ_ratio·TAS
-            </Formula>
-          }
-          inputs={[
-            { label: 'OAT (ambient)', value: `${fmt(t.OAT_C, 1)}°C` },
-            { label: 'True airspeed (cooling)', value: `${fmt(t.TAS_KNOTS, 0)} kt` },
-            { label: 'Engine RPM', value: fmt(t.ENGINE_RPM, 0) },
-            { label: 'CHT #2 actual', value: `${fmt(t.CHT_2, 1)}°C` },
-          ]}
+          title="Fault Isolation"
+          purpose="Ranks registry faults by how well each fault's calibrated signature explains the residuals. A diagnosis is shown only above the status posterior."
+          formula={<Formula>P(fault | z) ∝ P(z | signature) · P(fault)</Formula>}
+          inputs={hyps.length ? hyps.slice(0, 4).map((h) => ({
+            label: `${h.fault_id ?? h.name}${h.cylinder ? ` cyl ${h.cylinder}` : ''}`,
+            value: h.posterior != null ? `${(h.posterior * 100).toFixed(0)}%` : '--',
+          })) : [{ label: 'Hypotheses', value: 'none (no confirmed anomaly)' }]}
           result={{
-            label: 'CHT #2 physics-expected',
-            value: `${fmt(expectedCht2, 1)}°C (Δ ${dCht2 > 0 ? '+' : ''}${fmt(dCht2, 1)}°C)`,
-            tone: Math.abs(dCht2) > 20 ? 'critical' : Math.abs(dCht2) > 8 ? 'warning' : 'nominal',
+            label: a.diagnosed_fault_code ? 'Diagnosis' : 'Leading hypothesis',
+            value: a.diagnosed_fault_code ? `${a.diagnosed_fault_code} ${a.diagnosed_fault_name ?? ''}` : lead?.fault_id ? `${lead.fault_id} (below threshold)` : 'nominal leads',
+            tone: a.diagnosed_fault_code ? 'warning' : 'nominal',
           }}
         />
 
         <CalcCard
           step="04"
-          title="Probabilistic Go / No-Go Certification"
-          purpose="Compares the conservative p10 RUL bound (500-sample Monte Carlo) of the limiting component against the planned sortie duration."
-          formula={
-            <Formula>
-              NO-GO if T_planned &gt; RUL_p10
-              <br />
-              CAUTION if T_planned &gt; RUL_p10 − margin, else GO
-            </Formula>
-          }
+          title="Prognostics & Go / No-Go"
+          purpose="Status from limits, engine state and confident hypotheses; RUL from the conformal model; mission reliability by Monte Carlo over the planned profile."
+          formula={<Formula>R_mission = P(no component failure and no limit crossing over the profile)</Formula>}
           inputs={[
-            { label: 'Planned sortie (T_planned)', value: `${fmt(planned, 1)} h` },
-            { label: 'Safety margin', value: `${fmt(safetyMargin, 1)} h` },
-            { label: 'Limiting component', value: a.limiting_component || 'none (no active trend)' },
-            { label: 'RUL p50 (median)', value: `${a.rul_p50_hours >= 500 ? '>500' : fmt(a.rul_p50_hours, 1)} h` },
+            { label: 'RUL (lower / median)', value: a.rul_p50_hours != null ? `${fmt(a.rul_p10_hours, 0)} / ${fmt(a.rul_p50_hours, 0)} h` : 'NO DATA' },
+            { label: 'Coverage target', value: a.rul_coverage_target != null ? `${(a.rul_coverage_target * 100).toFixed(0)}%` : '--' },
+            { label: 'Mission reliability', value: rel ? `${(rel.mission_reliability * 100).toFixed(1)}%` : 'NO DATA' },
+            { label: 'Monte Carlo trials', value: rel?.n_trials != null ? String(rel.n_trials) : '--' },
+            { label: 'Profile', value: rel?.mission_profile ?? '--' },
+            { label: 'Limiting component', value: a.limiting_component ?? '--' },
           ]}
-          result={{ label: `RUL p10 (${a.limiting_component ? 'conservative' : 'no trend'})`, value: `${p10 == null ? 'NO DATA' : `${p10 >= 500 ? '>500' : fmt(p10, 1)} h`} → ${a.go_no_go}`, tone: goNoGoTone }}
+          result={{ label: reasons.length ? reasons[0].text : 'Status', value: a.go_no_go ?? 'NO DATA', tone: levelTone(a.go_no_go) }}
         />
       </div>
-
-      <p className="text-xs text-slate-600 pt-1 border-t border-surface-border">
-        Not shown here to keep the instrument panel legible: AIC-based model selection (linear / exponential / power-law) across three trend
-        windows (2 / 10 / 30 min), and the 500-iteration Monte Carlo parameter perturbation that produces the p10/p50/p90 spread above —
-        see the Prognostics &amp; Mission Readiness panel for the resulting per-component RUL table.
-      </p>
     </div>
   );
 };

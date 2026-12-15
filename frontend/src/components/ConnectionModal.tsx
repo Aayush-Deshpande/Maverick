@@ -99,7 +99,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
             <span>Why This Gateway Exists (Multi-Device &amp; HIL Demonstration)</span>
           </div>
           <p className="mt-1.5 text-slate-700 text-xs">
-            In operational UAV deployments, the Ground Control Station (GCS) connects to the aircraft&apos;s onboard telemetry bus via encrypted datalink.
+            In operational UAV deployments, the Ground Control Station (GCS) connects to the aircraft&apos;s onboard telemetry bus over its datalink; this demonstrator streams the simulated bus over HTTP/WebSocket (use HTTPS/WSS when exposed).
           </p>
           <p className="mt-1 text-slate-600 text-[11px]">
             <strong>Live Multi-Screen Demonstrations:</strong> This gateway allows evaluators to open the control deck on a mobile phone or tablet to inject faults and advance throttle remotely, while simultaneously watching the physical engine simulation and 3D digital twin react in real time on a command center display or Blender viewport.

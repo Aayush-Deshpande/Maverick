@@ -12,6 +12,9 @@ SUFFIXES = {".py", ".ts", ".tsx"}
 # console and every other frontend file stay fully scanned.
 PRESENTATION = ("frontend/src/components/landing/", "frontend/src/components/sortie/",
                 "frontend/src/components/studio/", "frontend/src/components/survey/")
+# Test files may name engines and fixture values (AGENTS.md rule 5: ids appear only in configs/ and tests/);
+# frontend unit tests live beside their component as *.test.ts(x), so they are tests, not product code.
+TEST_FILE = (".test.ts", ".test.tsx")
 ENGINE_IDS = [p.stem for p in (ROOT / "configs" / "engines").glob("*.json")]
 RULES = {
     # "x or 14.1" / "x ?? 3.5" / "x || 20" fallbacks for values (P Part 0 D7)
@@ -28,7 +31,7 @@ def scan() -> dict:
     for folder in SCANNED:
         for path in sorted((ROOT / folder).rglob("*")):
             rel = path.relative_to(ROOT).as_posix()
-            if path.suffix not in SUFFIXES or "node_modules" in path.parts or path.name.endswith(".d.ts")                     or rel.startswith(PRESENTATION):
+            if path.suffix not in SUFFIXES or "node_modules" in path.parts or path.name.endswith(".d.ts") or path.name.endswith(TEST_FILE)                     or rel.startswith(PRESENTATION):
                 continue
             text = path.read_text(encoding="utf-8", errors="replace")
             counts = {k: len(rx.findall(text)) for k, rx in RULES.items()}

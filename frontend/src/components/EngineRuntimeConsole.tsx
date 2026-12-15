@@ -364,7 +364,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
             <span>Mission reliability</span>
             <InfoTooltip
               title="Mission Success Probability"
-              content="Simulates 10,000 flight scenarios based on current engine wear to calculate the statistical chance of finishing the mission without an engine failure."
+              content="Simulates several thousand flight scenarios (the trial count is shown with the result) based on current engine wear to calculate the statistical chance of finishing the mission without an engine failure."
               width={280}
             />
           </div>
@@ -538,6 +538,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
     <CommandPalette
       isOpen={commandPaletteOpen}
       engines={runtime.engines}
+      faults={runtime.faults}
       onClose={() => setCommandPaletteOpen(false)}
       selectedEngineId={runtime.engineId ?? null}
       onSelectEngine={(id) => runtime.selectEngine(id)}

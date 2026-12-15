@@ -32,9 +32,18 @@ export interface PaletteEngine {
   cylinders?: number;
 }
 
+/** Registry fault as GET /api/v1/faults?engine= lists it (only the faults that apply to the selected engine). */
+export interface PaletteFault {
+  id: string;
+  name: string;
+  description?: string;
+  scope?: 'ENGINE' | 'CYLINDER' | 'CHANNEL';
+}
+
 interface Props {
   isOpen: boolean;
   engines: PaletteEngine[];
+  faults?: PaletteFault[];
   onClose: () => void;
   selectedEngineId: string | null;
   onSelectEngine: (engineId: string) => void;
@@ -51,6 +60,7 @@ interface Props {
 export default function CommandPalette({
   isOpen,
   engines,
+  faults = [],
   onClose,
   selectedEngineId,
   onSelectEngine,
@@ -130,7 +140,7 @@ export default function CommandPalette({
       {
         id: 'ctrl-takeoff',
         category: 'Controls',
-        title: 'Take-off Power (100% Throttle)',
+        title: 'Throttle 100%',
         subtitle: 'Advance power lever to maximum rated climb throttle',
         badge: '100%',
         icon: <Sliders className="w-4 h-4 text-emerald-700" />,
@@ -139,7 +149,7 @@ export default function CommandPalette({
       {
         id: 'ctrl-cruise',
         category: 'Controls',
-        title: 'Cruise Power (75% Throttle)',
+        title: 'Throttle 75%',
         subtitle: 'Set power lever to standard long-endurance cruise setting',
         badge: '75%',
         icon: <Sliders className="w-4 h-4 text-emerald-700" />,
@@ -148,7 +158,7 @@ export default function CommandPalette({
       {
         id: 'ctrl-idle',
         category: 'Controls',
-        title: 'Flight Idle (20% Throttle)',
+        title: 'Throttle 20%',
         subtitle: 'Retard throttle to minimum flight descent stop',
         badge: 'IDLE',
         icon: <Sliders className="w-4 h-4 text-slate-700" />,
@@ -164,42 +174,17 @@ export default function CommandPalette({
       },
 
       // 4. Fault Scenarios
-      {
-        id: 'fault-misfire-cyl2',
+      // engine-wide registry faults of this engine (cylinder and channel faults need a target: use the fault panel);
+      // severity and ramp are the registry defaults
+      ...faults.filter((f) => (f.scope ?? 'ENGINE') === 'ENGINE').map((f): CommandItem => ({
+        id: `fault-${f.id}`,
         category: 'Faults',
-        title: 'Ignition Misfire Cylinder 2',
-        subtitle: 'Simulates spark plug/coil failure; drops CHT2 and triggers 0.5X vibration',
-        badge: 'F01',
-        icon: <AlertTriangle className="w-4 h-4 text-amber-700" />,
-        action: () => { onInjectFault?.('F01', 1.0); onClose(); },
-      },
-      {
-        id: 'fault-wastegate',
-        category: 'Faults',
-        title: 'Turbo Wastegate Actuator Seized',
-        subtitle: 'Loss of manifold boost pressure control at high altitude',
-        badge: 'F14',
+        title: f.name,
+        subtitle: f.description ?? '',
+        badge: f.id,
         icon: <AlertTriangle className="w-4 h-4 text-accent" />,
-        action: () => { onInjectFault?.('F14', 1.0); onClose(); },
-      },
-      {
-        id: 'fault-coolant-leak',
-        category: 'Faults',
-        title: 'Coolant Hose Leak',
-        subtitle: 'Gradual coolant pressure collapse followed by bulk engine thermal runaway',
-        badge: 'F21',
-        icon: <AlertTriangle className="w-4 h-4 text-accent" />,
-        action: () => { onInjectFault?.('F21', 1.0); onClose(); },
-      },
-      {
-        id: 'fault-oil-loss',
-        category: 'Faults',
-        title: 'Oil Scavenge Pump Loss',
-        subtitle: 'Oil pressure collapse below 1.5 bar with critical bearing film thinning',
-        badge: 'F23',
-        icon: <AlertTriangle className="w-4 h-4 text-accent" />,
-        action: () => { onInjectFault?.('F23', 1.0); onClose(); },
-      },
+        action: () => { onInjectFault?.(f.id); onClose(); },
+      })),
       {
         id: 'fault-clear-all',
         category: 'Faults',
@@ -235,7 +220,7 @@ export default function CommandPalette({
         action: () => { onOpenConnectionModal(); onClose(); },
       },
     ];
-  }, [selectedEngineId, onSelectEngine, onSelectViewMode, onOpenCanInspector, onOpenConnectionModal, onInjectFault, onClearFaults, onSetThrottle, onEngineCommand, onClose]);
+  }, [selectedEngineId, onSelectEngine, onSelectViewMode, onOpenCanInspector, onOpenConnectionModal, onInjectFault, onClearFaults, onSetThrottle, onEngineCommand, onClose, faults]);
 
   const filteredCommands = useMemo(() => {
     if (!query.trim()) return commands;

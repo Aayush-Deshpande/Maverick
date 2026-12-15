@@ -56,7 +56,8 @@ class WorkOrderStore:
         self.stable_n = int(c["stable_evaluations"]["value"])
         self._streak: Dict[str, tuple] = {}                 # engine -> (leading hypothesis key, consecutive count)
         self.path = path or var_path("maintenance") / "maintenance.sqlite"
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()     # ONE sqlite connection shared by the runtime thread and API workers:
+                                           # every read and write holds it (re-entrant: writes read back)
         self._db = sqlite3.connect(str(self.path), check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         self._db.executescript(SCHEMA)
@@ -149,17 +150,24 @@ class WorkOrderStore:
             return self.get(wo_id)
 
     # -- queries -------------------------------------------------------------------------------------------------
+    @staticmethod
+    def _row(row: Any) -> Dict[str, Any]:
+        return {**dict(row), "evidence": json.loads(row["evidence"] or "null")}
+
     def get(self, wo_id: str) -> Optional[Dict[str, Any]]:
-        row = self._db.execute("SELECT * FROM work_orders WHERE id=?", (wo_id,)).fetchone()
-        return None if row is None else {**dict(row), "evidence": json.loads(row["evidence"] or "null")}
+        with self._lock:
+            row = self._db.execute("SELECT * FROM work_orders WHERE id=?", (wo_id,)).fetchone()
+        return None if row is None else self._row(row)
 
     def list(self, engine_id: Optional[str] = None, status: Optional[str] = None) -> List[Dict[str, Any]]:
-        q, args = "SELECT id FROM work_orders WHERE 1=1", []
+        q, args = "SELECT * FROM work_orders WHERE 1=1", []
         if engine_id:
             q, args = q + " AND engine_id=?", args + [engine_id]
         if status:
             q, args = q + " AND status=?", args + [status]
-        return [self.get(r["id"]) for r in self._db.execute(q + " ORDER BY opened_wall", args).fetchall()]
+        with self._lock:                   # one query, rows read whole under the lock
+            rows = self._db.execute(q + " ORDER BY opened_wall", args).fetchall()
+        return [self._row(r) for r in rows]
 
     def open_orders(self, engine_id: str) -> List[Dict[str, Any]]:
         """Orders not yet signed off for one engine (cached; rebuilt after any write)."""

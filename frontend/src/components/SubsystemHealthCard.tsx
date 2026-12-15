@@ -12,23 +12,15 @@ interface SubsystemItem {
   id: string;
   name: string;
   sublabel: string;
-  score: number;
+  score: number | null;                  // null = no measured channel in this subsystem (NO DATA)
   physicsParam: string;
   icon: React.ReactNode;
 }
 
 export const SubsystemHealthCard: React.FC<SubsystemHealthCardProps> = ({ state }) => {
-  const sub = state.analytics.subsystem_health || {
-    propulsion: 1.0,
-    fuel_system: 1.0,
-    electrical: 1.0,
-    thermal: 1.0,
-    mechanical: 1.0,
-  };
-
-  const subValues = Object.values(sub).filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
-  const computedHealth = subValues.length > 0 ? subValues.reduce((a, b) => a + b, 0) / subValues.length : null;
-  const overallHealth = state.analytics.health_index ?? computedHealth;
+  // no residuals yet (calibrating): every subsystem is NO DATA, never a healthy-looking default
+  const sub = state.analytics.subsystem_health ?? { propulsion: null, fuel_system: null, electrical: null, thermal: null, mechanical: null };
+  const overallHealth = state.analytics.health_index;
   const isFaulted = isDiagnosed(state.analytics);
 
   const subsystems: SubsystemItem[] = [
@@ -36,39 +28,39 @@ export const SubsystemHealthCard: React.FC<SubsystemHealthCardProps> = ({ state 
       id: 'propulsion',
       name: 'Propulsion Core',
       sublabel: 'Crankshaft & Combustion',
-      physicsParam: 'RPM & MAP Balance',
+      physicsParam: 'Engine speed & manifold pressure',
       score: sub.propulsion,
       icon: <Cog className="w-4 h-4" />,
     },
     {
       id: 'fuel_system',
-      name: 'Fuel Injection',
-      sublabel: 'Dual Injection Lanes & Rail',
+      name: 'Fuel System',
+      sublabel: 'Fuel Supply & Metering',
       physicsParam: 'Fuel Flow & Rail Pressure',
       score: sub.fuel_system,
       icon: <Fuel className="w-4 h-4" />,
     },
     {
       id: 'electrical',
-      name: 'Electrical & FADEC',
-      sublabel: 'Alternator & Dual ECU',
-      physicsParam: 'Bus Voltage & Lane Skew',
+      name: 'Electrical',
+      sublabel: 'Charging & Bus',
+      physicsParam: 'Bus voltage & battery current',
       score: sub.electrical,
       icon: <Zap className="w-4 h-4" />,
     },
     {
       id: 'thermal',
       name: 'Thermal & Cooling',
-      sublabel: 'CHT Heads & Oil Cooling',
-      physicsParam: 'CHT 1-4 & Oil Temperature',
+      sublabel: 'Heads, Exhaust & Oil',
+      physicsParam: 'CHT, EGT, oil & coolant temperature',
       score: sub.thermal,
       icon: <Flame className="w-4 h-4" />,
     },
     {
       id: 'mechanical',
       name: 'Drivetrain & Gearbox',
-      sublabel: 'Reduction Gear & Clutch',
-      physicsParam: 'Vibration RMS Harmonics',
+      sublabel: 'Crank, Gearbox & Propeller',
+      physicsParam: 'Vibration orders',
       score: sub.mechanical,
       icon: <Wrench className="w-4 h-4" />,
     },
@@ -81,13 +73,15 @@ export const SubsystemHealthCard: React.FC<SubsystemHealthCardProps> = ({ state 
     return 'text-success bg-success-dim border-success-muted';
   };
 
-  const getBarColor = (val: number) => {
+  const getBarColor = (val: number | null) => {
+    if (val == null) return 'bg-slate-600';
     if (val < 0.5) return 'bg-critical';
     if (val < 0.8) return 'bg-warning';
     return 'bg-success';
   };
 
-  const getStatusText = (val: number) => {
+  const getStatusText = (val: number | null) => {
+    if (val == null) return 'NO DATA';
     if (val < 0.5) return 'DEGRADED';
     if (val < 0.8) return 'CAUTION';
     return 'NOMINAL';
@@ -109,27 +103,23 @@ export const SubsystemHealthCard: React.FC<SubsystemHealthCardProps> = ({ state 
                 title="Physical Subsystem Health Index"
                 subtitle="5 Coupled Subsystem Degradation & Health Scoring"
                 description="Aggregates sensor measurements, physics residuals, and anomaly scores across 5 coupled engine subsystems: Propulsion Core, Fuel Injection, Electrical & FADEC, Thermal & Cooling, and Drivetrain / Gearbox. Computes health indices on a 0–100% scale with individual degradation attribution."
-                formula={`Subsystem Score: H_sub = 1.0 - max(0, min(1.0, Σ w_j · |z_j| / z_crit))
-Overall Health: H_engine = Σ (W_sub · H_sub) / Σ W_sub
-
-Subsystem Weight Distribution:
-  Propulsion: 0.25      Fuel System: 0.20
-  Thermal & Cooling: 0.25   Electrical & FADEC: 0.15
-  Mechanical & Gearbox: 0.15
-
-Fault Impact Coupling: H_eff = H_engine · (1 - 0.20 · I_diagnosed_fault)`}
+                formula={`Subsystem health from its worst measured residual:
+  H_sub = curve(max_j |z_j|),  j over the subsystem's channels
+  curve: piecewise linear through the points in configs/ui/tactical.json
+         (0-2.8 sigma normal noise band, 2.8-5 sigma drift, above 5 sigma degradation; ASSUMED)
+Engine health index: H = min over subsystems (the worst one)`}
                 calculationSteps={[
-                  { label: 'Subsystem Partition', detail: 'Maps 14 telemetry channels into their 5 respective functional engine subsystems.' },
-                  { label: 'Z-Score Penalty', detail: 'Applies monotonic penalty scaling based on normalized residual magnitude.' },
-                  { label: 'Component Weighting', detail: 'Weights critical flight subsystems (Propulsion and Thermal: 25% each) higher than auxiliary circuits.' },
-                  { label: 'Composite Health Index', detail: 'Yields the single unified health index reflected across the GCS master header and mission readiness gate.' },
+                  { label: 'Subsystem Partition', detail: 'Each detector channel belongs to one subsystem (configs/ui/tactical.json): speed and manifold pressure, fuel, electrical, temperatures, vibration orders.' },
+                  { label: 'Worst Residual', detail: 'The largest |z| among the subsystem\'s measured channels, in noise sigmas of the calibrated engine model.' },
+                  { label: 'Health Curve', detail: 'Mapped to 0-100% by the configured curve. Display only: detection, diagnosis and status never read it.' },
+                  { label: 'Engine Health', detail: 'The worst subsystem. A subsystem with no measured channel on this engine shows NO DATA.' },
                 ]}
-                sensorInputs={['RPM', 'MAP', 'Fuel Rail P', 'Fuel Flow', 'Bus Voltage', 'CHT 1..4', 'Oil P/T', 'Vib RMS']}
-                thresholds="Nominal: ≥ 90% | Caution / Degraded: 75%–89% | Critical / Maintenance Required: < 75%"
-                provenance="Rotax Maintenance Manual (ATA Chapters 24, 72, 73, 74, 79) & DRDO PS-26054"
+                sensorInputs={Object.keys(state.v1?.residuals ?? {})}
+                thresholds="Bar colours: green >= 80%, amber 50-80%, red < 50%"
+                provenance="configs/ui/tactical.json (curve ported from the earlier GCS adapter, ASSUMED); residuals from backend/detect"
               />
             </div>
-            <p className="text-xs text-slate-500">Physics residuals &amp; anomaly autoencoder coupling</p>
+            <p className="text-xs text-slate-500">Worst model residual per subsystem</p>
           </div>
         </div>
 
@@ -154,7 +144,7 @@ Fault Impact Coupling: H_eff = H_engine · (1 - 0.20 · I_diagnosed_fault)`}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3.5">
         {subsystems.map((item) => {
-          const pct = Math.max(0, Math.min(100, Math.round(item.score * 100)));
+          const pct = item.score == null ? 0 : Math.max(0, Math.min(100, Math.round(item.score * 100)));
           return (
             <div
               key={item.id}
@@ -189,7 +179,7 @@ Fault Impact Coupling: H_eff = H_engine · (1 - 0.20 · I_diagnosed_fault)`}
                   >
                     {getStatusText(item.score)}
                   </span>
-                  <span className="font-semibold font-mono text-white">{pct}%</span>
+                  <span className="font-semibold font-mono text-white">{item.score == null ? '--' : `${pct}%`}</span>
                 </div>
 
                 <div className="w-full bg-black/20 h-1.5 rounded-full overflow-hidden">
@@ -200,7 +190,7 @@ Fault Impact Coupling: H_eff = H_engine · (1 - 0.20 · I_diagnosed_fault)`}
                 </div>
 
                 <div className="text-xs text-slate-600 mt-1 truncate">
-                  Coupled: {item.physicsParam}
+                  Channels: {item.physicsParam}
                 </div>
               </div>
             </div>

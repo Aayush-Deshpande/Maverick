@@ -34,17 +34,19 @@ const PRIMARY: Array<{ legacy: number; category: string; icon: React.ReactNode }
   { legacy: 8, category: 'AVIONICS', icon: <Crosshair className="w-3.5 h-3.5" /> },
 ];
 
-const injectCommand = (f: RegistryFault): ControlCommand => ({
+/* Severity and ramp are left to the registry defaults (configs/faults.json), the same as every other client. */
+const injectCommand = (f: RegistryFault, cylinder: number): ControlCommand => ({
   action: 'SET_FAULT',
   fault_code: f.id,
-  cylinder: f.scope === 'CYLINDER' ? (f.legacy_cylinder ?? 1) : undefined,
+  cylinder: f.scope === 'CYLINDER' ? cylinder : undefined,
   channel: f.scope === 'CHANNEL' ? f.channel_scope?.[0] : undefined,
-  ramp_duration_sec: 2.8,
-  severity: 0.85,
 });
 
 export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serverUrl }) => {
   const engineId = state.engine_id;
+  const cylinders = Object.keys(state.v1?.readings ?? {}).filter((k) => k.startsWith('cht[')).length;
+  const [cylinder, setCylinder] = useState(1);
+  useEffect(() => { if (cylinder > cylinders && cylinders > 0) setCylinder(1); }, [cylinder, cylinders]);
   const [all, setAll] = useState<RegistryFault[]>([]);
   const [applicable, setApplicable] = useState<RegistryFault[]>([]);
   const [showMore, setShowMore] = useState(false);
@@ -84,7 +86,7 @@ export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serv
     try {
       const r = await fetch(`${serverUrl}/api/v1/recordings`, { cache: 'no-store' });
       const d = r.ok ? await r.json() as { recordings: Array<{ sortie_id: string; engine_id?: string; start_wall?: string; frames?: number }> } : { recordings: [] };
-      const mine = d.recordings.filter((x) => x.engine_id === engineId && (x.frames ?? 0) > 0)
+      const mine = d.recordings.filter((x) => x.engine_id === engineId && Number(x.frames) > 0)
         .sort((x, y) => (y.start_wall ?? '').localeCompare(x.start_wall ?? ''));
       if (!mine.length) { setNote('No recorded sortie on this engine yet: start a recording in the Engine Runtime console.'); return; }
       window.open(`${serverUrl}/api/v1/recordings/${encodeURIComponent(mine[0].sortie_id)}/report`, '_blank', 'noopener');
@@ -101,7 +103,7 @@ export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serv
         key={f.id}
         disabled={!usable}
         title={usable ? f.description : `${f.name}: does not apply to this engine`}
-        onClick={() => onCommand(injectCommand(f))}
+        onClick={() => onCommand(injectCommand(f, cylinder))}
         className={`p-3 rounded-sm text-left transition-all duration-150 border relative flex flex-col justify-between group ${
           !usable
             ? 'opacity-40 cursor-not-allowed bg-white/[0.01] border-surface-border'
@@ -132,12 +134,22 @@ export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serv
           )}
         </div>
         <div className="mt-2">
-          <div className="font-medium text-xs text-white leading-tight">{f.name}</div>
+          <div className="font-medium text-xs text-white leading-tight break-all">{f.name}</div>
           <div className="text-xs text-slate-500 mt-1 line-clamp-1">{usable ? f.description : 'Not on this engine'}</div>
         </div>
       </button>
     );
   };
+
+  const cylinderPicker = cylinders > 1 && (
+    <label className="flex items-center gap-1.5 text-xs font-mono text-slate-400">
+      Cylinder
+      <select value={cylinder} onChange={(e) => setCylinder(Number(e.target.value))} aria-label="Cylinder for cylinder faults"
+        className="bg-surface-card border border-surface-border rounded-sm px-1.5 py-0.5 text-slate-200">
+        {Array.from({ length: cylinders }, (_, i) => i + 1).map((n) => <option key={n} value={n}>{n}</option>)}
+      </select>
+    </label>
+  );
 
   return (
     <div className="surface-panel  p-4 sm:p-5 space-y-3.5">
@@ -154,28 +166,28 @@ export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serv
               <PanelInfoModal
                 title="DRDO Fault Injection Matrix"
                 subtitle="Physical Degradation & Parameter Perturbation (PS-26054)"
-                description="When you select a fault, the system does not pass an alert flag or tell the 3D model to glow. Instead, the simulation gradually adjusts physical engine parameters—like reducing fuel delivery to a single injector or opening an intake manifold air leak over 6 seconds. The digital twin has to discover the failure on its own by analyzing raw cylinder temperatures and vibration telemetry, exactly as it would on an operational UAV."
-                formula={`Parameter Perturbation: θ_fault(t) = θ_nominal · (1 - α · ramp(t - t_inj, τ=6s))
-Cylinder Overheat: UA_cyl2 = UA_nominal · (1 - 0.45 · ramp(t, 6s))
-Injector Clog: C_d,inj = C_d0 · 0.40  (fuel flow drop, lean mixture)
-Oil Pressure Leak: R_orifice = R_0 · 0.35  (scavenge decay to 1.8 bar)
-Gearbox Harmonic: a_vib(t) = a_0 + α · sin(3 · ω_crank · t + φ)`}
+                description="When you select a fault, the system does not pass an alert flag or tell the 3D model to glow. Instead, the simulation gradually adjusts physical engine parameters—like reducing fuel delivery to a single injector or opening an intake manifold air leak over the fault's ramp time from the registry. The digital twin has to discover the failure on its own by analyzing raw cylinder temperatures and vibration telemetry, exactly as it would on an operational UAV."
+                formula={`A fault changes model parameters only, never readings (P Part 0 rule 3):
+  θ(t) = θ_nominal + severity · ramp(t − t_inject, ramp_s) · Δθ_fault
+Δθ, default severity and ramp time per fault: configs/faults.json
+The isolator ranks faults by P(fault | residuals); a diagnosis needs the status posterior (configs/status.json)`}
                 calculationSteps={[
                   { label: '1. What You Command', detail: 'You pick a realistic mechanical failure (like a clogged injector or scavenge oil leak).' },
-                  { label: '2. Physical Ramp (6s)', detail: 'The engine math gradually chokes the fuel or bleeds oil over 6 seconds so you can watch temperatures and pressures genuinely react.' },
+                  { label: '2. Physical Ramp', detail: 'The engine model changes the fault\'s parameters over the registry ramp time, so temperatures and pressures react as the physics dictates.' },
                   { label: '3. Blind Detection', detail: 'The digital twin runs with zero knowledge of what you clicked. It only sees noisy sensor telemetry.' },
-                  { label: '4. Inferred 3D Highlight', detail: 'The 3D engine part only lights up once the Bayesian classifier calculates at least 70% statistical confidence from sensor drift.' },
+                  { label: '4. Inferred 3D Highlight', detail: 'The 3D part lights up in its alert colour once the Bayesian isolator reaches the status posterior from the residuals (training mode also shows the injected part in violet).' },
                 ]}
-                sensorInputs={['CHT_1..4', 'EGT_1..4', 'OIL_PRESS', 'OIL_TEMP', 'FUEL_FLOW', 'VIB_RMS', 'BUS_VOLTAGE', 'MAP']}
+                sensorInputs={Object.keys(state.v1?.residuals ?? {})}
                 thresholds="Eight primary PS-26054 cards plus every other registry fault that applies to the selected engine (configs/faults.json F01–F37, S01–S07)"
-                provenance="DRDO PS-26054 FMECA Catalog, MIL-STD-1629A, and Rotax 912 iSc Maintenance Manual (Line/Heavy)"
+                provenance="configs/faults.json (fault catalogue F01-F37, S01-S07, ANUMAAN audit R section 22)"
               />
             </div>
             <p className="text-xs text-slate-500">{applicable.length ? `${applicable.length} fault modes on this engine (PS-26054)` : 'Loading the fault registry…'}</p>
           </div>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 items-center">
+          {cylinderPicker}
           <button
             onClick={() => onCommand({ action: 'CLEAR_FAULT' })}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-medium transition-colors ${

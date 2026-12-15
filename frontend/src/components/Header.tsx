@@ -17,9 +17,10 @@ import { pct } from '../utils/format';
 import InfoTooltip from './InfoTooltip';
 
 interface HeaderProps {
-  state: UnifiedTelemetryState;
+  state: UnifiedTelemetryState | null;     // null until the focus engine's first v1 message
   isConnected: boolean;
-  latencyMs: number;
+  dataAgeMs: number | null;                // age of the newest message (client clock); null = no data
+  rateHz?: number | null;                  // the runtime's measured tick rate (state.rate_hz_actual)
   activeRole: GCSRole;
   onSelectRole: (role: GCSRole) => void;
   onOpenSettings: () => void;
@@ -32,7 +33,8 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({
   state,
   isConnected,
-  latencyMs,
+  dataAgeMs,
+  rateHz,
   activeRole,
   onSelectRole,
   onOpenSettings,
@@ -41,9 +43,10 @@ export const Header: React.FC<HeaderProps> = ({
   onGoLanding,
   onOpenGuide,
 }) => {
-  const isFaulted = isDiagnosed(state.analytics);
-  const isEngineOn = state.is_engine_running;
-  const theater = state.telemetry.THEATER || 'LADAKH';
+  const isFaulted = state ? isDiagnosed(state.analytics) : false;
+  const isEngineOn = state?.is_engine_running ?? false;
+  const alt = state?.telemetry.ALTITUDE_FT ?? null;
+  const oat = state?.telemetry.OAT_C ?? null;
 
   const [utcTime, setUtcTime] = useState<string>('');
 
@@ -86,11 +89,11 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="text-slate-700">·</span>
                   <span className="text-slate-400 flex items-center gap-1">
                     <Compass className="w-3 h-3 text-accent" />
-                    {theater === 'LADAKH' ? 'Ladakh FL200 (-22°C)' : 'Thar desert (+44°C)'}
+                    {alt !== null && oat !== null ? `${Math.round(alt).toLocaleString()} ft · ${Math.round(oat)}°C OAT` : 'Environment: NO DATA'}
                   </span>
                   <InfoTooltip
-                    title="Flight Environment & Operating Theater"
-                    content="Simulates the operating flight environment: Ladakh FL200 tests high-altitude engine power and sub-zero cooling at 20,000 ft (-22°C); Thar Desert tests extreme cooling radiator limits at +44°C. You can toggle between Ladakh and Thar anytime in Settings (gear icon on the right)."
+                    title="Flight Environment"
+                    content="Pressure altitude and outside air temperature the simulated engine runs in, from the live state message. Change them with the altitude and OAT levers or by flying a mission profile."
                     width={280}
                   />
                 </>}
@@ -117,7 +120,7 @@ export const Header: React.FC<HeaderProps> = ({
               <span className="font-semibold tracking-wide">ENGINE RUNTIME</span>
               <InfoTooltip
                 title="Engine Runtime Mode"
-                content="Live physical engine console running multi-cylinder simulations at 20 updates per second across all 5 UAV engines."
+                content="Live physical engine console running multi-cylinder simulations of all 5 UAV engines at the runtime's configured tick rate."
                 width={260}
               />
             </div>
@@ -137,9 +140,9 @@ export const Header: React.FC<HeaderProps> = ({
                     <span className="relative flex h-1.5 w-1.5">
                       <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-success"></span>
                     </span>
-                    <span className="font-medium hidden sm:inline">20 Hz Active</span>
+                    <span className="font-medium hidden sm:inline">{rateHz ? `${rateHz.toFixed(0)} Hz live` : 'Live'}</span>
                     <span className="text-[11px] sm:text-xs font-mono px-1 sm:px-1.5 py-0.5 rounded bg-black/20 text-success">
-                      {latencyMs}ms
+                      {dataAgeMs !== null ? `${Math.round(dataAgeMs)}ms` : '--'}
                     </span>
                   </>
                 ) : (
@@ -151,7 +154,7 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
               <InfoTooltip
                 title="Avionics Telemetry Stream"
-                content="Continuous live connection streaming 20 updates per second from the engine digital twin. The badge indicates round-trip network latency in milliseconds."
+                content="One WebSocket (/ws/v1) streams the engine state message. The badge shows the runtime's measured tick rate and the age of the newest message in milliseconds."
                 width={260}
               />
             </div>
@@ -184,7 +187,7 @@ export const Header: React.FC<HeaderProps> = ({
               }`}
             >
               <Zap className={`w-3.5 h-3.5 ${isFaulted ? 'text-critical' : 'text-success'}`} />
-              <span>HI: {pct(state.analytics.health_index)}</span>
+              <span>HI: {pct(state?.analytics.health_index ?? null)}</span>
               <InfoTooltip
                 title="Propulsion Health Index (HI)"
                 content="Overall engine health score (0% to 100%). Green (100%) means healthy within all limits; Amber warns of internal wear or cooling degradation; Red (<50%) signals an active diagnosed mechanical failure. NO DATA displays while waiting for calibrated telemetry."
@@ -233,7 +236,7 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="hidden xl:flex items-center gap-1 text-right">
               <div className="flex flex-col">
                 <span className="text-[10px] text-slate-500">Sortie</span>
-                <span className="text-xs font-mono text-slate-300">{state.sortie_id}</span>
+                <span className="text-xs font-mono text-slate-300">{state?.sortie_id ?? '--'}</span>
               </div>
               <InfoTooltip
                 title="Flight Sortie Identifier"

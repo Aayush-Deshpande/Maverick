@@ -1,41 +1,42 @@
+import type { StateMessage } from '../api/state';
 /**
  * TypeScript Data Contracts for Rotax 912 iS MALE UAV Digital Twin
  * DRDO / iDEX Problem Statement ID: 26054
  */
 
 export interface EngineTelemetry {
-  ENGINE_RPM: number;
-  PROP_RPM: number;
-  TPS: number;
-  CHT_1: number;
-  CHT_2: number;
-  CHT_3: number;
-  CHT_4: number;
-  EGT_1: number;
-  EGT_2: number;
-  EGT_3: number;
-  EGT_4: number;
-  OIL_PRESS: number;
-  OIL_TEMP: number;
-  FUEL_FLOW: number;
-  FUEL_RAIL_P: number;
-  MAP: number;
-  VIB_GEARBOX_RMS: number;
-  BUS_VOLTAGE: number;
-  BATTERY_CURRENT: number;
-  FADEC_ACTIVE_LANE: string;
-  ALTITUDE_FT: number;
-  OAT_C: number;
-  TAS_KNOTS: number;
-  FLIGHT_PHASE: string;
-  THEATER: string;
-  INJ_TIMING_BTDC?: number;
-  INJ_PULSE_WIDTH_MS?: number;
-  IGN_TIMING_BTDC?: number;
-  LAMBDA_AFR?: number;
-  BSFC_G_KWH?: number;
-  POWER_KW?: number;
-  THERMAL_EFFICIENCY?: number;
+  ENGINE_RPM: number | null;
+  PROP_RPM: number | null;
+  TPS: number | null;
+  CHT_1: number | null;
+  CHT_2: number | null;
+  CHT_3: number | null;
+  CHT_4: number | null;
+  EGT_1: number | null;
+  EGT_2: number | null;
+  EGT_3: number | null;
+  EGT_4: number | null;
+  OIL_PRESS: number | null;
+  OIL_TEMP: number | null;
+  FUEL_FLOW: number | null;
+  FUEL_RAIL_P: number | null;
+  MAP: number | null;
+  VIB_GEARBOX_RMS: number | null;
+  BUS_VOLTAGE: number | null;
+  BATTERY_CURRENT: number | null;
+  FADEC_ACTIVE_LANE: string | null;
+  ALTITUDE_FT: number | null;
+  OAT_C: number | null;
+  TAS_KNOTS: number | null;
+  FLIGHT_PHASE: string | null;
+  THEATER: string | null;
+  INJ_TIMING_BTDC?: number | null;
+  INJ_PULSE_WIDTH_MS?: number | null;
+  IGN_TIMING_BTDC?: number | null;
+  LAMBDA_AFR?: number | null;
+  BSFC_G_KWH?: number | null;
+  POWER_KW?: number | null;
+  THERMAL_EFFICIENCY?: number | null;
   vibration_orders?: Record<string, number>;
   virtual_sensors?: Record<string, number>;
 }
@@ -49,11 +50,11 @@ export interface EarlyWarningTrend {
 }
 
 export interface SubsystemHealth {
-  propulsion: number;
-  fuel_system: number;
-  electrical: number;
-  thermal: number;
-  mechanical: number;
+  propulsion: number | null;
+  fuel_system: number | null;
+  electrical: number | null;
+  thermal: number | null;
+  mechanical: number | null;
 }
 
 export interface AIDiagnosis {
@@ -116,8 +117,15 @@ export interface TwinValidity {
 export interface MissionReliability {
   mission_reliability: number;
   limiting_component: string;
-  limiting_component_survival: number;
+  limiting_component_survival: number | null;
   mission_hours: number;
+  ci_lower?: number;
+  ci_upper?: number;
+  n_trials?: number;
+  method?: string;
+  mission_profile?: string;
+  hazard_source?: string;
+  per_component_survival?: Record<string, number>;
 }
 
 export interface AnalyticsState {
@@ -128,21 +136,25 @@ export interface AnalyticsState {
   diagnosed_fault_code?: string | null;    // registry id (F01-F37, S01-S07) of the confident diagnosis
   diagnosed_fault_name: string | null;
   diagnosed_confidence: number | null;
-  target_3d_mesh: string;
+  target_3d_mesh: string | null;
   target_parts: string[];
-  ata_chapter: string;
-  subsystem: string;
-  severity: string;
-  root_cause: string;
-  prescriptive_action: string;
+  rul_p90_hours?: number | null;
+  rul_coverage_target?: number | null;
+  time_to_limit?: Array<{ channel: string; limit: number; time_to_limit_s: number; low_s: number; high_s: number }>;
+  hypotheses?: Array<{ fault_id: string | null; name: string; posterior?: number | null; cylinder?: number | null; channel?: string | null; group?: string | null }>;
+  ata_chapter: string | null;
+  subsystem: string | null;
+  severity: string | null;
+  root_cause: string | null;
+  prescriptive_action: string | null;
   emergency_checklist: string[];
-  maintenance_order: string;
-  go_no_go: 'GO' | 'CAUTION' | 'NO-GO';
-  go_no_go_reason: string;
+  maintenance_order: string | null;
+  go_no_go: 'ENGINE_OFF' | 'GO' | 'ADVISORY' | 'CAUTION' | 'NO-GO' | 'UNKNOWN' | null;
+  go_no_go_reason: string | null;
   rul_p10_hours: number | null;            // null = no RUL model / no estimate (NO DATA)
-  rul_p50_hours: number;
+  rul_p50_hours: number | null;
   limiting_component?: string | null;
-  planned_sortie_hours?: number;
+  planned_sortie_hours?: number | null;
   rul_by_component?: Record<string, ComponentRUL>;
   sensor_sanity?: SensorSanity;
   early_warning_trend?: EarlyWarningTrend | null;
@@ -172,11 +184,12 @@ export interface AnalyticsState {
 
 export interface UnifiedTelemetryState {
   engine_id?: string;
+  v1?: StateMessage;                       // the v1 state message this view was mapped from (src/utils/v1ToTactical.ts)
   timestamp: number;
-  sortie_id: string;
+  sortie_id: string | null;
   is_engine_running: boolean;
-  active_commanded_fault_id: number;
-  active_commanded_fault_name: string;
+  active_commanded_fault_id: number | null;
+  active_commanded_fault_name: string | null;
   active_faults?: Array<{ fault_id: string; name?: string; cylinder?: number | null; channel?: string | null }>;
   telemetry: EngineTelemetry;
   analytics: AnalyticsState;

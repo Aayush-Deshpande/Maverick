@@ -331,7 +331,7 @@
   },
   "frontend/src/components/CalculationsPanel.tsx": {
     "brand": 0,
-    "cyl": 2,
+    "cyl": 0,
     "model": 0
   },
   "frontend/src/components/DiagnosticCard.tsx": {
@@ -340,13 +340,13 @@
     "model": 1
   },
   "frontend/src/components/PropulsionEngineerPanel.tsx": {
-    "brand": 4,
-    "cyl": 16,
-    "model": 2
+    "brand": 0,
+    "cyl": 0,
+    "model": 0
   },
   "frontend/src/components/ReadingsPanel.tsx": {
-    "brand": 2,
-    "cyl": 8,
+    "brand": 0,
+    "cyl": 1,
     "model": 0
   },
   "frontend/src/components/SubsystemHealthCard.tsx": {

@@ -8,6 +8,12 @@ const ENGINES = [   // what GET /api/v1/engines returns (display names from conf
   { engine_id: 'vrde_jayem_2_2l', display_name: 'VRDE-Jayem 2.2L' },
 ];
 
+const FAULTS = [    // what GET /api/v1/faults?engine= returns (configs/faults.json)
+  { id: 'F14', name: 'BOOST_LEAK', scope: 'ENGINE' as const, description: 'Leak between compressor and intake' },
+  { id: 'F23', name: 'OIL_PRESSURE_LOSS', scope: 'ENGINE' as const },
+  { id: 'F01', name: 'IGNITION_MISFIRE', scope: 'CYLINDER' as const },
+];
+
 describe('CommandPalette component', () => {
   it('renders nothing when isOpen is false', () => {
     const html = renderToStaticMarkup(
@@ -31,6 +37,7 @@ describe('CommandPalette component', () => {
       <CommandPalette
         isOpen={true}
         engines={ENGINES}
+        faults={FAULTS}
         onClose={() => {}}
         selectedEngineId="rotax_912is"
         onSelectEngine={() => {}}
@@ -52,9 +59,11 @@ describe('CommandPalette component', () => {
     expect(html).toContain('Thermal Pyrometry Heatmap');
     expect(html).toContain('Wireframe Structural Overlay');
 
-    // Tactical Faults & Operations
-    expect(html).toContain('Ignition Misfire Cylinder 2');
-    expect(html).toContain('Turbo Wastegate Actuator Seized');
+    // Faults come from the registry list it is given, never from a list written in the palette
+    expect(html).toContain('BOOST_LEAK');
+    expect(html).toContain('OIL_PRESSURE_LOSS');
+    expect(html).not.toContain('IGNITION_MISFIRE');      // cylinder fault: needs a cylinder, so not a one-key action
+    expect(html).not.toContain('Wastegate');              // the old hard-coded (and wrong) fault titles are gone
     expect(html).toContain('Clear All Active Faults');
 
     // Avionics & CAN

@@ -2,33 +2,30 @@ import React from 'react';
 import { CheckCircle2, AlertTriangle, AlertOctagon, Clock } from 'lucide-react';
 import { UnifiedTelemetryState } from '../types/telemetry';
 import { PanelInfoModal } from './PanelInfoModal';
+import { channelLabel, componentLabel, useLabels } from '../utils/labels';
 
 interface MissionReadinessCardProps {
   state: UnifiedTelemetryState;
 }
 
-const COMPONENT_LABELS: Record<string, string> = {
-  Cylinder_Head_Assembly: 'Cylinder Head Assembly',
-  Lubrication_Oil_Circuit: 'Lubrication Oil Circuit',
-  Reduction_Gearbox: 'Reduction Gearbox',
-  Alternator_Bus: 'Alternator Bus',
-  Fuel_Injection_Rail: 'Fuel Injection Rail',
-  Ignition_Harness: 'Ignition Harness',
-};
-
-const fmt = (v: number, d = 1) => (Number.isFinite(v) ? v.toFixed(d) : '--');
+const fmt = (v: number | null | undefined, d = 1) => (v != null && Number.isFinite(v) ? v.toFixed(d) : '--');
+const hours = (s: number) => s / 3600;
 
 export const MissionReadinessCard: React.FC<MissionReadinessCardProps> = ({ state }) => {
   const a = state.analytics;
+  const labels = useLabels();
+  const rel = a.mission_reliability;
+  const ttl = a.time_to_limit ?? [];
 
   const goNoGoClasses =
     a.go_no_go === 'GO'
       ? 'bg-success-dim text-success border-success-muted'
       : a.go_no_go === 'CAUTION'
       ? 'bg-warning-dim text-warning border-warning-muted'
-      : 'bg-critical-dim text-critical border-critical-muted';
+      : a.go_no_go === 'NO-GO'
+      ? 'bg-critical-dim text-critical border-critical-muted'
+      : 'bg-accent-dim text-accent border-accent-muted';
 
-  const rulEntries = Object.entries(a.rul_by_component || {});
 
   return (
     <div className="surface-panel p-4 sm:p-5 space-y-4">
@@ -38,30 +35,27 @@ export const MissionReadinessCard: React.FC<MissionReadinessCardProps> = ({ stat
             <h2 className="text-xs font-semibold text-white">Pre-Flight Mission Readiness</h2>
             <PanelInfoModal
               title="Pre-Flight Mission Readiness & Go/No-Go Gate"
-              subtitle="Conservative (p10) RUL vs. Planned Sortie Duration"
-              description="Computes a deterministic pre-flight readiness gate for military MALE UAV sorties. Fits degradation trajectories across all 6 critical engine subsystems using 500-sample Monte Carlo extrapolation and computes the 10th percentile (p10) conservative Remaining Useful Life. Issues an automated GO, CAUTION, or NO-GO directive."
-              formula={`Monte Carlo Extrapolation: RUL_i ~ N(μ_i, σ_i²) across 500 runs
-Conservative Margin: RUL_p10 = μ_RUL - 1.28 · σ_RUL
-
-Gate Decision Logic:
-  GO:       RUL_p10 ≥ 1.25 · T_sortie  (≥ 22.5 h for standard 18 h mission)
-  CAUTION:  1.00 · T_sortie ≤ RUL_p10 < 1.25 · T_sortie
-  NO-GO:    RUL_p10 < 1.00 · T_sortie  (< 18.0 h)`}
+              subtitle="Status, remaining life and mission reliability"
+              description="The Go/No-Go is the status evaluator's level: certified limits, engine state and confident fault hypotheses (configs/status.json), graded by severity (D60). Remaining useful life comes from a gradient-boosting model trained on simulated run-to-failure tails, with a split-conformal interval. Time-to-limit extrapolates each drifting residual to its limit. Mission reliability is a Monte Carlo over the planned mission profile with component hazards and those limit crossings."
+              formula={`Status: max over rules (limits, engine state, hypotheses graded by severity)
+RUL: point = model(x);  interval = point ± conformal quantile (coverage target shown)
+Time to limit: Theil-Sen / quadratic fit of the residual trend, extrapolated to the limit
+Mission reliability: R = (1/N) Σ 1[no failure and no limit crossing in trial n]`}
               calculationSteps={[
-                { label: 'Subsystem Degradation', detail: 'Ingests degradation rates for Cylinder Heads, Oil Circuit, Gearbox, Fuel Rail, Alternator, and Ignition.' },
-                { label: 'Stochastic Simulation', detail: 'Runs 500-sample Monte Carlo degradation projections under expected mission power profiles.' },
-                { label: 'p10 Safety Extraction', detail: 'Extracts the 10th percentile bound ensuring 90% statistical confidence before engine failure.' },
-                { label: 'Gate Decision', detail: 'Evaluates limiting subsystem RUL_p10 against planned mission sortie duration (18.0 h).' },
+                { label: 'Status', detail: 'backend/status: the level and the first reason are shown on the left.' },
+                { label: 'RUL', detail: 'backend/prognose/rul_service.py: lower bound and median of the conformal interval.' },
+                { label: 'Time to limit', detail: 'backend/prognose/trends.py: one row per channel trending toward a limit inside the horizon.' },
+                { label: 'Mission reliability', detail: `Monte Carlo over the planned profile${rel?.n_trials ? ` (${rel.n_trials} trials)` : ''}; component hazard rates are PLACEHOLDER values.` },
               ]}
-              sensorInputs={['RUL_p10 per component', 'Planned Sortie Duration', 'Active Degradation Slopes', 'Subsystem Health']}
-              thresholds="Safety Factor: ≥ 1.25x for GO | Marginal: 1.00x–1.24x for CAUTION | Abort: < 1.00x for NO-GO"
-              provenance="DRDO MALE UAV Mission Dispatch Guidelines & MIL-HDBK-338B Electronic Reliability"
+              sensorInputs={['status', 'prognostics.rul', 'prognostics.time_to_limit', 'reliability']}
+              thresholds="Status levels: GO, ADVISORY, CAUTION, NO-GO (D4)"
+              provenance={rel?.hazard_source ?? 'backend/status, backend/prognose, backend/mission'}
             />
           </div>
-          <p className="text-xs text-slate-500">Conservative (p10) RUL vs. planned sortie duration — DRDO PS-26054 Go/No-Go gate</p>
+          <p className="text-xs text-slate-500">Status, remaining life and mission reliability over the planned profile</p>
         </div>
         <span className="text-xs font-mono text-slate-500">
-          Planned sortie: <span className="text-slate-300">{fmt(a.planned_sortie_hours ?? 18, 1)} h</span>
+          Planned profile: <span className="text-slate-300">{a.planned_sortie_hours != null ? `${fmt(a.planned_sortie_hours, 1)} h${rel?.mission_profile ? ` (${rel.mission_profile})` : ''}` : 'NO DATA'}</span>
         </span>
       </div>
 
@@ -77,9 +71,9 @@ Gate Decision Logic:
           <div>
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs uppercase font-medium tracking-wide text-slate-400">Mission feasibility advisory</span>
-              <span className="text-xs font-mono font-semibold px-2 py-0.5 bg-black/15 border border-current/30">{a.go_no_go}</span>
+              <span className="text-xs font-mono font-semibold px-2 py-0.5 bg-black/15 border border-current/30">{a.go_no_go ?? 'NO DATA'}</span>
             </div>
-            <p className="text-xs mt-1 opacity-90 leading-relaxed">{a.go_no_go_reason}</p>
+            <p className="text-xs mt-1 opacity-90 leading-relaxed">{a.go_no_go_reason ?? (a.go_no_go === 'GO' ? 'All limits, engine state and hypotheses nominal.' : 'Waiting for the status evaluator.')}</p>
           </div>
         </div>
 
@@ -88,15 +82,15 @@ Gate Decision Logic:
             <Clock className="w-4 h-4" />
           </div>
           <div>
-            <span className="text-xs text-slate-500 font-medium block">Limiting component RUL</span>
+            <span className="text-xs text-slate-500 font-medium block">Remaining useful life</span>
             <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-lg font-semibold text-white">{a.rul_p10_hours == null ? 'NO DATA' : `${a.rul_p10_hours >= 500 ? '>500' : fmt(a.rul_p10_hours)}h`}</span>
-              <span className="text-xs text-slate-500">p10</span>
+              <span className="text-lg font-semibold text-white">{a.rul_p10_hours == null ? 'NO DATA' : `${fmt(a.rul_p10_hours, 0)}h`}</span>
+              <span className="text-xs text-slate-500">lower</span>
               <span className="text-slate-700 mx-1">/</span>
-              <span className="text-base font-medium text-slate-300">{a.rul_p50_hours >= 500 ? '>500' : fmt(a.rul_p50_hours)}h</span>
-              <span className="text-xs text-slate-500">p50</span>
+              <span className="text-base font-medium text-slate-300">{a.rul_p50_hours == null ? '--' : `${fmt(a.rul_p50_hours, 0)}h`}</span>
+              <span className="text-xs text-slate-500">median</span>
             </div>
-            <span className="text-xs text-slate-600">{a.limiting_component ? COMPONENT_LABELS[a.limiting_component] || a.limiting_component : 'No active degradation trend'}</span>
+            <span className="text-xs text-slate-600">{a.rul_coverage_target != null ? `${(a.rul_coverage_target * 100).toFixed(0)}% interval (conformal)` : 'no RUL estimate yet'}</span>
           </div>
         </div>
       </div>
@@ -105,42 +99,36 @@ Gate Decision Logic:
       <div>
         <div className="flex items-baseline gap-2 mb-2">
           <span className="text-xs font-mono text-slate-600">05</span>
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">Per-Subsystem Probabilistic RUL</h3>
-          <span className="text-xs text-slate-600">— 500-sample Monte Carlo, all 6 monitored components</span>
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">Time to Limit</h3>
+          <span className="text-xs text-slate-600">— residual trends extrapolated to the engine's limits</span>
         </div>
-        {rulEntries.length === 0 ? (
+        {ttl.length === 0 ? (
           <div className="text-xs text-slate-500 border border-surface-border bg-surface-card px-3 py-3">
-            No component is currently showing a fitted degradation trend (R² ≥ 0.55 over a 2/10/30-minute window). All subsystems report
-            nominal — RUL bound exceeds the 8-hour projection horizon.
+            No channel is trending toward a limit inside the projection horizon.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-xs border-collapse">
               <thead>
                 <tr className="text-xs uppercase tracking-wider text-slate-500 border-b border-surface-border">
-                  <th className="text-left font-medium py-1.5 pr-2">Component</th>
-                  <th className="text-right font-medium py-1.5 px-2">RUL p10</th>
-                  <th className="text-right font-medium py-1.5 px-2">RUL p50</th>
-                  <th className="text-right font-medium py-1.5 px-2">RUL p90</th>
-                  <th className="text-right font-medium py-1.5 pl-2">Fit confidence (R²)</th>
+                  <th className="text-left font-medium py-1.5 pr-2">Channel</th>
+                  <th className="text-right font-medium py-1.5 px-2">Limit</th>
+                  <th className="text-right font-medium py-1.5 px-2">Time to limit</th>
+                  <th className="text-right font-medium py-1.5 pl-2">Interval</th>
                 </tr>
               </thead>
               <tbody>
-                {rulEntries.map(([comp, rul]) => {
-                  const isLimiting = comp === a.limiting_component;
-                  return (
-                    <tr key={comp} className={`border-b border-surface-border/60 last:border-0 ${isLimiting ? 'bg-critical-dim/40' : ''}`}>
-                      <td className="py-1.5 pr-2 font-medium text-slate-300">
-                        {COMPONENT_LABELS[comp] || comp}
-                        {isLimiting && <span className="ml-1.5 text-xs text-critical font-semibold">LIMITING</span>}
-                      </td>
-                      <td className={`text-right py-1.5 px-2 font-mono font-semibold ${isLimiting ? 'text-critical' : 'text-slate-200'}`}>{fmt(rul.rul_p10_hours)}h</td>
-                      <td className="text-right py-1.5 px-2 font-mono text-slate-400">{fmt(rul.rul_p50_hours)}h</td>
-                      <td className="text-right py-1.5 px-2 font-mono text-slate-500">{fmt(rul.rul_p90_hours)}h</td>
-                      <td className="text-right py-1.5 pl-2 font-mono text-slate-500">{fmt(rul.confidence, 2)}</td>
-                    </tr>
-                  );
-                })}
+                {ttl.map((row, i) => (
+                  <tr key={row.channel} className={`border-b border-surface-border/60 last:border-0 ${i === 0 ? 'bg-critical-dim/40' : ''}`}>
+                    <td className="py-1.5 pr-2 font-medium text-slate-300">
+                      {channelLabel(labels, row.channel)}
+                      {i === 0 && <span className="ml-1.5 text-xs text-critical font-semibold">SOONEST</span>}
+                    </td>
+                    <td className="text-right py-1.5 px-2 font-mono text-slate-400">{fmt(row.limit, 1)}</td>
+                    <td className={`text-right py-1.5 px-2 font-mono font-semibold ${i === 0 ? 'text-critical' : 'text-slate-200'}`}>{fmt(hours(row.time_to_limit_s), 2)} h</td>
+                    <td className="text-right py-1.5 pl-2 font-mono text-slate-500">{fmt(hours(row.low_s), 2)}–{fmt(hours(row.high_s), 2)} h</td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -152,12 +140,12 @@ Gate Decision Logic:
         <div className="border-t border-surface-border pt-3">
           <div className="flex items-baseline gap-2 mb-2">
             <span className="text-xs font-mono text-slate-600">06</span>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">Live Mission Reliability (18h ISR Sortie)</h3>
-            <span className="text-xs text-slate-600">— Weibull-Markov multi-stress system model</span>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">Live Mission Reliability</h3>
+            <span className="text-xs text-slate-600">— {a.mission_reliability.method ?? 'Monte Carlo'}{a.mission_reliability.n_trials ? `, ${a.mission_reliability.n_trials} trials` : ''}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div className="bg-surface-card p-2.5 rounded border border-surface-border">
-              <span className="text-xs text-slate-500 block">SYSTEM RELIABILITY R(18h)</span>
+              <span className="text-xs text-slate-500 block">MISSION RELIABILITY R({fmt(a.mission_reliability.mission_hours, 1)} h)</span>
               <span className={`text-base font-bold font-mono ${a.mission_reliability.mission_reliability < 0.90 ? 'text-critical' : a.mission_reliability.mission_reliability < 0.97 ? 'text-warning' : 'text-emerald-400'}`}>
                 {(a.mission_reliability.mission_reliability * 100).toFixed(2)}%
               </span>
@@ -165,7 +153,7 @@ Gate Decision Logic:
             <div className="bg-surface-card p-2.5 rounded border border-surface-border">
               <span className="text-xs text-slate-500 block">LIMITING SUBSYSTEM</span>
               <span className="text-xs font-semibold text-slate-200 mt-1 block truncate">
-                {a.mission_reliability.limiting_component.replace('_', ' ')}
+                {a.mission_reliability.limiting_component ? componentLabel(labels, a.mission_reliability.limiting_component) : 'none'}
               </span>
             </div>
             <div className="bg-surface-card p-2.5 rounded border border-surface-border">

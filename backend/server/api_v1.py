@@ -751,6 +751,20 @@ def v1_copilot_status() -> Dict[str, Any]:
                               "documents": [d["title"] for d in idx.docs], "not_on_this_machine": idx.missing}}
 
 
+@router.get("/api/v1/ui/tactical")
+def v1_ui_tactical() -> Dict[str, Any]:
+    """Tactical GCS display config (configs/ui/tactical.json) plus the confident-diagnosis posterior the status uses
+    (configs/status.json), so the GCS shows the same diagnosis as every other screen."""
+    cfg = json.loads((ROOT / "configs" / "ui" / "tactical.json").read_text(encoding="utf-8"))
+    status = json.loads((ROOT / "configs" / "status.json").read_text(encoding="utf-8"))
+    ranges = {}
+    for name, f in LeverRequest.model_fields.items():             # the same bounds the lever endpoint validates
+        lo = next((m.ge for m in f.metadata if getattr(m, "ge", None) is not None), None)
+        hi = next((m.le for m in f.metadata if getattr(m, "le", None) is not None), None)
+        ranges[name] = [lo, hi]
+    return {**cfg, "hypothesis_posterior_min": float(status["hypothesis_posterior_min"]["value"]), "lever_ranges": ranges}
+
+
 @router.get("/api/v1/ui/demo")
 def v1_ui_demo() -> Dict[str, Any]:
     """The landing's "Run the demo" scenario (configs/ui/demo.json): which engine, view and fault the console opens
