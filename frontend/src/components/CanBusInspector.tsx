@@ -33,11 +33,12 @@ interface CANBusStatus {
 
 interface Props {
   engineId: string;
+  serverUrl?: string;      // backend origin when the frontend is hosted separately (Vercel + Render)
   isOpen: boolean;
   onClose: () => void;
 }
 
-export default function CanBusInspector({ engineId, isOpen, onClose }: Props) {
+export default function CanBusInspector({ engineId, serverUrl = '', isOpen, onClose }: Props) {
   const [canStatus, setCanStatus] = useState<CANBusStatus | null>(null);
   const [isSwitching, setIsSwitching] = useState(false);
   const [isSpoofing, setIsSpoofing] = useState(false);
@@ -45,7 +46,7 @@ export default function CanBusInspector({ engineId, isOpen, onClose }: Props) {
 
   const fetchStatus = async () => {
     try {
-      const res = await fetch(`/api/v1/engines/${engineId}/can`);
+      const res = await fetch(`${serverUrl}/api/v1/engines/${engineId}/can`);
       if (res.ok) {
         const data = await res.json();
         setCanStatus(data);
@@ -67,7 +68,7 @@ export default function CanBusInspector({ engineId, isOpen, onClose }: Props) {
   const toggleSource = async (targetSource: 'DIRECT' | 'CAN') => {
     setIsSwitching(true);
     try {
-      await fetch('/api/v1/runtime/source', {
+      await fetch(`${serverUrl}/api/v1/runtime/source`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ data_source: targetSource }),
@@ -84,7 +85,7 @@ export default function CanBusInspector({ engineId, isOpen, onClose }: Props) {
     setIsSpoofing(true);
     setLastSpoofResult(null);
     try {
-      const res = await fetch(`/api/v1/engines/${engineId}/can/inject_spoof`, {
+      const res = await fetch(`${serverUrl}/api/v1/engines/${engineId}/can/inject_spoof`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ kind }),

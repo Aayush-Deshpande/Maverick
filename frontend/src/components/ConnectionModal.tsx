@@ -1,3 +1,4 @@
+import QrCode from './QrCode';
 import React, { useState } from 'react';
 import { X, Server, Check, HelpCircle, Activity, RefreshCw, Smartphone, Globe, Shield } from 'lucide-react';
 
@@ -16,6 +17,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
   onSave,
   isConnected,
 }) => {
+  const pairUrl = typeof window !== 'undefined' ? `${window.location.origin}/?role=pilot#tactical` : '';
   const [url, setUrl] = useState(serverUrl);
   const [testStatus, setTestStatus] = useState<'IDLE' | 'TESTING' | 'SUCCESS' | 'ERROR'>('IDLE');
   const [testResult, setTestResult] = useState<string>('');
@@ -226,36 +228,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
             {/* QR Code Remote Card */}
             <div className="flex items-center gap-4 p-2.5 rounded border border-surface-border bg-[#f7f6f0] font-mono shadow-2xs">
               <div className="w-20 h-20 bg-white p-1 rounded border border-surface-border flex items-center justify-center flex-shrink-0 shadow-2xs">
-                <svg viewBox="0 0 29 29" className="w-full h-full text-slate-950 fill-current">
-                  {/* Stylized QR Code Matrix */}
-                  <rect x="0" y="0" width="7" height="7" />
-                  <rect x="1" y="1" width="5" height="5" fill="white" />
-                  <rect x="2" y="2" width="3" height="3" />
-                  <rect x="22" y="0" width="7" height="7" />
-                  <rect x="23" y="1" width="5" height="5" fill="white" />
-                  <rect x="24" y="2" width="3" height="3" />
-                  <rect x="0" y="22" width="7" height="7" />
-                  <rect x="1" y="23" width="5" height="5" fill="white" />
-                  <rect x="2" y="24" width="3" height="3" />
-                  <rect x="9" y="2" width="2" height="2" />
-                  <rect x="13" y="2" width="2" height="2" />
-                  <rect x="17" y="2" width="2" height="2" />
-                  <rect x="9" y="6" width="2" height="2" />
-                  <rect x="15" y="6" width="2" height="2" />
-                  <rect x="9" y="10" width="11" height="2" />
-                  <rect x="2" y="10" width="3" height="2" />
-                  <rect x="24" y="10" width="3" height="2" />
-                  <rect x="11" y="14" width="7" height="2" />
-                  <rect x="21" y="14" width="2" height="2" />
-                  <rect x="9" y="18" width="2" height="2" />
-                  <rect x="15" y="18" width="5" height="2" />
-                  <rect x="9" y="22" width="3" height="2" />
-                  <rect x="15" y="22" width="2" height="2" />
-                  <rect x="21" y="22" width="4" height="2" />
-                  <rect x="11" y="26" width="4" height="2" />
-                  <rect x="19" y="26" width="2" height="2" />
-                  <rect x="25" y="26" width="2" height="2" />
-                </svg>
+                <QrCode text={pairUrl} size={72} />
               </div>
               <div className="space-y-1 min-w-0">
                 <div className="text-[11px] font-bold text-slate-900">
@@ -265,7 +238,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
                   Point smartphone camera at this QR code to load the wireless GCS cockpit and inject faults remotely.
                 </div>
                 <div className="text-[10px] text-accent font-semibold truncate">
-                  Target: {typeof window !== 'undefined' ? `${window.location.protocol}//${window.location.hostname}:8000/?role=pilot` : 'http://192.168.1.x:8000'}
+                  Target: {pairUrl}{/localhost|127\.0\.0\.1/.test(pairUrl) ? ' (open this page by LAN IP or tunnel URL so a phone can reach it)' : ''}
                 </div>
               </div>
             </div>
