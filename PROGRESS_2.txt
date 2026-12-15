@@ -18,14 +18,15 @@ Done today (15 Dec), each verified:
     Runtime still uses Reservoir.random until the E19 comparison is re-run on all 5 engines.
   - 7336a39 web engine models re-compressed 44.0 -> 20.6 MB (node + material names unchanged, renders match:
     docs/verification/model_compression_2026-12-15/).
-  - f0dee96 boot memory 377 -> 204 MB, ready in 19 s (Render-like Python 3.13 venv D:\AIenvsender313); legacy
+  - f0dee96 boot memory 377 -> 204 MB, ready in 19 s (Render-like Python 3.13 venv D:\AIenvs
+ender313); legacy
     EngineStateService not built at startup; /ready = all runtimes calibrated (D74).
   - 54d86f9 + 0f215dd RUL models retrained on current physics, tracked as data/models/*.seed.pkl (fresh container
     reports RUL; 95 % coverage 94.5-95.5 %).
   - 4b5c839 shared focus engine (GET/PUT /api/v1/focus, pushed on /ws/v1); Tactical GCS feed follows it, injects any
     registry fault, shows any confident registry diagnosis, health from residuals only; FaultMatrix from registry.
-Datasets on D:\AI\datasets (SOURCES.txt): C-MAPSS, IMS, CWRU (64), ALFA, NASA ACES (14 of 15 days; day 233 404 at
-              NASA). Connectome raw files D:\AI\connectome\malecns_v1.0.
+Datasets on D:/AI/datasets (SOURCES.txt): C-MAPSS, IMS, CWRU (64), ALFA, NASA ACES (14 of 15 days; day 233 404 at
+              NASA). Connectome raw files D:/AI/connectome/malecns_v1.0.
 Next steps (in order):
   1. Stage B: UnifiedCopilot -> /api/v1/copilot; maintenance -> v1 work orders; replay scrubber -> /api/v1/recordings
      (UX-02: jump to first detection, what-if side by side).
