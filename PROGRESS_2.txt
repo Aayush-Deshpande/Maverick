@@ -18,8 +18,7 @@ Done today (15 Dec), each verified:
     Runtime still uses Reservoir.random until the E19 comparison is re-run on all 5 engines.
   - 7336a39 web engine models re-compressed 44.0 -> 20.6 MB (node + material names unchanged, renders match:
     docs/verification/model_compression_2026-12-15/).
-  - f0dee96 boot memory 377 -> 204 MB, ready in 19 s (Render-like Python 3.13 venv D:\AIenvs
-ender313); legacy
+  - f0dee96 boot memory 377 -> 204 MB, ready in 19 s (Render-like Python 3.13 venv D:/AI/venvs/render313); legacy
     EngineStateService not built at startup; /ready = all runtimes calibrated (D74).
   - 54d86f9 + 0f215dd RUL models retrained on current physics, tracked as data/models/*.seed.pkl (fresh container
     reports RUL; 95 % coverage 94.5-95.5 %).
