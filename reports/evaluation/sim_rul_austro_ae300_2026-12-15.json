@@ -1,0 +1,37 @@
+{
+ "engine_id": "austro_ae300",
+ "evidence_class": "SIMULATION",
+ "trajectories": 200,
+ "samples": 4943,
+ "target_coverage": 0.95,
+ "hours_per_step": 2.0,
+ "mean_life_h": 966.76,
+ "runs": [
+  {
+   "split": 0,
+   "test_trajectories": 40,
+   "rmse_h": 169.29968870775843,
+   "coverage": 0.950682056663169,
+   "mean_width_h": 772.4017247374873
+  },
+  {
+   "split": 1,
+   "test_trajectories": 40,
+   "rmse_h": 196.38995571613785,
+   "coverage": 0.9486652977412731,
+   "mean_width_h": 860.756094484466
+  },
+  {
+   "split": 2,
+   "test_trajectories": 40,
+   "rmse_h": 172.33373227335775,
+   "coverage": 0.9367704280155642,
+   "mean_width_h": 824.5925387828439
+  }
+ ],
+ "mean": {
+  "rmse_h": 179.34112556575135,
+  "coverage": 0.945372594140002,
+  "mean_width_h": 819.2501193349323
+ }
+}

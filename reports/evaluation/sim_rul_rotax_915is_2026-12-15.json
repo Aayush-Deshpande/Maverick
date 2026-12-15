@@ -1,0 +1,37 @@
+{
+ "engine_id": "rotax_915is",
+ "evidence_class": "SIMULATION",
+ "trajectories": 200,
+ "samples": 4549,
+ "target_coverage": 0.95,
+ "hours_per_step": 2.0,
+ "mean_life_h": 888.08,
+ "runs": [
+  {
+   "split": 0,
+   "test_trajectories": 40,
+   "rmse_h": 133.99093397967613,
+   "coverage": 0.9380530973451328,
+   "mean_width_h": 686.4384575880744
+  },
+  {
+   "split": 1,
+   "test_trajectories": 40,
+   "rmse_h": 137.75756214406402,
+   "coverage": 0.9517396184062851,
+   "mean_width_h": 664.0279809964165
+  },
+  {
+   "split": 2,
+   "test_trajectories": 40,
+   "rmse_h": 139.38256475138505,
+   "coverage": 0.9599133261105092,
+   "mean_width_h": 760.1452663823842
+  }
+ ],
+ "mean": {
+  "rmse_h": 137.04368695837505,
+  "coverage": 0.9499020139539757,
+  "mean_width_h": 703.5372349889584
+ }
+}

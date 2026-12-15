@@ -1,0 +1,37 @@
+{
+ "engine_id": "vrde_jayem_2_2l",
+ "evidence_class": "SIMULATION",
+ "trajectories": 200,
+ "samples": 4843,
+ "target_coverage": 0.95,
+ "hours_per_step": 2.0,
+ "mean_life_h": 947.32,
+ "runs": [
+  {
+   "split": 0,
+   "test_trajectories": 40,
+   "rmse_h": 141.6734367590902,
+   "coverage": 0.9720129171151776,
+   "mean_width_h": 726.4544663895856
+  },
+  {
+   "split": 1,
+   "test_trajectories": 40,
+   "rmse_h": 161.24977283603633,
+   "coverage": 0.9608465608465608,
+   "mean_width_h": 791.6212175221362
+  },
+  {
+   "split": 2,
+   "test_trajectories": 40,
+   "rmse_h": 159.9642692111694,
+   "coverage": 0.9330049261083744,
+   "mean_width_h": 732.2313106981909
+  }
+ ],
+ "mean": {
+  "rmse_h": 154.2958262687653,
+  "coverage": 0.9552881346900376,
+  "mean_width_h": 750.1023315366375
+ }
+}
