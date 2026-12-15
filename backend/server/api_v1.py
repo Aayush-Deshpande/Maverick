@@ -356,7 +356,9 @@ def v1_recording(engine_id: str, body: RecordingCommand, cmd: Dict[str, Any] = D
 
 @router.get("/api/v1/recordings")
 def v1_recordings() -> Dict[str, Any]:
-    return {"recordings": list_recordings()}
+    from backend.recording.replay_view import summary
+    recs = list_recordings()
+    return {"recordings": recs, "manifests": [summary(m) for m in recs if "error" not in m]}
 
 
 def _sortie_dir(sortie_id: str):
@@ -364,6 +366,23 @@ def _sortie_dir(sortie_id: str):
     if not sortie_id.replace("-", "").replace("_", "").isalnum() or not (d / "meta.json").exists():
         raise HTTPException(404, {"code": "NO_SUCH_RECORDING", "message": f"no recording {sortie_id!r}"})
     return d
+
+
+@router.get("/api/v1/recordings/{sortie_id}/manifest")
+def v1_recording_manifest(sortie_id: str) -> Dict[str, Any]:
+    """Replay scrubber (UX-02): duration and event markers (status changes, first confirmed detection, diagnoses)."""
+    from backend.recording.replay_view import manifest
+    return manifest(_sortie_dir(sortie_id))
+
+
+@router.get("/api/v1/recordings/{sortie_id}/frame")
+def v1_recording_frame(sortie_id: str, time_sec: float = Query(0.0, ge=0.0)) -> Dict[str, Any]:
+    """Replay scrubber (UX-02): the recorded readings at mission time time_sec (no interpolation, null = not measured)."""
+    from backend.recording.replay_view import frame_at
+    f = frame_at(_sortie_dir(sortie_id), time_sec)
+    if f is None:
+        raise HTTPException(404, {"code": "NO_FRAMES", "message": f"recording {sortie_id!r} has no frames"})
+    return f
 
 
 @router.get("/api/v1/recordings/{sortie_id}/states")

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-// Historical Mission Replay & Scrubber (PRD F12 / final_tasks/02_HISTORICAL_MISSION_REPLAY_AND_SCRUBBER.md).
-// Talks to backend/telemetry/replay_engine.py via the /api/replay/* endpoints added in
-// backend/server/main.py. Mirrors the request-shape/base-URL convention already used by
+// Historical Mission Replay & Scrubber (PRD F12, card UX-02). Reads the v1 sortie recordings
+// (backend/recording/replay_view.py via /api/v1/recordings/*): what the runtime actually measured and decided,
+// with markers for status changes, the first confirmed detection and each diagnosis. Mirrors the request-shape/base-URL convention already used by
 // useTelemetrySocket.ts (a plain `http://host:port` serverUrl passed in by the caller) rather
 // than inventing a second connection-config story for this one feature.
 
@@ -41,8 +41,7 @@ export interface ReplayManifest {
   has_telemetry?: boolean;
 }
 
-// Raw telemetry_log.csv row, passed through as-is by the backend — field names match the
-// CSV header exactly (ALTITUDE_M, CHT_C, AGL_M, ...), not a translated/camelCased shape.
+// Recorded readings at the scrubbed time (replay_view._dials): null = that channel was not measured.
 export type ReplayFrame = Record<string, number | string | null>;
 
 export type ReplaySpeed = 1 | 2 | 5 | 10;
@@ -90,7 +89,7 @@ export function useMissionReplay(serverUrl: string) {
       setFrame(null);
       setCurrentTimeSec(0);
       try {
-        const res = await fetch(`${apiBase(serverUrl)}/api/replay/${missionId}/manifest`);
+        const res = await fetch(`${apiBase(serverUrl)}/api/v1/recordings/${encodeURIComponent(missionId)}/manifest`);
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data: ReplayManifest = await res.json();
         setManifest(data);
@@ -103,7 +102,7 @@ export function useMissionReplay(serverUrl: string) {
 
   const refreshManifests = useCallback(async () => {
     try {
-      const res = await fetch(`${apiBase(serverUrl)}/api/replay/manifests`);
+      const res = await fetch(`${apiBase(serverUrl)}/api/v1/recordings`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       const list: ReplayManifestSummary[] = data.manifests || [];
@@ -132,7 +131,7 @@ export function useMissionReplay(serverUrl: string) {
       inFlightRef.current = true;
       try {
         const res = await fetch(
-          `${apiBase(serverUrl)}/api/replay/${selectedMissionId}/frame?time_sec=${timeSec.toFixed(3)}`
+          `${apiBase(serverUrl)}/api/v1/recordings/${encodeURIComponent(selectedMissionId)}/frame?time_sec=${timeSec.toFixed(3)}`
         );
         if (res.ok) {
           setFrame(await res.json());
