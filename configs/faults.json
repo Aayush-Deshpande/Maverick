@@ -890,9 +890,9 @@
           "marker_for": null
         },
         "rotax_914": {
-          "now": [],
+          "now": ["intake_manifold"],
           "marker": true,
-          "marker_for": "fuel pump / carburettors"
+          "marker_for": "carburettors (on the intake manifold)"
         },
         "rotax_915is": {
           "now": [],
@@ -1487,9 +1487,9 @@
           "marker_for": null
         },
         "rotax_915is": {
-          "now": [],
-          "marker": true,
-          "marker_for": "turbocharger"
+          "now": ["turbocharger"],
+          "marker": false,
+          "marker_for": null
         },
         "austro_ae300": {
           "now": [
@@ -1661,11 +1661,9 @@
       "description": "cooling air degradation",
       "components": {
         "rotax_912is": {
-          "now": [
-            "coolant_hoses"
-          ],
+          "now": ["cooling_air_baffle"],
           "marker": true,
-          "marker_for": "cylinder {cyl} head cooling"
+          "marker_for": "cylinder {cyl} cooling"
         },
         "rotax_914": {
           "now": [
@@ -1749,9 +1747,9 @@
           "marker_for": null
         },
         "rotax_915is": {
-          "now": [],
+          "now": ["coolant_hoses"],
           "marker": true,
-          "marker_for": "coolant hoses / water pump"
+          "marker_for": "water pump"
         },
         "austro_ae300": {
           "now": [
@@ -2236,11 +2234,9 @@
       "description": "bearing wear",
       "components": {
         "rotax_912is": {
-          "now": [
-            "engine_mount"
-          ],
+          "now": [],
           "marker": true,
-          "marker_for": "crankcase"
+          "marker_for": "crankcase bearings (inside the one-piece 912 base mesh)"
         },
         "rotax_914": {
           "now": [
@@ -2425,9 +2421,9 @@
           "marker_for": null
         },
         "rotax_915is": {
-          "now": [],
+          "now": ["gearbox"],
           "marker": true,
-          "marker_for": "propeller flange"
+          "marker_for": "prop flange"
         },
         "austro_ae300": {
           "now": [
@@ -2567,11 +2563,9 @@
       "description": "compression loss",
       "components": {
         "rotax_912is": {
-          "now": [
-            "wiring_harness"
-          ],
+          "now": [],
           "marker": true,
-          "marker_for": "spark plug / coil of cylinder {cyl}"
+          "marker_for": "cylinder {cyl} (inside the one-piece 912 base mesh)"
         },
         "rotax_914": {
           "now": [
@@ -2651,11 +2645,9 @@
       "description": "exhaust leak egt imbalance",
       "components": {
         "rotax_912is": {
-          "now": [
-            "wiring_harness"
-          ],
+          "now": ["exhaust"],
           "marker": true,
-          "marker_for": "spark plug / coil of cylinder {cyl}"
+          "marker_for": "exhaust port of cylinder {cyl}"
         },
         "rotax_914": {
           "now": [
@@ -2749,14 +2741,14 @@
           "marker_for": null
         },
         "rotax_914": {
-          "now": [],
+          "now": ["crankcase"],
           "marker": true,
-          "marker_for": "alternator"
+          "marker_for": "integrated generator (inside the crankcase)"
         },
         "rotax_915is": {
-          "now": [],
+          "now": ["crankcase"],
           "marker": true,
-          "marker_for": "alternator"
+          "marker_for": "integrated generator (inside the crankcase)"
         },
         "austro_ae300": {
           "now": [

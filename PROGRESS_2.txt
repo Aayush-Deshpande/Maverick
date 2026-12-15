@@ -41,7 +41,9 @@ Phase 3 DONE (commit "PH3"): legacy retired; server = /api/v1 + /ws/v1 + probes;
 Phase 4 DONE (commit "PH4"): private simulation per visitor (ANUMAAN_ISOLATION=session on the deployed host; shared
   stays the default for laptop/LAN/tunnel). Measured: docs/verification/sessions_2026-12-16.md (max_sessions 3).
   Deploy note (for GO TO MAIN): set ANUMAAN_ISOLATION=session on Render; Render free 0.1 CPU limits tick rate in ANY mode.
-Next steps: docs/plan/MASTER_PLAN_2026-12-15.md Phase 5 (3D remaps to existing nodes + parity test).
+Phase 5 DONE (commit "PH5"): faults mapped to the real part that carries them; parity test over 5 engines.
+Next steps: docs/plan/MASTER_PLAN_2026-12-15.md Phase 6 (realism: materials/lighting renders, needs Prasad's visual
+  approval, D53) - prepare before/after renders; then Phase 7A.
 Known failing (accepted): test_calibration_is_per_tail (Q1 b); runtime_hub 5-engine concurrent load under CPU load.
 Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_service_dynamic_subsystems to tick
               through the full 6 s legacy fault ramp (140 ticks instead of 40). Thresholds unchanged. Please confirm.
@@ -521,3 +523,17 @@ Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_s
   cores, focus messages 16.9/13.5/11.0 per s. Memory is not the limit; CPU is.
 - Not isolated yet (documented): sortie recordings are listed server-wide (var/recordings); a session's recording
   is still its own runtime's recorder.
+
+---------------------------------------------------------------------------------------------------------------------
+16 Dec 2026  PH5  3D correctness, no geometry change (master plan Phase 5)
+- configs/faults.json remaps to EXISTING nodes (host part + locator label where the exact part is inside it):
+  915 F17 -> turbocharger, F20 -> coolant_hoses ("water pump"), F28 -> gearbox ("prop flange"); 914/915 F32 ->
+  crankcase ("integrated generator"); 914 F10 -> intake_manifold ("carburettors"); 912 F31 exhaust leak -> exhaust
+  (was the wiring harness), F19 cooling-air -> cooling_air_baffle (was the coolant hoses). 912 F26 bearing wear (was
+  the engine mount) and F30 compression loss (was the wiring harness) are now honest locators: the only part that
+  holds them is the one-piece 912 base mesh, which A 8.3 forbids lighting (it is the whole engine).
+- tests/assets/test_fault_part_parity.py: every applicable fault on every engine lights a component with real nodes,
+  or is on the documented no-part list (912: F13, F26, F30; 914: F04, F25, F29, F33; 915: F10, F25, F29, F34); the
+  remaps are pinned. All asset/fault tests pass (75).
+- Prop spin skipped: only the 914 has separate flange nodes, two pieces with different origins and no known axis;
+  spinning them would need a Blender look (AGENTS: ask Prasad).
