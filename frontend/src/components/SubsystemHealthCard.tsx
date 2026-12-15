@@ -1,3 +1,4 @@
+import { isDiagnosed } from '../utils/diagnosis';
 import React from 'react';
 import { Cog, Fuel, Zap, Flame, Wrench, HeartPulse, ShieldCheck, AlertTriangle } from 'lucide-react';
 import { UnifiedTelemetryState } from '../types/telemetry';
@@ -28,7 +29,7 @@ export const SubsystemHealthCard: React.FC<SubsystemHealthCardProps> = ({ state 
   const subValues = Object.values(sub).filter((v): v is number => typeof v === 'number' && Number.isFinite(v));
   const computedHealth = subValues.length > 0 ? subValues.reduce((a, b) => a + b, 0) / subValues.length : null;
   const overallHealth = state.analytics.health_index ?? computedHealth;
-  const isFaulted = state.analytics.diagnosed_fault_id > 0;
+  const isFaulted = isDiagnosed(state.analytics);
 
   const subsystems: SubsystemItem[] = [
     {

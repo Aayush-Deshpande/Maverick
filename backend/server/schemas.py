@@ -144,7 +144,10 @@ class UnifiedTelemetryState(BaseModel):
 class ControlCommand(BaseModel):
     """Incoming command from Mobile Web Frontend or GCS."""
     action: str = Field(..., description="Action: START_ENGINE | STOP_ENGINE | SET_FAULT | CLEAR_FAULT | SET_THROTTLE | SET_ALTITUDE | SET_OAT | SET_REGIME | SET_ROLE | EXPORT_DEBRIEF")
-    fault_id: Optional[int] = Field(None, description="Fault ID (0 to 8)")
+    fault_id: Optional[int] = Field(None, description="Legacy numeric fault ID (1 to 8, via configs/faults.json legacy_ids)")
+    fault_code: Optional[str] = Field(None, max_length=8, description="Registry fault id (F01-F37, S01-S07); preferred over fault_id")
+    cylinder: Optional[int] = Field(None, ge=1, le=16, description="Cylinder for a cylinder-scoped fault_code")
+    channel: Optional[str] = Field(None, max_length=32, description="Sensor channel for a channel-scoped fault_code")
     severity: Optional[float] = Field(None, description="Fault severity (0.0 to 1.0)")
     ramp_duration_sec: Optional[float] = Field(None, description="Fault onset ramp in simulated seconds")
     throttle: Optional[float] = Field(None, description="Throttle percentage (0 - 100%)")

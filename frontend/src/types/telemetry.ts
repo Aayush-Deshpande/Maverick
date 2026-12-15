@@ -122,11 +122,12 @@ export interface MissionReliability {
 
 export interface AnalyticsState {
   residuals: Record<string, number>;
-  anomaly_score: number;
-  health_index: number | null;   // null = no detector score yet (NO DATA)
-  diagnosed_fault_id: number;
-  diagnosed_fault_name: string;
-  diagnosed_confidence: number;
+  anomaly_score: number | null;            // null = no detector score yet (NO DATA)
+  health_index: number | null;             // worst subsystem from measured residuals; null = NO DATA
+  diagnosed_fault_id: number | null;       // legacy 1-8 id of the confident diagnosis, if it has one
+  diagnosed_fault_code?: string | null;    // registry id (F01-F37, S01-S07) of the confident diagnosis
+  diagnosed_fault_name: string | null;
+  diagnosed_confidence: number | null;
   target_3d_mesh: string;
   target_parts: string[];
   ata_chapter: string;
@@ -138,7 +139,7 @@ export interface AnalyticsState {
   maintenance_order: string;
   go_no_go: 'GO' | 'CAUTION' | 'NO-GO';
   go_no_go_reason: string;
-  rul_p10_hours: number;
+  rul_p10_hours: number | null;            // null = no RUL model / no estimate (NO DATA)
   rul_p50_hours: number;
   limiting_component?: string | null;
   planned_sortie_hours?: number;
@@ -176,6 +177,7 @@ export interface UnifiedTelemetryState {
   is_engine_running: boolean;
   active_commanded_fault_id: number;
   active_commanded_fault_name: string;
+  active_faults?: Array<{ fault_id: string; name?: string; cylinder?: number | null; channel?: string | null }>;
   telemetry: EngineTelemetry;
   analytics: AnalyticsState;
 }
@@ -184,7 +186,10 @@ export type GCSRole = 'OPERATOR' | 'PROPULSION_ENGINEER' | 'MAINTENANCE_CREW';
 
 export interface ControlCommand {
   action: 'START_ENGINE' | 'STOP_ENGINE' | 'SET_FAULT' | 'CLEAR_FAULT' | 'SET_THROTTLE' | 'SET_ALTITUDE' | 'SET_OAT' | 'SET_REGIME' | 'SET_ROLE' | 'EXPORT_DEBRIEF';
-  fault_id?: number;
+  fault_id?: number;          // legacy 1-8
+  fault_code?: string;        // registry id (F01-F37, S01-S07), preferred
+  cylinder?: number;
+  channel?: string;
   severity?: number;
   ramp_duration_sec?: number;
   throttle?: number;

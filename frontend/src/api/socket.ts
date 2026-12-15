@@ -94,6 +94,7 @@ export class SocketManager {
     const m = msg as { type?: string; message?: string; engine_id?: string };
     if (m.type === 'error') this.store.getState().setError(m.message ?? 'server error');
     else if (m.type === 'subscribed') this.store.getState().setError(null);
+    else if (m.type === 'focus') { if (m.engine_id) this.store.getState().setFocus(m.engine_id); }
     else if (m.engine_id) this.store.getState().apply(msg as StateMessage, this.now());
   }
 }

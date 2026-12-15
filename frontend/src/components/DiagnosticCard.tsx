@@ -1,3 +1,4 @@
+import { isDiagnosed } from '../utils/diagnosis';
 import React, { useState } from 'react';
 import {
   Wrench,
@@ -31,7 +32,7 @@ export const DiagnosticCard: React.FC<DiagnosticCardProps> = ({
   serverUrl = 'http://127.0.0.1:8000',
 }) => {
   const a = state.analytics;
-  const isFaulted = a.diagnosed_fault_id > 0;
+  const isFaulted = isDiagnosed(a);
   const isEarlyTrend = Boolean(a.early_warning_trend);
 
   const [copilotQuery, setCopilotQuery] = useState('');

@@ -53,6 +53,7 @@ export function useEngineRuntime(serverUrl: string) {
   const connection = useEngineStore((s) => s.connection);
   const streamError = useEngineStore((s) => s.lastError);
   const fleet = useEngineStore((s) => s.engines);
+  const focus = useEngineStore((s) => s.focusEngineId);
   const slot = engineId ? fleet[engineId] : undefined;
 
   const loadEngines = useCallback(async () => {
@@ -120,9 +121,23 @@ export function useEngineRuntime(serverUrl: string) {
     return response.json();
   }, [serverUrl]);
 
+  // follow the shared focus: an engine picked on any screen, the phone or Blender becomes this screen's engine too
+  useEffect(() => {
+    if (focus && engines.some((e) => e.engine_id === focus)) setEngineId(focus);
+  }, [focus, engines]);
+
+  /** Pick an engine here and make it the shared focus for every connected client. */
+  const selectEngine = useCallback((id: string) => {
+    setEngineId(id);
+    fetch(`${serverUrl}/api/v1/focus`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ engine_id: id }),
+    }).then(async (r) => { if (!r.ok) setError(await readError(r)); })
+      .catch((cause) => setError(cause instanceof Error ? cause.message : 'Focus not shared'));
+  }, [serverUrl]);
+
   const profile = useMemo(() => engines.find((e) => e.engine_id === engineId) ?? null, [engines, engineId]);
   return {
-    engines, engineId, selectEngine: setEngineId, profile, faults, fleet, slot, state: slot?.state ?? null,
+    engines, engineId, selectEngine, profile, faults, fleet, slot, state: slot?.state ?? null,
     connection, error: error || streamError || '', command, api, refresh: loadEngines,
   };
 }

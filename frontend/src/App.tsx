@@ -245,7 +245,7 @@ export function App() {
                 <EngineControls state={state} onCommand={sendCommand} />
               </PanelErrorBoundary>
               <PanelErrorBoundary label="Fault matrix">
-                <FaultMatrix state={state} onCommand={sendCommand} />
+                <FaultMatrix state={state} onCommand={sendCommand} serverUrl={serverUrl} />
               </PanelErrorBoundary>
             </div>
 

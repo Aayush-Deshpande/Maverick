@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import time
+from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from fastapi import HTTPException
@@ -24,6 +25,8 @@ from backend.server.schemas import ControlCommand
 from backend.server.state_builder import component_nodes
 
 LEGACY_ENGINE_ID: str = load_runtime_settings()["legacy_engine_id"]
+POSTERIOR_MIN: float = float(json.loads((Path(__file__).resolve().parents[2] / "configs" / "status.json")
+                                         .read_text(encoding="utf-8"))["hypothesis_posterior_min"]["value"])
 SOURCE = "legacy"
 
 # legacy telemetry field -> v1 reading name (same quantity, same unit)
@@ -70,9 +73,16 @@ def _legacy_id(fault_id: str) -> Optional[int]:
     return ids[0] if ids else None
 
 
-def legacy_state(engine_id: str = LEGACY_ENGINE_ID) -> Optional[Dict[str, Any]]:
+def focus_engine() -> str:
+    """The shared focus engine (GET/PUT /api/v1/focus): the Tactical GCS shows whatever every other screen shows."""
+    hub = services().hub
+    return hub.selected if hub.selected in hub.runtimes else LEGACY_ENGINE_ID
+
+
+def legacy_state(engine_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
     """Legacy-shaped snapshot built from the v1 state message; None while the engine has no tick yet."""
     svc = services()
+    engine_id = engine_id or focus_engine()
     ch = svc.channel(engine_id)
     raw = svc.build_message(engine_id) or ch.last_message
     tick = svc.hub.latest.get(engine_id)
@@ -136,18 +146,10 @@ def legacy_state(engine_id: str = LEGACY_ENGINE_ID) -> Optional[Dict[str, Any]]:
     rul_p10 = rul_dict.get("rul_lower_h") or rul_dict.get("rul_h")
 
     status_level = m["status"]["level"]
-    # Calibrated health index:
-    # In nominal flight (status_level == "GO", no active faults), health is 0.92 - 1.0 (NOMINAL).
-    # When active faults exist or status degrades, health drops accordingly.
-    if status_level == "CRITICAL":
-        health_index = 0.20
-    elif status_level in ("CAUTION", "NO-GO"):
-        health_index = 0.60
-    elif m.get("active_faults") or (diag_id is not None):
-        health_index = 0.65
-    else:
-        # Healthy engine: scale smoothly between 0.92 and 1.0 based on background detector score
-        health_index = None if score is None else round(max(0.90, min(1.0, 1.0 - score / 35.0)), 3)   # no score: NO DATA
+    # The diagnosis shown is the top hypothesis once it is confident (the same posterior the status uses,
+    # configs/status.json hypothesis_posterior_min); any registry fault, not only the eight legacy ids.
+    confident = top_hyp if (top_hyp and top_hyp.get("fault_id")
+                            and top_hyp.get("posterior", 0.0) >= POSTERIOR_MIN) else None
 
     # Dynamic subsystem health from residuals
     # Each residual in res_dual is a normalized z-score in noise sigmas (standard deviations).
@@ -173,14 +175,20 @@ def legacy_state(engine_id: str = LEGACY_ENGINE_ID) -> Optional[Dict[str, Any]]:
         "thermal": _sub_score(thermal_keys),
         "mechanical": _sub_score(["vib_1X", "vib_prop_1X", "vib_gear_mesh"]),
     }
+    # Health index: the worst subsystem, from the measured residuals only (never from the injected-fault list,
+    # P Part 0 rule 4). No residuals yet (calibrating): NO DATA.
+    health_index = min(sub_health.values()) if res_dual else None
 
     analytics: Dict[str, Any] = {
         "residuals": res_dual,
-        "anomaly_score": round(score, 3) if score is not None else 0.0,
+        "anomaly_score": round(score, 3) if score is not None else None,
         "health_index": health_index,
         "subsystem_health": sub_health,
-        "diagnosed_fault_id": diag_id,
-        "rul_p10_hours": float(rul_p10) if rul_p10 is not None else 48.0,
+        "diagnosed_fault_id": diag_id if confident else None,
+        "diagnosed_fault_code": confident["fault_id"] if confident else None,
+        "diagnosed_fault_name": confident.get("name") if confident else None,
+        "diagnosed_confidence": confident.get("posterior") if confident else None,
+        "rul_p10_hours": float(rul_p10) if rul_p10 is not None else None,      # no RUL model / no estimate: NO DATA
         "ata_chapter": top_hyp.get("group") if top_hyp else None,
         "status_level": status_level,
         "go_no_go": status_level,
@@ -211,19 +219,23 @@ def legacy_state(engine_id: str = LEGACY_ENGINE_ID) -> Optional[Dict[str, Any]]:
     }
 
 
-def legacy_command(cmd: ControlCommand, engine_id: str = LEGACY_ENGINE_ID) -> Dict[str, Any]:
+def legacy_command(cmd: ControlCommand, engine_id: Optional[str] = None) -> Dict[str, Any]:
     """Run one legacy command on the v1 runtime. Raises HTTPException(422) with a reason when it cannot."""
     action = (cmd.action or "").upper()
+    engine_id = engine_id or focus_engine()
     ch = services().channel(engine_id)
     if action == "SET_FAULT":
-        if cmd.fault_id is None:
-            raise _reject("FAULT_REJECTED", "SET_FAULT needs fault_id (1-8)")
+        if cmd.fault_id is None and not cmd.fault_code:
+            raise _reject("FAULT_REJECTED", "SET_FAULT needs fault_code (F01-F37, S01-S07) or a legacy fault_id (1-8)")
         try:
-            spec = REGISTRY.by_legacy_id(cmd.fault_id)
+            if cmd.fault_code:                           # same registry path as /api/v1/engines/{id}/faults
+                spec, cyl, chan = REGISTRY.get(cmd.fault_code.upper()), cmd.cylinder, cmd.channel
+            else:
+                spec = REGISTRY.by_legacy_id(cmd.fault_id)
+                cyl, chan = spec.raw.get("legacy_cylinder"), None
             ramp_s = cmd.ramp_duration_sec if cmd.ramp_duration_sec is not None else 2.8
             sev = cmd.severity if cmd.severity is not None else 0.85
-            f = ch.manager.inject(spec.id, cylinder=spec.raw.get("legacy_cylinder"), severity=sev,
-                                  ramp_s=ramp_s, source=SOURCE)
+            f = ch.manager.inject(spec.id, cylinder=cyl, channel=chan, severity=sev, ramp_s=ramp_s, source=SOURCE)
         except FaultRejected as exc:
             raise _reject("FAULT_REJECTED", str(exc)) from None
         return {"status": "SUCCESS", "fault": f.to_dict()}

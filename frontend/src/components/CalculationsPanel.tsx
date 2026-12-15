@@ -207,7 +207,7 @@ Consensus Alarm: Alarm = (z_max ≥ 2.5) ∧ (S_AE ≥ 0.45) ∧ (p_value(χ²) 
             { label: 'Limiting component', value: a.limiting_component || 'none (no active trend)' },
             { label: 'RUL p50 (median)', value: `${a.rul_p50_hours >= 500 ? '>500' : fmt(a.rul_p50_hours, 1)} h` },
           ]}
-          result={{ label: `RUL p10 (${a.limiting_component ? 'conservative' : 'no trend'})`, value: `${p10 >= 500 ? '>500' : fmt(p10, 1)} h → ${a.go_no_go}`, tone: goNoGoTone }}
+          result={{ label: `RUL p10 (${a.limiting_component ? 'conservative' : 'no trend'})`, value: `${p10 == null ? 'NO DATA' : `${p10 >= 500 ? '>500' : fmt(p10, 1)} h`} → ${a.go_no_go}`, tone: goNoGoTone }}
         />
       </div>
 

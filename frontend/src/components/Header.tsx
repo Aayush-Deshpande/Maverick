@@ -1,3 +1,4 @@
+import { isDiagnosed } from '../utils/diagnosis';
 import React, { useState, useEffect } from 'react';
 import {
   WifiOff,
@@ -40,7 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
   onGoLanding,
   onOpenGuide,
 }) => {
-  const isFaulted = state.analytics.diagnosed_fault_id > 0;
+  const isFaulted = isDiagnosed(state.analytics);
   const isEngineOn = state.is_engine_running;
   const theater = state.telemetry.THEATER || 'LADAKH';
 

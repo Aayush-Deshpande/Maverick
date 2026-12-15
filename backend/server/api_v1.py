@@ -179,6 +179,11 @@ class SourceRequest(BaseModel):
     data_source: Literal["DIRECT", "CAN"]
 
 
+class FocusRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    engine_id: str = Field(min_length=1, max_length=64)
+
+
 class CanSpoofRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     kind: Literal["UNKNOWN_ID", "SEQUENCE_GAP", "OUT_OF_RANGE"] = "UNKNOWN_ID"
@@ -379,6 +384,21 @@ def v1_get_source() -> Dict[str, Any]:
         "available_sources": ["DIRECT", "CAN"],
         "can_interface": rt_cfg.get("can_interface", "virtual"),
     }
+
+
+@router.get("/api/v1/focus")
+def v1_focus() -> Dict[str, Any]:
+    """The engine every screen is showing (shared focus): web consoles, the Tactical GCS feed, phone and Blender."""
+    return {"engine_id": services().hub.selected}
+
+
+@router.put("/api/v1/focus")
+def v1_set_focus(body: FocusRequest, cmd: Dict[str, Any] = Depends(command_guard)) -> Dict[str, Any]:
+    """Select the shared focus engine: it gets the heavy diagnosis tier and every connected client follows it
+    (pushed on /ws/v1 as {"type": "focus", "engine_id": ...})."""
+    services().channel(body.engine_id)                   # 404 for an unknown engine
+    services().hub.select(body.engine_id)
+    return {"engine_id": body.engine_id}
 
 
 @router.post("/api/v1/runtime/source")
@@ -786,7 +806,14 @@ class Broadcaster:
             self._task = asyncio.get_running_loop().create_task(self._run())
 
     async def _run(self) -> None:
+        focus = None
         while self.clients:
+            selected = services().hub.selected
+            if selected != focus:                        # the shared focus moved (any client, Blender, phone)
+                focus = selected
+                for c in list(self.clients.values()):
+                    if c.engines:                        # after "subscribed"; a new subscriber gets it on subscribe
+                        c.offer(focus_message(focus), FOCUS_KEY)
             wanted = set().union(*(c.engines for c in self.clients.values())) if self.clients else set()
             services().hub.set_active(wanted)            # watched engines tick at full rate (M0-07)
             for engine_id in wanted:
@@ -805,6 +832,11 @@ class Broadcaster:
 
 
 BROADCASTER = Broadcaster()
+FOCUS_KEY = "__focus__"                                  # latest-only slot for focus messages in Client.pending
+
+
+def focus_message(engine_id: str) -> str:
+    return json.dumps({"type": "focus", "engine_id": engine_id})
 
 
 @router.websocket("/ws/v1")
@@ -847,6 +879,7 @@ async def ws_v1(ws: WebSocket) -> None:
                     if ch.last_message:
                         client.offer(ch.last_message, e)
                 await ws.send_json({"type": "subscribed", "engines": sorted(wanted)})
+                client.offer(focus_message(hub.selected), FOCUS_KEY)
     except WebSocketDisconnect:
         pass
     finally:

@@ -214,7 +214,7 @@ Tolerance Divisors (σ_i):
         <div className="flex items-center gap-3 text-xs">
           <span className="text-slate-500">
             Composite anomaly score:{' '}
-            <span className={`font-mono font-semibold ${anomalyScore >= 0.65 ? 'text-critical' : anomalyScore >= 0.35 ? 'text-warning' : 'text-success'}`}>
+            <span className={`font-mono font-semibold ${anomalyScore == null ? 'text-slate-500' : anomalyScore >= 0.65 ? 'text-critical' : anomalyScore >= 0.35 ? 'text-warning' : 'text-success'}`}>
               {pct(anomalyScore, 1)}
             </span>
           </span>

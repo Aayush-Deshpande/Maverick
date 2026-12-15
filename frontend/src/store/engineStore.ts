@@ -21,6 +21,9 @@ export interface EngineStoreState {
   connection: Connection;
   engines: Record<string, EngineSlot>;
   lastError: string | null;
+  /* The shared focus engine (server hub.selected, pushed on /ws/v1): every screen and client follows it. */
+  focusEngineId: string | null;
+  setFocus: (engineId: string) => void;
   apply: (msg: StateMessage, now: number) => void;
   setConnection: (c: Connection) => void;
   setError: (e: string | null) => void;
@@ -33,6 +36,8 @@ export const createEngineStore = () =>
     connection: 'CONNECTING',
     engines: {},
     lastError: null,
+    focusEngineId: null,
+    setFocus: (focusEngineId) => set({ focusEngineId }),
     apply: (msg, now) => {
       const prev = get().engines[msg.engine_id];
       let dropped = prev ? prev.dropped : 0;   // a frame counter starts at zero (not a reading)

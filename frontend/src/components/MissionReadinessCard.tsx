@@ -90,7 +90,7 @@ Gate Decision Logic:
           <div>
             <span className="text-xs text-slate-500 font-medium block">Limiting component RUL</span>
             <div className="flex items-baseline gap-1 mt-0.5">
-              <span className="text-lg font-semibold text-white">{a.rul_p10_hours >= 500 ? '>500' : fmt(a.rul_p10_hours)}h</span>
+              <span className="text-lg font-semibold text-white">{a.rul_p10_hours == null ? 'NO DATA' : `${a.rul_p10_hours >= 500 ? '>500' : fmt(a.rul_p10_hours)}h`}</span>
               <span className="text-xs text-slate-500">p10</span>
               <span className="text-slate-700 mx-1">/</span>
               <span className="text-base font-medium text-slate-300">{a.rul_p50_hours >= 500 ? '>500' : fmt(a.rul_p50_hours)}h</span>

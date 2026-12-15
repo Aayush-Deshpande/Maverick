@@ -1,3 +1,4 @@
+import { isDiagnosed } from '../utils/diagnosis';
 import React from 'react';
 import {
   Zap,
@@ -49,7 +50,7 @@ export const PropulsionEngineerPanel: React.FC<PropulsionEngineerPanelProps> = (
   // Baseline comparator values
   const conventionalBreached = baseline?.conventional_breached ?? false;
   const breachedParams = baseline?.breached_parameters ?? [];
-  const twinDetected = (a.diagnosed_fault_id ?? 0) > 0 || a.anomaly_score > 0.45;
+  const twinDetected = isDiagnosed(a) || (a.anomaly_score != null && a.anomaly_score > 0.45);
   const leadTimeSec = baseline?.lead_time_sec;
 
   // Conventional redlines reference
