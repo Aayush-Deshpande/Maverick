@@ -32,6 +32,11 @@ Also done (15 Dec, later): 20f1736 Tactical copilot text+voice on the v1 agent (
   camera on lit nodes; b29404a real phone QR + CAN inspector serverUrl. archive_tracked/ is not read by any runtime
   code (excluded by .dockerignore; only history scripts name it).
 Next steps (in order):
+  0. FIRST: private session per visitor on the deployed site (Prasad 15 Dec: "on deployed site it would be different
+     for each person"; today any visitor's fault/focus change reaches everyone, and the D52 token is never sent by
+     the frontend). Approved plan: C:/Users/Prasad/.claude/plans/majestic-juggling-possum.md
+     (ANUMAAN_ISOLATION=shared|session; session id header/QR; per-session Services cloned from the calibrated
+     template hub; idle eviction + measured max_sessions; tests/api/test_sessions.py). Run the full suite first.
   1. Blender master twin scene: 914 (11) and 915 (16) manifest nodes missing (collections predate M7-B02/B06):
      rebuild those collections from the per-engine masters in the _work.blend, Prasad approves visually (D53).
   2. Stage D: 3D parts for 914 (13), 915 (8), 912 (F13) applicable faults; parity test; prop spin.
