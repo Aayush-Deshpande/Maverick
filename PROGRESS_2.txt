@@ -31,19 +31,7 @@ Also done (15 Dec, later): 20f1736 Tactical copilot text+voice on the v1 agent (
   (markers: status, first detection, diagnosis); ac6fbf3 Blender client follows focus, INJECTED parts for every fault,
   camera on lit nodes; b29404a real phone QR + CAN inspector serverUrl. archive_tracked/ is not read by any runtime
   code (excluded by .dockerignore; only history scripts name it).
-Next steps (in order):
-  0. FIRST: private session per visitor on the deployed site (Prasad 15 Dec: "on deployed site it would be different
-     for each person"; today any visitor's fault/focus change reaches everyone, and the D52 token is never sent by
-     the frontend). Approved plan: C:/Users/Prasad/.claude/plans/majestic-juggling-possum.md
-     (ANUMAAN_ISOLATION=shared|session; session id header/QR; per-session Services cloned from the calibrated
-     template hub; idle eviction + measured max_sessions; tests/api/test_sessions.py). Run the full suite first.
-  1. Blender master twin scene: 914 (11) and 915 (16) manifest nodes missing (collections predate M7-B02/B06):
-     rebuild those collections from the per-engine masters in the _work.blend, Prasad approves visually (D53).
-  2. Stage D: 3D parts for 914 (13), 915 (8), 912 (F13) applicable faults; parity test; prop spin.
-  3. Connectome E19 re-run (5 engines, seeds, controls) -> switch runtime if it holds (D80).
-  4. Dataset loaders (ACES real-flight check; C-MAPSS/CWRU/IMS/ALFA PUBLIC_PROXY); UX-02 what-if fork view.
-  5. Stage F: Playwright e2e (authorised), multi-client sync e2e, full suite; T-DYN-1 + ratchet cleanup;
-     copilot conversation memory on the v1 agent; deploy/nginx.conf.
+Next steps: follow docs/plan/MASTER_PLAN_2026-12-15.md (approved 15 Dec) phase by phase; current: Phase 1.
 Known failing (accepted): test_calibration_is_per_tail (Q1 b); runtime_hub concurrent load under CPU load.
 Still failing to fix: T-DYN-1 scan (frontend *.test.tsx engine ids; PropulsionEngineerPanel fallbacks), ratchet.
 Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_service_dynamic_subsystems to tick
