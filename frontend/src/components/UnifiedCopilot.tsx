@@ -146,7 +146,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
     }
   };
 
-  // Send query to backend Mission Copilot (/api/ai/ask)
+  // Send query to the copilot agent (/api/ai/ask -> the v1 copilot on the focus engine, read-only tools)
   const handleSendQuery = async (queryText?: string): Promise<string> => {
     const rawQ = queryText ?? inputQuery;
     const cleanQ = rawQ.trim();
@@ -179,10 +179,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
       }
 
       const data = await res.json();
-      const replyText =
-        data.response ||
-        data.answer ||
-        'Telemetric check complete. All engine parameters are within normal flight envelopes.';
+      const replyText: string = data.response || data.answer || 'The copilot returned no answer.';
 
       const aiMsg: ChatMessage = {
         id: 'ai-' + Date.now(),
@@ -191,8 +188,8 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         citations: data.citations || [],
         sources: data.sources || data.citations || [],
-        tools: data.tools || ['tool:get_engine_state', 'tool:get_hypotheses', 'tool:get_prognosis'],
-        provider: data.provider || 'Ollama / Qwen2.5 Local',
+        tools: data.tools ?? [],                                   // only the tools the agent actually called
+        provider: data.provider === 'none' ? 'Deterministic (no LLM)' : (data.provider ?? 'unknown'),
         diagnostics: data.directive || undefined,
       };
 
@@ -447,7 +444,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
           <PanelInfoModal
             title="MAVERICK Tactical AI Copilot"
             subtitle="Conversational RAG Grounding & Local Tool Calling"
-            description="Autonomous military flight copilot powered by a local Ollama Qwen2.5 LLM with semantic Retrieval-Augmented Generation (RAG) over official Rotax 912 iSc Operator & Maintenance Manuals. Executes live telemetry tool-calls (tool:get_engine_state, tool:get_hypotheses, tool:get_prognosis) with zero cloud network leakage."
+            description="Engine-health copilot agent: it calls read-only tools over the live state of the selected engine (get_engine_state, get_hypotheses, get_prognosis, get_limits, get_fault_knowledge, get_work_orders, search_manuals) and answers in seven sections with the manual pages it used. A local Ollama model or Gemini phrases the answer when configured; otherwise the answer is built deterministically from the same tool results. It never sees which fault was injected."
             formula={`Semantic Similarity: CosineSim(q, d_i) = (q · d_i) / (||q|| · ||d_i||)
 Prompt Context: Context = [Top-3 Manual Chunks] + [20 Hz Live Telemetry JSON]
 Local Synthesis: P(token_t | prompt, tools, context) ~ Ollama Qwen2.5 7B
@@ -524,7 +521,7 @@ Decision Posterior: Confidence = α · RAG_Score + (1 - α) · Diagnostic_Poster
       <div className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-sm bg-black/[0.02] border border-surface-border text-[11px] font-sans text-slate-400">
         <div className="flex items-center gap-1.5">
           <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse shrink-0" />
-          <span>Dual Engine: Operates on local LLM (Ollama / Qwen2.5 / Sarvam) for edge defense deployments; powered by Google Gemini for cloud demonstration.</span>
+          <span>Runs on a local LLM (Ollama / Qwen2.5) at the edge or Google Gemini in the cloud; with no LLM configured it answers deterministically from the same live tools. Each answer shows which one replied.</span>
         </div>
         <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 shrink-0 font-medium">
           Demo Ready

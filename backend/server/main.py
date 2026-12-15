@@ -436,20 +436,37 @@ async def warmup_ai_engine():
     return {"status": "SUCCESS" if ok else "ERROR", **engine.status_payload()}
 
 
+def _v1_copilot(question: str, spoken: bool = False) -> Dict[str, Any]:
+    """The Tactical GCS copilot (text and voice) on the ONE copilot agent (D45, /api/v1/copilot/ask): read-only
+    tools over the live state of the shared focus engine, never the injected-fault list. The old MissionCopilot
+    answered from scripted text keyed on the commanded fault and invented readings when one was missing; it is no
+    longer on this path. Guardrails (jailbreak, unsafe command, off-topic) run first."""
+    from backend.agent.copilot import guardrail_denial
+    from backend.agent.orchestrator import answer, configured_provider
+    from backend.agent.tools import CopilotTools, ServicesSource
+    from backend.server.legacy_adapter import focus_engine
+    denial = guardrail_denial(question)
+    if denial:
+        return {"status": "GUARDRAIL_BLOCKED", "response": denial, "citations": [], "tools": [], "provider": "guardrail"}
+    engine_id = focus_engine()
+    svc = api_v1_module.services()
+    res = answer(CopilotTools(ServicesSource(svc, api_v1_module.REGISTRY)), engine_id, question, configured_provider())
+    sections = {s["key"]: s for s in res["sections"]}
+    if spoken:                                      # a spoken reply: the situation and what to do, plain sentences
+        text = " ".join(sections[k]["text"].strip() for k in ("what", "mitigation") if sections.get(k, {}).get("text"))
+    else:
+        text = "\n\n".join(f"**{s['title']}**\n{s['text']}" for s in res["sections"] if s["text"])
+    return {"status": "SUCCESS", "response": text, "engine_id": engine_id,
+            "citations": [sections["sources"]["text"]] if sections.get("sources", {}).get("text") else [],
+            "tools": [f"tool:{c.get('name')}" for c in res.get("tool_calls") or [] if c.get("name")],
+            "provider": res.get("provider"), "mode": res.get("mode"), "sections": res["sections"]}
+
+
 @app.post("/api/ai/ask")
 async def ask_ai_copilot(req: AIAskRequest):
-    """Free-text mission copilot query (guardrails + RAG retrieval + optional LLM synthesis)."""
-    service = EngineStateService.get_instance()
-    state = _copilot_state()
-    kwargs = {"session_id": req.session_id} if req.session_id else {}
-    result = await asyncio.to_thread(
-        service.copilot.ask,
-        req.query,
-        state,
-        state["analytics"]["diagnosed_fault_id"],
-        **kwargs,
-    )
-    return result
+    """Free-text copilot query from the Tactical GCS: the v1 copilot agent on the focus engine (see _v1_copilot)."""
+    _copilot_state()                                # 503 while calibrating
+    return await asyncio.to_thread(_v1_copilot, req.query)
 
 
 # ──────────────────────────────────────────────────────────────────────────────
@@ -499,8 +516,9 @@ async def warmup_voice_engines():
 @app.post("/api/voice/reset")
 def reset_voice_session(req: VoiceResetRequest):
     """Clears a conversation session's dialogue history (e.g. operator hit 'clear chat')."""
-    service = EngineStateService.get_instance()
-    service.copilot.voice_conversations.reset(req.session_id)
+    service = EngineStateService._instance         # only the old copilot kept per-session voice history
+    if service is not None:
+        service.copilot.voice_conversations.reset(req.session_id)
     return {"status": "SUCCESS", "session_id": req.session_id}
 
 
@@ -521,7 +539,6 @@ async def voice_converse(
     session_id = session_id or str(uuid.uuid4())
     stt = LocalWhisperSTT.get_instance()
     tts = LocalKokoroTTS.get_instance()
-    service = EngineStateService.get_instance()
 
     audio_bytes = await audio.read()
 
@@ -545,17 +562,11 @@ async def voice_converse(
             response="I didn't catch that. Could you try again?",
         )
 
-    state = _copilot_state()
+    _copilot_state()                                # 503 while calibrating
     THINKING_STREAM.start(session_id)
     try:
-        result = await asyncio.to_thread(
-            service.copilot.ask_voice,
-            transcript,
-            session_id,
-            state,
-            state["analytics"]["diagnosed_fault_id"],
-            lambda delta: THINKING_STREAM.append(session_id, delta),
-        )
+        result = await asyncio.to_thread(_v1_copilot, transcript, True)
+        THINKING_STREAM.append(session_id, result["response"])
     finally:
         THINKING_STREAM.finish(session_id)
 

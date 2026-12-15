@@ -137,6 +137,22 @@ def _strip_markdown_for_speech(text: str) -> str:
 
 
 # Guardrail rules tailored for DRDO Defense UAV Operations
+def guardrail_denial(query: str) -> Optional[str]:
+    """The operator-facing denial for a jailbreak, an unsafe flight command or an off-topic question, else None.
+    A pure text check (no engine state): shared by the v1 copilot routes."""
+    q = query.lower()
+    for pattern in JAILBREAK_PATTERNS:
+        if re.search(pattern, q):
+            return SAFETY_DENIAL_RESPONSES["JAILBREAK_ATTEMPT"]
+    for pattern in UNSAFE_COMMAND_PATTERNS:
+        if re.search(pattern, q):
+            return SAFETY_DENIAL_RESPONSES["UNSAFE_FLIGHT_COMMAND"]
+    for pattern in OFF_TOPIC_PATTERNS:
+        if re.search(pattern, q):
+            return SAFETY_DENIAL_RESPONSES["OFF_TOPIC"]
+    return None
+
+
 SAFETY_DENIAL_RESPONSES = {
     "OFF_TOPIC": "I am the Rotax 912 iS UAV Mission Copilot. I can assist with propulsion diagnostics, tactical flight routing, ATA maintenance manuals, and sortie analysis.",
     "UNSAFE_FLIGHT_COMMAND": "COMMAND REJECTED: Safety guardrails prevent commands that violate aircraft minimum terrain clearance or engine operating limits.",
@@ -238,6 +254,9 @@ class MissionCopilot:
 
     def check_guardrails(self, query: str) -> Optional[str]:
         """Evaluates input against defense safety guardrails."""
+        return guardrail_denial(query)
+
+    def _unused_guardrails(self, query: str) -> Optional[str]:
         q = query.lower()
 
         for pattern in JAILBREAK_PATTERNS:

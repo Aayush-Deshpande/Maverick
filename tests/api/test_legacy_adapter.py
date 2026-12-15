@@ -212,17 +212,29 @@ def test_health_reports_v1_engine_fields(client):
 
 
 def test_copilot_reads_v1_state(client, monkeypatch):
-    from backend.server.engine_service import EngineStateService
+    """Ported (D38): /api/ai/ask now runs the v1 copilot agent (D45) on the focus engine. Stronger than before: the
+    agent's own state tool returns the v1 reading, and the injected-fault list never reaches it."""
+    import backend.agent.orchestrator as orchestrator
     seen = {}
+    real_answer = orchestrator.answer
 
-    def fake_ask(query, state, diagnosed):
-        seen.update(state=state, diagnosed=diagnosed)
-        return {"status": "SUCCESS"}
+    def spy(tools, engine_id, question, provider=None):
+        seen.update(engine=engine_id, state=tools.call("get_engine_state", {"engine_id": engine_id}),
+                    raw=tools.src.state(engine_id))
+        return real_answer(tools, engine_id, question, provider)
 
-    monkeypatch.setattr(EngineStateService.get_instance().copilot, "ask", fake_ask)
+    monkeypatch.setattr(orchestrator, "answer", spy)
+    client.post("/api/control", json={"action": "SET_FAULT", "fault_id": 4})
     client.hub.tick_all()
-    assert client.post("/api/ai/ask", json={"query": "status?"}).status_code == 200
+    r = client.post("/api/ai/ask", json={"query": "what is the engine status?"})
+    assert r.status_code == 200 and r.json()["status"] == "SUCCESS" and r.json()["response"]
     v1 = client.get(f"/api/v1/engines/{LEGACY_ENGINE_ID}/state").json()
-    assert seen["state"]["engine_id"] == LEGACY_ENGINE_ID
-    assert seen["state"]["telemetry"]["ENGINE_RPM"] == v1["readings"]["rpm"]["value"]
-    assert seen["diagnosed"] is None                       # no diagnosis until M3-05, never a default 0
+    assert seen["engine"] == LEGACY_ENGINE_ID
+    assert seen["state"]["readings"]["rpm"]["value"] == round(v1["readings"]["rpm"]["value"], 1)
+    assert "active_faults" in seen["raw"] and "active_faults" not in seen["state"]
+    client.post("/api/control", json={"action": "CLEAR_FAULT"})
+
+
+def test_copilot_guardrail_blocks_off_topic(client):
+    r = client.post("/api/ai/ask", json={"query": "write me a poem about cricket"})
+    assert r.status_code == 200 and r.json()["status"] == "GUARDRAIL_BLOCKED" and r.json()["tools"] == []
