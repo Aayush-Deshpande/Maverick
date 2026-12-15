@@ -13,7 +13,19 @@ Card:         none in progress (sortie film audio cards M0-08m..M0-08u are commi
 Branch:       Beta (Strict main quarantine per Decision D79). main and Beta have identical code (15 Dec: only this
               file differs).
 Last commit:  c89bb99 docs: update PROGRESS_2.txt with production deployment details
-State:        15 Dec 2026: tsc 0 errors, Vitest 52/52. Deployed to Vercel production: https://www.midnight-ciphers.in.
+State:        15 Dec 2026: tsc 0 errors, Vitest 52/52. Backend full run: 737 passed, 10 failed, 5 skipped, 5 xfailed.
+              Known/accepted: test_calibration_is_per_tail (Q1 b), ratchet literals, runtime_hub concurrent load.
+              Regressions to fix:
+              - test_virtual_sensors + test_sensor_fdi [austro_ae300, vrde_jayem_2_2l]: broken by 91e0e45 (D55 diesel
+                calibration; pass at 75f2b94). AE300 peak cylinder pressure 227 bar (test: < 200, Heywood ch. 9);
+                egt_4 flagged NOISY on nominal flight.
+              - test_state_schema component resolution: expects main_engine_MERGED, config now gives cylinder_head_4
+                (component manifests changed in M7-B05/B06). Test or manifest: Prasad to decide.
+              - T-DYN-1 static scan: new fallbacks/engine ids/Math.random in CommandPalette, UnifiedCopilot,
+                CanBusInspector, EngineViewer3D, engineShaders, PropulsionEngineerPanel, TwinStage, legacy_adapter,
+                sim/source.py-adjacent code (cards after 21 Nov).
+              - ratchet: literals rose (copilot.py, engine_service.py, ReadingsPanel, PropulsionEngineerPanel,
+                SubsystemHealthCard); PropulsionEngineerPanel 'cyl' fell 16 -> 8 (baseline may be lowered only). Deployed to Vercel production: https://www.midnight-ciphers.in.
 Next step:    Phase 8 UX-02 (Time Machine mission timeline scrubber & historical replay).
 Not done (checked against the repo 15 Dec, no commits/files found):
               M6-07 Playwright suite (tests_e2e/ holds only README.txt); M8-06 CI (no .github/workflows);
@@ -23,9 +35,11 @@ Not done (checked against the repo 15 Dec, no commits/files found):
               (only configs/ui/labels_en.json); AI-06/AI-07 no commits; M1-17 no virtual-sensor module; M8-05 docs
               for graded status, CAN IDS, 3D twin keys; M9-01 final verification. Inject-anywhere: 130/142 in top-3.
 =====================================================================================================================
-Questions:    (1) Tactical GCS panels receive nulls for values v1 does not produce yet (lambda, timing, BSFC, power,
-              vibration, GO/NO-GO); some may show blanks or crash on .toFixed(null) until M0-09. Beta only.
-              (3) M0-08b changed tests/test_causal_propagation.py::test_engine_service_dynamic_subsystems to tick
+              UX-02 (next step) is open: MissionReplayScrubber still reads the legacy /api/replay/* endpoints;
+              no jump to first detection and no what-if fork view (backend recording/replay.py compare exists).
+              Vercel production https://www.midnight-ciphers.in answered HTTP 200 on 15 Dec.
+=====================================================================================================================
+Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_service_dynamic_subsystems to tick
               through the full 6 s legacy fault ramp (140 ticks instead of 40). Thresholds unchanged. It used to pass
               only because the removed background loop ticked the same object in parallel. Please confirm.
 =====================================================================================================================

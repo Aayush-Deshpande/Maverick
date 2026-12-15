@@ -171,7 +171,8 @@ Gate Decision Logic:
             <div className="bg-surface-card p-2.5 rounded border border-surface-border">
               <span className="text-xs text-slate-500 block">COMPONENT SURVIVAL</span>
               <span className="text-base font-bold font-mono text-slate-200">
-                {(a.mission_reliability.limiting_component_survival * 100).toFixed(2)}%
+                {a.mission_reliability.limiting_component_survival != null
+                  ? `${fmt(a.mission_reliability.limiting_component_survival * 100, 2)}%` : 'NO DATA'}
               </span>
             </div>
           </div>
