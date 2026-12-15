@@ -77,6 +77,22 @@ export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serv
   const more = applicable.filter((f) => !primaryIds.has(f.id));
   const nominal = activeCodes.size === 0 && !diagnosedCode;
 
+  const [note, setNote] = useState<string | null>(null);
+  /** The newest finished recording of this engine has a sortie report (GET /api/v1/recordings/{id}/report). */
+  const openDebrief = async () => {
+    setNote(null);
+    try {
+      const r = await fetch(`${serverUrl}/api/v1/recordings`, { cache: 'no-store' });
+      const d = r.ok ? await r.json() as { recordings: Array<{ sortie_id: string; engine_id?: string; start_wall?: string; frames?: number }> } : { recordings: [] };
+      const mine = d.recordings.filter((x) => x.engine_id === engineId && (x.frames ?? 0) > 0)
+        .sort((x, y) => (y.start_wall ?? '').localeCompare(x.start_wall ?? ''));
+      if (!mine.length) { setNote('No recorded sortie on this engine yet: start a recording in the Engine Runtime console.'); return; }
+      window.open(`${serverUrl}/api/v1/recordings/${encodeURIComponent(mine[0].sortie_id)}/report`, '_blank', 'noopener');
+    } catch {
+      setNote('Recordings unavailable: the server did not answer.');
+    }
+  };
+
   const card = (f: RegistryFault, category: string, icon: React.ReactNode) => {
     const usable = applicableIds.has(f.id);
     const isTriggered = activeCodes.has(f.id) || diagnosedCode === f.id;
@@ -173,15 +189,17 @@ Gearbox Harmonic: a_vib(t) = a_0 + α · sin(3 · ω_crank · t + φ)`}
           </button>
 
           <button
-            onClick={() => onCommand({ action: 'EXPORT_DEBRIEF' })}
+            onClick={() => void openDebrief()}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-medium bg-accent-dim text-accent border border-accent-muted hover:bg-accent-dim/70 transition-colors"
-            title="Export post-flight CBM PDF / Markdown debrief report"
+            title="Open the sortie health report of the newest recorded sortie on this engine (M5-06)"
           >
             <FileText className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">CBM debrief</span>
           </button>
         </div>
       </div>
+
+      {note && <p className="text-xs text-slate-400">{note}</p>}
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
         {primary.map((p) => card(p.fault, p.category, p.icon))}

@@ -30,6 +30,32 @@ interface WorkOrder {
   signoff_inspector?: string | null;
 }
 
+/** A work order as the v1 store returns it (backend/maintenance/work_orders.py). */
+interface V1WorkOrder {
+  id: string;
+  engine_id: string;
+  tail_id?: string | null;
+  trigger: string;
+  fault_id?: string | null;
+  title: string;
+  ata_chapter?: string | null;
+  action?: string | null;
+  status: 'OPEN' | 'IN_WORK' | 'SIGNED_OFF';
+  signed_by?: string | null;
+  signed_wall?: string | null;
+}
+
+const fromV1 = (w: V1WorkOrder): WorkOrder => ({
+  action_id: w.id,
+  sortie_id: w.tail_id || w.engine_id,
+  subsystem_id: w.fault_id || w.trigger,
+  ata_chapter: w.ata_chapter || '--',
+  description: w.action ? `${w.title}: ${w.action}` : w.title,
+  status: w.status === 'SIGNED_OFF' ? 'SIGNED_OFF' : 'OPEN',
+  signoff_epoch: w.signed_wall ? Date.parse(w.signed_wall) / 1000 : null,
+  signoff_inspector: w.signed_by ?? null,
+});
+
 const fmt = (v?: number | null, d = 1) => (v !== undefined && v !== null && Number.isFinite(v) ? v.toFixed(d) : '--');
 
 const COMPONENT_LABELS: Record<string, { name: string; ata: string; tboHours: number }> = {
@@ -49,14 +75,16 @@ export const MaintenanceDashboardPanel: React.FC<MaintenanceDashboardPanelProps>
   const [signingOffId, setSigningOffId] = useState<string | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
-  // Fetch Work Orders from backend
+  // Work orders from the ONE v1 store (the same orders the Engine Runtime console shows) for the focus engine
+  const engineId = state.engine_id;
   const fetchWorkOrders = async () => {
+    if (!engineId) return;
     try {
       setIsLoadingOrders(true);
-      const res = await fetch(`${serverUrl}/api/cbm/maintenance`);
+      const res = await fetch(`${serverUrl}/api/v1/engines/${encodeURIComponent(engineId)}/work_orders`, { cache: 'no-store' });
       if (res.ok) {
-        const data = await res.json();
-        setWorkOrders(data.work_orders || []);
+        const data = await res.json() as { work_orders: V1WorkOrder[] };
+        setWorkOrders((data.work_orders || []).map(fromV1));
       }
     } catch (e) {
       console.error('Failed to fetch maintenance orders', e);
@@ -69,24 +97,25 @@ export const MaintenanceDashboardPanel: React.FC<MaintenanceDashboardPanelProps>
     fetchWorkOrders();
     const interval = setInterval(fetchWorkOrders, 5000);
     return () => clearInterval(interval);
-  }, [serverUrl]);
+  }, [serverUrl, engineId]);
 
   // Sign off an action
   const handleSignOff = async (actionId: string) => {
     try {
       setSigningOffId(actionId);
       setFeedbackMsg(null);
-      const res = await fetch(`${serverUrl}/api/cbm/maintenance/${encodeURIComponent(actionId)}/signoff`, {
+      const res = await fetch(`${serverUrl}/api/v1/work_orders/${encodeURIComponent(actionId)}/transition`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ inspector: signoffInspector.trim() || 'DRDO-TECH-01' }),
+        body: JSON.stringify({ to: 'SIGNED_OFF', by: signoffInspector.trim() || 'DRDO-TECH-01' }),
       });
       if (res.ok) {
         setFeedbackMsg({ text: `Work order ${actionId} successfully signed off and closed.`, type: 'success' });
         await fetchWorkOrders();
       } else {
         const err = await res.json();
-        setFeedbackMsg({ text: `Sign-off failed: ${err.detail || 'Unknown error'}`, type: 'error' });
+        const detail = typeof err.detail === 'string' ? err.detail : err.detail?.message;
+        setFeedbackMsg({ text: `Sign-off failed: ${detail || `HTTP ${res.status}`}`, type: 'error' });
       }
     } catch (e: any) {
       setFeedbackMsg({ text: `Sign-off error: ${e.message}`, type: 'error' });
