@@ -17,10 +17,10 @@ export interface Task {
 /** Downloads, with the size each is expected to be (used for the estimate until the server says). */
 const DOWNLOADS: Array<{ id: string; url: string; label: string; bytes: number }> = [
   { id: 'airframe', url: '/models/uav_predator.glb', label: 'Airframe', bytes: 1_045_396 },
-  { id: 'engine', url: '/models/rotax_912is.glb', label: 'Rotax 912 iS CAD, 109 components', bytes: 7_665_636 },
+  { id: 'engine', url: '/models/rotax_912is.glb', label: 'Rotax 912 iS CAD, 109 components', bytes: 10_775_628 },
   { id: 'draco', url: '/draco/draco_decoder.wasm', label: 'Geometry decoder', bytes: 283_091 },
   { id: 'dracojs', url: '/draco/draco_wasm_wrapper.js', label: 'Geometry decoder runtime', bytes: 59_033 },
-  { id: 'map', url: '/twin/component_map.json', label: 'Component map', bytes: 18_000 },
+  { id: 'map', url: '/twin/component_map.json', label: 'Component map', bytes: 13_983 },
   { id: 'insert', url: '/survey/insert-confirm.mp4', label: 'Ground-station recording', bytes: 42_775 },
   { id: 'blender', url: '/survey/blender/rotax_912is_oil_pressure_loss.webp', label: 'Blender render', bytes: 127_136 },
   { id: 'blender2', url: '/survey/blender/rotax_912is_nominal.webp', label: 'Blender render', bytes: 48_848 },
