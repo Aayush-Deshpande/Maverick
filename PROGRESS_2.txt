@@ -6,45 +6,28 @@ Update the RESUME HERE block at every commit and at the end of every session.
 Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is preserved in PROGRESS.txt.
 
 =====================================================================================================================
-RESUME HERE  (last updated 24 Nov 2026, Phase 0/8 M0-08s Pure Psychoacoustic Cinema Audio Engine & Temple Organ)
+RESUME HERE  (last updated 15 Dec 2026: finished items removed, open cards checked against the repo)
 =====================================================================================================================
 Phase:        Phase 0 / Phase 8 (Platform Harmonization & Visual Polish).
-Card:         M0-08s (Pure-Code Psychoacoustic Cinema Audio Engine & Temple-Church Pipe Organ):
-              1. 100% In-Browser Pure Web Audio DSP: zero external audio files / mp3 dependencies, 0 network requests, instant startup.
-              2. Master Bus Chain: 30 Hz sub-cleanup HPF -> 80 Hz warmth (+2 dB) -> 3.1 kHz de-harsh (-2 dB) -> soft tape saturation -> 3:1 bus compressor.
-              3. True 1/f Pink Noise: generated Paul-Kellet 1/f pink-noise buffer for breathing Ladakh wind, cowling alloy resonance, and ground control room tone.
-              4. Velvety Rotax Propulsion: cascaded 24 dB/oct dual low-pass filtering at 460 Hz, eliminating mosquito buzz while preserving 4-cylinder aero hum.
-              5. Temple-Church Organ (score.ts): eliminated harmonium vibrato in favor of dynamic Swell-Box filter (520 Hz - 2250 Hz), 16' sub-pedal pipes (m - 12), and stereo chest facade panning.
-              6. Bowed String Ensemble: cello/viola formant EQ (+2.8 dB at 240 Hz wood body, -3.2 dB at 2.3 kHz fizz) + dual-LFO stereo ensemble chorus.
-              7. Cinema Brass BRAAAM: unison detuned horns with sub-octave through warm saturator on T_INJECT (01:03), gate lock (01:34), and touchdown (02:18).
-Branch:       Beta (Strict main quarantine per Decision D79).
-Last commit:  f0380a2 docs: update PROGRESS_2.txt with production deployment details
-State:        All TypeScript, Vitest (52/52), and production builds passed with 0 errors. Deployed to Vercel production: https://www.midnight-ciphers.in.
-Latest:       Complete psychoacoustic cinema audio engine active with pure procedural Web Audio.
+Card:         none in progress (sortie film audio cards M0-08m..M0-08u are committed; last one 34083a3).
+Branch:       Beta (Strict main quarantine per Decision D79). main and Beta have identical code (15 Dec: only this
+              file differs).
+Last commit:  c89bb99 docs: update PROGRESS_2.txt with production deployment details
+State:        15 Dec 2026: tsc 0 errors, Vitest 52/52. Deployed to Vercel production: https://www.midnight-ciphers.in.
 Next step:    Phase 8 UX-02 (Time Machine mission timeline scrubber & historical replay).
+Not done (checked against the repo 15 Dec, no commits/files found):
+              M6-07 Playwright suite (tests_e2e/ holds only README.txt); M8-06 CI (no .github/workflows);
+              M8-03 requirements pinning (1 pinned line); M8-02/M2-02 legacy engine_service.py still imported by
+              server/main.py, agent/llm_engine.py, reports/mission_bundle.py; M8-04 ratchet test; M7-03/M7-05
+              backend/edge and backend/federation not wired into the server; UX-03 fleet wall; UX-04 Hindi labels
+              (only configs/ui/labels_en.json); AI-06/AI-07 no commits; M1-17 no virtual-sensor module; M8-05 docs
+              for graded status, CAN IDS, 3D twin keys; M9-01 final verification. Inject-anywhere: 130/142 in top-3.
 =====================================================================================================================
 Questions:    (1) Tactical GCS panels receive nulls for values v1 does not produce yet (lambda, timing, BSFC, power,
               vibration, GO/NO-GO); some may show blanks or crash on .toFixed(null) until M0-09. Beta only.
-              (2) STOP/START return 422 until the engine state machine (M1-12).
               (3) M0-08b changed tests/test_causal_propagation.py::test_engine_service_dynamic_subsystems to tick
               through the full 6 s legacy fault ramp (140 ticks instead of 40). Thresholds unchanged. It used to pass
               only because the removed background loop ticked the same object in parallel. Please confirm.
-              (6) M1-10 physics questions (tests are strict xfails, not skipped):
-                  a) Rotax 914 T-PHY-4: without an intercooler the model loses ~6 % take-off power at 8,000 ft
-                     (compressor discharge 345 K vs 326 K at SL); the OM says power holds to 8,000 ft. Need a
-                     confirmed compressor efficiency, or confirm the airbox/charge-temperature behaviour.
-                  b) T-PHY-3 at ISA-30: MAP-limited engines make 105-112 % of rated on a cold day (dense air at the
-                     same MAP; true for the NA 912 too). Keep the criterion for ISA..ISA+35 only, or add a documented
-                     cold-day limit?
-                  c) Diesels (M1-11): the ASSUMED (AE300) / PLACEHOLDER (VRDE) full-load lambda 1.55/1.52 and max
-                     boost 190/195 kPa give too little air for rated power: eta_i 0.56-0.58 (CI ~0.42-0.50), BSFC
-                     163-168 g/kWh vs config 235/218 and the VRDE brochure ~215. Sourced values, or OK to derive
-                     lambda/boost from BSFC? (strict xfail test_diesel_calibration_is_physically_plausible)
-              (7) M1-13 T-FLT-1: registry signatures the physics does not (and should not) show; change the
-                  registry or the scenario? constant-speed diesels hold rpm (F04/F06/F08 rpm); a running alternator
-                  masks battery faults (F34 bus_v); the boost controller compensates a leak below its limit
-                  (F13/F14 map_kpa); F35 shows only on a cold start; F37 is hunting, not a mean prop_rpm shift;
-                  F23 oil_t; F11 fuel_flow; F05 clog at severity 1 is past the lean misfire limit (EGT/CHT fall).
 =====================================================================================================================
 
 === 22 Nov 2026 Phase 8b Card AI-05 (Dynamic Conversational Intelligence, DRDO Military Bearing & Zero-Lag Telemetry): Upgraded AI Copilot & Voice Agent (AI: Antigravity)
