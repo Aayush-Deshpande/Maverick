@@ -123,7 +123,7 @@ export interface MissionReliability {
 export interface AnalyticsState {
   residuals: Record<string, number>;
   anomaly_score: number;
-  health_index: number;
+  health_index: number | null;   // null = no detector score yet (NO DATA)
   diagnosed_fault_id: number;
   diagnosed_fault_name: string;
   diagnosed_confidence: number;

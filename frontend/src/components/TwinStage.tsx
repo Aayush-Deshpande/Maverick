@@ -697,7 +697,7 @@ export default function TwinStage(p: Props) {
               title="Target cylinder (Key: C)"
             >
               <kbd className="inline-flex h-3.5 min-w-3.5 items-center justify-center rounded-[2px] border border-surface-border-strong bg-surface-card px-0.5 font-mono text-[8.5px] text-slate-700">C</kbd>
-              <span>c{cyl}/{p.cylinders ?? 4}</span>
+              <span>c{cyl}{p.cylinders != null ? `/${p.cylinders}` : ''}</span>
             </button>
           </div>
           <div className="flex items-center justify-between text-slate-400">
@@ -931,6 +931,7 @@ export default function TwinStage(p: Props) {
       {/* Tactical Command Palette (Ctrl+K) */}
       <CommandPalette
         isOpen={commandPaletteOpen}
+        engines={p.engines}
         onClose={() => setCommandPaletteOpen(false)}
         selectedEngineId={p.engineId}
         onSelectEngine={(id) => {

@@ -25,7 +25,7 @@ def test_nominal_flight_is_clean_and_fast(engine_id):
 
 
 @pytest.mark.parametrize("sensor_fault,channel,expected,within_s", [
-    ("S01", "cht[2]", "FROZEN", 12), ("S04", "oil_t", None, 5), ("S05", "oil_p", "DROPOUT", 1),
+    ("S01", "cht[2]", "FROZEN", 12), ("S04", "oil_t", None, 5), ("S04", "egt[3]", "NOISY", 30), ("S05", "oil_p", "DROPOUT", 1),
     ("S06", "egt[1]", "OUT_OF_RANGE", 1), ("S07", "map_kpa", "LANE_DISAGREE", 3)])
 def test_sensor_faults_are_caught_and_typed(sensor_fault, channel, expected, within_s):
     engine = "rotax_914"

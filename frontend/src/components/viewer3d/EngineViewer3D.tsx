@@ -72,7 +72,7 @@ function prepare(root: Object3D): void {
   const center = box.getCenter(new Vector3());
   const size = box.getSize(new Vector3());
   const maxDim = Math.max(size.x, size.y, size.z);
-  const scale = 1.30 / (maxDim || 1);
+  const scale = 1.30 / Math.max(maxDim, Number.EPSILON);
 
   root.scale.setScalar(scale);
   root.position.x = -center.x * scale + 0.14;
@@ -86,6 +86,14 @@ function prepare(root: Object3D): void {
     o.userData.baseMaterial = o.material;
   });
   prepareEngineMaterials(root);
+}
+
+/** The cylinder's own CHT/EGT, else the engine-level reading (EGT may come as TIT); null = NO DATA. */
+function thermalTemp(readings: Record<string, RawReadingValue> | null | undefined, exhaust: boolean, cyl: number | null): number | null {
+  const own = cyl ? getReadingVal(readings?.[`${exhaust ? 'EGT' : 'CHT'}_${cyl}`]) : null;
+  if (own !== null) return own;
+  if (!exhaust) return getReadingVal(readings?.['CHT']);
+  return getReadingVal(readings?.['EGT']) ?? getReadingVal(readings?.['TIT']);
 }
 
 type ThermalMeshTarget = {
@@ -162,13 +170,15 @@ function applyMaterialsAndHighlights(
         if (category === 'casing') {
           obj.material = sharedSmoked ?? base;
         } else if (category === 'internal') {
-          const temp = (cyl ? getReadingVal(readings?.[`CHT_${cyl}`]) : null) ?? getReadingVal(readings?.['CHT']) ?? 115;
+          const temp = thermalTemp(readings, false, cyl);
+          if (temp === null) { obj.material = base; obj.children.forEach((c) => paint(c, here)); return; }   // NO DATA: plain metal, never an invented temperature
           const mat = (obj.userData.thermalMat ??= createThermalHeatmapMaterial(temp, 50, 140, false));
           updateThermalMaterial(mat, temp, 50, 140, false);
           obj.material = mat;
           thermalTargets.push({ mesh: obj, mat, isExhaust: false, cyl });
         } else if (category === 'exhaust') {
-          const temp = (cyl ? getReadingVal(readings?.[`EGT_${cyl}`]) : null) ?? getReadingVal(readings?.['EGT']) ?? getReadingVal(readings?.['TIT']) ?? 800;
+          const temp = thermalTemp(readings, true, cyl);
+          if (temp === null) { obj.material = base; obj.children.forEach((c) => paint(c, here)); return; }
           const mat = (obj.userData.thermalMat ??= createThermalHeatmapMaterial(temp, 400, 950, true));
           updateThermalMaterial(mat, temp, 400, 950, true);
           obj.material = mat;
@@ -233,9 +243,9 @@ function Model({
   useEffect(() => {
     if (viewMode !== 'thermal') return;
     for (const t of thermalTargets.current) {
-      const temp = t.isExhaust
-        ? ((t.cyl ? getReadingVal(readings?.[`EGT_${t.cyl}`]) : null) ?? getReadingVal(readings?.['EGT']) ?? getReadingVal(readings?.['TIT']) ?? 800)
-        : ((t.cyl ? getReadingVal(readings?.[`CHT_${t.cyl}`]) : null) ?? getReadingVal(readings?.['CHT']) ?? 115);
+      const temp = thermalTemp(readings, t.isExhaust, t.cyl);
+      if (temp === null) { t.mesh.material = (t.mesh.userData.baseMaterial as Material) ?? t.mesh.material; continue; }
+      t.mesh.material = t.mat;
       updateThermalMaterial(t.mat, temp, t.isExhaust ? 400 : 50, t.isExhaust ? 950 : 140, t.isExhaust);
     }
   }, [readings, viewMode]);

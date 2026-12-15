@@ -534,9 +534,10 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
     </section>}
     <div className="flex items-start gap-2 px-1 text-xs leading-relaxed text-slate-600"><CircleHelp className="w-3.5 h-3.5 shrink-0 mt-0.5" /><span>This console runs virtual plant data (SIMULATION evidence). Detection, isolation and status read only the measured channels; injected scenarios are shown for training only.</span></div>
     <RuntimeGuideModal open={showGuide} onClose={() => setShowGuide(false)} />
-    <CanBusInspector engineId={runtime.engineId ?? 'rotax_912is'} isOpen={canInspectorOpen} onClose={() => setCanInspectorOpen(false)} />
+    {runtime.engineId && <CanBusInspector engineId={runtime.engineId} isOpen={canInspectorOpen} onClose={() => setCanInspectorOpen(false)} />}
     <CommandPalette
       isOpen={commandPaletteOpen}
+      engines={runtime.engines}
       onClose={() => setCommandPaletteOpen(false)}
       selectedEngineId={runtime.engineId ?? null}
       onSelectEngine={(id) => runtime.selectEngine(id)}

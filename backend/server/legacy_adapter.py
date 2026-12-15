@@ -147,7 +147,7 @@ def legacy_state(engine_id: str = LEGACY_ENGINE_ID) -> Optional[Dict[str, Any]]:
         health_index = 0.65
     else:
         # Healthy engine: scale smoothly between 0.92 and 1.0 based on background detector score
-        health_index = round(max(0.90, min(1.0, 1.0 - ((score or 0.0) / 35.0))), 3)
+        health_index = None if score is None else round(max(0.90, min(1.0, 1.0 - score / 35.0)), 3)   # no score: NO DATA
 
     # Dynamic subsystem health from residuals
     # Each residual in res_dual is a normalized z-score in noise sigmas (standard deviations).
@@ -191,7 +191,8 @@ def legacy_state(engine_id: str = LEGACY_ENGINE_ID) -> Optional[Dict[str, Any]]:
         "target_parts_kind": "INJECTED" if m["active_faults"] else None,
         "target_markers": markers,
     }
-    is_running = getattr(tick.frame, "engine_state", None) == "RUNNING" or (getattr(tick.frame, "rpm", 0) or 0) > 400
+    rpm_now = getattr(tick.frame, "rpm", None)
+    is_running = getattr(tick.frame, "engine_state", None) == "RUNNING" or (rpm_now is not None and rpm_now > 400)
     return {
         "deprecated": "use /api/v1 (GET /api/v1/engines/{id}/state, /ws/v1)",
         "engine_id": engine_id,

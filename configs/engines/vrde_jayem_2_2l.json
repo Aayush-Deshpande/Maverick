@@ -1,5 +1,5 @@
 {
-  "physics": {"friction": {"fmep_a_kpa": {"value": 75.0, "status": "ASSUMED", "ref": "CI engine FMEP higher than SI (Heywood eq. 13.16 form: higher compression, injection pump drive)"}, "fmep_b_kpa_per_krpm": {"value": 30.0, "status": "ASSUMED", "ref": "see fmep_a_kpa"}, "fmep_c_kpa_per_krpm2": {"value": 4.0, "status": "ASSUMED", "ref": "see fmep_a_kpa"}}},
+  "physics": {"friction": {"fmep_a_kpa": {"value": 75.0, "status": "ASSUMED", "ref": "CI engine FMEP higher than SI (Heywood eq. 13.16 form: higher compression, injection pump drive)"}, "fmep_b_kpa_per_krpm": {"value": 30.0, "status": "ASSUMED", "ref": "see fmep_a_kpa"}, "fmep_c_kpa_per_krpm2": {"value": 4.0, "status": "ASSUMED", "ref": "see fmep_a_kpa"}}, "virtual_sensors": {"peak_pressure_fraction": {"value": 0.25, "status": "ASSUMED", "ref": "CI: only the premixed share burns near TDC, the rest burns mixing-controlled during expansion (Heywood ch. 10.2), and the ECU injection timing keeps peak pressure below the head design limit; SI default 0.45 overstated diesel peak pressure (227 bar AE300 after D55)"}}},
   "engine_id": "vrde_jayem_2_2l",
   "display_name": "VRDE-Jayem 2.2L Turbocharged Aero-Diesel (parametrised, mostly assumed)",
   "manufacturer": "DRDO VRDE / Jayem Automotives Ltd",

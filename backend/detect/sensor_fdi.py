@@ -6,7 +6,9 @@ Per channel, every frame, from the measured Frame only:
   OUT_OF_RANGE  outside the sender's measuring range (S06)
   RATE_SPIKE    a jump faster than the physical process can move (open thermocouple, ADC glitch)
   FROZEN        window variance far below the sender's own noise (S01 stuck)
-  NOISY         successive-difference variance far above the sender's noise (S04)
+  NOISY         successive-difference variance far above the sender's noise (S04). Per-cylinder channels (cht_N,
+                egt_N) are tested as the reading minus the mean of the other cylinders: a load step moves every
+                cylinder together and cancels, one sender's own noise does not
   LANE_DISAGREE lane A and lane B differ by more than the lane tolerance (S07)
 A failed channel is quarantined: detection, the observer and status stop using it, and the runtime publishes the
 observer's estimate in its place with quality VIRTUAL. Automatic quarantines recover after a run of clean frames;
@@ -82,6 +84,7 @@ class SensorFDI:
         self.recover_n = int(c["recover_frames"]["value"])
         self.noise = physics_values(engine_id, "sensors")
         self._hist: Dict[str, Deque[float]] = {}
+        self._nhist: Dict[str, Deque[float]] = {}  # noise-test series (common mode removed for cylinder groups)
         self._prev: Dict[str, tuple] = {}
         self._auto: Dict[str, int] = {}          # channel -> clean frames since quarantine
         self._manual: Set[str] = set()
@@ -111,6 +114,7 @@ class SensorFDI:
 
     def reset(self) -> None:
         self._hist.clear()
+        self._nhist.clear()
         self._prev.clear()
         self._auto.clear()
         self._manual.clear()
@@ -121,11 +125,12 @@ class SensorFDI:
         t = float(frame.t)
         verdicts: List[ChannelVerdict] = []
         lane_b = getattr(frame, "lane_b", {}) or {}
-        for ch, v in frame_channels(frame).items():
+        channels = frame_channels(frame)
+        for ch, v in channels.items():
             k = self.kind(ch)
             if k is None:
                 continue
-            fault = self._check(ch, k, v, t, lane_b.get(ch))
+            fault = self._check(ch, k, v, t, lane_b.get(ch), self._differential(ch, v, channels))
             if fault:
                 verdicts.append(ChannelVerdict(ch, fault[0], fault[1]))
         # a disturbance that moves several channels together is the process (transient, limit cycle), not a sender
@@ -141,7 +146,18 @@ class SensorFDI:
         quarantined = sorted(set(self._auto) | self._manual)
         return FdiReport([x.channel for x in verdicts], verdicts, (time.perf_counter() - t0) * 1000.0, quarantined)
 
-    def _check(self, ch: str, k: str, v: Optional[float], t: float, lane_b: Optional[float]):
+    @staticmethod
+    def _differential(ch: str, v: Optional[float], channels: Dict[str, Optional[float]]):
+        """(reading - mean of the other cylinders, noise scale of that difference), or None outside a full group."""
+        prefix = ch.rsplit("_", 1)[0]
+        if v is None or prefix not in ("cht", "egt"):
+            return None
+        others = [x for c, x in channels.items() if c != ch and c.rsplit("_", 1)[0] == prefix]
+        if not others or any(x is None for x in others):
+            return None
+        return v - sum(others) / len(others), (1.0 + 1.0 / len(others)) ** 0.5
+
+    def _check(self, ch: str, k: str, v: Optional[float], t: float, lane_b: Optional[float], diff=None):
         hist = self._hist.setdefault(ch, deque(maxlen=max(self.freeze_n, self.noise_n)))
         prev = self._prev.get(ch)
         if v is None:
@@ -156,6 +172,7 @@ class SensorFDI:
             rate = abs(v - prev[1]) / (t - prev[0])
             if rate > self.rate[k]:
                 hist.clear()
+                self._nhist.pop(ch, None)
                 return "RATE_SPIKE", f"{ch} moved {rate:.3g}/s (physical max {self.rate[k]}/s)"
         if lane_b is not None:
             s = self.sigma(ch, v)
@@ -170,10 +187,13 @@ class SensorFDI:
             m = sum(w) / len(w)
             if sum((x - m) ** 2 for x in w) / len(w) < self.freeze_frac * s * s:
                 return "FROZEN", f"{ch} has not moved for {self.freeze_n} frames (sender noise {s:.3g})"
-        if len(hist) >= self.noise_n:
-            w = list(hist)[-self.noise_n:]
+        nhist = self._nhist.setdefault(ch, deque(maxlen=self.noise_n))
+        nhist.append(v if diff is None else diff[0])
+        s_n = s if diff is None else s * diff[1]
+        if len(nhist) >= self.noise_n:
+            w = list(nhist)
             d2 = sorted(abs(c - 2 * b + a) for a, b, c in zip(w, w[1:], w[2:]))   # cancels ramps
             sigma_est = d2[len(d2) // 2] / MAD_TO_SIGMA / SQRT6     # robust: one throttle step does not count
-            if sigma_est * sigma_est > self.noise_factor * s * s:
+            if sigma_est * sigma_est > self.noise_factor * s_n * s_n:
                 return "NOISY", f"{ch} noise far above the sender's {s:.3g}"
         return None

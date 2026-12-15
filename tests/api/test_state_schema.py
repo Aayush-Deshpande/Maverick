@@ -67,7 +67,7 @@ def test_component_resolution_per_cylinder_and_marker():
     ids, marker = resolve_fault_components(reg.get("F06").raw, "austro_ae300", 3, None)
     assert ids == ["injector_3", "fuel_line_3"] and marker is None
     ids, marker = resolve_fault_components(reg.get("F01").raw, "rotax_915is", 4, None)
-    assert ids == ["main_engine_MERGED"] and marker == "cylinder 4"
+    assert ids == ["cylinder_head_4"] and marker is None        # M7-B02: the 915 model has one head per cylinder
     ids, marker = resolve_fault_components(reg.get("S03").raw, "vrde_jayem_2_2l", None, "egt[2]")
     assert ids == ["sensor_egt_2"]
 

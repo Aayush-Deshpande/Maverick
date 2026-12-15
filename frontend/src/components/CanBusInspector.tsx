@@ -91,7 +91,7 @@ export default function CanBusInspector({ engineId, isOpen, onClose }: Props) {
       });
       if (res.ok) {
         const data = await res.json();
-        const count = data.alerts_generated?.length ?? 0;
+        const count = (data.alerts_generated ?? []).length;
         setLastSpoofResult(`Injected ${kind}: Detected ${count} threat alert(s)`);
       }
       await fetchStatus();
@@ -104,7 +104,7 @@ export default function CanBusInspector({ engineId, isOpen, onClose }: Props) {
 
   const isCanActive = canStatus?.data_source === 'CAN';
   const alerts = canStatus?.bus?.alerts ?? [];
-  const alertCount = canStatus?.bus?.alert_count ?? 0;
+  const alertCount = canStatus?.bus?.alert_count ?? alerts.length;
 
   return (
     <div

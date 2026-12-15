@@ -76,7 +76,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
   const [sessionId] = useState(() => {
     let sid = localStorage.getItem('anumaan_copilot_session_id');
     if (!sid) {
-      sid = 'session_' + Math.random().toString(36).substring(2, 10);
+      sid = 'session_' + crypto.randomUUID();
       localStorage.setItem('anumaan_copilot_session_id', sid);
     }
     return sid;
@@ -359,13 +359,14 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
   };
 
   const handleWarmup = async () => {
+    if (!state.engine_id) return;                     // no engine selected yet: nothing to ask about
     setIsWarmingUp(true);
     try {
       await fetch(`${serverUrl}/api/v1/copilot/ask`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          engine_id: state.engine_id || 'rotax_912is',
+          engine_id: state.engine_id,
           question: 'What is the current engine status?',
         }),
       });
@@ -401,8 +402,10 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
   }, []);
 
   const faultName = state.active_commanded_fault_name || 'NOMINAL';
-  const rpm = Math.round(state.telemetry.ENGINE_RPM || 0);
-  const healthPct = Math.round((state.analytics.health_index || 1.0) * 100);
+  const rpmRaw = state.telemetry.ENGINE_RPM;
+  const healthRaw = state.analytics.health_index;
+  const rpm = typeof rpmRaw === 'number' && Number.isFinite(rpmRaw) ? Math.round(rpmRaw) : 'NO DATA';
+  const healthPct = typeof healthRaw === 'number' && Number.isFinite(healthRaw) ? `${Math.round(healthRaw * 100)}%` : 'NO DATA';
 
   return (
     <div className="surface-panel surface-panel-ai rounded-sm p-4 sm:p-5 border border-surface-border space-y-3.5 shadow-xs">
@@ -437,7 +440,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
             <Activity className="w-3 h-3 text-accent" /> RPM: {rpm}
           </span>
           <span className="text-[11px] font-mono px-2 py-0.5 rounded-sm bg-success-dim text-success border border-success-muted flex items-center gap-1">
-            <ShieldCheck className="w-3 h-3 text-success" /> Health: {healthPct}%
+            <ShieldCheck className="w-3 h-3 text-success" /> Health: {healthPct}
           </span>
 
           {/* (i) Physics & Grounding Info Modal */}

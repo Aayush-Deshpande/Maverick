@@ -23,8 +23,18 @@ export interface CommandItem {
   action: () => void;
 }
 
+export interface PaletteEngine {
+  engine_id: string;
+  display_name?: string;
+  manufacturer?: string;
+  induction?: string;
+  fuel_system?: string;
+  cylinders?: number;
+}
+
 interface Props {
   isOpen: boolean;
+  engines: PaletteEngine[];
   onClose: () => void;
   selectedEngineId: string | null;
   onSelectEngine: (engineId: string) => void;
@@ -40,6 +50,7 @@ interface Props {
 
 export default function CommandPalette({
   isOpen,
+  engines,
   onClose,
   selectedEngineId,
   onSelectEngine,
@@ -65,52 +76,17 @@ export default function CommandPalette({
 
   const commands = useMemo<CommandItem[]>(() => {
     return [
-      // 1. Powerplants
-      {
-        id: 'engine-rotax-912',
+      // 1. Powerplants: the engines the backend runs (GET /api/v1/engines), never a list written here
+      ...engines.map((e): CommandItem => ({
+        id: `engine-${e.engine_id}`,
         category: 'Engines',
-        title: 'Rotax 912 iSc Sport',
-        subtitle: '100 hp Naturally Aspirated · Dual EFI (Baseline Platform)',
-        badge: selectedEngineId === 'rotax_912is' ? 'ACTIVE' : undefined,
+        title: e.display_name ?? e.engine_id,
+        subtitle: [e.manufacturer, e.induction, e.fuel_system, e.cylinders ? `${e.cylinders} cylinders` : null]
+          .filter(Boolean).join(' · '),
+        badge: selectedEngineId === e.engine_id ? 'ACTIVE' : undefined,
         icon: <Cpu className="w-4 h-4 text-emerald-700" />,
-        action: () => { onSelectEngine('rotax_912is'); onClose(); },
-      },
-      {
-        id: 'engine-rotax-914',
-        category: 'Engines',
-        title: 'Rotax 914 F',
-        subtitle: '115 hp Turbocharged · Automatic wastegate control',
-        badge: selectedEngineId === 'rotax_914' ? 'ACTIVE' : undefined,
-        icon: <Cpu className="w-4 h-4 text-amber-700" />,
-        action: () => { onSelectEngine('rotax_914'); onClose(); },
-      },
-      {
-        id: 'engine-rotax-915',
-        category: 'Engines',
-        title: 'Rotax 915 iSc',
-        subtitle: '141 hp Turbocharged & Intercooled · High-altitude flight profile',
-        badge: selectedEngineId === 'rotax_915is' ? 'ACTIVE' : undefined,
-        icon: <Cpu className="w-4 h-4 text-amber-700" />,
-        action: () => { onSelectEngine('rotax_915is'); onClose(); },
-      },
-      {
-        id: 'engine-austro-ae300',
-        category: 'Engines',
-        title: 'Austro Engine AE300',
-        subtitle: '168 hp Heavy fuel · Common-rail aero-diesel (Jet-A1)',
-        badge: selectedEngineId === 'austro_ae300' ? 'ACTIVE' : undefined,
-        icon: <Cpu className="w-4 h-4 text-cyan-800" />,
-        action: () => { onSelectEngine('austro_ae300'); onClose(); },
-      },
-      {
-        id: 'engine-vrde-22l',
-        category: 'Engines',
-        title: 'VRDE-Jayem 2.2L',
-        subtitle: '180 hp Heavy fuel · Indigenous common-rail UAV diesel (TAPAS-BH-201)',
-        badge: selectedEngineId === 'vrde_jayem_2_2l' ? 'ACTIVE' : undefined,
-        icon: <Cpu className="w-4 h-4 text-cyan-800" />,
-        action: () => { onSelectEngine('vrde_jayem_2_2l'); onClose(); },
-      },
+        action: () => { onSelectEngine(e.engine_id); onClose(); },
+      })),
 
       // 2. 3D Render Modes
       {

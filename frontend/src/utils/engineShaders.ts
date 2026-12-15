@@ -84,16 +84,19 @@ export function getBlackbodyColor(
  * Utilizes MeshPhysicalMaterial transmission (Beer-Lambert optical absorption)
  * with micro-roughness dispersion and Schlick clearcoat edge glints.
  */
+const GLASS_DEFAULTS = { transmission: 0.92, roughness: 0.12, opacity: 1.0 };
+
 export function createGlassCasingMaterial(options?: {
   transmission?: number;
   roughness?: number;
   opacity?: number;
 }): THREE.MeshPhysicalMaterial {
+  const look = { ...GLASS_DEFAULTS, ...options };
   const mat = new THREE.MeshPhysicalMaterial({
     color: new THREE.Color(0xffffff),
-    transmission: options?.transmission ?? 0.92,
+    transmission: look.transmission,
     ior: 1.48, // crown glass
-    roughness: options?.roughness ?? 0.12,
+    roughness: look.roughness,
     metalness: 0.04,
     thickness: 0.8, // internal refraction distance
     clearcoat: 1.0,
@@ -101,7 +104,7 @@ export function createGlassCasingMaterial(options?: {
     attenuationColor: new THREE.Color(0xdbeafe), // crisp aerospace blue tint
     attenuationDistance: 0.75,
     transparent: true,
-    opacity: options?.opacity ?? 1.0,
+    opacity: look.opacity,
     depthWrite: false, // Prevents occluding internal components behind the glass
     envMapIntensity: 1.2,
   });
