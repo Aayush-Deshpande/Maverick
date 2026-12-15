@@ -6,42 +6,38 @@ Update the RESUME HERE block at every commit and at the end of every session.
 Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is preserved in PROGRESS.txt.
 
 =====================================================================================================================
-RESUME HERE  (last updated 15 Dec 2026: finished items removed, open cards checked against the repo)
+RESUME HERE  (last updated 15 Dec 2026, autonomous session while Prasad is away)
 =====================================================================================================================
-Phase:        Phase 0 / Phase 8 (Platform Harmonization & Visual Polish).
-Card:         none in progress (sortie film audio cards M0-08m..M0-08u are committed; last one 34083a3).
-Branch:       Beta (Strict main quarantine per Decision D79). main and Beta have identical code (15 Dec: only this
-              file differs).
-Last commit:  c89bb99 docs: update PROGRESS_2.txt with production deployment details
-State:        15 Dec 2026: tsc 0 errors, Vitest 52/52. Backend full run: 737 passed, 10 failed, 5 skipped, 5 xfailed.
-              Known/accepted: test_calibration_is_per_tail (Q1 b), ratchet literals, runtime_hub concurrent load.
-              Regressions to fix:
-              - test_virtual_sensors + test_sensor_fdi [austro_ae300, vrde_jayem_2_2l]: broken by 91e0e45 (D55 diesel
-                calibration; pass at 75f2b94). AE300 peak cylinder pressure 227 bar (test: < 200, Heywood ch. 9);
-                egt_4 flagged NOISY on nominal flight.
-              - test_state_schema component resolution: expects main_engine_MERGED, config now gives cylinder_head_4
-                (component manifests changed in M7-B05/B06). Test or manifest: Prasad to decide.
-              - T-DYN-1 static scan: new fallbacks/engine ids/Math.random in CommandPalette, UnifiedCopilot,
-                CanBusInspector, EngineViewer3D, engineShaders, PropulsionEngineerPanel, TwinStage, legacy_adapter,
-                sim/source.py-adjacent code (cards after 21 Nov).
-              - ratchet: literals rose (copilot.py, engine_service.py, ReadingsPanel, PropulsionEngineerPanel,
-                SubsystemHealthCard); PropulsionEngineerPanel 'cyl' fell 16 -> 8 (baseline may be lowered only). Deployed to Vercel production: https://www.midnight-ciphers.in.
-Next step:    Phase 8 UX-02 (Time Machine mission timeline scrubber & historical replay).
-Not done (checked against the repo 15 Dec, no commits/files found):
-              M6-07 Playwright suite (tests_e2e/ holds only README.txt); M8-06 CI (no .github/workflows);
-              M8-03 requirements pinning (1 pinned line); M8-02/M2-02 legacy engine_service.py still imported by
-              server/main.py, agent/llm_engine.py, reports/mission_bundle.py; M8-04 ratchet test; M7-03/M7-05
-              backend/edge and backend/federation not wired into the server; UX-03 fleet wall; UX-04 Hindi labels
-              (only configs/ui/labels_en.json); AI-06/AI-07 no commits; M1-17 no virtual-sensor module; M8-05 docs
-              for graded status, CAN IDS, 3D twin keys; M9-01 final verification. Inject-anywhere: 130/142 in top-3.
-=====================================================================================================================
-              UX-02 (next step) is open: MissionReplayScrubber still reads the legacy /api/replay/* endpoints;
-              no jump to first detection and no what-if fork view (backend recording/replay.py compare exists).
-              Vercel production https://www.midnight-ciphers.in answered HTTP 200 on 15 Dec.
-=====================================================================================================================
+Phase:        Step 0 (production stability) done; Stage A (one source of truth / sync) part 1 done.
+Branch:       Beta only (D79). Nothing pushed or deployed. main is behind Beta from 0a92378 on.
+Last commit:  0f215dd (see git log; this block is updated at each commit)
+Done today (15 Dec), each verified:
+  - 0a92378 diesel peak pressure (173 bar), FDI common-mode noise test, invented values removed (3D thermal, copilot,
+    CAN inspector, palette engines from API), 915 F01 -> cylinder_head_4 test.
+  - 1039b14 connectome subgraph from the official Janelia Male CNS v1.0 (CC-BY), configs/connectome/*.json + script.
+    Runtime still uses Reservoir.random until the E19 comparison is re-run on all 5 engines.
+  - 7336a39 web engine models re-compressed 44.0 -> 20.6 MB (node + material names unchanged, renders match:
+    docs/verification/model_compression_2026-12-15/).
+  - f0dee96 boot memory 377 -> 204 MB, ready in 19 s (Render-like Python 3.13 venv D:\AIenvsender313); legacy
+    EngineStateService not built at startup; /ready = all runtimes calibrated (D74).
+  - 54d86f9 + 0f215dd RUL models retrained on current physics, tracked as data/models/*.seed.pkl (fresh container
+    reports RUL; 95 % coverage 94.5-95.5 %).
+  - 4b5c839 shared focus engine (GET/PUT /api/v1/focus, pushed on /ws/v1); Tactical GCS feed follows it, injects any
+    registry fault, shows any confident registry diagnosis, health from residuals only; FaultMatrix from registry.
+Datasets on D:\AI\datasets (SOURCES.txt): C-MAPSS, IMS, CWRU (64), ALFA, NASA ACES (14 of 15 days; day 233 404 at
+              NASA). Connectome raw files D:\AI\connectome\malecns_v1.0.
+Next steps (in order):
+  1. Stage B: UnifiedCopilot -> /api/v1/copilot; maintenance -> v1 work orders; replay scrubber -> /api/v1/recordings
+     (UX-02: jump to first detection, what-if side by side).
+  2. Stage C: Blender standalone on /ws/v1 + highlights for all faults; QR/serverUrl; deploy/nginx.conf.
+  3. Stage D: 3D parts for 914 (13), 915 (8), 912 (F13) applicable faults; parity test; prop spin.
+  4. Connectome E19 re-run (5 engines, seeds, controls) -> switch if it holds (D80).
+  5. Dataset loaders (ACES real-flight check, C-MAPSS/CWRU/IMS/ALFA PUBLIC_PROXY benchmarks).
+  6. Stage F: Playwright e2e (authorised), sync test, full suite; dynamic scan + ratchet cleanup.
+Known failing (accepted): test_calibration_is_per_tail (Q1 b); runtime_hub concurrent load under CPU load.
+Still failing to fix: T-DYN-1 scan (frontend *.test.tsx engine ids; PropulsionEngineerPanel fallbacks), ratchet.
 Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_service_dynamic_subsystems to tick
-              through the full 6 s legacy fault ramp (140 ticks instead of 40). Thresholds unchanged. It used to pass
-              only because the removed background loop ticked the same object in parallel. Please confirm.
+              through the full 6 s legacy fault ramp (140 ticks instead of 40). Thresholds unchanged. Please confirm.
 =====================================================================================================================
 
 === 22 Nov 2026 Phase 8b Card AI-05 (Dynamic Conversational Intelligence, DRDO Military Bearing & Zero-Lag Telemetry): Upgraded AI Copilot & Voice Agent (AI: Antigravity)
