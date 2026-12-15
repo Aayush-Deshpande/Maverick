@@ -9,6 +9,7 @@ Exposes REST APIs and 20 Hz WebSockets for:
 """
 
 import asyncio
+import time
 import base64
 import json
 import logging
@@ -100,13 +101,17 @@ active_blender_sockets: Set[WebSocket] = set()
 # caches, so a single process-lifetime instance is fine; no state_lock needed since it never
 # touches EngineStateService's live sortie state.
 _replay_engine = ReplayEngine()
+_BOOT_SORTIE_ID = f"SORTIE-SRV-{time.strftime('%Y%m%d-%H%M%S')}"   # same format as EngineStateService
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Initializes the engine service and starts the async broadcast loop."""
-    service = EngineStateService.get_instance()
-    logger.info("[Server] Engine State Service initialized and running at 20 Hz.")
+    """Warms the RuntimeHub (the single simulation owner, D52) and starts the async broadcast loop.
+
+    The legacy EngineStateService is NOT built here: it carried its own physics model, detection pipeline, knowledge
+    graph and AI warm-up threads, which pushed boot memory past the 512 MB Render free plan. The legacy endpoints
+    that still need it (/api/debrief, /api/cbm, /api/ai, /api/voice) build it on first use via get_instance().
+    """
 
     # Warm the multi-engine RuntimeHub (backs /api/engines/*) here instead of letting it be
     # created lazily on the first request to that router. Each engine profile needs ~900
@@ -123,7 +128,7 @@ async def lifespan(app: FastAPI):
         get_hub()
 
     # Start background broadcaster task
-    broadcast_task = asyncio.create_task(broadcast_telemetry_loop(service))
+    broadcast_task = asyncio.create_task(broadcast_telemetry_loop())
     yield
     broadcast_task.cancel()
     try:
@@ -186,7 +191,7 @@ app.add_middleware(
 )
 
 
-async def broadcast_telemetry_loop(service: EngineStateService):
+async def broadcast_telemetry_loop():
     """Broadcasts unified 20 Hz state frames to all connected Web & Blender clients."""
     while True:
         try:
@@ -266,24 +271,18 @@ def root_liveness() -> Dict[str, Any]:
 
 @app.get("/ready")
 def root_readiness() -> Dict[str, Any]:
-    """Root container readiness probe (M8-01, T-OPS-1)."""
-    if api_v1_module._services is None:
-        raise HTTPException(503, "Initializing engine runtimes")
-    return {
-        "ready": True,
-        "selected_engine": api_v1_module._services.hub.selected,
-        "total_engines": len(api_v1_module._services.hub.engines)
-    }
+    """Root container readiness probe (M8-01, T-OPS-1, D74): 503 until every engine runtime is calibrated."""
+    return api_v1_module.readiness()
 
 
 @app.get("/api/health", response_model=ServerHealthResponse)
 def get_health():
-    service = EngineStateService.get_instance()
+    service = EngineStateService._instance         # never build the legacy service just to answer a health probe
     # engine fields come from the v1 runtime (M0-08b); null until the hub has a tick or a state machine (M1-12)
     state = legacy_state() if api_v1_module._services is not None else None
     return ServerHealthResponse(
         status="ONLINE",
-        sortie_id=service.sortie_id,
+        sortie_id=service.sortie_id if service is not None else _BOOT_SORTIE_ID,
         is_engine_running=None,
         active_fault_id=None if state is None else state["active_commanded_fault_id"],
         loop_frequency_hz=load_runtime_settings()["tick_rate_hz"],

@@ -111,8 +111,13 @@ class DynamicThermofluidModel:
         return self.state.copy()
 
 
-try:
-    import torch
+def torch_thermofluid_model_class():
+    """Differentiable PyTorch variant (research only, not used by the runtime). torch is imported here, not at module
+    load: importing it costs ~160 MB, which the server must not pay (Render free plan 512 MB). None if torch is absent."""
+    try:
+        import torch
+    except ImportError:
+        return None
 
     class TorchThermofluidModel(torch.nn.Module):
         """Differentiable PyTorch implementation of the thermofluid network."""
@@ -154,5 +159,4 @@ try:
             # Euler step
             return state + dt * dstate
 
-except ImportError:
-    TorchThermofluidModel = None  # type: ignore
+    return TorchThermofluidModel

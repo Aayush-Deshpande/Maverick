@@ -450,13 +450,17 @@ def v1_health() -> Dict[str, Any]:
 
 @router.get("/api/v1/ready")
 def v1_ready() -> Dict[str, Any]:
-    """Container / cluster readiness probe (M8-01, T-OPS-1)."""
+    """Container / cluster readiness probe (M8-01, T-OPS-1, D74): 503 until every engine runtime is calibrated."""
+    return readiness()
+
+
+def readiness() -> Dict[str, Any]:
+    """D74: ready only when all runtimes have calibrated (the hub boots in the background at server start)."""
     hub = services().hub
-    return {
-        "ready": True,
-        "selected_engine": hub.selected,
-        "total_engines": len(hub.engines)
-    }
+    done = sum(1 for r in hub.runtimes.values() if getattr(r, "ready", False))
+    if done < len(hub.runtimes):
+        raise HTTPException(503, f"Calibrating engine runtimes: {done}/{len(hub.runtimes)} ready")
+    return {"ready": True, "selected_engine": hub.selected, "total_engines": len(hub.engines)}
 
 
 @router.get("/api/v1/recordings/{sortie_id}/verify")
