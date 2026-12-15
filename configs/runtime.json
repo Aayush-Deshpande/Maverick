@@ -40,5 +40,13 @@
   "can_interface": "virtual",
   "can_interface_note": "python-can interface used when data_source is CAN: 'virtual' (in-process, Windows/CI) or 'socketcan' with a vcan0/can0 channel on Linux.",
   "restart_settle_s": 60,
-  "restart_settle_s_note": "After START/RESET the start-up transient (cranking, rpm climbing, temperatures settling) is not a fault: diagnosis neither learns nor reports for this many simulated seconds, and starts again from a clean state (real engine monitors suppress diagnosis during start-up). ASSUMED."
+  "restart_settle_s_note": "After START/RESET the start-up transient (cranking, rpm climbing, temperatures settling) is not a fault: diagnosis neither learns nor reports for this many simulated seconds, and starts again from a clean state (real engine monitors suppress diagnosis during start-up). ASSUMED.",
+  "sessions": {
+    "default_isolation": "shared",
+    "default_isolation_note": "shared: one simulation for every client (laptop, LAN, the operator's tunnel). session: every browser session gets a private simulation (deployed site; set ANUMAAN_ISOLATION=session on the host). Prasad 15 Dec 2026.",
+    "max_sessions": 3,
+    "max_sessions_note": "Private simulations at once. Each costs about one engine of tick CPU (the focus engine at tick_rate_hz, its other engines at tick_rate_hz / idle_tick_divisor) and a few MB; set from the measurement in docs/verification/sessions_2026-12-16.md.",
+    "idle_evict_s": 900,
+    "idle_evict_s_note": "A session with no request or socket activity for this long is dropped (its private simulation and work orders are discarded)."
+  }
 }

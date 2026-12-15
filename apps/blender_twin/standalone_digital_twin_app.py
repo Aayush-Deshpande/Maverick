@@ -42,6 +42,10 @@ import random
 
 # Server connection configuration
 SERVER_BASE_URL = os.environ.get("ROTAX_BACKEND_URL", "http://127.0.0.1:8000")
+# Phase 4: on a server with private simulations per visitor (ANUMAAN_ISOLATION=session) set ANUMAAN_SESSION to the id in
+# the web app's pairing link (?session=...) so Blender shows that visitor's engine; ignored by a shared server.
+_HDR = {'ngrok-skip-browser-warning': 'true',
+        **({'X-ANUMAAN-Session': os.environ['ANUMAAN_SESSION']} if os.environ.get('ANUMAAN_SESSION') else {})}
 INITIAL_ENGINE_ID = os.environ.get("ANUMAAN_ENGINE_ID", "rotax_912is")
 
 # Check command line args
@@ -899,7 +903,7 @@ class TelemetryReceiverThread(threading.Thread):
             try:
                 req = urllib.request.Request(
                     v1_endpoint,
-                    headers={'User-Agent': 'AnumaanBlenderTwinClient/2.0', 'ngrok-skip-browser-warning': 'true'}
+                    headers={'User-Agent': 'AnumaanBlenderTwinClient/2.0', **_HDR}
                 )
                 with urllib.request.urlopen(req, timeout=0.35) as response:
                     if response.status == 200:
@@ -988,7 +992,7 @@ _MANIFESTS: dict = {}
 def _get_json(url: str):
     try:
         req = urllib.request.Request(url, headers={'User-Agent': 'AnumaanBlenderTwinClient/2.0',
-                                                   'ngrok-skip-browser-warning': 'true'})
+                                                   **_HDR})
         with urllib.request.urlopen(req, timeout=1.0) as response:
             return json.loads(response.read().decode('utf-8')) if response.status == 200 else None
     except Exception:
@@ -1065,7 +1069,7 @@ def send_server_fault(fault_id: str, cylinder: int = None, severity: float = Non
             req = urllib.request.Request(
                 url,
                 data=json.dumps(payload).encode('utf-8'),
-                headers={'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true'}
+                headers={'Content-Type': 'application/json', **_HDR}
             )
             with urllib.request.urlopen(req, timeout=1.0) as resp:
                 print(f"[BLENDER] Injected fault: {fault_id} (cyl {cylinder})")
@@ -1082,7 +1086,7 @@ def send_clear_server_faults():
     def _worker():
         url = f"{SERVER_BASE_URL}/api/v1/engines/{client_state.engine_id}/faults?source=blender"
         try:
-            req = urllib.request.Request(url, method='DELETE', headers={'ngrok-skip-browser-warning': 'true'})
+            req = urllib.request.Request(url, method='DELETE', headers={**_HDR})
             with urllib.request.urlopen(req, timeout=1.0) as resp:
                 print(f"[BLENDER] Cleared all faults on {client_state.engine_id}")
         except Exception as e:
@@ -1190,7 +1194,7 @@ def switch_engine(engine_id: str):
             req = urllib.request.Request(
                 FOCUS_ENDPOINT, method='PUT',
                 data=json.dumps({"engine_id": engine_id}).encode('utf-8'),
-                headers={'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true'}
+                headers={'Content-Type': 'application/json', **_HDR}
             )
             urllib.request.urlopen(req, timeout=0.5)
         except Exception:

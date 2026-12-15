@@ -12,6 +12,7 @@ delays the others (T-WS-1). This module never simulates: it reads RuntimeHub.lat
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import json
 import threading
 import time
@@ -70,8 +71,9 @@ class Services:
         self.channels: Dict[str, EngineChannel] = {}
         self._lock = threading.Lock()
         self.work_orders = work_orders or WorkOrderStore()      # one store per simulation owner (var/maintenance)
-        for rt in hub.runtimes.values():
-            rt.work_orders = self.work_orders
+        if not getattr(hub, "lazy", False):                     # a session hub hands its clones their own store
+            for rt in hub.runtimes.values():
+                rt.work_orders = self.work_orders
 
     def channel(self, engine_id: str) -> EngineChannel:
         with self._lock:
@@ -111,14 +113,46 @@ class Services:
 
 
 _services: Optional[Services] = None
+SESSION: contextvars.ContextVar[Optional[str]] = contextvars.ContextVar("anumaan_session", default=None)
+_SESSIONS: Optional[Any] = None                                  # backend.runtime.sessions.SessionRegistry
 
 
-def services() -> Services:
+def base_services() -> Services:
+    """The base hub's services: the one shared simulation, or (session mode) the calibrated templates."""
     global _services
     if _services is None:
         from backend.runtime.singleton import get_hub  # the single hub (one simulation owner)
         _services = Services(get_hub())
     return _services
+
+
+def session_registry() -> Any:
+    global _SESSIONS
+    if _SESSIONS is None:
+        from backend.runtime.sessions import SessionRegistry
+        _SESSIONS = SessionRegistry(base_services().hub, lambda hub, store: Services(hub, store))
+    return _SESSIONS
+
+
+def services_for(session_id: Optional[str]) -> Services:
+    """Shared mode: the one simulation. Session mode: the caller's private simulation (Phase 4)."""
+    from backend.runtime.sessions import AtCapacity, isolation
+    if isolation() == "shared":
+        return base_services()
+    if not session_id:
+        raise HTTPException(400, {"code": "SESSION_REQUIRED",
+                                  "message": "this server gives every visitor a private simulation: send the "
+                                             "X-ANUMAAN-Session header (the web app does this for you)"})
+    try:
+        return session_registry().get(session_id)
+    except ValueError:
+        raise HTTPException(400, {"code": "BAD_SESSION", "message": "session id must be 8-64 letters, digits, - or _"}) from None
+    except AtCapacity as exc:
+        raise HTTPException(503, {"code": "AT_CAPACITY", "message": str(exc)}) from None
+
+
+def services() -> Services:
+    return services_for(SESSION.get())
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -495,7 +529,7 @@ def v1_ready() -> Dict[str, Any]:
 
 def readiness() -> Dict[str, Any]:
     """D74: ready only when all runtimes have calibrated (the hub boots in the background at server start)."""
-    hub = services().hub
+    hub = base_services().hub
     done = sum(1 for r in hub.runtimes.values() if getattr(r, "ready", False))
     if done < len(hub.runtimes):
         raise HTTPException(503, f"Calibrating engine runtimes: {done}/{len(hub.runtimes)} ready")
@@ -814,6 +848,7 @@ def v1_state(engine_id: str) -> Any:
 class Client:
     ws: WebSocket
     id: str
+    session: Optional[str] = None                               # Phase 4: whose simulation this socket shows
     engines: Set[str] = field(default_factory=set)
     pending: Dict[str, str] = field(default_factory=dict)      # engine_id -> newest unsent message
     ready: asyncio.Event = field(default_factory=asyncio.Event)
@@ -844,26 +879,34 @@ class Broadcaster:
             self._task = asyncio.get_running_loop().create_task(self._run())
 
     async def _run(self) -> None:
-        focus = None
+        focus: Dict[Optional[str], str] = {}             # per simulation (shared mode: the one key None)
         while self.clients:
-            selected = services().hub.selected
-            if selected != focus:                        # the shared focus moved (any client, Blender, phone)
-                focus = selected
-                for c in list(self.clients.values()):
-                    if c.engines:                        # after "subscribed"; a new subscriber gets it on subscribe
-                        c.offer(focus_message(focus), FOCUS_KEY)
-            wanted = set().union(*(c.engines for c in self.clients.values())) if self.clients else set()
-            services().hub.set_active(wanted)            # watched engines tick at full rate (M0-07)
-            for engine_id in wanted:
+            groups: Dict[Optional[str], List[Client]] = {}
+            for c in list(self.clients.values()):
+                groups.setdefault(c.session, []).append(c)
+            for sid, members in groups.items():
                 try:
-                    msg = services().build_message(engine_id)
+                    svc = services_for(sid)
                 except HTTPException:
                     continue
-                if msg is None:
-                    continue
-                for c in list(self.clients.values()):
-                    if engine_id in c.engines:
-                        c.offer(msg, engine_id)
+                selected = svc.hub.selected
+                if selected != focus.get(sid):           # the focus moved (any client of this simulation)
+                    focus[sid] = selected
+                    for c in members:
+                        if c.engines:                    # after "subscribed"; a new subscriber gets it on subscribe
+                            c.offer(focus_message(selected), FOCUS_KEY)
+                wanted = set().union(*(c.engines for c in members))
+                svc.hub.set_active(wanted)               # watched engines tick at full rate (M0-07)
+                for engine_id in wanted:
+                    try:
+                        msg = svc.build_message(engine_id)
+                    except HTTPException:
+                        continue
+                    if msg is None:
+                        continue
+                    for c in members:
+                        if engine_id in c.engines:
+                            c.offer(msg, engine_id)
             await asyncio.sleep(BROADCAST_POLL_S)
         if _services is not None:
             _services.hub.set_active(set())               # nobody watches: back to the idle rate
@@ -880,7 +923,14 @@ def focus_message(engine_id: str) -> str:
 @router.websocket("/ws/v1")
 async def ws_v1(ws: WebSocket) -> None:
     await ws.accept()
-    client = Client(ws=ws, id=uuid.uuid4().hex[:8])
+    client = Client(ws=ws, id=uuid.uuid4().hex[:8], session=ws.query_params.get("session"))
+    SESSION.set(client.session)                         # this handler's services() is the client's simulation
+    try:
+        services()
+    except HTTPException as exc:                          # no session / at capacity: say why, then close
+        await ws.send_json({"type": "error", **(exc.detail if isinstance(exc.detail, dict) else {"message": str(exc.detail)})})
+        await ws.close(code=1013 if exc.status_code == 503 else 1008)
+        return
     BROADCASTER.clients[client.id] = client
     BROADCASTER.ensure_running()
 

@@ -11,6 +11,7 @@ import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Dict
+from urllib.parse import parse_qs
 
 # UTF-8 stdout/stderr whatever the launching console's code page: a non-ASCII character in a log line must never
 # raise UnicodeEncodeError on a cp1252 Windows console.
@@ -32,6 +33,7 @@ from fastapi.staticfiles import StaticFiles                          # noqa: E40
 
 import backend.server.api_v1 as api_v1_module                       # noqa: E402
 from backend.runtime.hub import load_runtime_settings                # noqa: E402
+from backend.runtime.sessions import SESSION_HEADER                  # noqa: E402
 from backend.server.api_v1 import router as v1_router                # noqa: E402
 from backend.server.security import cors_origins                     # noqa: E402
 
@@ -44,8 +46,11 @@ async def lifespan(app: FastAPI):
     """Start the hub at process boot, so calibration runs while visitors are still on the landing page (D57).
     Skipped under pytest: tests build their own hub, and a 5-engine calibration thread would contend with them."""
     if "PYTEST_CURRENT_TEST" not in os.environ:
+        from backend.runtime.sessions import isolation
         from backend.runtime.singleton import get_hub
         get_hub()
+        if isolation() == "session":                     # one ticker drives every private simulation (Phase 4)
+            api_v1_module.session_registry().start()
     yield
     logger.info("[Server] Shutdown complete.")
 
@@ -77,6 +82,29 @@ for _name in ("draco", "images"):
     _dir = _REPO_ROOT / "frontend" / "public" / _name
     if _dir.exists():
         app.mount(f"/{_name}", StaticFiles(directory=_dir), name=f"static-{_name}")
+
+class SessionMiddleware:
+    """Phase 4: which simulation a request belongs to (header X-ANUMAAN-Session, or ?session= where a header cannot be
+    set: the WebSocket). Pure ASGI so the value reaches sync endpoints and socket handlers alike."""
+
+    def __init__(self, app_: Any) -> None:
+        self.app = app_
+
+    async def __call__(self, scope: Dict[str, Any], receive: Any, send: Any) -> None:
+        if scope["type"] in ("http", "websocket"):
+            sid = dict(scope.get("headers") or []).get(SESSION_HEADER.lower().encode())
+            if sid is None:
+                sid = parse_qs((scope.get("query_string") or b"").decode()).get("session", [None])[0]
+            token = api_v1_module.SESSION.set(sid.decode() if isinstance(sid, bytes) else sid)
+            try:
+                await self.app(scope, receive, send)
+            finally:
+                api_v1_module.SESSION.reset(token)
+        else:
+            await self.app(scope, receive, send)
+
+
+app.add_middleware(SessionMiddleware)
 
 # CORS (D52): origins from ANUMAAN_CORS_ORIGINS (comma-separated), else the local dev origins in configs/runtime.json.
 app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_credentials=True, allow_methods=["*"],

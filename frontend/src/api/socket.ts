@@ -23,9 +23,11 @@ export type SocketFactory = (url: string) => SocketLike;
 const OPEN = 1;
 
 /* ws:// or wss:// from the page's own origin (or an explicit http(s) base), never a hard-coded host (audit #62). */
+import { withSession } from './session';
+
 export function wsUrl(base?: string): string {
   const origin = base ?? (typeof window !== 'undefined' ? window.location.origin : '');
-  return origin.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws/v1';
+  return withSession(origin.replace(/^http/, 'ws').replace(/\/$/, '') + '/ws/v1');
 }
 
 export class SocketManager {

@@ -1,3 +1,4 @@
+import { sessionId } from '../api/session';
 import QrCode from './QrCode';
 import React, { useState } from 'react';
 import { X, Server, Check, HelpCircle, Activity, RefreshCw, Smartphone, Globe, Shield } from 'lucide-react';
@@ -17,7 +18,8 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
   onSave,
   isConnected,
 }) => {
-  const pairUrl = typeof window !== 'undefined' ? `${window.location.origin}/?role=pilot#tactical` : '';
+  // the phone joins THIS browser's simulation (a private one on the deployed site, the shared one on a tunnel/LAN)
+  const pairUrl = typeof window !== 'undefined' ? `${window.location.origin}/?role=pilot&session=${encodeURIComponent(sessionId())}#tactical` : '';
   const [url, setUrl] = useState(serverUrl);
   const [testStatus, setTestStatus] = useState<'IDLE' | 'TESTING' | 'SUCCESS' | 'ERROR'>('IDLE');
   const [testResult, setTestResult] = useState<string>('');
@@ -172,44 +174,25 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
               Quick Target Presets
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <button
-                type="button"
-                onClick={() => setUrl('http://127.0.0.1:8000')}
-                className="text-left px-3 py-2 rounded-sm bg-white border border-surface-border hover:border-slate-400 hover:bg-black/[0.02] transition-colors text-xs shadow-xs"
-              >
-                <div className="flex items-center gap-1.5 text-slate-900 font-semibold text-xs">
-                  <Server className="w-3 h-3 text-accent" />
-                  <span>Workstation HIL</span>
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">Local 20 Hz test bench</div>
-                <div className="text-[11px] text-slate-600 font-mono truncate mt-1">127.0.0.1:8000</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setUrl('https://maverick-vnrg.onrender.com')}
-                className="text-left px-3 py-2 rounded-sm bg-white border border-surface-border hover:border-slate-400 hover:bg-black/[0.02] transition-colors text-xs shadow-xs"
-              >
-                <div className="flex items-center gap-1.5 text-slate-900 font-semibold text-xs">
-                  <Globe className="w-3 h-3 text-accent" />
-                  <span>Cloud Datalink</span>
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">Public hosted relay</div>
-                <div className="text-[11px] text-slate-600 font-mono truncate mt-1">maverick-vnrg...</div>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setUrl('http://192.168.1.20:8000')}
-                className="text-left px-3 py-2 rounded-sm bg-white border border-surface-border hover:border-slate-400 hover:bg-black/[0.02] transition-colors text-xs shadow-xs"
-              >
-                <div className="flex items-center gap-1.5 text-slate-900 font-semibold text-xs">
-                  <Smartphone className="w-3 h-3 text-accent" />
-                  <span>Field Remote</span>
-                </div>
-                <div className="text-[10px] text-slate-500 mt-0.5">Mobile LAN / Wi-Fi IP</div>
-                <div className="text-[11px] text-slate-600 font-mono truncate mt-1">192.168.1.20:8000</div>
-              </button>
+              {[
+                { label: 'This machine', sub: 'backend on this computer', url: 'http://127.0.0.1:8000', icon: <Server className="w-3 h-3 text-accent" /> },
+                ...(import.meta.env.VITE_API_URL ? [{ label: 'Deployed backend', sub: 'set at build time (VITE_API_URL)', url: String(import.meta.env.VITE_API_URL), icon: <Globe className="w-3 h-3 text-accent" /> }] : []),
+                ...(typeof window !== 'undefined' && /^https?:/.test(window.location.origin) ? [{ label: "This page's server", sub: 'nginx, Docker or a tunnel serving both', url: window.location.origin, icon: <Smartphone className="w-3 h-3 text-accent" /> }] : []),
+              ].map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => setUrl(p.url)}
+                  className="text-left px-3 py-2 rounded-sm bg-white border border-surface-border hover:border-slate-400 hover:bg-black/[0.02] transition-colors text-xs shadow-xs"
+                >
+                  <div className="flex items-center gap-1.5 text-slate-900 font-semibold text-xs">
+                    {p.icon}
+                    <span>{p.label}</span>
+                  </div>
+                  <div className="text-[10px] text-slate-500 mt-0.5">{p.sub}</div>
+                  <div className="text-[11px] text-slate-600 font-mono truncate mt-1">{p.url.replace(/^https?:\/\//, '')}</div>
+                </button>
+              ))}
             </div>
           </div>
 

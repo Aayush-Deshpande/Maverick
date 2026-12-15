@@ -38,7 +38,10 @@ Phase 2 DONE (commit "PH2"): Tactical GCS runs on /ws/v1 + store (src/utils/v1To
   components/TacticalWorkspace.tsx); invented values/claims removed; work-order sqlite race fixed (found in browser).
 Phase 3 DONE (commit "PH3"): legacy retired; server = /api/v1 + /ws/v1 + probes; 0 unexplained modules
   (docs/cleanup/module_fates_2026-12-16.csv); Render-like boot ready 27.5 s, peak 208 MB.
-Next steps: docs/plan/MASTER_PLAN_2026-12-15.md Phase 4 (per-visitor sessions, ANUMAAN_ISOLATION=shared|session).
+Phase 4 DONE (commit "PH4"): private simulation per visitor (ANUMAAN_ISOLATION=session on the deployed host; shared
+  stays the default for laptop/LAN/tunnel). Measured: docs/verification/sessions_2026-12-16.md (max_sessions 3).
+  Deploy note (for GO TO MAIN): set ANUMAAN_ISOLATION=session on Render; Render free 0.1 CPU limits tick rate in ANY mode.
+Next steps: docs/plan/MASTER_PLAN_2026-12-15.md Phase 5 (3D remaps to existing nodes + parity test).
 Known failing (accepted): test_calibration_is_per_tail (Q1 b); runtime_hub 5-engine concurrent load under CPU load.
 Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_service_dynamic_subsystems to tick
               through the full 6 s legacy fault ramp (140 ticks instead of 40). Thresholds unchanged. Please confirm.
@@ -496,3 +499,25 @@ Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_s
   the hub). New: test_retired_legacy_endpoints_are_gone.
 - Ratchet: archived files dropped, new modules added at 0, baseline lowered only; the long-standing ratchet failure is
   gone. T-DYN-1, no-truth-leak pass. tsc clean, Vitest 57/17, vite build OK.
+
+---------------------------------------------------------------------------------------------------------------------
+16 Dec 2026  PH4  Private simulation per visitor (master plan Phase 4)
+- backend/runtime/sessions.py: SessionRegistry (id -> Services over a SessionHub), lazy per-engine clones of the base
+  hub's calibrated runtimes (deepcopy with new locks, the session's own work-order store, shared cfg / RUL bundle /
+  glide polar), one session ticker (focus engine at tick_rate_hz, the session's other engines at the idle divisor),
+  idle eviction, max_sessions with HTTP 503 AT_CAPACITY. configs/runtime.json sessions{default_isolation, max_sessions,
+  idle_evict_s}; env ANUMAAN_ISOLATION, ANUMAAN_MAX_SESSIONS.
+- Server: SessionMiddleware (header X-ANUMAAN-Session or ?session=) sets a ContextVar; api_v1.services() resolves the
+  caller's simulation; broadcaster serves each socket from its own session; probes read the base hub; in session mode
+  the base hub does not tick (templates only). Shared mode unchanged.
+- Frontend: src/api/session.ts (id from ?session= or localStorage; fetch wrapper adds the header to /api/v1 calls; the
+  socket URL carries ?session=); phone QR carries the session (a visitor's phone joins their own simulation);
+  ConnectionModal presets: this machine / VITE_API_URL / this page's server (removed the fixed Render host and a
+  made-up LAN IP). Blender app: ANUMAAN_SESSION env adds the header.
+- Tests: tests/api/test_sessions.py (8: session required/validated, A never leaks to B, same id joins, levers and
+  focus per session, only touched engines cloned, capacity + eviction, work orders per session, socket per session);
+  src/api/session.test.ts (2). engineStore.test wsUrl assertion now also requires ?session= (scheme/host check kept).
+- Measured (scripts/verify/session_probe.py, Render-like venv): 1/3/5 visitors = 221/267/308 MB, 1.18/2.78/3.01
+  cores, focus messages 16.9/13.5/11.0 per s. Memory is not the limit; CPU is.
+- Not isolated yet (documented): sortie recordings are listed server-wide (var/recordings); a session's recording
+  is still its own runtime's recorder.

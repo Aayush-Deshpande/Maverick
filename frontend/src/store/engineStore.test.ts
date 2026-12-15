@@ -109,7 +109,8 @@ describe('socket manager (M0-09)', () => {
   });
 
   it('derives ws/wss from the page origin, never a fixed host', () => {
-    expect(wsUrl('https://demo.example')).toBe('wss://demo.example/ws/v1');
-    expect(wsUrl('http://127.0.0.1:8000/')).toBe('ws://127.0.0.1:8000/ws/v1');
+    // Phase 4: the socket also names this browser's simulation (?session=), the scheme/host still come from the origin
+    expect(wsUrl('https://demo.example')).toMatch(/^wss:\/\/demo\.example\/ws\/v1\?session=[\w-]{8,}$/);
+    expect(wsUrl('http://127.0.0.1:8000/')).toMatch(/^ws:\/\/127\.0\.0\.1:8000\/ws\/v1\?session=[\w-]{8,}$/);
   });
 });

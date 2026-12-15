@@ -18,9 +18,11 @@ def get_hub() -> RuntimeHub:
             _hub = RuntimeHub()
 
             def boot() -> None:
+                from backend.runtime.sessions import isolation
                 _hub.calibrate_all()
                 _hub.select(_hub.selected)
-                _hub.start()
+                if isolation() == "shared":              # session mode: these runtimes are only the calibrated
+                    _hub.start()                         # templates every private simulation is cloned from
 
             threading.Thread(target=boot, daemon=True, name="hub-boot").start()
         return _hub
