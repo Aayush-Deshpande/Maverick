@@ -779,6 +779,8 @@ class DigitalTwinClientState:
         self.engine_state = "RUNNING"
         self.is_engine_running = True
         self.active_commanded_fault_id = 0
+        self.last_focus_poll = 0.0
+        self.pending_engine = None
         self.active_commanded_fault_name = "NOMINAL"
         
         # Subsystem Technical Showcase Inspector state
@@ -912,11 +914,12 @@ class TelemetryReceiverThread(threading.Thread):
             if data:
                 client_state.is_connected = True
                 client_state.last_packet_time = time.time()
-                client_state.engine_state = data.get('engine_state', 'RUNNING')
+                client_state.engine_state = data.get('engine_state')          # None = not reported (NO DATA)
                 client_state.is_engine_running = (client_state.engine_state == 'RUNNING')
-                client_state.status = data.get('status', {'level': 'NOMINAL', 'reasons': []})
+                client_state.status = data.get('status') or {'level': None, 'reasons': []}
                 client_state.active_faults = data.get('active_faults', [])
-                client_state.highlights = data.get('highlights', [])
+                client_state.highlights = with_injected(data.get('highlights', []), client_state.active_faults,
+                                                        component_nodes(active_id))
                 client_state.hypotheses = data.get('hypotheses', [])
                 client_state.reliability = data.get('reliability', {})
 
@@ -927,14 +930,8 @@ class TelemetryReceiverThread(threading.Thread):
                     cyl = f0.get('cylinder')
                     cyl_str = f" [CYL {cyl}]" if cyl is not None else ""
                     client_state.active_commanded_fault_name = f"{fid} {fname}{cyl_str}"
-                    # Map canonical fault ID (F19, F05, etc.) to 1-8 for camera framing and highlighting
-                    fid_map = {
-                        'F19': 1, 'F05': 2, 'F01': 3, 'F23': 4,
-                        'F27': 5, 'F31': 6, 'F32': 7, 'F11': 8, 'F08': 8
-                    }
-                    num_id = fid_map.get(fid, 0)
-                    if num_id > 0 and client_state.active_commanded_fault_id != num_id:
-                        client_state.active_commanded_fault_id = num_id
+                    # the parts come from the server (registry components -> manifest nodes, with_injected), for
+                    # every fault; the old 9-entry fault-id map is gone
                 else:
                     client_state.active_commanded_fault_name = "NOMINAL"
                     if client_state.active_commanded_fault_id > 0:
@@ -979,7 +976,52 @@ class TelemetryReceiverThread(threading.Thread):
                     client_state.active_faults.clear()
                     client_state.highlights.clear()
 
+            if time.time() - client_state.last_focus_poll >= 1.0:
+                client_state.last_focus_poll = time.time()
+                focus = _get_json(f"{SERVER_BASE_URL}/api/v1/focus")
+                if focus and focus.get('engine_id') and focus['engine_id'] != client_state.engine_id:
+                    client_state.pending_engine = focus['engine_id']     # switched on Blender's main thread
+
             time.sleep(0.045)
+
+
+_MANIFESTS: dict = {}
+
+
+def _get_json(url: str):
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'AnumaanBlenderTwinClient/2.0',
+                                                   'ngrok-skip-browser-warning': 'true'})
+        with urllib.request.urlopen(req, timeout=1.0) as response:
+            return json.loads(response.read().decode('utf-8')) if response.status == 200 else None
+    except Exception:
+        return None
+
+
+def component_nodes(engine_id: str) -> dict:
+    """component_id -> node names, from GET /api/v1/engines/{id}/components (configs/components), cached."""
+    if engine_id not in _MANIFESTS:
+        m = _get_json(f"{SERVER_BASE_URL}/api/v1/engines/{engine_id}/components")
+        if not m:
+            return {}
+        _MANIFESTS[engine_id] = {c['component_id']: c.get('nodes') or [] for c in m.get('components', [])}
+    return _MANIFESTS[engine_id]
+
+
+def with_injected(highlights: list, active_faults: list, nodes_by_component: dict) -> list:
+    """Diagnosis highlights from the server, plus the injected fault's parts in violet (INJECTED, training display
+    as in the web 3D twin tab, D64/D66) for every registry fault. A part the diagnosis already lights keeps the
+    diagnosis colour."""
+    out = list(highlights or [])
+    lit = {n for h in out for n in (h.get('nodes') or [])}
+    for f in active_faults or []:
+        for cid in f.get('components') or []:
+            nodes = [n for n in nodes_by_component.get(cid, []) if n not in lit]
+            if nodes:
+                out.append({'component_id': cid, 'nodes': nodes, 'level': 'INJECTED',
+                            'reason': f"{f.get('fault_id')} {f.get('name', '')} (injected)"})
+                lit.update(nodes)
+    return out
 
 
 def update_camera_for_backend_fault():
@@ -989,9 +1031,9 @@ def update_camera_for_backend_fault():
     If no fault active, restores camera framing to full assembly orbit.
     """
     fid = client_state.active_commanded_fault_id
-    if fid == 0 and isinstance(client_state.analytics, dict):
-        dfid = client_state.analytics.get('diagnosed_fault_id')   # null until M3-05
-        fid = dfid if isinstance(dfid, int) else 0
+    if client_state.highlights:                   # apply_highlights frames the lit nodes, for every fault
+        client_state.is_auto_orbit = False
+        return
 
     if fid > 0:
         if fid in FAULT_DATABASE:
@@ -2089,6 +2131,11 @@ class OT_DigitalTwinSimulator(bpy.types.Operator):
 
             if isinstance(client_state.analytics.get('diagnosed_fault_id'), int) and client_state.analytics['diagnosed_fault_id'] > 0 or client_state.active_commanded_fault_id > 0:
                 update_pulsing_emission()
+
+            # Shared focus (GET /api/v1/focus): an engine picked on the web console or the phone shows here too
+            if client_state.pending_engine and client_state.pending_engine != client_state.engine_id:
+                target, client_state.pending_engine = client_state.pending_engine, None
+                switch_engine(target)
 
             # Reactive backend highlights check: syncs with real multi-physics plant highlights
             current_hl = client_state.highlights
