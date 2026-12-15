@@ -10,7 +10,7 @@ RESUME HERE  (last updated 15 Dec 2026, autonomous session while Prasad is away)
 =====================================================================================================================
 Phase:        Step 0 (production stability) done; Stage A (one source of truth / sync) part 1 done.
 Branch:       Beta only (D79). Nothing pushed or deployed. main is behind Beta from 0a92378 on.
-Last commit:  0f215dd (see git log; this block is updated at each commit)
+Last commit:  see git log (b29404a + this doc commit)
 Done today (15 Dec), each verified:
   - 0a92378 diesel peak pressure (173 bar), FDI common-mode noise test, invented values removed (3D thermal, copilot,
     CAN inspector, palette engines from API), 915 F01 -> cylinder_head_4 test.
@@ -26,14 +26,19 @@ Done today (15 Dec), each verified:
     registry fault, shows any confident registry diagnosis, health from residuals only; FaultMatrix from registry.
 Datasets on D:/AI/datasets (SOURCES.txt): C-MAPSS, IMS, CWRU (64), ALFA, NASA ACES (14 of 15 days; day 233 404 at
               NASA). Connectome raw files D:/AI/connectome/malecns_v1.0.
+Also done (15 Dec, later): 20f1736 Tactical copilot text+voice on the v1 agent (old scripted/commanded-fault path off);
+  12f46bf maintenance on v1 work orders, debrief opens newest sortie report; c1cba24 replay scrubber on v1 recordings
+  (markers: status, first detection, diagnosis); ac6fbf3 Blender client follows focus, INJECTED parts for every fault,
+  camera on lit nodes; b29404a real phone QR + CAN inspector serverUrl. archive_tracked/ is not read by any runtime
+  code (excluded by .dockerignore; only history scripts name it).
 Next steps (in order):
-  1. Stage B: UnifiedCopilot -> /api/v1/copilot; maintenance -> v1 work orders; replay scrubber -> /api/v1/recordings
-     (UX-02: jump to first detection, what-if side by side).
-  2. Stage C: Blender standalone on /ws/v1 + highlights for all faults; QR/serverUrl; deploy/nginx.conf.
-  3. Stage D: 3D parts for 914 (13), 915 (8), 912 (F13) applicable faults; parity test; prop spin.
-  4. Connectome E19 re-run (5 engines, seeds, controls) -> switch if it holds (D80).
-  5. Dataset loaders (ACES real-flight check, C-MAPSS/CWRU/IMS/ALFA PUBLIC_PROXY benchmarks).
-  6. Stage F: Playwright e2e (authorised), sync test, full suite; dynamic scan + ratchet cleanup.
+  1. Blender master twin scene: 914 (11) and 915 (16) manifest nodes missing (collections predate M7-B02/B06):
+     rebuild those collections from the per-engine masters in the _work.blend, Prasad approves visually (D53).
+  2. Stage D: 3D parts for 914 (13), 915 (8), 912 (F13) applicable faults; parity test; prop spin.
+  3. Connectome E19 re-run (5 engines, seeds, controls) -> switch runtime if it holds (D80).
+  4. Dataset loaders (ACES real-flight check; C-MAPSS/CWRU/IMS/ALFA PUBLIC_PROXY); UX-02 what-if fork view.
+  5. Stage F: Playwright e2e (authorised), multi-client sync e2e, full suite; T-DYN-1 + ratchet cleanup;
+     copilot conversation memory on the v1 agent; deploy/nginx.conf.
 Known failing (accepted): test_calibration_is_per_tail (Q1 b); runtime_hub concurrent load under CPU load.
 Still failing to fix: T-DYN-1 scan (frontend *.test.tsx engine ids; PropulsionEngineerPanel fallbacks), ratchet.
 Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_service_dynamic_subsystems to tick
