@@ -51,7 +51,7 @@ export default function TacticalWorkspace({ serverUrl, activeTab, onTab, onConfi
         case 'SET_FAULT':
           if (!cmd.fault_code) throw new Error('No fault selected');
           await command('/faults', 'POST', { fault_id: cmd.fault_code, cylinder: cmd.cylinder ?? null,
-            channel: cmd.channel ?? null, severity: cmd.severity ?? null, ramp_s: cmd.ramp_duration_sec ?? null, source: 'tactical' });
+            channel: cmd.channel ?? null, severity: cmd.severity ?? null, ramp_s: cmd.ramp_duration_sec ?? null, source: 'gcs' });
           break;
         case 'CLEAR_FAULT': await command('/faults', 'DELETE'); break;
         case 'SET_THROTTLE': await command('/levers', 'POST', { throttle_pct: cmd.throttle }); break;

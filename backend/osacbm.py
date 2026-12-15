@@ -99,8 +99,8 @@ OSACBM_REGISTRY: List[ModuleRegistration] = [
         "Real Rotax 914 flight telemetry from NASA ACES for physics validation",
         ["DEL-06"], []),
     ModuleRegistration(
-        "backend.telemetry.replay_engine", Layer.DA,
-        "Historical mission replay through the live ingestion path",
+        "backend.recording.replay_view", Layer.DA,
+        "Mission replay of a v1 recording: decision markers and the recorded frames (no interpolation)",
         ["CAP-10", "CAP-15", "SIM-03"], []),
 
     # --- DM: Data Manipulation ---

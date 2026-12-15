@@ -6,10 +6,10 @@ from backend.runtime import paths
 
 ROOT = Path(__file__).resolve().parents[1]
 WRITERS = [
-    "backend/server/engine_service.py",
+    # backend/server/engine_service.py: archived in Phase 3 (archive_tracked/legacy_server), no longer runtime code
     "backend/graph/mission_reporter.py",
     "backend/reports/report_dump_writer.py",
-    "backend/telemetry/replay_engine.py",
+    # backend/telemetry/replay_engine.py: archived in Phase 3 (replaced by backend/recording/replay_view.py)
     "apps/mission_graph_viewer/report_scanner.py",
 ]
 # the old repo-root locations (a "report_dump" folder under var/ is fine)

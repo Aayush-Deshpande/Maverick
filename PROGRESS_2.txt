@@ -36,10 +36,10 @@ Phase 1 baseline (15 Dec, before Phase 2): backend 751 passed, 5 failed, 5 skipp
   ratchet literals (engine_service.py/copilot.py, archived in Phase 3), T-DYN-1 + ratchet-stale (both fixed in Phase 2).
 Phase 2 DONE (commit "PH2"): Tactical GCS runs on /ws/v1 + store (src/utils/v1ToTactical.ts, hooks/useTacticalState,
   components/TacticalWorkspace.tsx); invented values/claims removed; work-order sqlite race fixed (found in browser).
-Next steps: docs/plan/MASTER_PLAN_2026-12-15.md Phase 3 (retire legacy: git mv useTelemetrySocket.ts, legacy_adapter,
-  engine_service + MissionCopilot path, old endpoints, dead frontend CopilotPanel/VoiceCopilot/DiagnosticCard...).
-Known failing (accepted): test_calibration_is_per_tail (Q1 b); runtime_hub concurrent load under CPU load;
-  ratchet literals in engine_service.py/copilot.py until Phase 3 archives them.
+Phase 3 DONE (commit "PH3"): legacy retired; server = /api/v1 + /ws/v1 + probes; 0 unexplained modules
+  (docs/cleanup/module_fates_2026-12-16.csv); Render-like boot ready 27.5 s, peak 208 MB.
+Next steps: docs/plan/MASTER_PLAN_2026-12-15.md Phase 4 (per-visitor sessions, ANUMAAN_ISOLATION=shared|session).
+Known failing (accepted): test_calibration_is_per_tail (Q1 b); runtime_hub 5-engine concurrent load under CPU load.
 Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_service_dynamic_subsystems to tick
               through the full 6 s legacy fault ramp (140 ticks instead of 40). Thresholds unchanged. Please confirm.
 =====================================================================================================================
@@ -464,3 +464,35 @@ Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_s
   *.test.ts(x) (AGENTS rule 5). Ratchet baseline lowered only (6 entries).
 - Verified in the browser (Playwright, AE300): F23 injected via API -> F23 posterior 1.00, NO-GO, oil sump/filter/sensor
   lit NO-GO; all five tabs render, 0 console errors. tsc clean; Vitest 57/17 files.
+
+---------------------------------------------------------------------------------------------------------------------
+16 Dec 2026  PH3  Retire legacy (master plan Phase 3, M8-02/M0-08)
+- Server is /api/v1 + /ws/v1 only (new backend/server/main.py: probes, static models, CORS); hub singleton moved to
+  backend/runtime/singleton.py. Archived (git mv, ARCHIVE_LOG): main_legacy, engine_service, legacy_adapter,
+  engine_api, schemas, simulate_missions, run_15_step demo, old Blender diagnostic app, useTelemetrySocket,
+  DiagnosticCard, VoiceCopilot, studio/, flight_intent, mission_bundle, replay_engine, thinking_stream.
+- Clients moved: Tactical copilot -> POST /api/v1/copilot/ask (guardrails now in backend/agent/guardrails.py and
+  applied by the v1 route; MissionCopilot kept unwired until Phase 8 ports its memory tests); ConnectionModal -> /health;
+  landing survey -> GET /api/v1/engines/{id}/state (survey/frame.ts maps the v1 message; directive from the twin's own
+  open work order); film shows the v1 call; Blender app selects with PUT /api/v1/focus; inject_anywhere on v1 only.
+- State message gains `glide` (engine-out glide, M5-09) for the survey and the GCS glide card (schema + types regen).
+- Bugs found and fixed: the frontend sent fault sources 'tactical'/'palette' that the fault manager rejects (422 from
+  the GCS fault cards and the console palette) -> 'gcs'/'console'; sensor faults (S01-S07) had no channel picker in
+  the GCS or the console (always 422) -> pickers from the engine's readings.
+- D38 ports (old -> tests/api/test_v1_ports.py): test_state_comes_from_v1_runtime + test_state_has_no_truth_fields ->
+  test_state_values_are_readings_or_null_never_defaults; legacy fault 4 / unmapped 422 -> test_legacy_card_ids_resolve_
+  only_through_the_registry; commanded highlights -> test_every_primary_card_fault_shows_its_parts_at_once; throttle/env
+  -> test_levers_read_back_and_share_the_validation; stop/start -> same name; engine-wide cooling -> test_cylinder_
+  fault_needs_a_cylinder_and_takes_every_one; every twin button -> test_every_applicable_fault_is_accepted (now incl.
+  sensor faults); schema/select/ghost -> test_engine_config_and_unknown_engines; root/health -> test_root_and_probes;
+  debrief -> test_sortie_report_from_a_recording; focus_sync -> test_focus_is_shared_and_pushed_on_the_socket; token,
+  rate limit, command log, CORS -> same names (rate test uses a 60 s window: TestClient calls spike to 0.2 s on Windows
+  and let the 1 s window slide; criterion unchanged); copilot reads v1 + guardrail -> test_copilot_reads_the_v1_state_
+  and_never_the_injected_list, test_copilot_guardrail_blocks_off_topic (stronger: the agent is never called);
+  engine_service unified state -> test_state_carries_every_twin_contract; dynamic subsystems -> test_subsystem_health_
+  drops_on_the_faulted_subsystem_only (oil_p joins the mechanical group in configs/ui/tactical.json, as the legacy
+  service grouped it); no_shortcut_fake_diagnosis_echo -> test_diagnosis_comes_from_evidence_not_from_the_injection.
+  test_legacy_service_runs_no_simulation_loop: the service is archived (tests/api/test_one_simulator.py still guards
+  the hub). New: test_retired_legacy_endpoints_are_gone.
+- Ratchet: archived files dropped, new modules added at 0, baseline lowered only; the long-standing ratchet failure is
+  gone. T-DYN-1, no-truth-leak pass. tsc clean, Vitest 57/17, vite build OK.

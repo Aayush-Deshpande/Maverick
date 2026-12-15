@@ -9,6 +9,11 @@
     "cyl": 0,
     "model": 11
   },
+  "backend/agent/guardrails.py": {
+    "brand": 0,
+    "cyl": 0,
+    "model": 0
+  },
   "backend/core/frame.py": {
     "brand": 0,
     "cyl": 0,
@@ -154,25 +159,20 @@
     "cyl": 0,
     "model": 0
   },
+  "backend/runtime/singleton.py": {
+    "brand": 0,
+    "cyl": 0,
+    "model": 0
+  },
   "backend/server/api_v1.py": {
     "brand": 0,
     "cyl": 0,
     "model": 0
   },
-  "backend/server/engine_service.py": {
-    "brand": 8,
-    "cyl": 16,
-    "model": 3
-  },
-  "backend/server/legacy_adapter.py": {
+  "backend/server/main.py": {
     "brand": 0,
     "cyl": 0,
     "model": 0
-  },
-  "backend/server/schemas.py": {
-    "brand": 2,
-    "cyl": 8,
-    "model": 2
   },
   "backend/server/security.py": {
     "brand": 0,
@@ -335,9 +335,9 @@
     "model": 0
   },
   "frontend/src/components/DiagnosticCard.tsx": {
-    "brand": 3,
+    "brand": 0,
     "cyl": 0,
-    "model": 1
+    "model": 0
   },
   "frontend/src/components/PropulsionEngineerPanel.tsx": {
     "brand": 0,

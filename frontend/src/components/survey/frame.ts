@@ -1,5 +1,7 @@
-/* Frame shape the landing survey was written against (main's legacy EngineFrame), and the adapter that maps
-   Beta's /api/engines/{id}/state payload onto it at this one boundary, so the landing components stay as on main. */
+/* Frame shape the landing survey was written against (main's legacy EngineFrame), and the adapter that maps the v1
+   state message (GET /api/v1/engines/{id}/state, the same message every screen reads) onto it at this one boundary,
+   so the landing components stay as on main. */
+import type { StateMessage } from '../../api/state';
 
 export interface EngineFrame {
   engine_id: string;
@@ -18,25 +20,51 @@ export interface EngineFrame {
 }
 
 const KM_PER_NM = 1.852;                                  // nautical mile in km (definition)
+const NO_ACTION_ATA = 'ATA 00-00';                        // the survey's own "no action required" marker
 
 type Raw = Record<string, any>;
 
-/** Beta payload -> survey frame. Renamed fields are mapped; missing ones stay undefined (the survey shows a dash). */
-export function toSurveyFrame(raw: Raw): EngineFrame {
-  const g = raw.glide as Raw | null | undefined;
-  const rul = raw.prognostics?.rul as Raw | undefined;
+/** v1 state message -> survey frame. Missing values stay undefined/null (the survey shows a dash). */
+export function toSurveyFrame(m: StateMessage): EngineFrame {
+  const readings = m.readings ?? {};
+  const channels: Record<string, number> = {};
+  const cht: number[] = [];
+  const egt: number[] = [];
+  for (const [k, r] of Object.entries(readings)) {
+    if (r.value == null) continue;
+    const cyl = /^(cht|egt)\[(\d+)\]$/.exec(k);
+    if (cyl) (cyl[1] === 'cht' ? cht : egt)[Number(cyl[2]) - 1] = r.value;
+    else channels[k] = r.value;
+  }
+  const det = (m.detections ?? null) as Raw | null;
+  const prog = (m.prognostics ?? null) as Raw | null;
+  const rul = prog?.rul as Raw | undefined;
+  const rel = (m.reliability ?? null) as Raw | null;
+  const g = (m.glide ?? null) as Raw | null;
+  // the maintenance directive is the open work order the twin raised from its own evidence (never the injected fault)
+  const wo = (m.maintenance ?? []).filter((w) => w.fault_id && w.status !== 'SIGNED_OFF').slice(-1)[0] as Raw | undefined;
+  const diagnosis = wo
+    ? { fault_name: String(wo.title ?? wo.fault_id), ata_chapter: String(wo.ata_chapter ?? '—'), severity: m.status.level }
+    : m.status.level === 'GO' ? { fault_name: '', ata_chapter: NO_ACTION_ATA, severity: 'GO' } : null;
   return {
-    ...(raw as EngineFrame),
-    prognostics: raw.prognostics ? {
-      ...raw.prognostics,
+    engine_id: m.engine_id, t: m.sim_time_s, source: m.source ?? 'SIM', evidence_class: m.evidence_class ?? 'SIMULATION',
+    channels, cht, egt,
+    detection: det ? { scores: det.scores ?? {}, ratios: det.ratios ?? {}, raw_alarm: !!det.raw_alarm, confirmed: !!det.confirmed,
+      top_channels: det.top_channels ?? [] } : null,
+    heavy: (det?.candidate as EngineFrame['heavy']) ?? null,
+    diagnosis,
+    prognostics: prog ? {
+      damage: prog.damage,
       rul: rul && rul.status === 'OK' ? { rul_point: rul.rul_h, rul_p_lower: rul.rul_lower_h, rul_p_upper: rul.rul_upper_h,
         nominal_coverage: rul.coverage_target } : undefined,
-    } : raw.prognostics,
+    } : null,
+    reliability: rel && typeof rel.mission_reliability === 'number'
+      ? { mission_reliability: rel.mission_reliability, limiting_component: rel.limiting_component, mission_hours: rel.mission_hours } : null,
     glide: g ? {
       altitude_ft: g.altitude_ft, ld_ratio: g.glide_ratio, sink_rate_fpm: g.sink_rate_fpm, time_aloft_min: g.time_aloft_min,
       glide_range_nm: g.still_air_range_km == null ? undefined as unknown as number : g.still_air_range_km / KM_PER_NM,
       reachable_count: g.reachable_count, recommended_diversion: g.recommended_diversion,
       airfields: (g.reachable_airfields ?? []).map((a: Raw) => ({ ...a, distance_nm: a.distance_km / KM_PER_NM })),
-    } : g,
+    } : null,
   };
 }

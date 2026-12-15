@@ -1,10 +1,10 @@
 """Inject-anywhere acceptance check (P Part 7 T-M0-2, T-STS-1, T-DET-1/2, T-3D-1/2 in one chain; Prasad 20 Nov:
 "inject from anywhere -> live telemetry -> detected -> the correct part highlighted").
 
-For every engine and every applicable PHYSICAL fault, inject through one of the real entry points, rotating:
-  console  POST /api/v1/engines/{id}/faults              (React console, copilot-free path)
-  twin     POST /api/engines/{id}/faults {mode}           (3D twin page, legacy mode names)
-  gcs      POST /api/control SET_FAULT {legacy id}        (Tactical GCS, Rotax 912 legacy ids)
+For every engine and every applicable PHYSICAL fault, inject through POST /api/v1/engines/{id}/faults with the
+source tag of one of the real clients, rotating (since Phase 3 every client uses this one path: engine console, 3D
+twin, Tactical GCS, command palette, phone and the Blender app):
+  console (engine console + its palette), 3d (twin tab), gcs (Tactical GCS, phone), blender, voice
 then advance the simulation (1 s per tick) through ramp + detection window, building the SAME state message every
 client receives, and record: shown in active_faults, status left GO, fault in the top-3 hypotheses, and whether the
 3D highlight equals the registry components for that engine when it is the top hypothesis. Every round starts on freshly
@@ -28,13 +28,11 @@ from fastapi import FastAPI                                     # noqa: E402
 from fastapi.testclient import TestClient                       # noqa: E402
 
 import backend.server.api_v1 as api_v1                          # noqa: E402
-import backend.server.engine_api as legacy_api                  # noqa: E402
 from backend.runtime.hub import RuntimeHub                      # noqa: E402
-from backend.server.legacy_adapter import legacy_command         # noqa: E402
-from backend.server.schemas import ControlCommand                # noqa: E402
 
 RAMP_S = 30                     # short ramp so the check exercises detection, not patience
 TOP_K = 3
+SOURCES = ("console", "3d", "gcs", "blender", "voice")         # the fault manager's client tags (backend/faults/manager.py)
 
 
 def fresh_hub(engines: list[str]) -> RuntimeHub:
@@ -42,7 +40,6 @@ def fresh_hub(engines: list[str]) -> RuntimeHub:
     engine, a latched status) must not be judged as the next fault."""
     hub = RuntimeHub(engines or None, seed=0, warmup_ticks=600)
     hub.calibrate_all()
-    legacy_api._hub = hub
     api_v1._services = api_v1.Services(hub)
     return hub
 
@@ -50,18 +47,12 @@ def fresh_hub(engines: list[str]) -> RuntimeHub:
 def main(engines: list[str]) -> int:
     hub = fresh_hub(engines)
     app = FastAPI()
-    app.include_router(legacy_api.router)
     app.include_router(api_v1.router)
-    @app.post("/api/control")                                   # the Tactical GCS route, as backend/server/main.py
-    def control(cmd: ControlCommand):
-        return legacy_command(cmd)
     client = TestClient(app)
     reg = {f["id"]: f for f in json.loads((ROOT / "configs" / "faults.json").read_text(encoding="utf-8"))["faults"]}
     svc = api_v1.services()
     queue = {e: [f["id"] for f in client.get("/api/v1/faults", params={"engine": e}).json()["faults"]
                  if f.get("kind") == "PHYSICAL"] for e in hub.engines}
-    twin_modes = {p["engine_id"]: {f["mode"] for f in p["faults"]} for p in client.get("/api/engines").json()["engines"]}
-    gcs_engine = "rotax_912is"                                   # /api/control drives the legacy 912 only
     rows, surface_turn = [], 0
     for round_no in range(max(len(q) for q in queue.values())):
         if round_no:
@@ -74,24 +65,10 @@ def main(engines: list[str]) -> int:
             fid = queue[e].pop(0)
             f = reg[fid]
             cyl = 2 if f["scope"] == "CYLINDER" else None
-            options = ["console"]
-            if f.get("plant_mode_legacy") in twin_modes.get(e, set()):
-                options.append("twin")
-            if e == gcs_engine and f.get("legacy_ids"):
-                options.append("gcs")
-            surface = options[surface_turn % len(options)]
+            surface = SOURCES[surface_turn % len(SOURCES)]
             surface_turn += 1
-            if surface == "console":
-                r = client.post(f"/api/v1/engines/{e}/faults", json={"fault_id": fid, "cylinder": cyl, "severity": 1.0,
-                                "ramp_s": RAMP_S, "source": "console", "request_id": f"acc-{e}-{fid}"})
-            elif surface == "twin":
-                body = {"mode": f["plant_mode_legacy"], "severity": 1.0, "ramp_sec": RAMP_S}
-                if cyl:
-                    body["cylinder"] = cyl
-                r = client.post(f"/api/engines/{e}/faults", json=body)
-            else:
-                r = client.post("/api/control", json={"action": "SET_FAULT", "fault_id": f["legacy_ids"][0],
-                                                      "severity": 1.0, "ramp_duration_sec": RAMP_S})
+            r = client.post(f"/api/v1/engines/{e}/faults", json={"fault_id": fid, "cylinder": cyl, "severity": 1.0,
+                            "ramp_s": RAMP_S, "source": surface, "request_id": f"acc-{e}-{fid}"})
             comps = (f.get("components") or {}).get(e, {}).get("now") or []
             want = {c.replace("{cyl}", str(cyl or "")) for c in comps}
             live[e] = {"engine": e, "fault": fid, "surface": surface, "accepted": r.status_code == 200,

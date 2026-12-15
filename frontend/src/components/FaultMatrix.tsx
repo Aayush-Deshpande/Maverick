@@ -35,17 +35,19 @@ const PRIMARY: Array<{ legacy: number; category: string; icon: React.ReactNode }
 ];
 
 /* Severity and ramp are left to the registry defaults (configs/faults.json), the same as every other client. */
-const injectCommand = (f: RegistryFault, cylinder: number): ControlCommand => ({
+const injectCommand = (f: RegistryFault, cylinder: number, channel: string): ControlCommand => ({
   action: 'SET_FAULT',
   fault_code: f.id,
   cylinder: f.scope === 'CYLINDER' ? cylinder : undefined,
-  channel: f.scope === 'CHANNEL' ? f.channel_scope?.[0] : undefined,
+  channel: f.scope === 'CHANNEL' ? (f.channel_scope?.[0] ?? (channel || undefined)) : undefined,
 });
 
 export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serverUrl }) => {
   const engineId = state.engine_id;
   const cylinders = Object.keys(state.v1?.readings ?? {}).filter((k) => k.startsWith('cht[')).length;
   const [cylinder, setCylinder] = useState(1);
+  const channels = Object.keys(state.v1?.readings ?? {});
+  const [channel, setChannel] = useState('');                // sensor faults: which sensor fails
   useEffect(() => { if (cylinder > cylinders && cylinders > 0) setCylinder(1); }, [cylinder, cylinders]);
   const [all, setAll] = useState<RegistryFault[]>([]);
   const [applicable, setApplicable] = useState<RegistryFault[]>([]);
@@ -103,7 +105,7 @@ export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serv
         key={f.id}
         disabled={!usable}
         title={usable ? f.description : `${f.name}: does not apply to this engine`}
-        onClick={() => onCommand(injectCommand(f, cylinder))}
+        onClick={() => onCommand(injectCommand(f, cylinder, channel))}
         className={`p-3 rounded-sm text-left transition-all duration-150 border relative flex flex-col justify-between group ${
           !usable
             ? 'opacity-40 cursor-not-allowed bg-white/[0.01] border-surface-border'
@@ -151,6 +153,17 @@ export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serv
     </label>
   );
 
+  const channelPicker = channels.length > 0 && (
+    <label className="flex items-center gap-1.5 text-xs font-mono text-slate-400">
+      Sensor
+      <select value={channel} onChange={(e) => setChannel(e.target.value)} aria-label="Sensor for sensor faults"
+        className="bg-surface-card border border-surface-border rounded-sm px-1.5 py-0.5 text-slate-200 max-w-[9rem]">
+        <option value="">choose…</option>
+        {channels.map((k) => <option key={k} value={k}>{k}</option>)}
+      </select>
+    </label>
+  );
+
   return (
     <div className="surface-panel  p-4 sm:p-5 space-y-3.5">
       <div className="flex items-center justify-between border-b border-surface-border pb-3 flex-wrap gap-2">
@@ -188,6 +201,7 @@ The isolator ranks faults by P(fault | residuals); a diagnosis needs the status 
 
         <div className="flex gap-2 items-center">
           {cylinderPicker}
+          {channelPicker}
           <button
             onClick={() => onCommand({ action: 'CLEAR_FAULT' })}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-sm text-xs font-medium transition-colors ${

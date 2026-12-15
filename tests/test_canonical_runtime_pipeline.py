@@ -20,7 +20,6 @@ import numpy as np
 from backend.core.frame import Frame, Q_SHIELDED
 from backend.physics.engine_config import load_engine_config
 from backend.runtime.engine_runtime import EngineRuntime
-from backend.server.engine_service import EngineStateService
 
 
 def test_canonical_runtime_pipeline_end_to_end():
@@ -119,33 +118,7 @@ def test_sensor_fault_shielding_and_attribution():
     assert t.validity["attribution"] in ["SENSOR_FAULT", "MODEL_DRIFT", "ENGINE_FAULT"]
 
 
-def test_engine_service_unified_state_serialization():
-    """Verify that EngineService serves all digital twin telemetry contracts."""
-    service = EngineStateService.get_instance()
-    state = service.get_latest_state()
-
-    assert state.is_engine_running is True
-    assert state.telemetry.ENGINE_RPM > 0
-
-    # Ensure digital twin contracts are populated in EngineTelemetry
-    assert state.telemetry.vibration_orders is not None
-    assert "1X" in state.telemetry.vibration_orders
-    assert "3X_prop" in state.telemetry.vibration_orders
-
-    assert state.telemetry.virtual_sensors is not None
-    assert "P_max_bar" in state.telemetry.virtual_sensors
-    assert "TIT_degC" in state.telemetry.virtual_sensors
-
-    # Ensure analytics contracts are populated in AnalyticsState
-    assert state.analytics.twin_validity is not None
-    assert state.analytics.twin_validity["verdict"] in ["VALID", "DEGRADED", "INVALID"]
-
-    assert state.analytics.glide_assessment is not None
-    assert state.analytics.glide_assessment["glide_ratio"] > 10.0
-    assert len(state.analytics.glide_assessment["reachable_airfields"]) > 0
-
-    assert state.analytics.mission_reliability is not None
-    assert state.analytics.mission_reliability["mission_reliability"] > 0.0
+# test_engine_service_unified_state_serialization: ported to tests/api/test_v1_ports.py in Phase 3 (D38), the legacy service is archived.
 
 
 def test_multi_engine_agnostic_pipeline():

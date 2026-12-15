@@ -755,12 +755,9 @@ ENGINE_DEMO_FAULTS = {
 # Authoritative API v1 Endpoints
 STATE_V1_ENDPOINT = f"{SERVER_BASE_URL}/api/v1/engines/{ACTIVE_ENGINE_ID}/state"
 FAULTS_V1_ENDPOINT = f"{SERVER_BASE_URL}/api/v1/engines/{ACTIVE_ENGINE_ID}/faults"
-SELECT_ENGINE_ENDPOINT = f"{SERVER_BASE_URL}/api/engines/select"
-# Legacy endpoints kept for backward compatibility
+FOCUS_ENDPOINT = f"{SERVER_BASE_URL}/api/v1/focus"          # the shared focus engine (every client follows it)
 STATE_ENDPOINT = STATE_V1_ENDPOINT
-LEGACY_STATE_ENDPOINT = f"{SERVER_BASE_URL}/api/state"
 CONTROL_ENDPOINT = FAULTS_V1_ENDPOINT
-LEGACY_CONTROL_ENDPOINT = f"{SERVER_BASE_URL}/api/control"
 
 
 # ==============================================================================
@@ -1187,11 +1184,11 @@ def switch_engine(engine_id: str):
     client_state.target_orbit_angle = front_ang
     client_state.target_orbit_elevation = DEFAULT_ORBIT_ELEVATION
     
-    # 5. Notify backend server
+    # 5. Make it the shared focus engine (PUT /api/v1/focus): the web console, GCS and phone follow it
     def _notify():
         try:
             req = urllib.request.Request(
-                f"{SERVER_BASE_URL}/api/engines/select",
+                FOCUS_ENDPOINT, method='PUT',
                 data=json.dumps({"engine_id": engine_id}).encode('utf-8'),
                 headers={'Content-Type': 'application/json', 'ngrok-skip-browser-warning': 'true'}
             )

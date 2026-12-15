@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 // Historical Mission Replay & Scrubber (PRD F12, card UX-02). Reads the v1 sortie recordings
 // (backend/recording/replay_view.py via /api/v1/recordings/*): what the runtime actually measured and decided,
 // with markers for status changes, the first confirmed detection and each diagnosis. Mirrors the request-shape/base-URL convention already used by
-// useTelemetrySocket.ts (a plain `http://host:port` serverUrl passed in by the caller) rather
+// the old GCS socket hook (a plain `http://host:port` serverUrl passed in by the caller) rather
 // than inventing a second connection-config story for this one feature.
 
 export interface ReplayManifestSummary {

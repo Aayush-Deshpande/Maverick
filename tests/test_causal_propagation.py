@@ -6,7 +6,6 @@ DRDO / iDEX PS-26054 Rotax 912 iS Digital Twin
 import pytest
 from backend.telemetry.can_streamer import TelemetryStreamer
 from backend.physics.thermo_model import RotaxThermoModel
-from backend.server.engine_service import EngineStateService
 
 
 def test_streamer_fault_causality():
@@ -86,52 +85,6 @@ def test_streamer_fault_causality():
     assert actual.EGT_3 < expected.EGT_3 - 15.0, "EGT_3 must cool from rich quench"
 
 
-def test_engine_service_dynamic_subsystems():
-    """Verify that EngineStateService computes real-time subsystem health from physics residuals."""
-    service = EngineStateService()
-    # M0-08b: the service no longer runs a background loop that ticked this same object in parallel, so the test
-    # now advances sim time itself through the full legacy fault ramp (6 s default = 120 ticks of 0.05 s).
-    RAMP_TICKS = 140
-    
-    # Check Nominal
-    service._tick(0.05)
-    nominal_state = service.get_latest_state()
-    sub_nom = nominal_state.analytics.subsystem_health
-    assert sub_nom["propulsion"] >= 0.85
-    assert sub_nom["thermal"] >= 0.85
-    assert sub_nom["mechanical"] >= 0.85
-    assert sub_nom["electrical"] >= 0.85
-    assert sub_nom["fuel_system"] >= 0.85
-    assert len(nominal_state.analytics.causal_chain) > 0
+# test_engine_service_dynamic_subsystems: ported to tests/api/test_v1_ports.py in Phase 3 (D38), the legacy service is archived.
 
-    # Command Fault 4 (Oil Pressure Decay)
-    service.set_fault(4)
-    for _ in range(RAMP_TICKS):
-        service._tick(0.05)
-    
-    f4_state = service.get_latest_state()
-    sub_f4 = f4_state.analytics.subsystem_health
-    assert sub_f4["mechanical"] < 0.60, "Mechanical health must drop on oil pressure failure"
-    assert len(f4_state.analytics.causal_chain) >= 3
 
-    # Command Fault 3 (Ignition Misfire)
-    service.set_fault(3)
-    for _ in range(RAMP_TICKS):
-        service._tick(0.05)
-    f3_state = service.get_latest_state()
-    assert f3_state.analytics.subsystem_health["electrical"] < 0.65, "Electrical health must drop on ignition misfire"
-
-    # Command Fault 8 (Dual FADEC Drift)
-    service.set_fault(8)
-    for _ in range(RAMP_TICKS):
-        service._tick(0.05)
-    f8_state = service.get_latest_state()
-    assert f8_state.analytics.subsystem_health["fuel_system"] < 0.70, "Fuel system health must drop on FADEC MAP drift"
-    assert f8_state.analytics.subsystem_health["electrical"] < 0.75, "Electrical health must drop on FADEC MAP drift"
-
-    # Clear fault back to nominal
-    service.clear_fault()
-    for _ in range(RAMP_TICKS):
-        service._tick(0.05)
-    nom_cleared = service.get_latest_state()
-    assert nom_cleared.analytics.subsystem_health["propulsion"] >= 0.85

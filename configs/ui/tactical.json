@@ -1,15 +1,65 @@
 {
-  "_doc": "Tactical GCS display config (Phase 2). Subsystem health bars on the Operator tab: each subsystem's health is read from the WORST measured residual z (detector channels, noise sigmas) of its channels through the piecewise-linear curve below. Display only: detection, diagnosis and status never read it.",
+  "_doc": "Tactical GCS display config (Phase 2). Subsystem health bars on the Operator tab: each subsystem's health is read from the WORST measured residual z (detector channels, noise sigmas) of its channels through the piecewise-linear curve below. Display only: detection, diagnosis and status never read it. Oil pressure sits with mechanical: it is the lubrication of the bearings and gears.",
   "subsystems": {
-    "propulsion": {"channels": ["map_kpa", "rpm"]},
-    "fuel_system": {"channels": ["fuel_flow", "fuel_p", "rail_p"]},
-    "electrical": {"channels": ["bus_v", "batt_i"]},
-    "thermal": {"channels": ["oil_t", "coolant_t", "gearbox_t"], "prefixes": ["cht_", "egt_"]},
-    "mechanical": {"channels": [], "prefixes": ["vib_"]}
+    "propulsion": {
+      "channels": [
+        "map_kpa",
+        "rpm"
+      ]
+    },
+    "fuel_system": {
+      "channels": [
+        "fuel_flow",
+        "fuel_p",
+        "rail_p"
+      ]
+    },
+    "electrical": {
+      "channels": [
+        "bus_v",
+        "batt_i"
+      ]
+    },
+    "thermal": {
+      "channels": [
+        "oil_t",
+        "coolant_t",
+        "gearbox_t"
+      ],
+      "prefixes": [
+        "cht_",
+        "egt_"
+      ]
+    },
+    "mechanical": {
+      "channels": [
+        "oil_p"
+      ],
+      "prefixes": [
+        "vib_"
+      ]
+    }
   },
   "health_curve": {
-    "points": [[0.0, 1.0], [2.8, 0.92], [5.0, 0.75], [12.0, 0.10]],
-    "floor": 0.10,
+    "points": [
+      [
+        0.0,
+        1.0
+      ],
+      [
+        2.8,
+        0.92
+      ],
+      [
+        5.0,
+        0.75
+      ],
+      [
+        12.0,
+        0.1
+      ]
+    ],
+    "floor": 0.1,
     "status": "ASSUMED",
     "ref": "ported unchanged from backend/server/legacy_adapter.py _sub_score (15 Dec 2026): 0-2.8 sigma is the normal flight-noise band (green), 2.8-5 sigma incipient drift (amber), above 5 sigma degradation (red)"
   }

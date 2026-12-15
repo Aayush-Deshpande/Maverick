@@ -12,7 +12,7 @@ export function useLiveEngine(serverUrl: string, engineId = 'rotax_912is', inter
       if (!active) return;
       if (!document.hidden) {
         try {
-          const response = await fetch(`${serverUrl}/api/engines/${encodeURIComponent(engineId)}/state`, { cache: 'no-store' });
+          const response = await fetch(`${serverUrl}/api/v1/engines/${encodeURIComponent(engineId)}/state`, { cache: 'no-store' });
           if (!response.ok) throw new Error(String(response.status));
           const data = toSurveyFrame(await response.json());
           if (active) { setFrame(data); setStatus('live'); }

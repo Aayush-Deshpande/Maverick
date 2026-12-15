@@ -37,7 +37,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
     setTestResult('');
     const t0 = performance.now();
     try {
-      const res = await fetch(`${cleanUrl}/api/health`, {
+      const res = await fetch(`${cleanUrl}/health`, {
         headers: { 'ngrok-skip-browser-warning': '69420' },
       });
       if (res.ok) {

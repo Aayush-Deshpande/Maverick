@@ -51,6 +51,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
   const labels = useFetchLabels(runtime.api);
   const [faultId, setFaultId] = useState('');
   const [cylinder, setCylinder] = useState(1);
+  const [sensorChannel, setSensorChannel] = useState('');   // channel of a sensor (CHANNEL-scope) fault
   const [severity, setSeverity] = useState<number | null>(null);
   const [levers, setLevers] = useState<{ throttle_pct: number; altitude_ft: number; oat_c: number } | null>(null);
   const [notice, setNotice] = useState('');
@@ -132,6 +133,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
     if (!fault) return;
     void run(() => runtime.command('/faults', 'POST', {
       fault_id: fault.id, cylinder: fault.scope === 'CYLINDER' ? cylinder : undefined,
+      channel: fault.scope === 'CHANNEL' ? sensorChannel || undefined : undefined,
       severity: severity ?? undefined, source: 'console', request_id: newRequestId(),
     }), `${title(fault.name)} injected`);
   };
@@ -484,6 +486,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           <div className="mt-2 flex gap-2">
             <select value={faultId} onChange={(e) => setFaultId(e.target.value)} className="min-w-0 flex-1 rounded-sm border border-surface-border bg-surface-card px-2.5 py-2 text-xs font-mono text-slate-200"><option value="">Choose fault…</option>{faults.map((f) => <option key={f.id} value={f.id}>{f.id} · {title(f.name)}</option>)}</select>
             {fault?.scope === 'CYLINDER' && profile && <select value={cylinder} onChange={(e) => setCylinder(Number(e.target.value))} className="rounded-sm border border-surface-border bg-surface-card px-2 text-xs font-mono text-slate-200">{Array.from({ length: profile.cylinders }, (_, i) => <option key={i + 1} value={i + 1}>Cyl {i + 1}</option>)}</select>}
+            {fault?.scope === 'CHANNEL' && <select value={sensorChannel} onChange={(e) => setSensorChannel(e.target.value)} aria-label="Sensor channel" className="rounded-sm border border-surface-border bg-surface-card px-2 text-xs font-mono text-slate-200"><option value="">Sensor…</option>{Object.keys(state?.readings ?? {}).map((k) => <option key={k} value={k}>{channelLabel(labels, k)}</option>)}</select>}
           </div>
           {fault && <div className="mt-2 flex items-center justify-between gap-2 font-mono"><span className="text-xs text-slate-400">{fault.description}</span><span className="text-xs text-accent font-semibold">{severity != null ? `${Math.round(severity * 100)}%` : NO_DATA}</span></div>}
           {fault && severity != null && <input aria-label="Fault severity" className="mt-2 w-full" type="range" min="0.05" max="1" step="0.05" value={severity} onChange={(e) => setSeverity(Number(e.target.value))} />}
@@ -550,12 +553,12 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
         void run(() => runtime.command('/faults', 'POST', {
           fault_id: id,
           severity: sev,
-          source: 'palette',
+          source: 'console',
           request_id: newRequestId(),
         }), `Fault ${id} injected`);
       }}
       onClearFaults={() => {
-        void run(() => runtime.command('/faults', 'DELETE', { source: 'palette' }), 'All faults cleared');
+        void run(() => runtime.command('/faults', 'DELETE', { source: 'console' }), 'All faults cleared');
       }}
       onSetThrottle={(pct) => {
         void run(() => runtime.command('/levers', 'POST', {

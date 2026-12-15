@@ -139,6 +139,7 @@ class StateMessage(_M):
     highlights: List[Highlight] = []
     prognostics: Optional[Dict[str, Any]] = None
     reliability: Optional[Dict[str, Any]] = None
+    glide: Optional[Dict[str, Any]] = Field(default=None, description="engine-out glide reachability from the current position (M5-09); null = no altitude")
     maintenance: List[Dict[str, Any]] = []
     mission: Optional[Dict[str, Any]] = Field(None, description="mission executive progress (M5); null = manual flight")
     active_faults: List[ActiveFaultOut] = []

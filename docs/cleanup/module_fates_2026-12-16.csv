@@ -1,0 +1,86 @@
+module,loc,tested,fate,reason
+backend.agent.copilot,1279,True,KEPT_FOR_PORT,MissionCopilot conversation memory and voice sessions; its tests move with it when Phase 8 builds memory on the v1 agent
+backend.alarms.rationalisation,148,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.core.channels,39,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.core.cycle_block,48,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.core.limits,43,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.core.pipeline,83,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.core.profile,169,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.datasets.aces,86,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.datasets.alfa,87,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.datasets.base,70,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.datasets.battery,88,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.datasets.cmapss,103,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.datasets.cwru,91,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.datasets.default_3500,116,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.diagnose.active,76,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.diagnose.bn,128,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.diagnose.explain,78,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.economics.impact,98,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.edge,3,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.edge.compressor,272,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.edge.node,88,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.evaluation.cmapss,91,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.evaluation.harness,422,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.evaluation.run_matrix,182,False,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.evaluation.sim_rul,126,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.evaluation.tail,35,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.evaluation.validation,357,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.fadec_emulator.emulator,122,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.federation.aggregator,110,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.federation.colony,67,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.foundation.forecast_chronos,93,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.foundation.tabpfn_wrapper,79,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.foundation.text_classifier,94,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.graph,11,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.graph.mission_graph,447,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.graph.mission_reporter,245,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.knowledge.loaders,34,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.knowledge.loaders.chunker,78,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.knowledge.loaders.office_loader,74,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.knowledge.loaders.pdf_loader,57,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.knowledge.loaders.text_loader,26,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.knowledge.retrieval,7,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.knowledge.retrieval.embedding_index,99,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.knowledge.retrieval.local_store,122,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.knowledge.retrieval.reranker,85,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.link.link_emulator,113,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.maintenance.work_package,278,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.mission.profiles,107,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.ml.anomaly_detector,410,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.ml.crank_diagnostics,439,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.ml.detection_pipeline,759,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.ml.spectral_analyser,279,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.ml.trend_analyser,755,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.ml_runtime_lock,45,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.osacbm,287,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.performance.maps,144,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.physics.combustion_ci,178,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.physics.exposure,229,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.physics.rail,110,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.plant.adapter,187,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.plant.sensors_hr,89,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.prognose.rul,87,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.prognose.rul_model,65,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.reliability,4,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.reliability.fmeca,450,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.reliability.isolability,292,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.reports.report_dump_writer,286,False,TOOLING,used by apps/blender_twin/flight_mission_recorder.py
+backend.sim.signature,78,True,TOOLING,used by scripts/sim/run_t_flt_1.py
+backend.sim.wear,74,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.sources.recorder,60,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.sources.waveform,209,True,RESEARCH,"Phase 7B research track (master plan): benchmarks, datasets, edge/federation; not on the product path"
+backend.telemetry,3,True,TOOLING,used by scripts/test_socketcan_mavlink_bridge.py
+backend.telemetry.aces_loader,289,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.telemetry.can_streamer,512,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.telemetry.mavlink_efi,209,True,TOOLING,used by scripts/test_socketcan_mavlink_bridge.py
+backend.telemetry.socketcan_bridge,182,True,TOOLING,used by scripts/test_socketcan_mavlink_bridge.py
+backend.terrain.fetch,28,False,CLI,run with python -m
+backend.twin.degradation,136,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.twin.history,107,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.twin.priors,64,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.twin.residual_detector,243,True,LIBRARY_TESTED,covered by tests; not wired into the server (legacy physics/ML stack); reviewed in M8-02
+backend.voice,5,True,OPTIONAL_FEATURE,"offline voice (D26, D36): models local only; no longer served after Phase 3, Phase 8 decides"
+backend.voice.conversation,50,True,OPTIONAL_FEATURE,"offline voice (D26, D36): models local only; no longer served after Phase 3, Phase 8 decides"
+backend.voice.stt_engine,192,True,OPTIONAL_FEATURE,"offline voice (D26, D36): models local only; no longer served after Phase 3, Phase 8 decides"
+backend.voice.tts_engine,177,False,OPTIONAL_FEATURE,"offline voice (D26, D36): models local only; no longer served after Phase 3, Phase 8 decides"

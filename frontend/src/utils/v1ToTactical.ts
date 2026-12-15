@@ -3,7 +3,7 @@
    anything it does not carry is null (the panels show NO DATA), never a default (P Part 0 rules 1, 2, 7). The injected
    fault list is used only for the training display (active_faults, target_parts), never for diagnosis or health. */
 import type { StateMessage } from '../api/state';
-import type { AnalyticsState, EngineTelemetry, MissionReliability, SubsystemHealth, UnifiedTelemetryState } from '../types/telemetry';
+import type { AnalyticsState, EngineTelemetry, GlideAssessment, MissionReliability, SubsystemHealth, UnifiedTelemetryState } from '../types/telemetry';
 
 /** GET /api/v1/ui/tactical (configs/ui/tactical.json + configs/status.json). */
 export interface TacticalConfig {
@@ -153,6 +153,7 @@ export function v1ToTactical(m: StateMessage, cfg: TacticalConfig | null): Unifi
     limiting_component: str(rel?.limiting_component) ?? null,
     planned_sortie_hours: rel ? num(rel.mission_hours) : null,
     mission_reliability: missionReliability(rel),
+    glide_assessment: (m.glide ?? undefined) as GlideAssessment | undefined,   // backend/mission/glide.py as_dict
   };
 
   return {

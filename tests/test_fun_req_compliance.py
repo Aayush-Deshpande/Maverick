@@ -29,8 +29,6 @@ from backend.ml.detection_pipeline import DetectionPipeline, ThresholdBaselineRe
 from backend.ml.trend_analyser import ScoreBuffer
 from backend.ml.spectral_analyser import GearboxSpectralAnalyser
 from backend.ml.rul_estimator import RULEstimator
-from backend.server.engine_service import EngineStateService
-from backend.server.schemas import ControlCommand
 
 
 # ===========================================================================
@@ -257,34 +255,6 @@ def test_conformal_rul_prediction_intervals():
 # 8. Genuine ML Diagnosis without Shortcut Label Echoing (FDP-08)
 # ===========================================================================
 
-def test_no_shortcut_fake_diagnosis_echo():
-    """Verify that EngineStateService diagnoses faults via ML/physics, not by reading active_fault_id."""
-    service = EngineStateService()
-    
-    # Step 1: Nominal check
-    service._tick(0.05)
-    state = service.get_latest_state()
-    assert state.analytics.diagnosed_fault_id == 0
-    assert state.analytics.diagnosed_fault_name == "NOMINAL_FLIGHT"
-    
-    # Step 2: Inject Fault 4 (Oil Pressure Loss)
-    # The streamer generates dropping oil pressure, detection pipeline processes it,
-    # and the diagnosis emerges from physics residuals rather than shortcut label echo.
-    service.set_fault(4)
-    # Tick past ramp and let physics propagate
-    for _ in range(50):
-        service._tick(0.05)
-        
-    f4_state = service.get_latest_state()
-    # Telemetry should carry new fields
-    assert hasattr(f4_state.telemetry, "INJ_TIMING_BTDC")
-    assert hasattr(f4_state.telemetry, "BSFC_G_KWH")
-    assert hasattr(f4_state.analytics, "threshold_baseline")
-    assert hasattr(f4_state.analytics, "conformal_rul")
-    
-    # Clear fault
-    service.clear_fault()
-    for _ in range(40):
-        service._tick(0.05)
-    cleared_state = service.get_latest_state()
-    assert cleared_state.analytics.diagnosed_fault_id == 0
+# test_no_shortcut_fake_diagnosis_echo: ported to tests/api/test_v1_ports.py in Phase 3 (D38), the legacy service is archived.
+
+

@@ -38,10 +38,13 @@ GUARDED = [
     "backend/ml/anomaly_detector.py",
     "backend/ml/spectral_analyser.py",
     "backend/telemetry/can_streamer.py",
-    "backend/server/engine_service.py",
-    "backend/server/schemas.py",
+    # "backend/server/engine_service.py": archived in Phase 3 (archive_tracked/legacy_server)
+    # "backend/server/schemas.py": archived in Phase 3 (archive_tracked/legacy_server)
     "backend/agent/diagnostic_agent.py",
     "backend/agent/copilot.py",
+    "backend/agent/guardrails.py",
+    "backend/runtime/singleton.py",
+    "backend/server/main.py",
     "backend/core/frame.py",
     "backend/sources/plant_source.py",
     "frontend/src/components/ReadingsPanel.tsx",
@@ -52,7 +55,7 @@ GUARDED = [
     # M0 modules (cards M0-02..M0-08): start and stay at zero engine literals
     "backend/server/api_v1.py",
     "backend/server/security.py",
-    "backend/server/legacy_adapter.py",
+    # "backend/server/legacy_adapter.py": archived in Phase 3 (archive_tracked/legacy_server)
     "backend/server/state_builder.py",
     "backend/server/state_schema.py",
     "backend/faults/manager.py",

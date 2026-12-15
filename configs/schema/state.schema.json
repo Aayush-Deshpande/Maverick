@@ -699,6 +699,20 @@
       "title": "Evidence Class",
       "type": "string"
     },
+    "glide": {
+      "anyOf": [
+        {
+          "additionalProperties": true,
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "engine-out glide reachability from the current position (M5-09); null = no altitude",
+      "title": "Glide"
+    },
     "highlights": {
       "default": [],
       "items": {

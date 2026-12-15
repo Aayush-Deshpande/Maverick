@@ -116,7 +116,7 @@ _services: Optional[Services] = None
 def services() -> Services:
     global _services
     if _services is None:
-        from backend.server.engine_api import get_hub  # the single hub (one simulation owner)
+        from backend.runtime.singleton import get_hub  # the single hub (one simulation owner)
         _services = Services(get_hub())
     return _services
 
@@ -733,9 +733,14 @@ class CopilotQuestion(BaseModel):
 def v1_copilot_ask(body: CopilotQuestion) -> Dict[str, Any]:
     """Copilot agent (Phase 8b, D45): the 7-section answer built from read-only tools over the live state message
     (what the screen shows). LLM optional (ANUMAAN_LLM_PROVIDER); without one the answer is deterministic."""
+    from backend.agent.guardrails import guardrail_denial
     from backend.agent.orchestrator import answer, configured_provider
     from backend.agent.tools import CopilotTools, ServicesSource
     services().channel(body.engine_id)                         # 404 for an unknown engine
+    denial = guardrail_denial(body.question)                   # jailbreak / unsafe command / off-topic: no tool runs
+    if denial:
+        return {"engine_id": body.engine_id, "question": body.question, "mode": "GUARDRAIL", "provider": "guardrail",
+                "tool_calls": [], "sections": [{"key": "what", "title": "Request refused", "text": denial}]}
     return answer(CopilotTools(ServicesSource(services(), REGISTRY)), body.engine_id, body.question,
                   configured_provider())
 

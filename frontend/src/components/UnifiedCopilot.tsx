@@ -73,14 +73,6 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
   const [interimTranscript, setInterimTranscript] = useState('');
   const [isWarmingUp, setIsWarmingUp] = useState(false);
 
-  const [sessionId] = useState(() => {
-    let sid = localStorage.getItem('anumaan_copilot_session_id');
-    if (!sid) {
-      sid = 'session_' + crypto.randomUUID();
-      localStorage.setItem('anumaan_copilot_session_id', sid);
-    }
-    return sid;
-  });
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const convRecRef = useRef<any>(null);
@@ -146,7 +138,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
     }
   };
 
-  // Send query to the copilot agent (/api/ai/ask -> the v1 copilot on the focus engine, read-only tools)
+  // Send query to the copilot agent (/api/v1/copilot/ask: the v1 agent on this engine, read-only tools)
   const handleSendQuery = async (queryText?: string): Promise<string> => {
     const rawQ = queryText ?? inputQuery;
     const cleanQ = rawQ.trim();
@@ -165,32 +157,34 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
     setConvState('THINKING');
 
     try {
-      const res = await fetch(`${serverUrl}/api/ai/ask`, {
+      if (!state.engine_id) throw new Error('no engine');
+      const res = await fetch(`${serverUrl}/api/v1/copilot/ask`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          query: cleanQ,
-          session_id: sessionId,
-        }),
+        body: JSON.stringify({ engine_id: state.engine_id, question: cleanQ }),
       });
 
       if (!res.ok) {
         throw new Error(`Copilot returned HTTP ${res.status}`);
       }
 
-      const data = await res.json();
-      const replyText: string = data.response || data.answer || 'The copilot returned no answer.';
+      // the v1 agent's seven sections (D45), each with its title; sources is its own section
+      const data = await res.json() as { sections?: Array<{ key: string; title: string; text: string }>; provider?: string;
+        tool_calls?: Array<{ name?: string }> };
+      const sections = data.sections ?? [];
+      const sources = sections.find((x) => x.key === 'sources')?.text;
+      const replyText = sections.filter((x) => x.text && x.key !== 'sources').map((x) => `**${x.title}**\n${x.text}`).join('\n\n')
+        || 'The copilot returned no answer.';
 
       const aiMsg: ChatMessage = {
         id: 'ai-' + Date.now(),
         sender: 'assistant',
         text: replyText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        citations: data.citations || [],
-        sources: data.sources || data.citations || [],
-        tools: data.tools ?? [],                                   // only the tools the agent actually called
-        provider: data.provider === 'none' ? 'Deterministic (no LLM)' : (data.provider ?? 'unknown'),
-        diagnostics: data.directive || undefined,
+        citations: sources ? [sources] : [],
+        sources: sources ? [sources] : [],
+        tools: (data.tool_calls ?? []).map((c) => c.name).filter((n): n is string => !!n).map((n) => `tool:${n}`),
+        provider: !data.provider || data.provider === 'none' ? 'Deterministic (no LLM)' : data.provider,
       };
 
       setMessages((prev) => [...prev, aiMsg]);
@@ -617,7 +611,7 @@ Answer: 7 sections built from the tool results; an LLM only rephrases them when 
       <div className="space-y-3">
         <div className="flex items-center justify-between border-b border-surface-border/60 pb-1.5">
           <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-            CONVERSATION <span className="text-slate-500 font-sans font-normal">(context preserved across follow-ups — diagnosis: {diagnosis})</span>
+            CONVERSATION <span className="text-slate-500 font-sans font-normal">(each question answered from the live engine state — diagnosis: {diagnosis})</span>
           </span>
           <span className="text-[11px] font-mono text-slate-500">
             Grounding: ATA 72-00 + 20 Hz Bus

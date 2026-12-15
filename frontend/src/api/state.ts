@@ -50,6 +50,12 @@ export type Text1 = string;
 export type Type = string;
 export type EventsSince = EventOut[];
 export type EvidenceClass = "SIMULATION" | "PUBLIC_PROXY" | "REAL_FLIGHT";
+/**
+ * engine-out glide reachability from the current position (M5-09); null = no altitude
+ */
+export type Glide = {
+  [k: string]: unknown;
+} | null;
 export type ComponentId = string;
 export type Level1 = "NO-GO" | "CAUTION" | "ADVISORY" | "SENSOR" | "INJECTED";
 export type MarkerFor1 = string | null;
@@ -131,6 +137,7 @@ export interface StateMessage {
   environment?: Environment;
   events_since?: EventsSince;
   evidence_class?: EvidenceClass;
+  glide?: Glide;
   highlights?: Highlights;
   hypotheses?: Hypotheses;
   levers?: Levers;

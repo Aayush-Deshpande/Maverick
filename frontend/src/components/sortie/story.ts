@@ -162,6 +162,6 @@ export const DIRECTIVE = {
 /** The request the film shows at the moment of injection: the console's own API. */
 export const INJECTION = {
   method: 'POST',
-  path: '/api/engines/rotax_912is/faults',
-  body: '{ "mode": "OIL_PRESSURE_LOSS", "severity": 0.8, "ramp_sec": 60 }',
+  path: '/api/v1/engines/rotax_912is/faults',
+  body: '{ "fault_id": "F23" }',
 };

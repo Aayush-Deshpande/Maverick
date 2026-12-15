@@ -225,7 +225,7 @@ def build_state(tick: Any, seq: int, *, registry: Any = None, active_faults: Ite
         master=(getattr(tick, "status", None) or {}).get("master", {}),
         engine_state=f.engine_state,
         highlights=highlights,
-        prognostics=tick.prognostics, reliability=tick.reliability,
+        prognostics=tick.prognostics, reliability=tick.reliability, glide=getattr(tick, "glide", None),
         maintenance=list(maintenance),                                      # M4-05 open work orders
         mission=getattr(tick, "mission", None),                             # M5-01 mission progress
         active_faults=faults_out, events_since=events,
