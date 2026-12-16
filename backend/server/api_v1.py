@@ -502,7 +502,7 @@ def v1_engine_can_inject_spoof(engine_id: str, body: CanSpoofRequest, cmd: Dict[
     rt = services().hub.runtimes[engine_id]
     if rt.can_link is None:
         rt.set_data_source("CAN")
-    sim_t = float(rt.buffer[-1].t if rt.buffer else 0.0)
+    sim_t = float(rt.buffer[-1].frame.t if rt.buffer else 0.0)
     alerts = rt.can_link.inject_spoof(body.kind, t_sec=sim_t)
     return {
         "engine_id": engine_id,

@@ -45,3 +45,13 @@ def test_runtime_source_get_and_set(client):
     res = client.post("/api/v1/runtime/source", json={"data_source": "DIRECT"})
     assert res.status_code == 200
     assert res.json()["data_source"] == "DIRECT"
+
+
+def test_spoof_after_the_engine_has_ticked(client):
+    """The spoof is stamped with the current simulated time; this failed (500) once any tick existed."""
+    import backend.server.api_v1 as api_v1
+    hub = api_v1.services().hub
+    hub.runtimes["rotax_912is"].tick()
+    res = client.post("/api/v1/engines/rotax_912is/can/inject_spoof", json={"kind": "SEQUENCE_GAP"})
+    assert res.status_code == 200, res.text
+    assert res.json()["spoof_kind"] == "SEQUENCE_GAP"

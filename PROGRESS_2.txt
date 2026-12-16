@@ -6,7 +6,7 @@ Update the RESUME HERE block at every commit and at the end of every session.
 Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is preserved in PROGRESS.txt.
 
 =====================================================================================================================
-RESUME HERE  (last updated 16 Dec 2026: Phases 7A, 7B, 8 (reduced), 9 done; next perf gate + Phase 10)
+RESUME HERE  (last updated 16 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
 Phase:        Step 0 (production stability) done; Stage A (one source of truth / sync) part 1 done.
 Branch:       Beta only (D79). Nothing pushed or deployed. main is behind Beta from 0a92378 on.
@@ -88,10 +88,17 @@ Phase 8 (reduced) + Phase 9 (16 Dec):
     (no push by an agent); the backend job may need packages beyond requirements-server.txt.
   - requirements-server.txt exact-pinned to the Render-like venv versions (M8-03).
   - scripts/verify/perf_gate.py (budgets of the completion plan) - run on an idle machine next.
-Full suite 16 Dec: 762 passed, 2 failed (the accepted test_calibration_is_per_tail + 5-engine timing), 5 skipped.
+Full suite 16 Dec (final): 763 passed; earlier run 762 passed, 2 failed (the accepted test_calibration_is_per_tail + 5-engine timing), 5 skipped.
 Plan: docs/plan/COMPLETION_PLAN_2026-12-16.md (supersedes the remaining phases of MASTER_PLAN_2026-12-15.md).
-Next steps: run scripts/verify/perf_gate.py on an idle machine and fix any miss; then Phase 10 (docs_site claims
-  per 02-the-engineering-problem.md, slide, M9-01); Phase 6 last.
+Perf gate (16 Dec, docs/verification/perf_2026-12-16.md): all budgets met - ready 27.5 s, 1 visitor 220 MB,
+  3 visitors (max_sessions) 225 MB, p95 2.4 ms, 15.4 msg/s, 0 dropped. Found and fixed: each runtime kept 3600 unread
+  full ticks (~37 MB per engine per session) -> latest tick only; same fix repaired the CAN spoof endpoint (Tick.t).
+Phase 10 (commit "PH10"): docs_site claims match the built system; docs/plan/DECK_CORRECTIONS_2026-12-16.md (the
+  .pptx was NOT edited: 64 claim runs listed with replacements for Prasad to paste and check visually);
+  docs/plan/DEMO_SCRIPT.md (rehearse x3, record the backup video: Prasad).
+Next steps (Prasad): apply the deck corrections; rehearse the demo; decide GO TO MAIN (deploy: ANUMAAN_ISOLATION=session).
+  Agent work left: Phase 6 realism (materials/lighting renders for approval, D53); deferred features (what-if, fleet
+  wall, Hindi, Sankey, exposure scheduling, time-scale selector).
   Phase 8 DEFERRED by Prasad 16 Dec ("skip the what if thing fleet wall extra features will do later"): UX-02 what-if,
   UX-03 fleet wall, UX-04 Hindi, M6-03 Sankey, M4-05 exposure scheduling, copilot memory. Phase 8 keeps only
   deploy/nginx.conf and the M6-06 accessibility pass.

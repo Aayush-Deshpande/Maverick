@@ -117,7 +117,7 @@ EVENT_LEVELS = ("INFORMATION", "ADVISORY", "WARNING", "CRITICAL")
 
 class EngineRuntime:
     def __init__(self, engine_config_id: str, seed: int = 0, tail_id: Optional[str] = None,
-                 warmup_ticks: int = WARMUP_TICKS, buffer_len: int = 3600, data_source: Optional[str] = None) -> None:
+                 warmup_ticks: int = WARMUP_TICKS, buffer_len: int = 1, data_source: Optional[str] = None) -> None:
         self.engine_id = engine_config_id
         # configs/runtime.json data_source: DIRECT = frames straight from the plant; CAN = every frame is encoded to the
         # v2 DBC, sent on a python-can bus, intrusion-checked and decoded before the twin sees it (M7-02, T-CAN-1)
@@ -135,7 +135,8 @@ class EngineRuntime:
         self.source = PlantSource(engine_config_id, seed=seed, tail_id=self.tail_id)
         self.levers = Levers()
         self.sensor_levers = SensorLevers(seed=seed)
-        self.buffer: Deque[Tick] = deque(maxlen=buffer_len)
+        self.buffer: Deque[Tick] = deque(maxlen=buffer_len)   # latest tick only: history lives in the recorder
+                                                               # (3600 full ticks cost ~37 MB per engine per session)
         self.detector: Optional[ResidualDetector] = None
         self.reservoir: Optional[Reservoir] = None
         self.manual_origin = False
