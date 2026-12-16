@@ -61,14 +61,9 @@ logger = logging.getLogger("LocalLLMEngine")
 
 OLLAMA_HOST = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
 
-# Provider registry: Ollama model tag per provider. "none" (the default) never
-# resolves to a tag and the engine never contacts Ollama at all. Pull the
-# corresponding model yourself before selecting a provider, e.g.:
-#   ollama pull sarvam-30b            # Sarvam-30B, Apache-2.0 (sarvam)
-#   ollama pull param2                # BharatGen Param2, MoE-17B (bharatgen)
-#   ollama pull qwen2.5:1.5b          # dev/offline only -- never the default (qwen)
-# ANUMAAN_LLM_MODEL_ID overrides the tag for any provider, including "local-other"
-# for a self-hosted/self-pulled model not in this registry.
+# Provider registry: configs/llm.json (D31: local Ollama or cloud Gemini only). "none" (the default) never contacts a
+# model. Pull a local model yourself first, e.g. `ollama pull qwen2.5:1.5b`; ANUMAAN_LLM_MODEL_ID overrides the
+# model for any provider, including "local-other" for a self-pulled model not in the registry.
 try:
     if "PYTEST_CURRENT_TEST" not in os.environ:
         from dotenv import load_dotenv
@@ -77,19 +72,10 @@ try:
 except ImportError:
     pass
 
-LLM_PROVIDER_MODELS = {
-    "none": None,
-    "sarvam": "sarvam-30b",
-    "bharatgen": "param2",
-    "qwen": "qwen2.5:1.5b",
-    "local-other": None,  # resolved entirely from ANUMAAN_LLM_MODEL_ID below
-    # Cloud fallback, opt-in only (ANUMAAN_LLM_PROVIDER=gemini) -- same D14 policy as above:
-    # never the default, since it sends operator queries + retrieved manual excerpts to a
-    # third-party API rather than keeping inference fully on-device. Useful for a demo laptop
-    # without a local Ollama/GPU setup available.
-    "gemini": "gemini-flash-lite-latest",
-}
-ANUMAAN_LLM_PROVIDER = os.environ.get("ANUMAAN_LLM_PROVIDER", "none").lower()
+_LLM_CFG = json.loads((Path(__file__).resolve().parents[2] / "configs" / "llm.json").read_text(encoding="utf-8"))
+# provider -> default model (configs/llm.json, AI-02; D31: Ollama or Gemini only)
+LLM_PROVIDER_MODELS = {name: p.get("model") for name, p in _LLM_CFG["providers"].items()}
+ANUMAAN_LLM_PROVIDER = os.environ.get("ANUMAAN_LLM_PROVIDER", _LLM_CFG["default_provider"]).lower()
 if ANUMAAN_LLM_PROVIDER not in LLM_PROVIDER_MODELS:
     logger.warning(
         f"[LocalLLMEngine] Unknown ANUMAAN_LLM_PROVIDER={ANUMAAN_LLM_PROVIDER!r}, "
@@ -100,19 +86,19 @@ QWEN_MODEL_ID = os.environ.get(
     "ANUMAAN_LLM_MODEL_ID",
     os.environ.get("QWEN_MODEL_ID") or LLM_PROVIDER_MODELS[ANUMAAN_LLM_PROVIDER] or "",
 )  # QWEN_MODEL_ID kept as a fallback env var name for anyone with it already set
-QWEN_MAX_NEW_TOKENS = int(os.environ.get("QWEN_MAX_NEW_TOKENS", "320"))
+QWEN_MAX_NEW_TOKENS = int(os.environ.get("QWEN_MAX_NEW_TOKENS", _LLM_CFG["ollama"]["max_new_tokens"]))
 # 262144-token native context windows are wildly oversized for this diagnostic-assistant
 # use case — asking Ollama to allocate a KV cache for the full window fails outright
 # (observed: a 37GB buffer allocation error) on a 6GB laptop GPU. 4096 comfortably covers
 # a system prompt + retrieved manual excerpts + conversation history + reply for every
 # prompt this app constructs.
-QWEN_NUM_CTX = int(os.environ.get("QWEN_NUM_CTX", "4096"))
+QWEN_NUM_CTX = int(os.environ.get("QWEN_NUM_CTX", _LLM_CFG["ollama"]["num_ctx"]))
 # Hybrid "thinking" reasoning preambles are disabled by default: the extra latency isn't
 # needed for this diagnostic-assistant use case.
-QWEN_ENABLE_THINKING = os.environ.get("QWEN_ENABLE_THINKING", "0") == "1"
+QWEN_ENABLE_THINKING = os.environ.get("QWEN_ENABLE_THINKING", "1" if _LLM_CFG["ollama"]["enable_thinking"] else "0") == "1"
 # Keeps the model resident in VRAM between turns instead of reloading on every request —
 # reloading is fast on Ollama (~1-3s) but still needless overhead for an active session.
-QWEN_KEEP_ALIVE = os.environ.get("QWEN_KEEP_ALIVE", "30m")
+QWEN_KEEP_ALIVE = os.environ.get("QWEN_KEEP_ALIVE", _LLM_CFG["ollama"]["keep_alive"])
 
 # Gemini (cloud, opt-in only): read from the environment / .env, never hardcoded or logged.
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")

@@ -21,6 +21,7 @@ import {
 import { UnifiedTelemetryState } from '../types/telemetry';
 import { AerospaceMarkdown } from './AerospaceMarkdown';
 import { PanelInfoModal } from './PanelInfoModal';
+import { newConversationId } from '../api/session';
 
 interface UnifiedCopilotProps {
   state: UnifiedTelemetryState;
@@ -81,6 +82,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
 
   // Mutable ref to prevent React state closure bugs in SpeechRecognition callbacks
   const convTranscriptRef = useRef('');
+  const conversationRef = useRef(newConversationId());   // follow-up context on the server (last 5 exchanges)
 
   // Scroll ONLY the inner chat messages container when new messages arrive (never scrolls the outer window or page)
   useEffect(() => {
@@ -161,7 +163,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
       const res = await fetch(`${serverUrl}/api/v1/copilot/ask`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ engine_id: state.engine_id, question: cleanQ }),
+        body: JSON.stringify({ engine_id: state.engine_id, question: cleanQ, conversation_id: conversationRef.current }),
       });
 
       if (!res.ok) {
@@ -370,6 +372,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
 
   const handleClearConversation = () => {
     stopSpeaking();
+    conversationRef.current = newConversationId();      // a cleared chat starts without server-side context
     setMessages([
       {
         id: 'init-cleared',

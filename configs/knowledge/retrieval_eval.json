@@ -1,0 +1,50 @@
+{
+  "_doc": "AI-04 retrieval evaluation set. Each item: a question, the document it must come from, and an evidence phrase (regex). The ground truth is every page of that document whose text matches the phrase, recomputed from the local manual index, so no manual text is stored here (the OEM manuals are local-only, D44). Metrics: scripts/verify/rag_eval.py.",
+  "items": [
+    {
+      "question": "What is the maximum exhaust gas temperature of the 912 i?",
+      "doc": "OM-912i",
+      "evidence": "exhaust gas temperature"
+    },
+    {
+      "question": "What is the minimum oil pressure below 3500 rpm?",
+      "doc": "OM-912i",
+      "evidence": "0\\.8 bar"
+    },
+    {
+      "question": "What is the maximum coolant temperature of the 912 i?",
+      "doc": "OM-912i",
+      "evidence": "coolant temp"
+    },
+    {
+      "question": "What is the fuel pressure range at the fuel rail?",
+      "doc": "OM-912i",
+      "evidence": "2\\.8"
+    },
+    {
+      "question": "What are the oil temperature operating limits?",
+      "doc": "OM-912i",
+      "evidence": "oil temp"
+    },
+    {
+      "question": "How is the engine suspended and mounted on the 914?",
+      "doc": "IM-914",
+      "evidence": "suspension"
+    },
+    {
+      "question": "Who is the type certificate holder of the 912 engine?",
+      "doc": "TCDS-E121",
+      "evidence": "holder"
+    },
+    {
+      "question": "What are the AE300 fuel inlet pressure limits?",
+      "doc": "TCDS-E200",
+      "evidence": "fuel.{0,30}pressure"
+    },
+    {
+      "question": "How is a failure mode effects and criticality analysis performed?",
+      "doc": "MIL-STD-1629A",
+      "evidence": "criticality analysis"
+    }
+  ]
+}

@@ -8,7 +8,9 @@ model, per tail), exponentially averaged over window_frames. Hypotheses:
     at one cylinder and the cylinder channels are permuted for the others;
   - sensor fault on channel c (S02 bias / S03 drift that the one-channel FDI checks cannot see): only channel c
     moves, zbar ~ N(b e_c, v I), b ~ U[-B, B]. A process fault moves its physically coupled channels together, so
-    the two are told apart by the other channels, not by the size of the offset.
+    the two are told apart by the other channels, not by the size of the offset. Bias and drift have the same
+    pattern; they are told apart by time: an offset that keeps growing at a steady rate over the drift_trend window
+    is reported as the drift (S03), one that ramps in and holds as the bias (S02).
 The severity is integrated out in closed form (Gaussian x uniform -> normal CDF difference), which also gives the
 Occam penalty: a hypothesis that could explain anything pays for it. Priors come from the FMECA occurrence of the
 fault's mode (docs/reliability/fmeca.json, mapping in configs/diagnose/isolation.json). Posterior over all
@@ -20,6 +22,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections import deque
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
@@ -34,7 +37,7 @@ SIGNATURES = ROOT / "configs" / "diagnose" / "signatures"
 SETTINGS = ROOT / "configs" / "diagnose" / "isolation.json"
 FMECA = ROOT / "docs" / "reliability" / "fmeca.json"
 NOMINAL = "NOMINAL"
-SENSOR_FAULT_ID = "S02"            # a single-channel offset; S03 drift is the same hypothesis growing in time
+SENSOR_FAULT_ID = "S02"            # a single-channel offset; a steadily growing one is relabelled (drift_trend)
 
 
 def _v(d: Dict, k: str):
@@ -89,6 +92,8 @@ class BayesianIsolator:
         self.top_k = int(_v(cfg, "top_k"))
         self.min_post = float(_v(cfg, "min_posterior"))
         self.alpha = 1.0 / float(_v(cfg, "window_frames"))
+        self.trend = _v(cfg, "drift_trend")
+        self.offset_hist: Dict[str, deque] = {}           # sensor hypothesis -> (t, least-squares offset) history
         fm_map, default_occ = _v(cfg, "fmeca_map"), float(_v(cfg, "default_occurrence"))
         occ = {m["mode_id"]: float(m["occurrence"]) for m in json.loads(FMECA.read_text(encoding="utf-8"))["modes"]}
         reg = registry()
@@ -116,6 +121,7 @@ class BayesianIsolator:
                 self.hyp.append((fid, "PROCESS", None, None, base, prior))
         s_prior = math.log(occ.get(fm_map.get(SENSOR_FAULT_ID) or "", default_occ)) - math.log(max(len(self.channels), 1))
         self.names[SENSOR_FAULT_ID] = reg.get(SENSOR_FAULT_ID).name
+        self.names[self.trend["fault_id"]] = reg.get(self.trend["fault_id"]).name
         shared = _v(cfg, "shared_sensors")                  # sensor name -> prefix of the channels it feeds (D61)
         grouped = {ch for ch in self.channels for p in shared.values() if ch.startswith(p)}
         for i, ch in enumerate(self.channels):
@@ -161,16 +167,18 @@ class BayesianIsolator:
 
     def reset(self) -> None:
         self.zbar = None
+        self.offset_hist.clear()
 
     def update(self, z: Sequence[float]) -> None:
         """Feed one frame's unclipped residual z-vector (in self.channels order); NaN = unmeasured (no evidence)."""
         z = np.nan_to_num(np.asarray(z, dtype=float), nan=0.0)
         self.zbar = z if self.zbar is None else self.zbar + self.alpha * (z - self.zbar)
 
-    def posterior(self, coupling: Optional[np.ndarray] = None) -> List[IsolationHypothesis]:
+    def posterior(self, coupling: Optional[np.ndarray] = None, t: Optional[float] = None) -> List[IsolationHypothesis]:
         """Ranked hypotheses (NOMINAL included) for the current averaged residual. coupling: the calibration's
         sensor_coupling for the latest frame (a biased INPUT sensor also moves the channels predicted from it);
-        without it a sensor hypothesis moves its own channel only."""
+        without it a sensor hypothesis moves its own channel only. t: simulated time of the frame, which enables
+        the drift-vs-bias trend test (without it every sensor offset is reported as the bias)."""
         if self.zbar is None:
             return []
         z = self.zbar
@@ -198,11 +206,35 @@ class BayesianIsolator:
             fid, kind, cyl, ch, m, _prior = self.hyp[i - 1]
             if kind == "SENSOR" and coupling is not None:
                 m = self._coupled(coupling, idx, ch)
+            if kind == "SENSOR" and self._is_drift(ch, z, m, t):
+                fid = self.trend["fault_id"]
             out.append(IsolationHypothesis(fid, self.names.get(fid, fid), kind, float(p[i]), cylinder=cyl, channel=ch,
                                            severity=sev[i], group=self.groups[i - 1],
                                            supporting=self._evidence(z, m, agree=True),
                                            contradicting=self._evidence(z, m, agree=False)))
         return out
+
+    def _is_drift(self, ch: str, z: np.ndarray, m: np.ndarray, t: Optional[float]) -> bool:
+        """Record this sensor hypothesis's least-squares offset (unclipped, unlike the MAP severity) and test whether
+        it grew steadily over every segment of the trend window."""
+        if t is None:
+            return False
+        w, n = float(self.trend["window_s"]), int(self.trend["segments"])
+        hist = self.offset_hist.setdefault(ch, deque())
+        b = float(z @ m) / max(float(m @ m), 1e-12)
+        hist.append((t, b))
+        while len(hist) > 1 and hist[1][0] <= t - w:      # keep one sample at or before the window start
+            hist.popleft()
+        if not hist or hist[0][0] > t - w:
+            return False                                 # not watched for a whole window yet
+        ts = np.array([h[0] for h in hist])
+        bs = np.array([h[1] for h in hist])
+        edges = [np.interp(t - w + k * w / n, ts, bs) for k in range(n + 1)]
+        sign = 1.0 if edges[-1] >= edges[0] else -1.0     # the offset's magnitude grows away from zero
+        growth = [sign * (b1 - b0) for b0, b1 in zip(edges, edges[1:])]
+        mean = sum(growth) / n
+        return sign * edges[-1] > 0 and all(
+            g >= float(self.trend["min_segment_growth_z"]) and g >= float(self.trend["uniformity"]) * mean for g in growth)
 
     def _coupled(self, coupling: np.ndarray, idx: Dict[str, int], ch: str) -> np.ndarray:
         """Sensor-offset signature through the calibration coupling: one channel, or a shared sensor's channels."""

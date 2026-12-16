@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { newConversationId } from '../api/session';
 import {
   MessageSquareText,
   Loader2,
@@ -30,6 +31,7 @@ type Props = {
 const QUICK = ['What is going on?', 'Why is this happening?', 'What should I do right now?', 'How do I fix it?'];
 
 export default function CopilotPanel({ engineId, api }: Props) {
+  const conversationRef = useRef(newConversationId());   // follow-up context on the server (last 5 exchanges)
   const [question, setQuestion] = useState('');
   const [answer, setAnswer] = useState<Answer | null>(null);
   const [busy, setBusy] = useState(false);
@@ -57,7 +59,8 @@ export default function CopilotPanel({ engineId, api }: Props) {
       setIsSpeaking(false);
     }
     try {
-      const res = await api('/api/v1/copilot/ask', 'POST', { engine_id: engineId, question: q.trim() });
+      const res = await api('/api/v1/copilot/ask', 'POST', { engine_id: engineId, question: q.trim(),
+                                                          conversation_id: conversationRef.current });
       setAnswer(res);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Copilot unavailable');

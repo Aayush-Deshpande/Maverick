@@ -74,3 +74,29 @@ def test_injected_fault_leads_on_the_plant(fault_id, cylinder, channel, expect):
     top = iso.posterior(det.cal.sensor_coupling(f))[0]
     assert (top.fault_id, top.cylinder, top.channel) == expect, top
     assert top.posterior > 0.5
+
+
+def _offset_run(iso, names, offset_at, seconds=180.0, dt=0.25):
+    """Feed one channel's offset over time (no coupling); the posterior is read at the runtime's cadence."""
+    top = None
+    for k in range(int(seconds / dt) + 1):
+        t = k * dt
+        z = np.zeros(len(names))
+        z[names.index("oil_t")] = offset_at(t)
+        iso.update(z)
+        top = iso.posterior(t=t)[0]
+    return top
+
+
+def test_a_growing_sensor_offset_is_a_drift_and_a_held_one_is_a_bias():
+    """S03 vs S02 by time behaviour: a drift keeps growing at a steady rate; a bias ramps in and holds. The
+    residual pattern (one channel) is the same, so only the trend can tell them apart."""
+    iso, names = _isolator()
+    drift = _offset_run(iso, names, lambda t: 0.3 * t)                         # linear growth
+    assert drift.kind == "SENSOR" and drift.channel == "oil_t" and drift.fault_id == "S03", drift
+    iso, names = _isolator()
+    bias = _offset_run(iso, names, lambda t: 20.0)                              # step, then held
+    assert bias.kind == "SENSOR" and bias.fault_id == "S02", bias
+    iso, names = _isolator()
+    ramped = _offset_run(iso, names, lambda t: 40.0 * min(max(t - 20.0, 0.0) / 30.0, 1.0))  # registry 30 s ramp
+    assert ramped.fault_id == "S02", ramped

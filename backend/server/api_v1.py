@@ -60,6 +60,7 @@ class EngineChannel:
     last_t: Optional[float] = None
     last_wall: Optional[float] = None
     rate_hz: Optional[float] = None
+    time_scale: Optional[float] = None       # measured simulated seconds per wall second (M5-03)
     last_message: Optional[str] = None
     pending_events: List[Any] = field(default_factory=list)
     highlight_hold: Set[Any] = field(default_factory=set)      # 3D highlight hysteresis state (state_builder)
@@ -96,6 +97,8 @@ class Services:
         if ch.last_t is not None and ch.last_wall is not None and now > ch.last_wall:
             inst = 1.0 / (now - ch.last_wall)
             ch.rate_hz = inst if ch.rate_hz is None else 0.9 * ch.rate_hz + 0.1 * inst
+            scale = (tick.frame.t - ch.last_t) * inst
+            ch.time_scale = scale if ch.time_scale is None else 0.9 * ch.time_scale + 0.1 * scale
         ch.last_t, ch.last_wall = tick.frame.t, now
         ch.seq += 1
         events, ch.pending_events[:] = list(ch.pending_events), []
@@ -104,6 +107,7 @@ class Services:
                                           "altitude_target_ft": lv.altitude_target, "oat_target_c": lv.oat_target}
         msg = build_state(tick, ch.seq, registry=REGISTRY, active_faults=ch.manager.active(), fault_events=events,
                           rate_hz_actual=None if ch.rate_hz is None else round(ch.rate_hz, 2), levers=levers,
+                          time_scale=None if ch.time_scale is None else round(ch.time_scale, 2),
                           maintenance=self.work_orders.open_orders(engine_id), highlight_hold=ch.highlight_hold)
         ch.last_message = msg.model_dump_json()
         rec = getattr(self.hub.runtimes.get(engine_id), "recorder", None)
@@ -761,6 +765,7 @@ class CopilotQuestion(BaseModel):
     model_config = ConfigDict(extra="forbid")
     engine_id: str
     question: str = Field(min_length=1, max_length=500)
+    conversation_id: Optional[str] = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,64}$")   # one chat (memory key)
 
 
 @router.post("/api/v1/copilot/ask")
@@ -775,8 +780,14 @@ def v1_copilot_ask(body: CopilotQuestion) -> Dict[str, Any]:
     if denial:
         return {"engine_id": body.engine_id, "question": body.question, "mode": "GUARDRAIL", "provider": "guardrail",
                 "tool_calls": [], "sections": [{"key": "what", "title": "Request refused", "text": denial}]}
-    return answer(CopilotTools(ServicesSource(services(), REGISTRY)), body.engine_id, body.question,
-                  configured_provider())
+    from backend.agent.memory import memory
+    key = None if body.conversation_id is None else (SESSION.get(), body.engine_id, body.conversation_id)
+    out = answer(CopilotTools(ServicesSource(services(), REGISTRY)), body.engine_id, body.question,
+                 configured_provider(), history=memory().history(key) if key else ())
+    if key:                                                     # remember what the operator was told (what + action)
+        s = {x["key"]: x["text"] for x in out["sections"]}
+        memory().add(key, body.question, " ".join(filter(None, (s.get("what"), s.get("mitigation")))))
+    return out
 
 
 @router.get("/api/v1/copilot/status")

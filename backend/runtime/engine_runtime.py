@@ -533,7 +533,7 @@ class EngineRuntime:
                 # detection channel is alarming; evidence only, never the injected list (M3-07, T-DYN-4)
                 alarm = bool(det and (det.confirmed or (det.drift or {}).get("alarm") or (det.novelty or {}).get("alarm")))
                 if alarm and self.isolator is not None and not settling:
-                    hyps = self.isolator.posterior(self.detector.cal.sensor_coupling(frame))
+                    hyps = self.isolator.posterior(self.detector.cal.sensor_coupling(frame), t=frame.t)
                     self._cached_hypotheses = [h.to_dict() for h in hyps]
                 else:
                     self._cached_hypotheses = []

@@ -121,7 +121,7 @@ class StateMessage(_M):
     sim_time_s: float
     wall_time_iso: str
     rate_hz_actual: Optional[float] = None
-    time_scale: float = 1.0
+    time_scale: Optional[float] = None     # measured sim seconds per wall second; null until measured (M5-03)
     source: Source = "SIM"
     evidence_class: Literal["SIMULATION", "PUBLIC_PROXY", "REAL_FLIGHT"] = "SIMULATION"
     engine_state: Optional[EngineState] = None

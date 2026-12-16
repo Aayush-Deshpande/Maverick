@@ -858,9 +858,16 @@
       "$ref": "#/$defs/Status"
     },
     "time_scale": {
-      "default": 1.0,
-      "title": "Time Scale",
-      "type": "number"
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Time Scale"
     },
     "twin": {
       "anyOf": [

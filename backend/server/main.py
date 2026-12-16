@@ -125,8 +125,8 @@ def root() -> Dict[str, Any]:
 
 @app.get("/health")
 def root_liveness() -> Dict[str, Any]:
-    """Container liveness probe (M8-01, T-OPS-1): answers at once, never builds the hub."""
-    return {"status": "UP", "ready": api_v1_module._services is not None, "service": "ANUMAAN Digital Twin Server",
+    """Container liveness probe (M8-01, T-OPS-1): the simulation owner exists (calibration progress is /ready)."""
+    return {"status": "UP", "ready": api_v1_module.base_services() is not None, "service": "ANUMAAN Digital Twin Server",
             "loop_frequency_hz": load_runtime_settings()["tick_rate_hz"]}
 
 

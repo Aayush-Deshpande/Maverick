@@ -1,0 +1,38 @@
+{
+  "_doc": "Copilot language model settings (AI-02, D31). The LLM is optional and advisory: with provider 'none' the copilot answers deterministically from the same tools. Environment overrides: ANUMAAN_LLM_PROVIDER, ANUMAAN_LLM_MODEL_ID, QWEN_NUM_CTX, QWEN_MAX_NEW_TOKENS, QWEN_KEEP_ALIVE, OLLAMA_HOST, GEMINI_API_KEY (secret, .env only).",
+  "default_provider": "none",
+  "providers": {
+    "none": {
+      "model": null,
+      "note": "deterministic answers, no model"
+    },
+    "qwen": {
+      "model": "qwen2.5:1.5b",
+      "runtime": "ollama",
+      "note": "local Ollama (D31: models in D:\\AI\\ollama\\models); qwen2.5:7b-instruct for better phrasing on a GPU laptop"
+    },
+    "local-other": {
+      "model": null,
+      "runtime": "ollama",
+      "note": "any local Ollama model named by ANUMAAN_LLM_MODEL_ID"
+    },
+    "gemini": {
+      "model": "gemini-flash-lite-latest",
+      "runtime": "gemini",
+      "note": "cloud, opt-in only: sends the question and retrieved manual excerpts to Google"
+    }
+  },
+  "ollama": {
+    "num_ctx": 4096,
+    "max_new_tokens": 320,
+    "keep_alive": "30m",
+    "enable_thinking": false,
+    "num_ctx_note": "4096 covers system prompt + tool results + manual excerpts + reply; the native 262k window asks for a 37 GB KV cache on a 6 GB GPU"
+  },
+  "memory": {
+    "turns": 5,
+    "max_conversations": 200,
+    "answer_chars": 600,
+    "note": "copilot follow-up context: last `turns` exchanges per (visitor session, conversation id), given to the language model only; LRU over max_conversations; each stored answer cut to answer_chars (worst case about 200 x 5 x 1.1 kB = 1.1 MB)"
+  }
+}

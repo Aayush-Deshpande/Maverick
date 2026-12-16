@@ -121,7 +121,7 @@ export type Limit = number | null;
 export type Text2 = string;
 export type Value1 = number | null;
 export type Reasons = Reason1[];
-export type TimeScale = number;
+export type TimeScale = number | null;
 export type Twin = {
   [k: string]: unknown;
 } | null;

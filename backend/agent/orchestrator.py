@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List, Optional, Protocol
+from typing import Any, Dict, List, Optional, Protocol, Sequence, Tuple
 
 from backend.agent.tools import CopilotTools
 
@@ -139,14 +139,19 @@ def ground(text: str, allowed: List[float]) -> tuple:
 
 
 # -- orchestration ---------------------------------------------------------------------------------------------
-def answer(tools: CopilotTools, engine_id: str, question: str, provider: Optional[Provider] = None) -> Dict[str, Any]:
+def answer(tools: CopilotTools, engine_id: str, question: str, provider: Optional[Provider] = None,
+           history: Sequence[Tuple[str, str]] = ()) -> Dict[str, Any]:
+    """history: earlier (question, answer) exchanges of this conversation (backend/agent/memory.py), oldest first;
+    given to the model as plain turns before the new question. The deterministic answer does not use it."""
     results: Dict[str, Any] = {}
     calls: List[Dict[str, Any]] = []
     llm_text: Optional[Dict[str, str]] = None
     error = None
     if provider is not None:
-        messages: List[Dict[str, Any]] = [{"role": "system", "content": SYSTEM_PROMPT.format(engine_id=engine_id)},
-                                          {"role": "user", "content": question}]
+        messages: List[Dict[str, Any]] = [{"role": "system", "content": SYSTEM_PROMPT.format(engine_id=engine_id)}]
+        for q, a in history:
+            messages += [{"role": "user", "content": q}, {"role": "assistant", "content": a}]
+        messages.append({"role": "user", "content": question})
         try:
             for _ in range(MAX_TOOL_CALLS + 1):
                 out = provider.step(messages, tools.schemas())

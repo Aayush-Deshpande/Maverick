@@ -232,10 +232,10 @@ def test_copilot_reads_the_v1_state_and_never_the_injected_list(client, monkeypa
     seen = {}
     real_answer = orchestrator.answer
 
-    def spy(tools, engine_id, question, provider=None):
+    def spy(tools, engine_id, question, provider=None, **kw):             # kw: conversation history (memory)
         seen.update(engine=engine_id, state=tools.call("get_engine_state", {"engine_id": engine_id}),
                     raw=tools.src.state(engine_id))
-        return real_answer(tools, engine_id, question, provider)
+        return real_answer(tools, engine_id, question, provider, **kw)
 
     monkeypatch.setattr(orchestrator, "answer", spy)
     client.post(f"/api/v1/engines/{E}/faults", json={"fault_id": "F23"})

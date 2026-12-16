@@ -10,6 +10,11 @@ function fresh(): string {
     : `s-${Date.now().toString(36)}-${Math.floor(performance.now() * 1000).toString(36)}`;
 }
 
+/** One copilot chat: the server keeps its last few exchanges (configs/llm.json memory) under this id. */
+export function newConversationId(): string {
+  return fresh();
+}
+
 let cached: string | null = null;
 
 /** ?session= (a paired phone) wins and is remembered; else the stored id; else a new one. */

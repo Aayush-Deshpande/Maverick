@@ -160,7 +160,7 @@ def _derived(f: Any, engine_id: str) -> Dict[str, Optional[float]]:
 
 
 def build_state(tick: Any, seq: int, *, registry: Any = None, active_faults: Iterable[Any] = (),
-                fault_events: Iterable[Any] = (), rate_hz_actual: Optional[float] = None, time_scale: float = 1.0,
+                fault_events: Iterable[Any] = (), rate_hz_actual: Optional[float] = None, time_scale: Optional[float] = None,
                 levers: Optional[Dict[str, Optional[float]]] = None, training_mode: bool = False,
                 maintenance: Iterable[Dict[str, Any]] = (), highlight_hold: Optional[set] = None) -> StateMessage:
     f = tick.frame

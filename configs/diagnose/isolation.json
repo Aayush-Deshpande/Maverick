@@ -103,6 +103,11 @@
     "status": "ASSUMED",
     "ref": "D61: channels derived from ONE physical sensor (every vibration order comes from the engine accelerometer's spectrum) share one sensor-fault hypothesis: a bad accelerometer shifts all its orders together, so a single raised order is evidence of a mechanical fault (bearing, gearbox, prop, mount), not of a sensor offset. Key = sensor name, value = channel-name prefix."
   },
+  "drift_trend": {
+    "value": {"fault_id": "S03", "window_s": 120.0, "segments": 3, "min_segment_growth_z": 1.5, "uniformity": 0.6},
+    "status": "ASSUMED",
+    "ref": "S03 vs S02: a one-channel sensor offset is reported as a drift when its least-squares size grew in EVERY segment of the last window_s (simulated seconds) by at least min_segment_growth_z and at least uniformity x the window's mean rate (a steady ramp, as a drifting sender gives). A bias ramps in over its onset (registry default 30 s, under one segment) and then holds, so it fails the test. An offset ramped in slower than the window is physically a drift and is reported as one."
+  },
   "ecu_report_posterior": {
     "value": 0.95,
     "status": "ASSUMED",
