@@ -1,5 +1,5 @@
 """
-Crank-angle-resolved engine dynamics — F01.
+Crank-angle-resolved engine dynamics - F01.
 
 This is the foundation the whole differentiating thesis rests on, and the
 isolability analysis (F35) has now *proved* it is load-bearing rather than
@@ -28,15 +28,15 @@ Validation anchor
 -----------------
 A healthy four-cylinder four-stroke fires four times per two revolutions, so its
 torque and vibration spectra must be dominated by **order 2.0**. If a change to
-this module stops producing that, the module is wrong — that check is in the
+this module stops producing that, the module is wrong - that check is in the
 test at the bottom of this file and should stay there.
 """
 
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
 
 __all__ = [
     "EngineGeometry",
@@ -113,7 +113,7 @@ class EngineGeometry:
         return self.clearance_volume_m3 + self.piston_area_m2 * self.piston_position_m(theta_rad)
 
     def crank_lever_m(self, theta_rad: float) -> float:
-        """dx/dtheta — converts piston force to crank torque."""
+        """dx/dtheta - converts piston force to crank torque."""
         r, l = self.crank_radius_m, self.rod_m
         s = math.sin(theta_rad)
         c = math.cos(theta_rad)
@@ -123,7 +123,7 @@ class EngineGeometry:
 
 @dataclass
 class WiebeCombustion:
-    """Wiebe-function heat release — the standard closed form for p(theta).
+    """Wiebe-function heat release - the standard closed form for p(theta).
 
     `a` and `m` set burn completeness and shape. Start of combustion and burn
     duration are the levers a fault moves: retarded injection shifts the former,
@@ -147,7 +147,7 @@ class WiebeCombustion:
 
 @dataclass
 class CylinderState:
-    """Per-cylinder combustion condition — where faults are injected."""
+    """Per-cylinder combustion condition - where faults are injected."""
 
     cylinder: int
     combustion_efficiency: float = 1.0  # 0.0 = complete misfire
@@ -195,7 +195,7 @@ class CrankDynamicsModel:
 
     def set_injection_fault(self, cylinder: int, delivery: float = 1.0,
                             retard_deg: float = 0.0, burn_scale: float = 1.0) -> None:
-        """CI injector faults act here — the same lever, different physics."""
+        """CI injector faults act here - the same lever, different physics."""
         c = self.cylinders[cylinder]
         c.delivered_fuel_fraction = max(0.0, min(1.5, delivery))
         c.soc_offset_deg = retard_deg
@@ -212,7 +212,7 @@ class CrankDynamicsModel:
         """p(theta) for one cylinder over a 720 degree cycle.
 
         Polytropic compression and expansion around a Wiebe heat release. This
-        is a single-zone model — adequate for producing a torque signature with
+        is a single-zone model - adequate for producing a torque signature with
         the right shape and timing, not for emissions or knock prediction, and
         the distinction is worth keeping in mind before anyone quotes a peak
         pressure from it.
@@ -271,7 +271,7 @@ class CrankDynamicsModel:
             lever = self.geom.crank_lever_m(math.radians(rel))
             total += force * lever
 
-            # Reciprocating inertia torque — significant at speed and the reason
+            # Reciprocating inertia torque - significant at speed and the reason
             # omega(theta) has structure even on a motored engine.
             theta_r = math.radians(rel)
             r, l = self.geom.crank_radius_m, self.geom.rod_m

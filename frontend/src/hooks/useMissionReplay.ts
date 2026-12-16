@@ -46,7 +46,7 @@ export type ReplayFrame = Record<string, number | string | null>;
 
 export type ReplaySpeed = 1 | 2 | 5 | 10;
 
-// Network fetches are throttled to this cadence regardless of playback speed — the source
+// Network fetches are throttled to this cadence regardless of playback speed - the source
 // telemetry itself samples at roughly this rate, so fetching faster than the data actually
 // changes would only add load without improving what's shown (this is what keeps 10x scrubbing
 // smooth without flooding the API, per the task doc's own performance requirement).
@@ -137,7 +137,7 @@ export function useMissionReplay(serverUrl: string) {
           setFrame(await res.json());
         }
       } catch {
-        // a dropped frame fetch mid-scrub is not worth surfacing as an error — the next
+        // a dropped frame fetch mid-scrub is not worth surfacing as an error - the next
         // tick/seek will simply try again
       } finally {
         inFlightRef.current = false;
@@ -162,7 +162,7 @@ export function useMissionReplay(serverUrl: string) {
   const stepForward = useCallback(() => seek(currentTimeRef.current + 10), [seek]);
 
   // ------------------------------------------------------------------
-  // Playback clock — a single requestAnimationFrame loop, not a setInterval, so it never
+  // Playback clock - a single requestAnimationFrame loop, not a setInterval, so it never
   // drifts against actual wall-clock time regardless of tab throttling/re-renders.
   // ------------------------------------------------------------------
 

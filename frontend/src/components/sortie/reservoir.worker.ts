@@ -25,7 +25,8 @@ function mulW(x: Float64Array, out: Float64Array) {
 }
 // spectral radius by the asymptotic growth rate of power iteration, then rescale to RHO
 {
-  let v = new Float64Array(N).map(() => normal()), w = new Float64Array(N), logSum = 0, count = 0;
+  const v = new Float64Array(N).map(() => normal()), w = new Float64Array(N);
+  let logSum = 0, count = 0;
   for (let it = 0; it < 160; it++) {
     mulW(v, w); let nrm = 0; for (let i = 0; i < N; i++) nrm += w[i] * w[i]; nrm = Math.sqrt(nrm) || 1e-12;
     for (let i = 0; i < N; i++) v[i] = w[i] / nrm;

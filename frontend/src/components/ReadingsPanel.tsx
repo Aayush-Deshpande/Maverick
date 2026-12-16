@@ -35,7 +35,7 @@ const SectionLabel: React.FC<{ index: string; title: string; caption: string }> 
   <div className="flex items-baseline gap-2 mb-2">
     <span className="text-xs font-mono text-slate-600">{index}</span>
     <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">{title}</h3>
-    <span className="text-xs text-slate-600">— {caption}</span>
+    <span className="text-xs text-slate-600">- {caption}</span>
   </div>
 );
 

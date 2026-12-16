@@ -1,6 +1,6 @@
 """
 Comprehensive Functional Requirements & Gap Resolution Compliance Test Suite
-DRDO / iDEX Problem Statement ID: 26054 — Project ANUMAAN
+DRDO / iDEX Problem Statement ID: 26054 - Project ANUMAAN
 Rotax 912 iS Sport MALE UAV Digital Twin
 
 Validates all MUST and SHOULD requirements identified in docs/fun_req.md and docs/gap_plan.md:
@@ -14,18 +14,15 @@ Validates all MUST and SHOULD requirements identified in docs/fun_req.md and doc
   8. Genuine ML Diagnosis without Shortcut Label Echoing (FDP-08)
 """
 
-import pytest
-import numpy as np
-import time
 
 from backend.physics.thermo_model import (
-    RotaxThermoModel, EnginePhysicalState, ResidualVector, lookup_performance_map
+    RotaxThermoModel, lookup_performance_map
 )
 from backend.physics.sensor_validator import (
-    SensorSanityValidator, SanityReport, apply_residual_shielding
+    SensorSanityValidator, apply_residual_shielding
 )
 from backend.telemetry.can_streamer import TelemetryStreamer
-from backend.ml.detection_pipeline import DetectionPipeline, ThresholdBaselineReport
+from backend.ml.detection_pipeline import DetectionPipeline
 from backend.ml.trend_analyser import ScoreBuffer
 from backend.ml.spectral_analyser import GearboxSpectralAnalyser
 from backend.ml.rul_estimator import RULEstimator
@@ -196,7 +193,7 @@ def test_high_rate_vibration_dft_and_orders():
     The analyser's baseline window is 0.25 s = 5 frames at 20 Hz. The fault's ramp
     (ramp_duration_sec=0.1 s = 2 frames) must complete *after* that window closes, or
     the baseline itself locks in on already-elevated energy and the ratio never rises
-    above 1.0 — that was the original bug here, not the DFT path. Five nominal frames
+    above 1.0 - that was the original bug here, not the DFT path. Five nominal frames
     lock a genuinely healthy baseline before the fault is injected.
     """
     streamer = TelemetryStreamer(sample_rate_hz=20.0)

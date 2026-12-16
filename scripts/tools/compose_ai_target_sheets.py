@@ -72,7 +72,7 @@ def sheet(path, title, cells, size=(1920, 1080)):
 
 R = OUT
 sheet(OUT / "tei_pd170_render_turnaround_sheet.jpg",
-      "TEI-PD170  |  Digital Twin Render Turnaround  —  ANUMAAN tei_pd170.blend",
+      "TEI-PD170  |  Digital Twin Render Turnaround  -  ANUMAAN tei_pd170.blend",
       [(R / "tei_pd170_render_front_ortho.png", "1) FRONT GEARBOX VIEW",
         "Conical reduction snout, prop hub flange, governor block"),
        (R / "tei_pd170_render_accessoryside_ortho.png", "2) ACCESSORY SIDE",
@@ -83,7 +83,7 @@ sheet(OUT / "tei_pd170_render_turnaround_sheet.jpg",
         "Hero perspective, 85 mm, studio 3-point rig")])
 
 sheet(OUT / "tei_pd170_render_rear_top_sheet.jpg",
-      "TEI-PD170  |  Rear & Top Plan Orthographic  —  ANUMAAN tei_pd170.blend",
+      "TEI-PD170  |  Rear & Top Plan Orthographic  -  ANUMAAN tei_pd170.blend",
       [(R / "tei_pd170_render_rear_ortho.png", "REAR ORTHOGRAPHIC",
         "Flywheel housing, starter interface, mount isolators"),
        (R / "tei_pd170_render_top_ortho.png", "TOP PLAN ORTHOGRAPHIC",

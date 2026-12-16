@@ -7,7 +7,7 @@ Zero cloud dependencies.
 """
 
 from pathlib import Path
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 
 
 def load_pdf(file_path: Path) -> List[Dict[str, Any]]:

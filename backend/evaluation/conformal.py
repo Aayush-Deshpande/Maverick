@@ -1,5 +1,5 @@
 """
-Conformal prediction for RUL intervals — F12 / F53.
+Conformal prediction for RUL intervals - F12 / F53.
 
 Every competing implementation ships a heuristic "90% confidence band" produced
 by a Monte Carlo spread or a fitted sigma. Neither carries a coverage guarantee,
@@ -8,7 +8,7 @@ and none of them report whether the claimed level was achieved.
 Split conformal prediction does carry one: given exchangeable calibration data,
 an interval built from the (1-alpha) empirical quantile of held-out nonconformity
 scores covers the truth with probability at least 1-alpha, distribution-free and
-model-agnostic. The point of this module is therefore not the interval — it is
+model-agnostic. The point of this module is therefore not the interval - it is
 `empirical_coverage()`, which lets us state a claimed level and then show it was
 met on data the estimator never saw.
 
@@ -28,8 +28,8 @@ Gibbs & Candes (2021) "Adaptive Conformal Inference Under Distribution Shift"
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
-from typing import List, Sequence, Tuple
+from dataclasses import dataclass
+from typing import List, Sequence
 
 __all__ = [
     "Interval",
@@ -151,7 +151,7 @@ class AdaptiveConformal:
 
     alpha_t+1 = alpha_t + gamma * (alpha_target - err_t), where err_t is 1 when
     the last interval missed. Under shift the interval widens until coverage
-    recovers, and narrows again once it is comfortable — so the reported level
+    recovers, and narrows again once it is comfortable - so the reported level
     stays honest without recalibrating the underlying model.
     """
 
@@ -185,7 +185,7 @@ class AdaptiveConformal:
 
 
 # ---------------------------------------------------------------------------
-# Reporting — the part that actually differentiates us
+# Reporting - the part that actually differentiates us
 # ---------------------------------------------------------------------------
 
 
@@ -222,7 +222,7 @@ def coverage_curve(
     calibration_truths: Sequence[float],
     alphas: Sequence[float] = (0.01, 0.05, 0.1, 0.2, 0.3, 0.5),
 ) -> List[dict]:
-    """Empirical vs nominal coverage across alpha — the calibration plot.
+    """Empirical vs nominal coverage across alpha - the calibration plot.
 
     A well-calibrated predictor traces the diagonal. Any competitor quoting a
     bare "95% CI" has no equivalent of this table.

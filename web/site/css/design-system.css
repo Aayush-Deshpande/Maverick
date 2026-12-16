@@ -1,5 +1,5 @@
 /* ==========================================================================
-   PROJECT ANUMAAN — CORE AEROSPACE DESIGN SYSTEM
+   PROJECT ANUMAAN - CORE AEROSPACE DESIGN SYSTEM
    Inspired by USAvionix & Next-Generation Defense Tactical Displays
    ========================================================================== */
 
@@ -35,7 +35,7 @@
   --state-green: #10b981;         /* Go / Verified / Torque Seal */
   --state-green-glow: rgba(16, 185, 129, 0.25);
 
-  /* Typography — User Directive: Pixel Code */
+  /* Typography - User Directive: Pixel Code */
   --font-display: 'Outfit', 'Syne', -apple-system, sans-serif;
   --font-body: 'Inter', -apple-system, sans-serif;
   --font-mono: 'Pixel Code', 'JetBrains Mono', monospace;

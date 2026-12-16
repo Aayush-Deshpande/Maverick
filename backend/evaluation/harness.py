@@ -1,5 +1,5 @@
 """
-Evaluation harness — closes G03, implements F18.
+Evaluation harness - closes G03, implements F18.
 
 The problem statement frames the task as a transition *from* conventional
 threshold-based monitoring. Every team in this field asserts that transition.
@@ -8,11 +8,11 @@ Nobody measures it, and until now neither did we.
 This harness runs the twin and a conventional limit monitor **side by side, on
 the same frames, from an independent plant**, and reports:
 
-  * **Detection lead time** — how long before the threshold monitor fires, and
+  * **Detection lead time** - how long before the threshold monitor fires, and
     before functional failure, the twin raises a warning. This is the headline
     number the whole project exists to produce.
   * **False alarms per flight hour** on long nominal sorties, for both systems.
-  * **Sensor-fault discrimination** — a drifting sensor must not be reported as
+  * **Sensor-fault discrimination** - a drifting sensor must not be reported as
     an engine fault, and must not abort a serviceable aircraft.
   * **Detection latency** from true fault onset.
 
@@ -30,7 +30,7 @@ from __future__ import annotations
 import math
 import statistics
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Sequence
 
 from ..plant.virtual_engine import VirtualEngine
 from ..twin.residual_detector import ResidualDetector
@@ -162,7 +162,7 @@ class EvaluationHarness:
         running mean absolute deviation, so a quiet channel does not get an
         absurdly small denominator.
 
-        It is deliberately generic — it knows nothing about the fault set, so it
+        It is deliberately generic - it knows nothing about the fault set, so it
         cannot be accused of having been fitted to these scenarios.
         """
         st = self._baseline_state

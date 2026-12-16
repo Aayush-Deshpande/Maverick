@@ -1,8 +1,6 @@
 import bpy
-import bmesh
 import json
 import sys
-import math
 from pathlib import Path
 import mathutils
 
@@ -83,11 +81,11 @@ def run_validation(manifest_path, report_base_path):
                         min_co[i] = min(min_co[i], w[i])
                         max_co[i] = max(max_co[i], w[i])
         actual_span = max_co[0] - min_co[0]
-        actual_len = max_co[1] - min_co[1]
-        actual_ht = max_co[2] - min_co[2]
+        max_co[1] - min_co[1]
+        max_co[2] - min_co[2]
         exp_span = dims.get("wingspan", {}).get("value")
-        exp_len = dims.get("length", {}).get("value")
-        exp_ht = dims.get("height", {}).get("value")
+        dims.get("length", {}).get("value")
+        dims.get("height", {}).get("value")
         tol = 0.05 if manifest.get("dimension_confidence") == "LOW" else 0.02
         dim_pass = True
         err_msg = []

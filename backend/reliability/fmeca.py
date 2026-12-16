@@ -1,10 +1,10 @@
 """
-FMECA — failure mode, effects and criticality analysis — F33.
+FMECA - failure mode, effects and criticality analysis - F33.
 
 Our eight fault modes were *chosen*. They should be *derived*. MIL-STD-1629A
 (vendored at docs/reference/MIL-STD-1629A.pdf) establishes the procedure for
 systematically evaluating the impact of each failure on mission success, safety
-and maintenance — and "mission success" is the phrase in the problem statement's
+and maintenance - and "mission success" is the phrase in the problem statement's
 own title.
 
 The output that matters is not the table, it is the **traceability matrix**:
@@ -28,7 +28,7 @@ from __future__ import annotations
 import json
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence
+from typing import Dict, List, Optional
 
 __all__ = ["SeverityClass", "FailureMode", "FMECA", "build_default_fmeca"]
 
@@ -133,7 +133,7 @@ class FMECA:
         """Which sensor channel covers which failure modes.
 
         Read the other way, a channel appearing against many high-RPN modes is
-        a single point of diagnostic failure — losing it blinds the system to
+        a single point of diagnostic failure - losing it blinds the system to
         several things at once, which is what F35 quantifies.
         """
         cov: Dict[str, List[str]] = {}
@@ -185,7 +185,7 @@ class FMECA:
     def to_markdown(self) -> str:
         """Render the traceability matrix for the documentation set."""
         lines = [
-            f"# FMECA — {self.system}",
+            f"# FMECA - {self.system}",
             "",
             "Derived per MIL-STD-1629A. RPN = severity x occurrence x detection",
             "difficulty; higher is more urgent. A row marked GAP has no channel or",
@@ -223,7 +223,7 @@ def build_default_fmeca() -> FMECA:
     Severity and occurrence are engineering judgement informed by the failure
     literature reviewed in docs/audit/07; they are not from fleet data and
     should be revised when it exists. The value delivered now is the *structure*
-    — every fault the system claims to detect traces to a row, and every row
+    - every fault the system claims to detect traces to a row, and every row
     without a detecting channel is visible as a gap.
     """
     f = FMECA()
@@ -433,7 +433,7 @@ def build_default_fmeca() -> FMECA:
         channels=["CHT_n", "EGT_n", "MAP"],
         detection_method="Redundancy voting plus model-based bias estimation",
         occurrence=6, detection_difficulty=6,
-        implemented_by="backend/physics/sensor_validator.py (partial — G05 open)"))
+        implemented_by="backend/physics/sensor_validator.py (partial - G05 open)"))
 
     # --- Gearbox / drivetrain ---
     f.add(FailureMode(

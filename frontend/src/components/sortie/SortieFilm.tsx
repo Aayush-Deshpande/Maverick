@@ -414,7 +414,7 @@ export function SortieFilm({ onRunDemo, onOpenConsole, onOpenTwin, evidenceHref,
   const mProgress = Math.min(1, Math.max(0, (r.t - mStart) / (mEnd - mStart)));
   const oilAtConfirm = gauges(T_CONFIRM).oilP;
   const copy = id === 'detect' && afterConfirm
-    ? { title: `Confirmed ${(T_CONFIRM - T_INJECT).toFixed(1)} s after onset.`, body: `Oil pressure is still ${fmt(oilAtConfirm, 2)} bar; the fixed limit is ${OIL.limit}. The gauge never left the green.` }
+    ? { title: `Confirmed ${(T_CONFIRM - T_INJECT).toFixed(1)} s after onset.`, body: `Oil pressure is still ${fmt(oilAtConfirm, 2)} bar; the fixed limit is ${OIL.limit}. The gauge never left the green.` }
     : { title: ch.title, body: ch.body };
   const showCopy = !!copy.title && !flash && !(id === 'cold' && progress < 0.42) && !(id === 'signal' && split);
   const needle = -120 + 240 * Math.min(1, Math.max(0, r.oilP / 6)); // 0..6 bar across 240 degrees

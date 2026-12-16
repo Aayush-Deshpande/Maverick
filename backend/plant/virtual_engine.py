@@ -1,5 +1,5 @@
 """
-Independent virtual engine — the plant, not the twin. Closes G01.
+Independent virtual engine - the plant, not the twin. Closes G01.
 
 The single most damaging structural problem in this project has been that the
 "actual" sensor readings were generated from the twin's own expected state plus
@@ -11,8 +11,8 @@ that arrangement measured the generator, not the diagnosis.
 This module is the plant. It stands in for the real engine and it is deliberately
 *not* the twin:
 
-  * It composes the higher-fidelity physics — crank dynamics, turbocharger,
-    induction, fuel thermal, injectors, oil — rather than the twin's algebraic
+  * It composes the higher-fidelity physics - crank dynamics, turbocharger,
+    induction, fuel thermal, injectors, oil - rather than the twin's algebraic
     expected-state model.
   * It carries properties the twin does not know: engine-to-engine parameter
     variation, sensor bias, sensor lag, sensor noise, and slow wear.
@@ -341,7 +341,7 @@ class VirtualEngine:
                     * ind.volumetric_efficiency_factor)
         power_kw = max(0.0, power_kw)
 
-        # Thermal states — first-order lags toward a load- and cooling-driven target
+        # Thermal states - first-order lags toward a load- and cooling-driven target
         # Cooling effectiveness: degradation reduces it, build variation shifts it.
         cooling_eff = max(0.20, (1.0 - 0.55 * self._cooling_degradation)
                           / max(self.variation.heat_transfer_scale, 0.5))
@@ -376,7 +376,7 @@ class VirtualEngine:
         self.oil.update(dt_sec / 3600.0, power_kw / max(self.cfg.rated_power_kw, 1.0),
                         self._oil_temp_true, ind.bore_wear_index, 0.0, 0.0)
 
-        # Hard failure conditions — the plant can actually break.
+        # Hard failure conditions - the plant can actually break.
         if max(self._cht_true) > 165.0 and not self._failed:
             self._failed, self._failure_reason = True, "CHT_OVERTEMP"
             self._failure_t = self._elapsed_sec

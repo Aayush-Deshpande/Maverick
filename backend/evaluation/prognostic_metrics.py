@@ -1,5 +1,5 @@
 """
-Standard PHM prognostic performance metrics — F60.
+Standard PHM prognostic performance metrics - F60.
 
 Reporting "RUL MAE = 12.4 hours" is not a prognostics result; it is a regression
 result that happens to be computed on RUL. The PHM community settled this in
@@ -8,15 +8,15 @@ result that happens to be computed on RUL. The PHM community settled this in
 cannot express.
 
 Implements the four hierarchical metrics of Saxena, Celaya & Goebel, applied as
-a waterfall — an algorithm that fails Prognostic Horizon has no business being
+a waterfall - an algorithm that fails Prognostic Horizon has no business being
 scored on the later metrics:
 
-  1. Prognostic Horizon  — how far before EoL predictions first enter, and stay
+  1. Prognostic Horizon  - how far before EoL predictions first enter, and stay
                            within, the alpha cone.
-  2. Alpha-Lambda        — is the prediction inside the cone at a specified
+  2. Alpha-Lambda        - is the prediction inside the cone at a specified
                            fraction lambda of the way through life.
-  3. Relative Accuracy   — error relative to the true RUL at a given time.
-  4. Convergence         — how quickly the error shrinks as EoL approaches.
+  3. Relative Accuracy   - error relative to the true RUL at a given time.
+  4. Convergence         - how quickly the error shrinks as EoL approaches.
 
 Ported from the reference implementation in NASA's PrognosticsMetricsLibrary
 (vendored at vendor/PrognosticsMetricsLibrary), which is MATLAB; this is a
@@ -82,7 +82,7 @@ def _alpha_bounds(true_rul: float, alpha: float) -> Tuple[float, float]:
 def prognostic_horizon(series: PrognosticSeries, alpha: float = 0.2) -> Optional[float]:
     """Time before EoL at which predictions first enter the cone and stay in it.
 
-    Returns None when the trajectory never stabilises inside the cone — which is
+    Returns None when the trajectory never stabilises inside the cone - which is
     a meaningful, reportable outcome, not a failure to compute. A larger horizon
     is better: it is the usable warning time.
     """

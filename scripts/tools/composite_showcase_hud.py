@@ -163,7 +163,7 @@ STATION_METADATA = {
         "anchor_name": "engine_core",
         "color": GREEN,
         "specs": [
-            ("CH-01 [MAP SENSOR]", "1.39 bar (41.1 inHg) — Boost Chamber Nominal"),
+            ("CH-01 [MAP SENSOR]", "1.39 bar (41.1 inHg) - Boost Chamber Nominal"),
             ("CH-02 [RPM PICKUPS]", "Dual Pickups: 5,800 Crank / 2,387 Prop RPM"),
             ("CH-03 [EGT ARRAY]", "AISI 321 Collector: 890°C Nominal Combustion"),
             ("CH-04 [CHT PROBES]", "Cylinder Head Coolant: 118°C (Below 135°C Limit)"),

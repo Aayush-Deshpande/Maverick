@@ -7,7 +7,6 @@ import os
 import sys
 import unittest
 import tempfile
-import time
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
@@ -111,7 +110,7 @@ class TestMissionKnowledgeGraphAndReporter(unittest.TestCase):
         with open(path, "r", encoding="utf-8") as f:
             content = f.read()
 
-        # Check YAML frontmatter presence — doc04 §2 MISSION_xxx.md schema
+        # Check YAML frontmatter presence - doc04 §2 MISSION_xxx.md schema
         self.assertTrue(content.startswith("---"))
         self.assertIn('sortie_id: "SORTIE-TEST-002"', content)
         self.assertIn('uav_tail_number:', content)

@@ -12,11 +12,11 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional
 import numpy as np
 
 from backend.core.cycle_block import CycleBlock, WaveformChannel
-from backend.physics.combustion_ci import CICombustionModel, CICombustionParams
+from backend.physics.combustion_ci import CICombustionModel
 from backend.physics.engine_config import EngineConfig, load_engine_config
 from backend.physics.rail import CommonRailHydraulics, RailConfig
 from backend.physics.structure import StructuralAcoustics

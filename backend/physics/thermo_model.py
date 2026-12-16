@@ -278,7 +278,7 @@ class RotaxThermoModel:
         Interpolates factory brake power, nominal BSFC, and fuel consumption.
         """
         p_amb, _, rho_amb = self.get_ambient_properties(altitude_ft, 15.0)
-        density_ratio = rho_amb / SEA_LEVEL_RHO
+        rho_amb / SEA_LEVEL_RHO
 
         # Standard Sea Level Operating Curve:
         # Max Takeoff (5800 RPM, WOT ~100 kPa): 73.5 kW (100 HP)

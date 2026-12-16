@@ -1,18 +1,18 @@
 """
-Fault detectability and isolability analysis — F35.
+Fault detectability and isolability analysis - F35.
 
 A classifier reporting 97% accuracy on eight classes says nothing about whether
 those eight are *physically distinguishable* with the sensors fitted. If two
 failure modes produce the same signature on the same channels, no algorithm can
-separate them — not a better classifier, not more data. That is a property of
+separate them - not a better classifier, not more data. That is a property of
 the instrumentation, and it is determined before any model is trained.
 
 This is classical fault diagnosis practice (structural analysis / the fault
 signature matrix): build the incidence of failure modes against observable
 signatures, then
 
-  * a mode with an empty row is **undetectable** — no sensor sees it;
-  * two modes with identical rows are **not isolable** from each other — they
+  * a mode with an empty row is **undetectable** - no sensor sees it;
+  * two modes with identical rows are **not isolable** from each other - they
     form an indistinguishability class and the honest output for either is the
     class, not a single label.
 
@@ -29,8 +29,8 @@ for a paper.
 from __future__ import annotations
 
 import itertools
-from dataclasses import dataclass, field
-from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Set, Tuple
+from dataclasses import dataclass
+from typing import Dict, FrozenSet, Iterable, List, Optional, Set
 
 __all__ = ["SignatureMatrix", "IsolabilityReport", "from_fmeca"]
 
@@ -141,7 +141,7 @@ class SignatureMatrix:
 
     def channel_value(self, available_channels: Optional[Iterable[str]] = None
                       ) -> List[dict]:
-        """Marginal contribution of each channel — what removing it would cost.
+        """Marginal contribution of each channel - what removing it would cost.
 
         This is the argument for an instrumentation decision: a channel whose
         removal collapses several modes into one ambiguity class is carrying
@@ -201,7 +201,7 @@ class SignatureMatrix:
             sigs = sorted(self.observable_signature(m, chans))
             status = ("unique" if m in rep.isolable
                       else ("UNDETECTABLE" if not sigs else "ambiguous"))
-            lines.append(f"| {m} | {', '.join(sigs) or '—'} | {status} |")
+            lines.append(f"| {m} | {', '.join(sigs) or '-'} | {status} |")
         if rep.indistinguishable_classes:
             lines += ["", "## Ambiguity groups", "",
                       "Modes in the same group cannot be separated with this channel set.",
@@ -260,7 +260,7 @@ def canonical_signature(text: str) -> str:
 
     This matters more than it looks. If every signature is keyed by its own
     mode, each mode is unique by construction and the isolability analysis can
-    never find an ambiguity — it would report 100% isolability for any system,
+    never find an ambiguity - it would report 100% isolability for any system,
     which is worse than not running it. Two modes that genuinely produce the
     same physical observation must collide here.
     """

@@ -179,7 +179,7 @@ export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serv
               <PanelInfoModal
                 title="DRDO Fault Injection Matrix"
                 subtitle="Physical Degradation & Parameter Perturbation (PS-26054)"
-                description="When you select a fault, the system does not pass an alert flag or tell the 3D model to glow. Instead, the simulation gradually adjusts physical engine parameters—like reducing fuel delivery to a single injector or opening an intake manifold air leak over the fault's ramp time from the registry. The digital twin has to discover the failure on its own by analyzing raw cylinder temperatures and vibration telemetry, exactly as it would on an operational UAV."
+                description="When you select a fault, the system does not pass an alert flag or tell the 3D model to glow. Instead, the simulation gradually adjusts physical engine parameters-like reducing fuel delivery to a single injector or opening an intake manifold air leak over the fault's ramp time from the registry. The digital twin has to discover the failure on its own by analyzing raw cylinder temperatures and vibration telemetry, exactly as it would on an operational UAV."
                 formula={`A fault changes model parameters only, never readings (P Part 0 rule 3):
   θ(t) = θ_nominal + severity · ramp(t − t_inject, ramp_s) · Δθ_fault
 Δθ, default severity and ramp time per fault: configs/faults.json

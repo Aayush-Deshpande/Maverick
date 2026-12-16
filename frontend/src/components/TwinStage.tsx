@@ -797,7 +797,7 @@ export default function TwinStage(p: Props) {
         </div>
         {highlights.length > 0 && (
           <div className="mt-1 font-mono text-[11px] text-slate-600">
-            {highlights.map((h) => `${h.component_id.replace(/_/g, ' ')} — ${h.reason}`).join('   ·   ')}
+            {highlights.map((h) => `${h.component_id.replace(/_/g, ' ')} - ${h.reason}`).join('   ·   ')}
           </div>
         )}
       </div>

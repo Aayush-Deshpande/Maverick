@@ -1,0 +1,9 @@
+# Python lint (ruff, https://docs.astral.sh/ruff/): ruff's default rule set (pyflakes F + pycodestyle E4/E7/E9).
+# Ignored on purpose: E402 (scripts insert the repo root on sys.path before importing it), E701 / E702 / E731 / E741
+# (compact one-line statements, small named lambdas and physics symbols such as l are the codebase's style).
+line-length = 120
+extend-exclude = ["archive_tracked", "frontend", "docs_site", "web", "assets", "Voice", "var", "vendor", "apps", "scripts/tools", "scripts/blender"]
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E402", "E701", "E702", "E731", "E741"]

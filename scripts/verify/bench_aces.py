@@ -29,7 +29,7 @@ SENSOR_FLOOR_C = -40.0       # the logger writes about -50 / -60 when a channel 
 def main():
     out = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("docs/verification") / f"bench_aces_{dt.date.today()}.md"
     cfg = load_engine_config("rotax_914")
-    raw = cfg.raw if hasattr(cfg, "raw") else None
+    cfg.raw if hasattr(cfg, "raw") else None
     import json
     lim = json.loads((Path("configs/engines/rotax_914.json")).read_text(encoding="utf-8"))
     L, idle, mcr = lim["limits"], lim["idle_rpm"], lim["max_continuous_rpm"]

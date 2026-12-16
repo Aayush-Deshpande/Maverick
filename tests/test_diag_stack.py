@@ -1,8 +1,7 @@
 """Tests for DIAG Stack (B5.3, B5.4, B5.5, B6.1, B6.3): BN diagnosis, active test selection, XAI, RUL, ISA-18.2."""
 
-import pytest
 from backend.alarms.rationalisation import AlarmPriority, AlarmState, ISA18AlarmManager
-from backend.diagnose.active import ActiveDiagnosticPlanner, TestRequest
+from backend.diagnose.active import ActiveDiagnosticPlanner
 from backend.diagnose.bn import DiagnosticBayesianNetwork, Evidence, Hypothesis
 from backend.diagnose.explain import ExplanationGenerator
 from backend.physics.engine_config import load_engine_config

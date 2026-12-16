@@ -181,7 +181,7 @@ export const LandingMatrix: React.FC = () => {
         <div className="flex items-center gap-2 text-[11px] font-mono tracking-[0.2em] text-cyan-400 uppercase">
           <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
           <span>07 / DRDO SIH 26054 VERIFICATION AUDIT</span>
-          <span className="text-slate-600">—</span>
+          <span className="text-slate-600">-</span>
           <span>COMPLIANCE TRACEABILITY</span>
         </div>
 

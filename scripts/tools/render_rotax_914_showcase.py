@@ -1,14 +1,14 @@
 """
-Rotax 914 F Turbo — Technical Digital Twin Cinematic Showcase
+Rotax 914 F Turbo - Technical Digital Twin Cinematic Showcase
 =============================================================
 Produces a 20-second (480 frames @ 24fps) cinematic engineering showcase:
 
-Phase 1 (F1-80):   Hero orbit — sweeping 3/4 front establishing shot
-Phase 2 (F81-160):  Nose dive — propeller reduction gearbox & flange close-up
-Phase 3 (F161-240): Port bank — induction system & composite airbox tracking
-Phase 4 (F241-320): Low sweep — 4-into-1 stainless exhaust manifold underbelly
-Phase 5 (F321-400): Aft climb — Garrett T25 turbocharger & TCU wastegate
-Phase 6 (F401-480): Pull-out master — full telemetry sensor suite overview
+Phase 1 (F1-80):   Hero orbit - sweeping 3/4 front establishing shot
+Phase 2 (F81-160):  Nose dive - propeller reduction gearbox & flange close-up
+Phase 3 (F161-240): Port bank - induction system & composite airbox tracking
+Phase 4 (F241-320): Low sweep - 4-into-1 stainless exhaust manifold underbelly
+Phase 5 (F321-400): Aft climb - Garrett T25 turbocharger & TCU wastegate
+Phase 6 (F401-480): Pull-out master - full telemetry sensor suite overview
 
 Pipeline:
   1. Blender renders clean 3D engine frames with studio lighting & reflective floor
@@ -120,19 +120,19 @@ def setup_studio_lighting(scene, center, radius):
         obj.rotation_euler = rot_euler
         return obj
 
-    # Key Light — warm sun from upper-right front
+    # Key Light - warm sun from upper-right front
     add_sun("Showcase_Key_Sun", 5.0, (1.0, 0.97, 0.92),
             (math.radians(55), math.radians(15), math.radians(-40)))
 
-    # Fill Light — cool blue from left
+    # Fill Light - cool blue from left
     add_sun("Showcase_Fill_Sun", 2.8, (0.78, 0.88, 1.0),
             (math.radians(45), math.radians(-25), math.radians(130)))
 
-    # Rim Light — cyan accent from behind
+    # Rim Light - cyan accent from behind
     add_sun("Showcase_Rim_Sun", 4.2, (0.0, 0.85, 1.0),
             (math.radians(25), math.radians(10), math.radians(170)))
 
-    # Bottom fill — very subtle warm uplighting
+    # Bottom fill - very subtle warm uplighting
     add_sun("Showcase_Bottom_Fill", 1.2, (1.0, 0.90, 0.80),
             (math.radians(-70), 0, 0))
 
@@ -216,32 +216,32 @@ def setup_camera_choreography(scene, center, radius):
     # 6 Cinematic Stations across 480 frames:
     # (frame, orbit_r, angle_degrees, cam_height, target_offset, lens)
     stations = [
-        # Phase 1: Hero establishing shot — front-starboard 3/4 orbit (F1-80)
+        # Phase 1: Hero establishing shot - front-starboard 3/4 orbit (F1-80)
         (1,    orbit_wide, -40,  center.z + radius * 0.50, mathutils.Vector((25, 0, 15)),         36),
         (40,   orbit_wide, -25,  center.z + radius * 0.45, mathutils.Vector((25, 0, 15)),         38),
         (80,   orbit_wide,   0,  center.z + radius * 0.35, mathutils.Vector((50, 0, 20)),         40),
 
-        # Phase 2: Nose close-up — gearbox & propeller flange (F81-160)
+        # Phase 2: Nose close-up - gearbox & propeller flange (F81-160)
         (100,  orbit_mid,   15,  center.z + 120,           mathutils.Vector((266, 0, 138)),       46),
         (140,  orbit_close, 25,  center.z + 110,           mathutils.Vector((266, 0, 138)),       48),
         (160,  orbit_mid,   45,  center.z + 100,           mathutils.Vector((240, 0, 120)),       46),
 
-        # Phase 3: Port side — induction airbox & carburetors (F161-240)
+        # Phase 3: Port side - induction airbox & carburetors (F161-240)
         (180,  orbit_mid,   80,  center.z + radius * 0.25, mathutils.Vector((-48, 60, 65)),       42),
         (220,  orbit_close, 115, center.z + radius * 0.35, mathutils.Vector((-48, 60, 65)),       44),
         (240,  orbit_mid,   150, center.z + radius * 0.25, mathutils.Vector((-48, 40, 50)),       42),
 
-        # Phase 4: Underbelly sweep — exhaust manifold & muffler (F241-320)
+        # Phase 4: Underbelly sweep - exhaust manifold & muffler (F241-320)
         (260,  orbit_mid,   180, center.z - radius * 0.15, mathutils.Vector((-98, 0, -100)),      40),
         (300,  orbit_close, 210, center.z - radius * 0.22, mathutils.Vector((-98, 0, -100)),      42),
         (320,  orbit_mid,   245, center.z - radius * 0.10, mathutils.Vector((-98, 0, -80)),       38),
 
-        # Phase 5: Aft turbo station — starboard rear turbocharger (F321-400)
+        # Phase 5: Aft turbo station - starboard rear turbocharger (F321-400)
         (340,  orbit_mid,   280, center.z - 40,            mathutils.Vector((-84, -120, -132)),   42),
         (380,  orbit_close, 300, center.z - 30,            mathutils.Vector((-84, -120, -132)),   45),
         (400,  orbit_mid,   320, center.z + radius * 0.20, mathutils.Vector((-80, -40, -50)),     40),
 
-        # Phase 6: Master pull-out — high beauty drone overview (F401-480)
+        # Phase 6: Master pull-out - high beauty drone overview (F401-480)
         (430,  orbit_wide,  340, center.z + radius * 0.65, mathutils.Vector((0, 0, 0)),           34),
         (460,  orbit_pull,  355, center.z + radius * 0.90, mathutils.Vector((0, 0, 0)),           30),
         (480,  orbit_pull,  370, center.z + radius * 1.05, mathutils.Vector((0, 0, 0)),           28),
@@ -418,7 +418,7 @@ def render_animation_frames(scene, step=4):
 
 def main():
     print("\n" + "=" * 70)
-    print(" ROTAX 914 F TURBO — CINEMATIC SHOWCASE 3D RENDER ENGINE")
+    print(" ROTAX 914 F TURBO - CINEMATIC SHOWCASE 3D RENDER ENGINE")
     print("=" * 70)
 
     # 1. Open source blend
@@ -480,7 +480,7 @@ def main():
     render_animation_frames(scene, step=4)
 
     print("\n" + "=" * 70)
-    print(" ✅ 3D RENDER COMPLETE — READY FOR HUD COMPOSITOR!")
+    print(" ✅ 3D RENDER COMPLETE - READY FOR HUD COMPOSITOR!")
     print("=" * 70)
 
 

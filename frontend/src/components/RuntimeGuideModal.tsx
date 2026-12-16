@@ -69,7 +69,7 @@ export const RuntimeGuideModal: React.FC<RuntimeGuideModalProps> = ({ open, onCl
               How fault detection actually works under the hood:
             </p>
             <p className="text-[11px] text-slate-600 leading-relaxed">
-              When an operator triggers a fault (such as an ignition misfire or boost leak), the software does not pass a cheat flag to the diagnostic algorithms or 3D viewer. It only alters the engine's internal physical parameters—like cutting fuel delivery to cylinder #2 or opening an intake manifold air leak over 6 seconds.
+              When an operator triggers a fault (such as an ignition misfire or boost leak), the software does not pass a cheat flag to the diagnostic algorithms or 3D viewer. It only alters the engine's internal physical parameters-like cutting fuel delivery to cylinder #2 or opening an intake manifold air leak over 6 seconds.
             </p>
             <p className="text-[11px] text-slate-600 leading-relaxed">
               The Unscented Kalman Filter state observer and the Bayesian fault isolator receive <strong>only noisy simulated sensor telemetry</strong>. The system has to deduce the failure on its own by calculating the mathematical gap between expected and actual sensor readings (<code className="text-slate-800 font-mono">r = y - ŷ</code>).
@@ -100,7 +100,7 @@ export const RuntimeGuideModal: React.FC<RuntimeGuideModalProps> = ({ open, onCl
               <span>1. Real Engine Physics (20 Times Every Second)</span>
             </div>
             <p className="mt-1.5 text-xs">
-              Every reading on this dashboard is driven by a live physical simulation of real aero engines—never fake or randomized numbers. When you advance the throttle or climb to high altitude, the system continuously solves thermodynamic equations at 20 updates per second, computing how heat, airflow, and fuel burning shift in real time.
+              Every reading on this dashboard is driven by a live physical simulation of real aero engines-never fake or randomized numbers. When you advance the throttle or climb to high altitude, the system continuously solves thermodynamic equations at 20 updates per second, computing how heat, airflow, and fuel burning shift in real time.
             </p>
             <p className="mt-1 text-slate-600 text-[11px]">
               When you inject a fault (such as a clogged fuel injector or cooling leak), it alters the engine's internal physical mechanics so you can watch how cylinder temperatures, fuel flow, and pressures genuinely react.
@@ -136,7 +136,7 @@ export const RuntimeGuideModal: React.FC<RuntimeGuideModalProps> = ({ open, onCl
               <span>4. Virtual Sensors (Seeing Deep Inside the Engine)</span>
             </div>
             <p className="mt-1.5 text-xs">
-              Physical sensors cannot be installed everywhere—you cannot put a thermometer inside the fire of a cylinder or on a spinning crankshaft bearing. The digital twin calculates these hidden parameters in real time:
+              Physical sensors cannot be installed everywhere-you cannot put a thermometer inside the fire of a cylinder or on a spinning crankshaft bearing. The digital twin calculates these hidden parameters in real time:
             </p>
             <ul className="mt-1.5 list-disc pl-5 space-y-1 text-slate-600 text-[11px]">
               <li><strong>Peak Cylinder Pressure</strong>: The maximum mechanical force pushing down on each piston crown during combustion.</li>

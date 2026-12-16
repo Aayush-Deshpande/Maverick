@@ -6,7 +6,7 @@ Runs in a dedicated background thread on a 20-second update interval.
 Reads from a shared circular buffer of anomaly scores written by the 20 Hz
 main detection loop. Zero interference with the real-time pipeline.
 
-PS reference — what this implements:
+PS reference - what this implements:
   doc01 §3 Pillar 2:
     "A micro-leak causes Cylinder #2 to increase at +0.38°C every 10 minutes.
      While still in the green zone (112°C), the Digital Twin flags the residual
@@ -138,7 +138,7 @@ class ChannelTrendReport:
 class RULEstimate:
     """Probabilistic RUL output for one component."""
     component: str
-    rul_p10_min: float    # conservative (10th percentile) — use for Go/No-Go
+    rul_p10_min: float    # conservative (10th percentile) - use for Go/No-Go
     rul_p50_min: float    # median estimate
     rul_p90_min: float    # optimistic (90th percentile)
     confidence: float     # R² of underlying degradation model
@@ -170,7 +170,7 @@ class PrognosticsReport:
 
 
 # ---------------------------------------------------------------------------
-# Shared score buffer — written by Thread 1 (20 Hz), read by Thread 2 (20 s)
+# Shared score buffer - written by Thread 1 (20 Hz), read by Thread 2 (20 s)
 # ---------------------------------------------------------------------------
 
 class ScoreBuffer:
@@ -199,13 +199,13 @@ class ScoreBuffer:
     def snapshot(self) -> List[Tuple[float, float, Dict[str, float]]]:
         """
         Return a copy of the current buffer contents.
-        Called from Thread 2 — safe to call while Thread 1 appends.
+        Called from Thread 2 - safe to call while Thread 1 appends.
         """
         with self._lock:
             return list(self._buf)
 
     def reset(self) -> None:
-        """Clear all buffered frames — call on fault clear/change so the next
+        """Clear all buffered frames - call on fault clear/change so the next
         DegradationTrendAnalyser cycle doesn't fit a curve across old + new scenarios."""
         with self._lock:
             self._buf.clear()
@@ -473,7 +473,7 @@ class ProbabilisticRULEstimator:
         fault_thresh = FAULT_THRESHOLD_SCORE.get(component, 0.75)
 
         if trend_report.model is None or not trend_report.is_trending:
-            # No trend fitted — RUL is unknown/large
+            # No trend fitted - RUL is unknown/large
             return RULEstimate(
                 component=component,
                 rul_p10_min=float('inf'),
@@ -516,7 +516,7 @@ class ProbabilisticRULEstimator:
                 times.append(ttb)
 
         if len(times) < 10:
-            # Fewer than 10 valid Monte Carlo samples — trend uncertain
+            # Fewer than 10 valid Monte Carlo samples - trend uncertain
             median_ttb = trend_report.time_to_threshold_min
             return RULEstimate(
                 component=component,
@@ -675,7 +675,7 @@ class PrognosticsWorker:
         """
         Clear the shared ScoreBuffer and the last computed report.
 
-        Must be called whenever a fault is cleared or a new one is commanded — otherwise
+        Must be called whenever a fault is cleared or a new one is commanded - otherwise
         DegradationTrendAnalyser keeps fitting curves across frames from the old scenario
         for up to `buffer.maxlen` frames (minutes), so the Go/No-Go advisory and RUL_p10
         stay stuck reporting the previous (possibly NO-GO) scenario long after the live

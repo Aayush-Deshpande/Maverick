@@ -11,10 +11,8 @@ import json
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple
-import numpy as np
+from typing import Any, Dict, List, Optional
 
-from backend.core.frame import Frame
 from backend.physics.engine_config import EngineConfig
 
 FMECA_PATH = Path(__file__).resolve().parents[2] / "docs" / "reliability" / "fmeca.json"

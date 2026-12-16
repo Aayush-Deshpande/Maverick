@@ -1,13 +1,12 @@
 import unittest
-import math
 import sys
 import os
 
 # Ensure backend package is in python path
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from backend.physics.thermo_model import RotaxThermoModel, EnginePhysicalState, ResidualVector
-from backend.telemetry.can_streamer import TelemetryStreamer, DRDO_FAULT_DEFINITIONS
+from backend.physics.thermo_model import RotaxThermoModel
+from backend.telemetry.can_streamer import TelemetryStreamer
 
 
 class TestRotaxPhysicsAndTelemetry(unittest.TestCase):

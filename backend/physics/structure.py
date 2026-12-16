@@ -12,8 +12,8 @@ Implements:
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from dataclasses import dataclass
+from typing import List, Optional, Tuple
 import numpy as np
 
 from backend.physics.engine_config import EngineConfig
@@ -112,7 +112,7 @@ class StructuralAcoustics:
 
             # 2. Kinematic valve and needle impacts
             # Injector needle open (~ -10 deg from fire) and close (~ +15 deg from fire)
-            needle_open_idx = int(((fire_deg - 10.0) % 720.0) / deg_per_sample)
+            int(((fire_deg - 10.0) % 720.0) / deg_per_sample)
             needle_close_idx = int(((fire_deg + 15.0) % 720.0) / deg_per_sample)
 
             dur_samples = min(150, n_samples - needle_close_idx)

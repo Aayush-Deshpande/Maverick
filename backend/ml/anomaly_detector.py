@@ -1,18 +1,18 @@
 """
-Residual Autoencoder — Unsupervised Anomaly Detector
+Residual Autoencoder - Unsupervised Anomaly Detector
 DRDO / iDEX Problem Statement ID: 26054
 
 Trains a 14→8→4→8→14 autoencoder on nominal engine telemetry residuals only.
 At inference, reconstruction error measures how far the current residual vector
-deviates from the nominal operating manifold — regardless of fault type.
+deviates from the nominal operating manifold - regardless of fault type.
 
-PS reference: doc02 §3 — "Autoencoders & Isolation Forests compute continuous
+PS reference: doc02 §3 - "Autoencoders & Isolation Forests compute continuous
 anomaly scores (0.0 → 1.0)"
 
 Key difference from the Z-score in thermo_model.py:
   Z-score:     Catches single-channel spikes (amplitude-based)
   Autoencoder: Catches multi-channel correlated drift that looks small per-channel
-               but forms a coherent off-nominal pattern — the "+0.38°C / 10 min"
+               but forms a coherent off-nominal pattern - the "+0.38°C / 10 min"
                scenario the PS describes at doc01 §3 Pillar 2.
 
 No GPU required. Training on 5000 nominal rows takes < 5 seconds.
@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from typing import List, Optional, Tuple
 
 # ---------------------------------------------------------------------------
-# Pure-numpy MLP autoencoder — no heavy dependencies, fully offline
+# Pure-numpy MLP autoencoder - no heavy dependencies, fully offline
 # ---------------------------------------------------------------------------
 
 def _relu(x: List[float]) -> List[float]:
@@ -124,9 +124,9 @@ class ResidualAutoencoder:
     14 → 8 → 4 → 8 → 14 autoencoder trained on FAULT_ID=0 residuals.
 
     Public API:
-        train(X_nominal)          — fit on nominal rows
-        score(residual_vector)    — returns anomaly_score in [0, 1]
-        save(path) / load(path)   — JSON serialisation, no pickle
+        train(X_nominal)          - fit on nominal rows
+        score(residual_vector)    - returns anomaly_score in [0, 1]
+        save(path) / load(path)   - JSON serialisation, no pickle
     """
 
     ARCH = [INPUT_DIM, 8, 4, 8, INPUT_DIM]   # encoder bottleneck at dim 4
@@ -149,7 +149,7 @@ class ResidualAutoencoder:
         w = self._weights
 
         h1 = _relu(_matmul_bias(x_norm, w.W_enc1, w.b_enc1))   # (8,)
-        h2 = _relu(_matmul_bias(h1,    w.W_enc2, w.b_enc2))    # (4,) — bottleneck
+        h2 = _relu(_matmul_bias(h1,    w.W_enc2, w.b_enc2))    # (4,) - bottleneck
         h3 = _relu(_matmul_bias(h2,    w.W_dec1, w.b_dec1))    # (8,)
         out = _matmul_bias(h3,          w.W_dec2, w.b_dec2)     # (14,) linear
         err = _mse(x_norm, out)
@@ -317,7 +317,7 @@ class ResidualAutoencoder:
         instead of only the rows seen during train(). Train/Val/Test missions in this repo are
         deliberately generated with shifted altitude/OAT offsets and RNG seeds (see
         rotax_dataset_generator.generate_partitioned_dataset_suite()) to test real
-        generalisation — a threshold fit only on training-nominal error tends to run too tight
+        generalisation - a threshold fit only on training-nominal error tends to run too tight
         against that intentional shift. This mirrors the Val split's documented purpose
         ("hyperparameter tuning & threshold calibration") in scripts/train_ml_models.py.
         """
@@ -334,7 +334,7 @@ class ResidualAutoencoder:
 
         anomaly_score < 0.35:  nominal operating manifold
         anomaly_score 0.35–0.65: early drift, watch and trend
-        anomaly_score > 0.65:  significant deviation — fault developing
+        anomaly_score > 0.65:  significant deviation - fault developing
 
         Formula: 1 - exp(-k * (error / threshold))
         k tuned so that error == threshold maps to score ≈ 0.63
@@ -344,7 +344,7 @@ class ResidualAutoencoder:
         x_norm = _normalise(residual_raw)
         _, err = self._forward(x_norm)
         thresh = max(self._weights.threshold_99, 1e-9)
-        k = 1.5   # shape parameter — maps threshold → 0.78, 2×threshold → 0.95
+        k = 1.5   # shape parameter - maps threshold → 0.78, 2×threshold → 0.95
         raw_score = 1.0 - math.exp(-k * err / thresh)
         return round(min(1.0, max(0.0, raw_score)), 4)
 
@@ -361,7 +361,7 @@ class ResidualAutoencoder:
         ]
 
     # ------------------------------------------------------------------
-    # Serialisation — JSON, no pickle
+    # Serialisation - JSON, no pickle
     # ------------------------------------------------------------------
 
     def save(self, path: str) -> None:

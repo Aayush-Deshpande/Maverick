@@ -28,7 +28,7 @@ const STAGES = [
   { name: 'Decision', text: 'An ATA-chapter maintenance directive, remaining life with a conformal interval, 18-hour mission reliability and the engine-out glide.' },
 ];
 
-const fmt = (v: number | undefined, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('en-IN', { maximumFractionDigits: d, minimumFractionDigits: d }) : '—');
+const fmt = (v: number | undefined, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('en-IN', { maximumFractionDigits: d, minimumFractionDigits: d }) : '-');
 const titleCase = (s: string) => s.replace(/_/g, ' ').toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 
 export function SurveyLanding({ serverUrl, onLaunchConsole }: Props) {
@@ -133,9 +133,9 @@ export function SurveyLanding({ serverUrl, onLaunchConsole }: Props) {
           <h2 id="sv-decide">Detection is half the job.</h2>
           <p className="sv-lede">Every finding is carried through to the decision it supports. These are the deployed twin’s live values for the Rotax 912 iS right now; run the demo to watch them move.</p>
           <dl className="sv-key">
-            <div><dt>Maintenance directive</dt><dd>{frame?.diagnosis ? (frame.diagnosis.ata_chapter === 'ATA 00-00' ? 'No action required' : titleCase(frame.diagnosis.fault_name)) : '—'}</dd><p>{frame?.diagnosis ? `${frame.diagnosis.ata_chapter} · ${frame.diagnosis.manual_reference ?? 'engine maintenance manual'}` : 'ATA-chapter directive with a work order and inspector sign-off.'}</p></div>
+            <div><dt>Maintenance directive</dt><dd>{frame?.diagnosis ? (frame.diagnosis.ata_chapter === 'ATA 00-00' ? 'No action required' : titleCase(frame.diagnosis.fault_name)) : '-'}</dd><p>{frame?.diagnosis ? `${frame.diagnosis.ata_chapter} · ${frame.diagnosis.manual_reference ?? 'engine maintenance manual'}` : 'ATA-chapter directive with a work order and inspector sign-off.'}</p></div>
             <div><dt>Remaining useful life</dt><dd>{fmt(frame?.prognostics?.rul?.rul_point, 1)} h</dd><p>{frame?.prognostics?.rul ? `${fmt(frame.prognostics.rul.rul_p_lower, 1)}–${fmt(frame.prognostics.rul.rul_p_upper, 1)} h at ${Math.round(frame.prognostics.rul.nominal_coverage * 100)}% conformal coverage` : 'Palmgren–Miner damage with a split-conformal interval.'}</p></div>
-            <div><dt>Mission reliability</dt><dd>{frame?.reliability ? `${(frame.reliability.mission_reliability * 100).toFixed(1)}%` : '—'}</dd><p>{frame?.reliability ? `${Math.round(frame.reliability.mission_hours)}-hour ISR profile · limiting part: ${titleCase(frame.reliability.limiting_component)}` : 'Survival of every component across an 18-hour ISR sortie.'}</p></div>
+            <div><dt>Mission reliability</dt><dd>{frame?.reliability ? `${(frame.reliability.mission_reliability * 100).toFixed(1)}%` : '-'}</dd><p>{frame?.reliability ? `${Math.round(frame.reliability.mission_hours)}-hour ISR profile · limiting part: ${titleCase(frame.reliability.limiting_component)}` : 'Survival of every component across an 18-hour ISR sortie.'}</p></div>
             <div><dt>Engine-out glide</dt><dd>{fmt(frame?.glide?.glide_range_nm)} nm</dd><p>{frame?.glide ? `${frame.glide.reachable_count} of ${frame.glide.airfields.length} Ladakh airfields in reach from ${fmt(frame.glide.altitude_ft)} ft` : 'Glide polar against Leh, Thoise and Kargil.'}</p></div>
           </dl>
         </div>

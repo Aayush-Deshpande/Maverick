@@ -194,7 +194,7 @@ A single high-rate piezoelectric accelerometer sampled at $10\text{ kHz}$ with 1
 By contrast, 30 scalar engine channels sampled at $20\text{ Hz}$ with 32-bit floats require only $19.2\text{ kbps}$. 
 
 Therefore, ANUMAAN establishes a strict edge compute boundary:
-- **Onboard Edge:** Real-time 2048-point Hanning window FFT, spectral order tracking, and parity space sensor checks. The raw $10\text{ kHz}$ stream is condensed into a $12\text{-byte}$ spectral peak packet (1X/2X order peaks, gear-mesh harmonics, bearing defect frequencies BPFI/BPFO).
+- **Onboard Edge** *(roadmap; the FFT order extraction exists in `backend/dsp/order_tracker.py`)*: 2048-point Hanning window FFT, spectral order tracking, and parity space sensor checks. The raw $10\text{ kHz}$ stream is condensed into a $12\text{-byte}$ spectral peak packet (1X/2X order peaks, gear-mesh harmonics, bearing defect frequencies BPFI/BPFO).
 - **Ground Control Station:** Hosts the computationally intensive continuous-discrete UKF, Deep VAE anomaly detector, Bayesian FMECA network, Monte Carlo mission reliability solver, and 3D WebGL digital twin.
 
 ```mermaid

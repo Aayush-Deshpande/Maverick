@@ -98,8 +98,8 @@ export function findCylinderNumber(
   const str = `${nodeName} ${componentId ?? ''}`.toLowerCase();
   
   // Match cyl_4, cylinder_head_1, cyl4, head.001, etc.
-  const match = str.match(/(?:cylinder|cyl|head|barrel|injector|plug)[_\-\s]*([1-8])(?:[_\-\s\.]|$)/i)
-    || str.match(/(?:^|[_\-\s])([1-8])(?:[_\-\s\.]|$).*(?:cylinder|cyl)/i);
+  const match = str.match(/(?:cylinder|cyl|head|barrel|injector|plug)[_\-\s]*([1-8])(?:[_\-\s.]|$)/i)
+    || str.match(/(?:^|[_\-\s])([1-8])(?:[_\-\s.]|$).*(?:cylinder|cyl)/i);
 
   if (match) {
     const num = parseInt(match[1], 10);

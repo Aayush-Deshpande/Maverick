@@ -8,7 +8,7 @@ export const LandingDetection: React.FC = () => {
       <div className="space-y-4 max-w-3xl">
         <div className="flex items-center gap-2 text-[11px] font-mono tracking-[0.2em] text-accent uppercase">
           <span>04 / MULTI-TIER ANOMALY ISOLATION</span>
-          <span className="text-slate-600">—</span>
+          <span className="text-slate-600">-</span>
           <span>TIER-0 AND TIER-1 RESIDUAL ANALYSIS</span>
         </div>
 
@@ -20,7 +20,7 @@ export const LandingDetection: React.FC = () => {
         </h2>
 
         <p className="text-sm sm:text-base text-slate-400 font-mono leading-relaxed">
-          When a pilot climbs, engine temperature and manifold pressure rise together — a normal thermodynamic response. A univariate threshold trips an alarm; ANUMAAN evaluates the Mahalanobis covariance space. If CHT rises while MAP falls, the anomaly is isolated immediately.
+          When a pilot climbs, engine temperature and manifold pressure rise together - a normal thermodynamic response. A univariate threshold trips an alarm; ANUMAAN evaluates the Mahalanobis covariance space. If CHT rises while MAP falls, the anomaly is isolated immediately.
         </p>
       </div>
 

@@ -46,7 +46,7 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
         const data = await res.json();
         const latency = Math.round(performance.now() - t0);
         setTestStatus('SUCCESS');
-        setTestResult(`Online (${latency}ms) — ${data.service || 'Aero-Engine Digital Twin Server'}`);
+        setTestResult(`Online (${latency}ms) - ${data.service || 'Aero-Engine Digital Twin Server'}`);
       } else {
         setTestStatus('ERROR');
         setTestResult(`HTTP ${res.status}: ${res.statusText}`);

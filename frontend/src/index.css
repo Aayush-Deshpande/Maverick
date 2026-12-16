@@ -39,7 +39,7 @@ body {
   font-family: 'Times New Roman', Times, serif !important;
 }
 
-/* Minimal scrollbar — visible on hover intent, not a decorative element */
+/* Minimal scrollbar - visible on hover intent, not a decorative element */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -134,7 +134,7 @@ input[type="range"] {
 .workspace-shell .assistant-markdown ul li,
 .workspace-shell .assistant-markdown ol li { color: #4f5c62; }
 
-/* Assistant / manual-excerpt markdown rendering — clean modern sans-serif */
+/* Assistant / manual-excerpt markdown rendering - clean modern sans-serif */
 .assistant-markdown {
   font-family: var(--font-sans);
   color: #101b20;

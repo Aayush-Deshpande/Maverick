@@ -4,7 +4,6 @@ every wall clock (time.time, perf_counter, monotonic) runs 20x faster. The publi
 must be identical (within one tick: here exactly). Evidence class SIMULATION."""
 import time
 
-import pytest
 
 from backend.runtime.hub import RuntimeHub
 

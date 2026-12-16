@@ -1,5 +1,5 @@
 """
-MAVLink EFI_STATUS ingestion — F46.
+MAVLink EFI_STATUS ingestion - F46.
 
 We invented a CAN schema. The world already has one, and it is the one actual
 UAVs speak.
@@ -31,7 +31,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, Iterator, List, Optional
+from typing import Any, Dict, Iterator, Optional
 
 __all__ = [
     "EFI_STATUS_FIELDS",
@@ -100,7 +100,7 @@ def efi_to_anumaan(msg: Any, t_sec: float = 0.0,
     """Convert an EFI_STATUS message (or any object with its fields) to canonical form.
 
     Accepts a pymavlink message, a plain object, or a dict, so the mapping can
-    be tested without a MAVLink stack installed — which matters because the
+    be tested without a MAVLink stack installed - which matters because the
     mapping is the part that carries engineering risk, not the parsing.
     """
     def get(name: str):
@@ -180,7 +180,7 @@ class MAVLinkEFISource:
         return self._frames_seen
 
     def health(self) -> dict:
-        """Ingestion health — frame count and staleness, for the GCS view."""
+        """Ingestion health - frame count and staleness, for the GCS view."""
         return {
             "source": self.connection_string,
             "frames_seen": self._frames_seen,
@@ -194,7 +194,7 @@ def replay_tlog(path: Path | str,
                 ) -> Iterator[EFIFrame]:
     """Log-as-live: stream EFI_STATUS out of a recorded telemetry log.
 
-    The twin cannot tell this apart from a live link, which is the point — a
+    The twin cannot tell this apart from a live link, which is the point - a
     recorded sortie replays through exactly the ingestion path a real one uses,
     so replay exercises the real code rather than a parallel implementation.
     """

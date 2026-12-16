@@ -39,8 +39,8 @@ export const InfoTooltip: React.FC<InfoTooltipProps> = ({
     const w = width;
     const padding = 12;
 
-    let left = rect.left;
-    let top = rect.top;
+    let left: number;
+    let top: number;
 
     if (placement === 'bottom' || (placement === 'auto' && rect.top < 120)) {
       // Position below the trigger (ideal for top toolbars and headers)

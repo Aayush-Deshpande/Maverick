@@ -1,10 +1,10 @@
 """
-Compression-ignition injector fault library — F41.
+Compression-ignition injector fault library - F41.
 
 The problem statement lists "Injection timing parameters" as a monitored health
 parameter and "Injector abnormalities" as a detection target. On a port-injected
 spark engine, injection timing is a minor trim. On a common-rail compression
-ignition engine — the AE300 on TAPAS BH-201 — it is the primary control variable
+ignition engine - the AE300 on TAPAS BH-201 - it is the primary control variable
 and the dominant failure mode, which is a strong hint about the engine class the
 problem statement was written around.
 
@@ -34,8 +34,8 @@ measures. The detector does not change; only the name of what it finds does.
 It stops being a misfire detector and becomes a per-cylinder injection-health
 detector, which is what the problem statement actually asks for.
 
-All faults here modify *physical parameters* — delivered mass, injection timing,
-rail pressure — never the output signal. A fault must be visible only through
+All faults here modify *physical parameters* - delivered mass, injection timing,
+rail pressure - never the output signal. A fault must be visible only through
 the consequences it physically causes.
 """
 
@@ -43,7 +43,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Dict, List, Optional
 
 __all__ = [
@@ -163,8 +163,6 @@ class InjectorBank:
                fuel_temp_factor: float = 1.0) -> Dict[int, InjectorState]:
         """Advance injector condition. `fuel_temp_factor` comes from F42."""
         rail_target = commanded_rail_bar if commanded_rail_bar is not None else self.nominal_rail_bar
-        timing_cmd = (commanded_timing_btdc if commanded_timing_btdc is not None
-                      else self.nominal_timing_btdc)
 
         # Recompute from the healthy baseline every step, then apply active
         # faults. Mutating in place would compound the pressure term on every
@@ -189,7 +187,7 @@ class InjectorBank:
                 for inj in targets:
                     inj.coking_index = max(inj.coking_index, sev)
                     # Deposits restrict flow, retard effective injection and
-                    # wreck atomisation — all three, which is why coking is
+                    # wreck atomisation - all three, which is why coking is
                     # separable from a simple flow restriction.
                     inj.spray_quality = 1.0 - 0.55 * sev
                     inj.delivery_fraction = min(inj.delivery_fraction, 1.0 - 0.30 * sev)
@@ -229,7 +227,7 @@ class InjectorBank:
     # -- observable consequences -------------------------------------------
 
     def torque_contributions(self) -> Dict[int, float]:
-        """Per-cylinder torque fraction — the signal the crank-angle detector sees.
+        """Per-cylinder torque fraction - the signal the crank-angle detector sees.
 
         Delivered mass sets the bulk of the contribution; poor atomisation
         lengthens ignition delay and burns less completely, and mistimed
@@ -244,7 +242,7 @@ class InjectorBank:
         return out
 
     def imbalance_metrics(self) -> dict:
-        """Symmetry statistics — how a rail fault is told apart from an injector one."""
+        """Symmetry statistics - how a rail fault is told apart from an injector one."""
         contrib = self.torque_contributions()
         values = list(contrib.values())
         n = len(values)
@@ -255,9 +253,9 @@ class InjectorBank:
         spread = max(values) - min(values)
         # A symmetric deficit is the rail; an asymmetric one is an injector.
         if mean < 0.92 and cov < 0.02:
-            interpretation = "SYMMETRIC_DEFICIT — rail pressure or fuel supply, not one injector"
+            interpretation = "SYMMETRIC_DEFICIT - rail pressure or fuel supply, not one injector"
         elif cov >= 0.02:
-            interpretation = f"ASYMMETRIC_DEFICIT — cylinder {worst} injector"
+            interpretation = f"ASYMMETRIC_DEFICIT - cylinder {worst} injector"
         else:
             interpretation = "NOMINAL"
         return {

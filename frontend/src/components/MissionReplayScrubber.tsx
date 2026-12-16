@@ -81,7 +81,7 @@ Playback Dynamic Step: t_next = t_current + Δt_wall · Speed_Multiplier`}
                 provenance="DRDO PS-26054 Blackbox Log Specification & MAVLink Mission Protocol"
               />
             </div>
-            <p className="text-xs text-slate-500">Scrub any recorded sortie — gauges and event markers sync to the exact timestamp.</p>
+            <p className="text-xs text-slate-500">Scrub any recorded sortie - gauges and event markers sync to the exact timestamp.</p>
           </div>
         </div>
 
@@ -95,7 +95,7 @@ Playback Dynamic Step: t_next = t_current + Δt_wall · Speed_Multiplier`}
           </option>
           {replay.manifests.map((m) => (
             <option key={m.mission_id} value={m.mission_id}>
-              {m.mission_id} — {m.name ?? m.sortie_id} ({m.severity ?? 'NOMINAL'}{m.has_telemetry === false ? ' · summary only' : ''})
+              {m.mission_id} - {m.name ?? m.sortie_id} ({m.severity ?? 'NOMINAL'}{m.has_telemetry === false ? ' · summary only' : ''})
             </option>
           ))}
         </select>
@@ -106,7 +106,7 @@ Playback Dynamic Step: t_next = t_current + Δt_wall · Speed_Multiplier`}
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-critical animate-pulse" />
             <span className="text-critical">{replay.manifestsError}</span>
-            <span className="text-slate-500">— Awaiting telemetry replay engine at {serverUrl}</span>
+            <span className="text-slate-500">- Awaiting telemetry replay engine at {serverUrl}</span>
           </div>
         </div>
       )}

@@ -1,5 +1,5 @@
 """
-Adversarial Validation Suite — DRDO iDEX PS-26054
+Adversarial Validation Suite - DRDO iDEX PS-26054
 ===================================================
 Verifies behavioral correctness under controlled perturbations:
 
@@ -32,17 +32,15 @@ from __future__ import annotations
 import math
 import pytest
 import numpy as np
-import copy
 
-from backend.runtime.engine_runtime import EngineRuntime, DT
+from backend.runtime.engine_runtime import EngineRuntime
 from backend.runtime.hub import RuntimeHub
 from backend.evaluation.damage_accumulation import (
-    DamageAccumulator, CoffinManson, rainflow_cycles, extract_turning_points
+    DamageAccumulator, rainflow_cycles
 )
 from backend.evaluation.conformal import SplitConformalRUL, empirical_coverage
 from backend.mission.reliability import MissionReliabilityEngine, ISR_18H_PROFILE
-from backend.twin.validity import TwinValidityMonitor, chi2_bounds
-from backend.physics.sensor_validator import SensorSanityValidator
+from backend.twin.validity import TwinValidityMonitor
 from backend.core.frame import Q_SHIELDED
 
 

@@ -10,8 +10,8 @@ Implements:
 from __future__ import annotations
 
 import uuid
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional
+from dataclasses import dataclass
+from typing import Any, Dict, List
 
 from backend.diagnose.bn import Hypothesis
 from backend.prognose.rul import RULEstimate

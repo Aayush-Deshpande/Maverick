@@ -1,10 +1,10 @@
 """
-Conventional threshold monitor, as a measured baseline — F13.
+Conventional threshold monitor, as a measured baseline - F13.
 
 The problem statement frames the task as a transition *from* conventional
 threshold-based monitoring. Every team asserts that transition; nobody measures
-it. This module implements the thing we claim to beat — a plain limit checker of
-the kind an existing engine monitor runs — so that "we detect earlier" becomes a
+it. This module implements the thing we claim to beat - a plain limit checker of
+the kind an existing engine monitor runs - so that "we detect earlier" becomes a
 number with units instead of a slide.
 
 It deliberately includes the two features that make real threshold monitors
@@ -15,15 +15,15 @@ non-trivial, because beating a strawman proves nothing:
 
 The comparison to report is `compare_detection()`: lead time in seconds, plus
 false alarms per flight hour for both systems on nominal sorties. The sensor
-drift case matters most — a limit checker cannot tell a drifting sensor from a
+drift case matters most - a limit checker cannot tell a drifting sensor from a
 degrading engine, so it aborts a serviceable aircraft. That is the failure mode
 the twin exists to remove.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence
+from dataclasses import dataclass
+from typing import Dict, List, Optional
 
 __all__ = [
     "Limit",

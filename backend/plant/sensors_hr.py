@@ -10,9 +10,7 @@ Emulates:
 
 from __future__ import annotations
 
-import math
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from dataclasses import dataclass
 import numpy as np
 from scipy import signal
 
@@ -72,7 +70,6 @@ class HighRateSensorChain:
         deg_per_sec = (rpm * 360.0) / 60.0
         timestamps = []
 
-        curr_t = cycle_start_t
         for cycle in range(num_cycles):
             for rev in range(2):  # 2 revolutions per 4-stroke cycle
                 rev_offset = (cycle * 2 + rev) * 360.0

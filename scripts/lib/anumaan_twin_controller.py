@@ -6,7 +6,6 @@ Fully generic, reads all components, faults, cameras and mechanisms from the man
 
 import bpy
 import json
-import mathutils
 
 def get_manifest():
     for text in bpy.data.texts:

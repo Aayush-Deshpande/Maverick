@@ -3,7 +3,13 @@
 Usage: <python> scripts/verify/boot_probe.py <python-of-render-like-venv> <port> <timeout_s>
 (Render-like venv: D:/AI/venvs/render313, Python 3.13 + requirements-server.txt only.)
 """
-import os, subprocess, sys, time, urllib.request, psutil, tempfile
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+import psutil
+import tempfile
 py, port, limit = sys.argv[1], sys.argv[2], float(sys.argv[3])
 env = dict(os.environ, PYTHONUTF8="1", ANUMAAN_LLM_PROVIDER="none", ANUMAAN_VAR_DIR=tempfile.mkdtemp(prefix="anuvar_"))
 p = subprocess.Popen([py, "-m", "uvicorn", "backend.server.main:app", "--port", port], env=env,

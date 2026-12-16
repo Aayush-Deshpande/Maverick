@@ -10,7 +10,6 @@ Verifies:
 from __future__ import annotations
 
 import numpy as np
-import pytest
 
 from backend.datasets.base import EvidenceClass
 from backend.datasets.cmapss import CMAPSSLoader

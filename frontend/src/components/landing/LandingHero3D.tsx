@@ -522,7 +522,7 @@ export const LandingHero3D: React.FC<LandingHero3DProps> = ({
             <span className="tactical-spec-sep">//</span>
             <strong className="tactical-spec-primary">{activeAsset.specs[0]?.value.toUpperCase()}</strong>
             <span className="tactical-spec-sep">//</span>
-            <span className="tactical-spec-sub">{(activeAsset.specs[2]?.value || activeAsset.specs[1]?.value).toUpperCase()}</span>
+            <span className="tactical-spec-sub">{(activeAsset.specs[2]?.value || activeAsset.specs[1]?.value || '').toUpperCase()}</span>
           </div>
 
           <div className="tactical-telemetry-right">

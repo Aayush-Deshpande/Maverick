@@ -1,4 +1,4 @@
-// ANUMAAN Sortie Film — Psychoacoustic Cinema Audio Engine (100% Web Audio DSP, zero audio files).
+// ANUMAAN Sortie Film - Psychoacoustic Cinema Audio Engine (100% Web Audio DSP, zero audio files).
 // Master chain: 30Hz sub-cleanup HPF -> 80Hz warmth shelf -> 3.1kHz de-harsh -> soft tape saturator
 // -> 3:1 bus glue compressor. Features true 1/f pink-noise Ladakh wind, velvety dual-LPF Rotax hum,
 // mechanical escapement chronometer, 180ms pre-impact vacuum breath before T_INJECT, saturated

@@ -17,7 +17,7 @@ from backend.ml_runtime_lock import TRANSFORMERS_FIRST_IMPORT_LOCK
 _model = None
 _model_load_attempted = False
 # Guards the one-time SentenceTransformer/transformers import+load below (in addition to the
-# process-wide TRANSFORMERS_FIRST_IMPORT_LOCK acquired inside — see backend/ml_runtime_lock.py
+# process-wide TRANSFORMERS_FIRST_IMPORT_LOCK acquired inside - see backend/ml_runtime_lock.py
 # for why both are needed: this one dedupes repeat callers into this module specifically, the
 # shared one prevents this module's first load from racing Qwen's or Kokoro's).
 _load_lock = threading.Lock()
@@ -39,7 +39,7 @@ def _get_model():
             return _model
         try:
             # Needed on some Windows machines running TLS-inspecting endpoint-security software
-            # whose CA isn't in certifi's bundle — verifies against the OS trust store instead.
+            # whose CA isn't in certifi's bundle - verifies against the OS trust store instead.
             try:
                 import truststore
                 truststore.inject_into_ssl()

@@ -1,5 +1,5 @@
 """
-Integrated Real-Time Detection Pipeline — Plane 1
+Integrated Real-Time Detection Pipeline - Plane 1
 DRDO / iDEX Problem Statement ID: 26054
 
 Implements the complete 9-stage deterministic inference pipeline at 20 Hz.
@@ -48,7 +48,7 @@ from backend.physics.thermo_model import (
 from backend.physics.sensor_validator import (
     SensorSanityValidator, SanityReport, apply_residual_shielding
 )
-from backend.ml.anomaly_detector import ResidualAutoencoder, FEATURE_ORDER
+from backend.ml.anomaly_detector import ResidualAutoencoder
 from backend.ml.spectral_analyser import GearboxSpectralAnalyser, SpectralReport
 from backend.ml.trend_analyser import ScoreBuffer
 from backend.ml.flyhash_novelty import (
@@ -56,7 +56,7 @@ from backend.ml.flyhash_novelty import (
     NoveltyReport,
     residual_and_order_features,
 )
-from backend.agent.diagnostic_agent import DiagnosticAgent, DiagnosticDirective
+from backend.agent.diagnostic_agent import DiagnosticAgent
 
 
 # ---------------------------------------------------------------------------
@@ -90,7 +90,7 @@ class ThresholdBaselineReport:
 
 
 # ---------------------------------------------------------------------------
-# Diagnostic event — the doc02 §3 JSON contract
+# Diagnostic event - the doc02 §3 JSON contract
 # ---------------------------------------------------------------------------
 
 @dataclass
@@ -257,7 +257,7 @@ class DetectionPipeline:
         self._vote = MajorityVoteBuffer(window=10, threshold=0.8)
         self._agent = DiagnosticAgent()
 
-        # RF model (optional — loaded separately)
+        # RF model (optional - loaded separately)
         self._rf_model = None
         self._rf_classes = None
 
@@ -269,7 +269,7 @@ class DetectionPipeline:
 
         self._frame_count: int = 0
 
-        # Last per-frame reports from the stateful Stage 1 / Stage 4 sub-components — the
+        # Last per-frame reports from the stateful Stage 1 / Stage 4 sub-components - the
         # public surface external callers (EngineStateService) must read from instead of
         # calling self._sanity.validate() / self._spectral.update() a second time.
         self.last_sanity_report: Optional[SanityReport] = None
@@ -331,7 +331,7 @@ class DetectionPipeline:
         self.last_threshold_baseline_report = None
 
     # ------------------------------------------------------------------
-    # Main entry point — called once per 20 Hz frame
+    # Main entry point - called once per 20 Hz frame
     # ------------------------------------------------------------------
 
     def process_frame(self,
@@ -356,7 +356,7 @@ class DetectionPipeline:
 
         # ── Stage 1: Sensor Sanity ────────────────────────────────────
         # SensorSanityValidator is stateful (rolling per-channel history + previous-value
-        # rate tracking) — it must be called exactly once per real frame. Calling it again
+        # rate tracking) - it must be called exactly once per real frame. Calling it again
         # with the same `actual` frame (e.g. from EngineStateService wanting the report for
         # its own use) pushes duplicate/zero-delta samples into that history, artificially
         # deflating the rolling variance until it can spuriously trip FROZEN_ADC on a
@@ -378,7 +378,7 @@ class DetectionPipeline:
             flight_phase=actual.FLIGHT_PHASE,
         )
         residuals = self._thermo.compute_residuals(actual, expected)
-        # Stage 2b: Residual Shielding (F14) — zero residuals on failing/drifting channels
+        # Stage 2b: Residual Shielding (F14) - zero residuals on failing/drifting channels
         if sanity and sanity.failed_channels:
             residuals = apply_residual_shielding(residuals, sanity.failed_channels)
 
@@ -408,7 +408,7 @@ class DetectionPipeline:
             raw_vec = self._autoencoder.residual_to_vector(residuals)
             ae_score = self._autoencoder.score(raw_vec)
 
-        # Composite: max(AE, physics Z-score) — AE catches multi-channel drift,
+        # Composite: max(AE, physics Z-score) - AE catches multi-channel drift,
         # Z-score catches single-channel acute spikes
         composite_score = max(ae_score, residuals.anomaly_score)
 
@@ -576,7 +576,7 @@ class DetectionPipeline:
         # F4: Oil Pressure Loss
         if "OIL_PRESS" not in failed and (residuals.d_OIL_PRESS < -0.6 or actual.OIL_PRESS < 2.2):
             scores[4] = sig((-residuals.d_OIL_PRESS - 0.5) / 0.3 + (2.5 - actual.OIL_PRESS) / 0.3)
-        # F5: Gearbox Vibration — use spectral if ready, else VIB_RMS
+        # F5: Gearbox Vibration - use spectral if ready, else VIB_RMS
         if "VIB_GEARBOX_RMS" not in failed:
             if spectral is not None and getattr(spectral, 'ready', False) and spectral.harmonic_ratio >= 6.0:
                 scores[5] = sig((spectral.harmonic_ratio - 4.0) / 2.0)

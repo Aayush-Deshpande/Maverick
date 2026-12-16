@@ -12,7 +12,7 @@ import requests
 PROJECT_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, PROJECT_ROOT)
 
-from backend.physics.engine_config import available_engines, load_engine_config
+from backend.physics.engine_config import load_engine_config
 from backend.faults.registry import load_fault_registry
 from backend.server.state_builder import resolve_fault_components
 
@@ -54,9 +54,9 @@ def run_verification():
     passed_checks = 0
 
     for eng_id in ENGINES:
-        log(f"\n=======================================================")
+        log("\n=======================================================")
         log(f"  TESTING ENGINE: {eng_id.upper()}")
-        log(f"=======================================================")
+        log("=======================================================")
         cfg = load_engine_config(eng_id)
         manifest = load_manifest(eng_id)
         comp_map = {c["component_id"]: c["nodes"] for c in manifest["components"]}
@@ -178,12 +178,12 @@ def run_verification():
 
         # Step D: Clear and Nominal Verification
         total_checks += 1
-        clr_res = requests.delete(f"{BASE_URL}/engines/{eng_id}/faults", timeout=5)
+        requests.delete(f"{BASE_URL}/engines/{eng_id}/faults", timeout=5)
         time.sleep(0.2)
         final_st = requests.get(f"{BASE_URL}/engines/{eng_id}/state", timeout=5).json()
         active_left = final_st.get("active_faults", [])
         if len(active_left) == 0:
-            log(f"Clear verified: 0 active faults, engine nominal.", "PASS")
+            log("Clear verified: 0 active faults, engine nominal.", "PASS")
             passed_checks += 1
         else:
             log(f"Clear failed: faults still active: {active_left}", "FAIL")

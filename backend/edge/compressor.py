@@ -1,5 +1,5 @@
 """
-Edge feature compression, bandwidth and power accounting — F08 / F67 / F68.
+Edge feature compression, bandwidth and power accounting - F08 / F67 / F68.
 
 The architectural claim this project makes is that analysis has to happen onboard
 because the datalink cannot carry what we are listening to. That claim is either
@@ -25,11 +25,10 @@ reviewer will immediately ask about:
 
 from __future__ import annotations
 
-import math
 import struct
 import time
 from dataclasses import dataclass, field
-from typing import Any, Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Optional, Tuple
 
 __all__ = [
     "LinkBudget",
@@ -184,7 +183,7 @@ class EdgeCompressor:
             "link_utilisation_pct": round(100.0 * compressed_kbit_s / max(available, 1e-9), 2),
             "verdict": (
                 f"Raw crank data needs {self.raw_kbit_s:.0f} kbit/s but only "
-                f"{available:.0f} kbit/s is spare — it cannot be downlinked. "
+                f"{available:.0f} kbit/s is spare - it cannot be downlinked. "
                 f"Features need {compressed_kbit_s:.2f} kbit/s, "
                 f"{100.0 * compressed_kbit_s / max(available, 1e-9):.1f}% of what is spare. "
                 f"The analysis has to happen onboard."

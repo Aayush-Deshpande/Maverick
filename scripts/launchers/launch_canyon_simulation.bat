@@ -1,6 +1,6 @@
 @echo off
 set "ROOT=%~dp0..\..\"
-title TOP GUN: MAVERICK — LADAKH CANYON UAV TACTICAL FLIGHT SIMULATOR
+title TOP GUN: MAVERICK - LADAKH CANYON UAV TACTICAL FLIGHT SIMULATOR
 color 0B
 
 echo ===============================================================================

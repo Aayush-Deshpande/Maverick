@@ -9,7 +9,7 @@ export const LandingTheatres: React.FC = () => {
         <div className="flex items-center gap-2 text-[11px] font-hud tracking-[0.2em] text-cyan-400 uppercase">
           <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
           <span>05 / HIGH-FIDELITY FLIGHT ENVELOPE BENCHMARKS</span>
-          <span className="text-slate-600">—</span>
+          <span className="text-slate-600">-</span>
           <span>OPERATIONAL THEATRES</span>
         </div>
 

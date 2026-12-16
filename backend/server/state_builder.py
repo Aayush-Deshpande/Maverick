@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional
 
 from backend.faults.registry import FaultRejected
+from backend.status.evaluator import plain_name
 from backend.core.frame import Q_FROZEN, Q_INTERPOLATED, Q_LANE_DISAGREE, Q_OUT_OF_RANGE, Q_SHIELDED, Q_STALE
 from backend.server.state_schema import (ActiveFaultOut, AlertOut, EventOut, Highlight, Hypothesis, Reading, Reason, StateMessage,
                                          Status)
@@ -112,7 +113,7 @@ def _detected_highlights(engine_id: str, hypotheses: Iterable[Dict[str, Any]], s
         for cid in comp_ids:
             out.append(Highlight(component_id=cid, nodes=nodes.get(cid, []),
                                  level="SENSOR" if h.get("kind") == "SENSOR" else level,
-                                 reason=f"{fid} {h.get('name', '')} detected, p={post:.2f}", marker_for=marker))
+                                 reason=f"{fid} {plain_name(h.get('name'))} ({post:.0%} confidence)", marker_for=marker))
     held.clear()
     held.update(still)                                    # the caller keeps this set per engine between messages
     return out

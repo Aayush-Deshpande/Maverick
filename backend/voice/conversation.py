@@ -12,7 +12,7 @@ flight/browser tab), never persisted, and never touch the deterministic engine.
 import threading
 import time
 from collections import OrderedDict
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 MAX_TURNS_PER_SESSION = 8       # user+assistant pairs kept for LLM context
 MAX_ACTIVE_SESSIONS = 32        # evict oldest session past this to bound memory

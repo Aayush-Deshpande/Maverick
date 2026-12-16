@@ -1,9 +1,9 @@
 """
-Physics-constrained telemetry integrity — F54 / F55.
+Physics-constrained telemetry integrity - F54 / F55.
 
 The problem statement names "secure telemetry architecture" as an innovation
 area. The competitive answer is HMAC-signed telemetry, and signing is worth
-having — but it protects the *link*, not the *truth*. A signature proves a frame
+having - but it protects the *link*, not the *truth*. A signature proves a frame
 arrived unaltered from whatever produced it. It says nothing about whether a
 compromised sensor, a spoofed ECU node or a replayed frame produced a value that
 was never physically true. CAN in particular has no native authentication, and
@@ -260,7 +260,7 @@ class TelemetryIntegrityMonitor:
                 if t_sec - seen > max_age_sec:
                     stale.append(k)
 
-        # Dual-lane FADEC disagreement — a free diagnostic on a redundant system,
+        # Dual-lane FADEC disagreement - a free diagnostic on a redundant system,
         # and the cheapest way to catch a single spoofed node.
         lanes: List[str] = []
         for base in ("MAP", "ENGINE_RPM", "CHT_1", "EGT_1"):

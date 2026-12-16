@@ -5,7 +5,7 @@ DRDO / iDEX Problem Statement ID: 26054
 Tracks 3rd harmonic spectral energy of the propeller reduction shaft to detect
 early gear tooth micro-pitting before it is visible in VIB_RMS.
 
-PS reference: doc03 §3 — "Mechanical micro-pitting manifests as distinct energy
+PS reference: doc03 §3 - "Mechanical micro-pitting manifests as distinct energy
 spikes at the 3rd harmonic of the propeller reduction shaft (3 × Propeller RPM).
 FFT / Wavelet Packet Transform monitors energy in the 100Hz–5kHz band."
 
@@ -13,7 +13,7 @@ Why VIB_RMS alone is insufficient:
   - Early gear wear produces negligible RMS increase
   - But creates a distinct spectral peak at exactly 3 × prop_shaft_freq
   - The plain RMS fires only when damage is already severe (~6.8× normal)
-  - FFT spectral tracking fires at 3× normal — early warning before damage
+  - FFT spectral tracking fires at 3× normal - early warning before damage
 
 Designed for prototype use where VIB_GEARBOX_RMS is sampled at 20 Hz
 (same as other telemetry). For production, a dedicated 1 kHz vibration
@@ -70,7 +70,7 @@ class GearboxSpectralAnalyser:
 
     Note on sample rate:
         At 20 Hz, the Nyquist frequency is 10 Hz. The 3rd harmonic at 5000 RPM
-        engine is ~103 Hz — above Nyquist for 20 Hz sampling. The analyser
+        engine is ~103 Hz - above Nyquist for 20 Hz sampling. The analyser
         therefore works on the *envelope* of the vibration signal over a 1-second
         window, which still captures amplitude modulation caused by gear meshing
         at the harmonic frequency (the classical approach for low-rate acquisition).

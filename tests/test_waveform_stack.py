@@ -3,9 +3,8 @@
 import tempfile
 from pathlib import Path
 import numpy as np
-import pytest
 
-from backend.physics.combustion_ci import CICombustionModel, CICombustionParams
+from backend.physics.combustion_ci import CICombustionModel
 from backend.physics.engine_config import load_engine_config
 from backend.physics.rail import CommonRailHydraulics, RailConfig
 from backend.physics.structure import StructuralAcoustics

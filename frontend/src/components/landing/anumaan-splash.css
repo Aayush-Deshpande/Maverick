@@ -1,5 +1,5 @@
 /* ==========================================================================
-   ANUMAAN — Native Intro Splash Screen
+   ANUMAAN - Native Intro Splash Screen
    Blends seamless 60fps MP4 video into the editorial paper background
    ========================================================================== */
 
@@ -114,7 +114,7 @@ body.ae-splash-active {
   justify-content: center;
 }
 
-/* Native Video Element — 100% Stripped of player visuals */
+/* Native Video Element - 100% Stripped of player visuals */
 .ae-splash-video {
   width: 100%;
   height: auto;

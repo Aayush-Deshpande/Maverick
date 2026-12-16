@@ -9,8 +9,8 @@ Classifies free-text pilot squawks and technician maintenance logs into:
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from dataclasses import dataclass
+from typing import List
 
 
 @dataclass
@@ -57,7 +57,7 @@ class MaintenanceTextClassifier:
 
     def classify_log(self, text: str) -> TextClassificationResult:
         text_lower = text.lower()
-        words = re.findall(r"\b\w+\b", text_lower)
+        re.findall(r"\b\w+\b", text_lower)
 
         best_ata = "ATA 72"
         best_score = 0

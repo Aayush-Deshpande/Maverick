@@ -22,7 +22,7 @@ from backend.mission.profiles import (
 from backend.maintenance.work_package import WorkPackageGenerator
 from backend.diagnose.bn import Hypothesis
 from backend.prognose.rul import RULEstimate
-from backend.economics.impact import FleetEconomicsModel, CostModelParameters
+from backend.economics.impact import FleetEconomicsModel
 from backend.twin.history import OperationalHistoryTracker
 
 

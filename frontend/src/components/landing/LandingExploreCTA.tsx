@@ -32,7 +32,7 @@ export const LandingExploreCTA: React.FC<LandingExploreCTAProps> = ({
       <div className="space-y-4 max-w-3xl">
         <div className="flex items-center gap-2 text-[11px] font-mono tracking-[0.2em] text-accent uppercase">
           <span>08 / PLATFORM ACCESS</span>
-          <span className="text-slate-600">—</span>
+          <span className="text-slate-600">-</span>
           <span>EXPLORE THE ACTIVE SYSTEM</span>
         </div>
 

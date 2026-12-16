@@ -96,6 +96,6 @@ describe('TwinStage 3D View & Telemetry Interlock', () => {
     expect(html).toContain('NO-GO');
     expect(html).toContain('border-l-critical');
     expect(html).toContain('Loss of oil pressure');
-    expect(html).toContain('Oil Pump — Critical pressure drop');
+    expect(html).toContain('Oil Pump - Critical pressure drop');
   });
 });

@@ -41,7 +41,7 @@ test('an injected fault is diagnosed on two devices at once', async ({ browser, 
     const st = await (await request.get(`${API}/api/v1/engines/${focus}/state`)).json();
     return (st.hypotheses ?? [])[0]?.fault_id;
   }, { timeout: 60_000 }).toBe('F23');
-  const diagnosis = (p: Page) => p.getByText(/F23 \S+ suspected/).first();          // the status panel's diagnosis
+  const diagnosis = (p: Page) => p.getByText(/F23 Oil pressure loss suspected/).first();          // the status panel's diagnosis
   await expect(diagnosis(a)).toBeVisible({ timeout: 60_000 });
   await expect(diagnosis(b)).toBeVisible({ timeout: 60_000 });
 });

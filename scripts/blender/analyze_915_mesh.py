@@ -4,6 +4,7 @@ Separates by material in memory and computes bounding box / center / polygon cou
 for each piece to guide component classification.
 """
 import bpy
+import mathutils
 import os
 
 blend_path = os.path.abspath("assets/blender/engines/rotax_915is/rotax_915is.blend")
@@ -28,7 +29,7 @@ print(f"\n[ANALYSIS] Separated 'Main engine' by material into {len(pieces)} part
 
 for i, p in enumerate(pieces):
     mat_name = p.material_slots[0].material.name if p.material_slots else "NO_MAT"
-    bbox = [p.matrix_world @ mathutils.Vector(corner) for corner in p.bound_box] if 'mathutils' in globals() else []
+    bbox = [p.matrix_world @ mathutils.Vector(corner) for corner in p.bound_box]
     dim = p.dimensions
     center = (
         sum(p.bound_box[j][0] for j in range(8)) / 8.0,

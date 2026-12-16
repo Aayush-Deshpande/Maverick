@@ -12,11 +12,10 @@ Implements:
 from __future__ import annotations
 
 import struct
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 
-from backend.core.frame import Frame
 from backend.physics.engine_config import EngineConfig
 
 

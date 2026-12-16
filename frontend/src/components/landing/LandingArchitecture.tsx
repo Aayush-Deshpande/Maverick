@@ -78,7 +78,7 @@ export const LandingArchitecture: React.FC = () => {
       <div className="space-y-4 max-w-3xl">
         <div className="flex items-center gap-2 text-[11px] font-mono tracking-[0.2em] text-accent uppercase">
           <span>07 / END-TO-END SYSTEM STACK</span>
-          <span className="text-slate-600">—</span>
+          <span className="text-slate-600">-</span>
           <span>7-LAYER AIRWORTHINESS ARCHITECTURE</span>
         </div>
 

@@ -7,7 +7,7 @@ export const LandingPrognosis: React.FC = () => {
       <div className="space-y-4 max-w-3xl">
         <div className="flex items-center gap-2 text-[11px] font-mono tracking-[0.2em] text-accent uppercase">
           <span>05 / REMAINING USEFUL LIFE (RUL)</span>
-          <span className="text-slate-600">—</span>
+          <span className="text-slate-600">-</span>
           <span>CONFORMAL DAMAGE KINETICS</span>
         </div>
 

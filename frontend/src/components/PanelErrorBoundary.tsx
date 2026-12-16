@@ -44,7 +44,7 @@ export class PanelErrorBoundary extends React.Component<PanelErrorBoundaryProps,
                 {this.props.label} panel offline
               </h4>
               <p className="text-xs text-slate-400 mt-0.5 font-mono">
-                {this.state.error.message || 'Unexpected rendering error.'} — other panels remain operational.
+                {this.state.error.message || 'Unexpected rendering error.'} - other panels remain operational.
               </p>
             </div>
           </div>

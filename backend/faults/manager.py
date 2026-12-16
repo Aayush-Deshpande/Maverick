@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import itertools
 import threading
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from typing import Any, Callable, Dict, List, Optional, Protocol
 
 from backend.faults.registry import FaultRegistry, FaultRejected

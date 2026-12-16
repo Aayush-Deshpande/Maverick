@@ -8,7 +8,7 @@ import pytest
 from backend.mission.glide import (FT_PER_M, DiversionAirfield, UAVGlidePolar, configured_airfields,
                                    haversine_m)
 from backend.planning.performance import planning_config
-from tests.planning.test_planner import POST, RIDGE_M, VALLEY_M, synthetic_tile
+from tests.planning.test_planner import POST, VALLEY_M, synthetic_tile
 
 START = (35.0 - 60 * POST, 77.0 + 60 * POST)                          # north of the ridge, west end
 SOUTH_FIELD = DiversionAirfield("S", "south", 35.0 - 540 * POST, 77.0 + 60 * POST, VALLEY_M * FT_PER_M)

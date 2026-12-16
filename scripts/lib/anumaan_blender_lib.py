@@ -1,7 +1,5 @@
 import bpy
 import bmesh
-import math
-import mathutils
 from pathlib import Path
 
 def reset_scene(name="Scene"):

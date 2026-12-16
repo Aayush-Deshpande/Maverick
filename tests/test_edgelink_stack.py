@@ -9,11 +9,9 @@ Verifies:
 
 from __future__ import annotations
 
-import struct
-import pytest
 
 from backend.physics.engine_config import load_engine_config
-from backend.fadec_emulator.emulator import FADECEmulator, UDSResponse
+from backend.fadec_emulator.emulator import FADECEmulator
 from backend.link.link_emulator import DatalinkEmulator
 from backend.security.merkle_log import MerkleFlightLog
 from backend.security.can_ids import CANIntrusionDetector

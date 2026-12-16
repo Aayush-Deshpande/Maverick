@@ -8,10 +8,10 @@ generates a hand-authored nominal trajectory and must be treated as SIMULATION e
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 import numpy as np
 
-from backend.core.frame import Frame, TruthRecord, FaultTruth
+from backend.core.frame import Frame, TruthRecord
 from backend.datasets.base import BaseDatasetLoader, DatasetManifest, DatasetRecord, EvidenceClass
 
 

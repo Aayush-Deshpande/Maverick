@@ -1,9 +1,9 @@
 """
-Induction path: air filter restriction and the dust-ingestion wear chain — F43.
+Induction path: air filter restriction and the dust-ingestion wear chain - F43.
 
 The problem statement asks for "environmental condition simulation" and every
 team implements it as a slider that scales a number. Physically, dust is not a
-slider — it is a degradation driver with memory, and it produces the single most
+slider - it is a degradation driver with memory, and it produces the single most
 India-relevant failure chain available in this problem:
 
     dust exposure (Thar, desert forward operating strips, brownout)
@@ -16,7 +16,7 @@ India-relevant failure chain available in this problem:
         -> blow-by rises, oil consumption rises, compression falls  [observable]
         -> Si appears in the oil wear-metal spectrum           [confirmatory]
 
-Desert operations are known to be brutal on engines — rotary-wing desert
+Desert operations are known to be brutal on engines - rotary-wing desert
 deployments have reported engine reliability reduced by as much as half, and
 inertial separators cannot remove sub-10-micron particles, which are the ones
 that do the abrasive damage.
@@ -29,8 +29,7 @@ which matters for retrofit onto an existing airframe.
 
 from __future__ import annotations
 
-import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 __all__ = ["DustEnvironment", "InductionState", "InductionModel", "DUST_ENVIRONMENTS"]
@@ -103,7 +102,7 @@ class InductionModel:
         self.breach_threshold = breach_threshold
         self.engine_airflow_m3_s = engine_airflow_m3_s
         # A bypass door protects against starvation but is exactly what lets
-        # unfiltered air — and silica — reach the engine.
+        # unfiltered air - and silica - reach the engine.
         self.bypass_fitted = bypass_fitted
         self.state = InductionState()
         self._captured_g = 0.0
@@ -123,7 +122,7 @@ class InductionModel:
         flow = self.engine_airflow_m3_s * max(0.1, engine_rpm / max(rated_rpm, 1.0))
         presented_g = env.concentration_mg_m3 * 1e-3 * flow * dt_sec
 
-        # Capture efficiency falls as the fine fraction rises — the physical
+        # Capture efficiency falls as the fine fraction rises - the physical
         # reason desert dust is more damaging than its mass alone suggests.
         capture_eff = 0.995 - 0.35 * env.fine_fraction
         captured = presented_g * capture_eff
@@ -165,7 +164,7 @@ class InductionModel:
         return s
 
     def expected_map(self, unrestricted_map_kpa: float) -> float:
-        """What MAP should read given current restriction — the detection hook.
+        """What MAP should read given current restriction - the detection hook.
 
         Comparing measured MAP against this at a known throttle and altitude is
         how filter loading is detected without a dedicated dP sensor.
@@ -173,7 +172,7 @@ class InductionModel:
         return unrestricted_map_kpa - self.state.map_deficit_kpa
 
     def service_filter(self) -> None:
-        """Maintenance action: new filter. Bore wear is NOT reset — it is permanent."""
+        """Maintenance action: new filter. Bore wear is NOT reset - it is permanent."""
         self._captured_g = 0.0
         self.state.filter_loading = 0.0
         self.state.filter_dp_kpa = self.nominal_dp_kpa

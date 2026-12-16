@@ -1,7 +1,6 @@
 """M1-14 SimSource: the backend/sim plant behind the Frame/TruthRecord contract (P Step 1.4), plus the closed-form
 steady MAP solver used for speed at 20x/60x."""
 import dataclasses
-import math
 import random
 import time
 from types import SimpleNamespace
@@ -11,7 +10,7 @@ import pytest
 from backend.core.frame import Frame, TruthRecord
 from backend.physics.engine_config import available_engines, load_engine_config
 from backend.sim.induction import Induction
-from backend.sim.source import SimSource, registry
+from backend.sim.source import SimSource
 
 DT = 0.05
 

@@ -1,21 +1,21 @@
 """
-Turbocharger / boosted induction model — F32.
+Turbocharger / boosted induction model - F32.
 
 MALE means medium *altitude*. A naturally aspirated engine cannot hold power at
-20,000-28,000 ft, so every MALE-class piston UAV — MQ-1 Predator, IAI Heron,
-Hermes 900, TAPAS — flies a boosted engine. The twin had no induction subsystem
+20,000-28,000 ft, so every MALE-class piston UAV - MQ-1 Predator, IAI Heron,
+Hermes 900, TAPAS - flies a boosted engine. The twin had no induction subsystem
 at all, which meant altitude was a number that scaled a formula rather than a
 physical constraint with its own failure modes.
 
 What this adds:
 
   * Boost control to a target manifold pressure, with a wastegate that runs out
-    of authority above the critical altitude — the defining behaviour of the
+    of authority above the critical altitude - the defining behaviour of the
     Rotax 914's TCU and the reason "critical altitude" is a spec number at all.
   * First-order turbo lag, so a throttle step produces a transient rather than
     an instant jump (the twin's controls previously had no dynamics).
   * Compressor surge margin, which shrinks at high pressure ratio and low
-    corrected flow — i.e. exactly during a high-altitude throttle chop.
+    corrected flow - i.e. exactly during a high-altitude throttle chop.
   * Intercooler effectiveness, giving charge temperature, which feeds CHT.
 
 Fault modes exposed for injection (F44): wastegate stuck open/closed, boost
@@ -29,7 +29,7 @@ model requires instrumentation the aircraft would not have.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 from .engine_config import TurbochargerSpec
@@ -132,7 +132,7 @@ class TurbochargerModel:
         """Apply the compressor's finite pressure ratio at altitude.
 
         Above the critical altitude the wastegate is already fully closed and
-        the achievable manifold pressure falls with ambient — which is the
+        the achievable manifold pressure falls with ambient - which is the
         physical meaning of "critical altitude" and the behaviour that makes a
         high-altitude power check meaningful.
         """
@@ -177,7 +177,7 @@ class TurbochargerModel:
         if self.faults.boost_leak_fraction > 0 and target > amb_p:
             target = amb_p + (target - amb_p) * (1.0 - self.faults.boost_leak_fraction)
 
-        # First-order lag — a throttle step must produce a transient.
+        # First-order lag - a throttle step must produce a transient.
         tau = max(self.spec.lag_time_constant_sec, 1e-3)
         if self._map_state is None:
             self._map_state = target
@@ -191,7 +191,7 @@ class TurbochargerModel:
         efficiency = max(0.25, efficiency)
 
         # Compressor outlet temperature from the isentropic relation, derated
-        # by efficiency — this is what makes a boosted engine run hotter.
+        # by efficiency - this is what makes a boosted engine run hotter.
         t_rise_ideal = amb_t * (pr ** ((_GAMMA - 1.0) / _GAMMA) - 1.0)
         t_out = amb_t + t_rise_ideal / efficiency
 

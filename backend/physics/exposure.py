@@ -1,5 +1,5 @@
 """
-Environmental exposure accumulator — F40.
+Environmental exposure accumulator - F40.
 
 The problem statement asks the twin to use "operational history". Sortie records
 and anomaly logs are history of *events*; this is history of *conditions*, and
@@ -14,12 +14,12 @@ statement asks us to move away from.
 
 What this accumulates per airframe/engine:
 
-  * dust-hours, weighted by concentration — drives filter life and bore wear
-  * cold-soak cycles and time below the fuel cloud point — drives F42 risk
-  * hot-shutdown events — turbo coking, the classic turbocharger killer
-  * thermal cycles and time at high CHT — feeds the F36 damage model
-  * salt exposure hours — maritime ISR corrosion
-  * altitude-hours above the turbo critical altitude — sustained high PR
+  * dust-hours, weighted by concentration - drives filter life and bore wear
+  * cold-soak cycles and time below the fuel cloud point - drives F42 risk
+  * hot-shutdown events - turbo coking, the classic turbocharger killer
+  * thermal cycles and time at high CHT - feeds the F36 damage model
+  * salt exposure hours - maritime ISR corrosion
+  * altitude-hours above the turbo critical altitude - sustained high PR
 
 The output is a set of *acceleration factors*: multipliers on nominal wear rates
 that make "this tail is ageing 1.8x faster than fleet baseline" a computed
@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import json
 import math
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Dict, Optional
 
@@ -72,7 +72,7 @@ class ExposureRecord:
 class ExposureAccumulator:
     """Streaming exposure accounting with derived wear-acceleration factors."""
 
-    BASELINE_DUST_MG_M3 = 0.15  # TEMPERATE_INLAND — the reference environment
+    BASELINE_DUST_MG_M3 = 0.15  # TEMPERATE_INLAND - the reference environment
     COLD_SOAK_THRESHOLD_C = -20.0
     CHT_CAUTION_C = 120.0
     HOT_SHUTDOWN_EGT_C = 400.0

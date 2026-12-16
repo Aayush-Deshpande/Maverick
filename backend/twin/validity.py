@@ -1,5 +1,5 @@
 """
-Twin validity monitoring — F51 / F52.
+Twin validity monitoring - F51 / F52.
 
 Every digital twin in this field reports the engine's health. None of them
 report their own. That is a gap with consequences: a model that has drifted away
@@ -15,7 +15,7 @@ standard instruments from estimation theory rather than invented heuristics:
     known degrees of freedom. Persistent excursion outside the confidence bounds
     means the model is wrong, not that the engine is sick.
   * **Residual whiteness.** A correct model leaves white residuals. Significant
-    autocorrelation at non-zero lag means unmodelled dynamics — structure the
+    autocorrelation at non-zero lag means unmodelled dynamics - structure the
     twin is failing to capture.
   * **Bias detection.** A residual mean that is not zero is a calibration error,
     which is exactly what per-tail calibration (F50) exists to remove.
@@ -29,9 +29,9 @@ The three-way attribution
 The output that matters operationally is not "the twin is unwell", it is *which
 of three things is happening*, because they demand opposite responses:
 
-    MODEL_DRIFT   — the twin no longer matches the engine   -> recalibrate
-    ENGINE_FAULT  — the engine has changed                  -> maintain
-    SENSOR_FAULT  — the measurement has changed             -> quarantine channel
+    MODEL_DRIFT   - the twin no longer matches the engine   -> recalibrate
+    ENGINE_FAULT  - the engine has changed                  -> maintain
+    SENSOR_FAULT  - the measurement has changed             -> quarantine channel
 
 A system that cannot separate these will recalibrate away a real fault, which is
 the single most dangerous failure mode an adaptive health monitor can have.
@@ -117,7 +117,7 @@ class ValidityVerdict:
     def sentence(self) -> str:
         if self.trustworthy:
             return f"Twin consistent with the engine (confidence {self.confidence:.2f})."
-        return (f"Twin confidence {self.confidence:.2f} — {self.attribution}: "
+        return (f"Twin confidence {self.confidence:.2f} - {self.attribution}: "
                 + "; ".join(self.reasons))
 
 

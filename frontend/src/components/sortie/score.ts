@@ -1,4 +1,4 @@
-// ANUMAAN Sortie Score — Zimmer-inspired Cathedral Organ, Bowed Cello/Viola Ensemble,
+// ANUMAAN Sortie Score - Zimmer-inspired Cathedral Organ, Bowed Cello/Viola Ensemble,
 // Saturated Cinema Brass BRAAAM, Percussive Spiccato Ostinato, and Crystalline FlyHash Bells.
 // Eliminates "home harmonium" vibrato in favor of a dynamic Swell-Box Low-Pass Filter,
 // 16' sub-pedal pipes, dual-LFO stereo string chorus, and cello body formants.

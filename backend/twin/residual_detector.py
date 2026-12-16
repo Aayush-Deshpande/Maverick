@@ -1,5 +1,5 @@
 """
-Physics-residual detector with per-tail calibration — F50, and the detector the
+Physics-residual detector with per-tail calibration - F50, and the detector the
 evaluation harness actually needs.
 
 Two detectors were tried before this one and both failed in instructive ways,
@@ -7,14 +7,14 @@ which is worth recording because the failures are the argument for the design:
 
   1. **Frozen-baseline z-score.** Learned each channel's mean and variance over a
      240 s warm-up, then flagged 6-sigma departures. It fired at the same instant
-     in every scenario including the nominal ones — the plant is still thermally
+     in every scenario including the nominal ones - the plant is still thermally
      settling at 240 s, and the warm-up variance of a settling channel is tiny.
      3 143 false alarms per flight hour. It was measuring the clock.
 
   2. **Fast/slow change detector.** Tracked a fast and a slow exponential average
      and watched the gap. False alarms went to zero, but it missed four of six
-     faults — including a cooling degradation that overheated the engine to
-     destruction — because a slow average absorbs any ramp slower than its own
+     faults - including a cooling degradation that overheated the engine to
+     destruction - because a slow average absorbs any ramp slower than its own
      time constant. Degradation is *exactly* a slow ramp, so the detector was
      blind to the failure mode that matters most.
 
@@ -28,7 +28,7 @@ cannot hide, because the expectation does not move with it.
 
 Per-tail calibration (F50)
 --------------------------
-The twin's model and the engine never match exactly — build variation, sensor
+The twin's model and the engine never match exactly - build variation, sensor
 bias, and an imperfect model all contribute a standing offset. That offset is
 estimated over an early window of confirmed-nominal operation and then **frozen**.
 Freezing matters: an offset that keeps adapting would slowly absorb a real fault,
@@ -40,7 +40,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Optional
 
 __all__ = ["ExpectationModel", "ResidualDetector", "DetectionVerdict"]
 
@@ -50,7 +50,7 @@ class ExpectationModel:
 
     Deliberately a *different* model from the plant's: coarser, algebraic, and
     written independently. If it were the same model the residuals would be pure
-    noise and detection would be meaningless — which was the original G01 defect.
+    noise and detection would be meaningless - which was the original G01 defect.
     """
 
     def __init__(self, rated_power_kw: float = 84.5, rated_rpm: float = 5800.0) -> None:
@@ -195,8 +195,8 @@ class ResidualDetector:
     def _classify(self, channel: str, scores: Dict[str, float]) -> str:
         """Separate a bad sensor from a bad engine.
 
-        The naive redundancy rule — "one channel moving while its peers hold
-        station means a sensor" — is wrong, and the harness caught it: a misfire
+        The naive redundancy rule - "one channel moving while its peers hold
+        station means a sensor" - is wrong, and the harness caught it: a misfire
         on cylinder 3 moves only cylinder 3's channels, and was duly reported as
         a sensor fault. A serviceable-aircraft abort avoided in one direction
         became a missed engine fault in the other.

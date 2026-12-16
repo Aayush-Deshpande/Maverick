@@ -1,5 +1,5 @@
 """
-NASA ACES real-telemetry loader — F48.
+NASA ACES real-telemetry loader - F48.
 
 The single most damaging objection to this project, and to every competing one,
 is that the model is validated against data produced by the same model. This
@@ -10,7 +10,7 @@ Source
 ------
 ACES (Altus Cumulus Electrification Study), NASA GHRC DAAC, July-August 2002.
 Altus II UAV operating out of Naval Air Facility Key West, powered by a
-**Rotax 914** turbocharged four-cylinder — the same engine used on the MQ-1
+**Rotax 914** turbocharged four-cylinder - the same engine used on the MQ-1
 Predator, IAI Heron and Hermes 900, and the engine `configs/engines/rotax_914.json`
 describes. Data are `.mat` files: `M*` mechanical/engine, `A*` aircraft state,
 780 channels at 1 Hz in hour-long granules.
@@ -19,9 +19,9 @@ describes. Data are `.mat` files: `M*` mechanical/engine, `A*` aircraft state,
 
 What this data can and cannot support
 -------------------------------------
-CAN:  validating that our thermodynamic model reproduces real relationships —
+CAN:  validating that our thermodynamic model reproduces real relationships -
       RPM vs throttle vs altitude, EGT vs power, charge/coolant temperature
-      behaviour, fuel flow — on a real engine in real flight.
+      behaviour, fuel flow - on a real engine in real flight.
 CAN:  supplying a genuine nominal baseline for anomaly detection, so "normal"
       is learned from an actual engine rather than from our own generator.
 CANNOT: supply fault labels or RUL ground truth. Every ACES flight completed
@@ -36,9 +36,9 @@ rather than living in a document nobody reads.
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterable, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 __all__ = [
     "ACESGranule",

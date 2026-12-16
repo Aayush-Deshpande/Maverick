@@ -24,6 +24,11 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 ROOT = Path(__file__).resolve().parents[2]
+def plain_name(name) -> str:
+    """Registry name for people: OIL_PRESSURE_LOSS -> Oil pressure loss."""
+    return str(name or "").replace("_", " ").capitalize()
+
+
 ORDER = {"ENGINE_OFF": 0, "GO": 1, "ADVISORY": 2, "CAUTION": 3, "NO-GO": 4}
 
 
@@ -137,7 +142,7 @@ class StatusEvaluator:
                 level = self.graded_level(h)
                 sev = h.get("severity")
                 found.append((Reason("HYPOTHESIS", level,
-                                     f"{h['fault_id']} {h.get('name', '')} suspected (posterior {h['posterior']:.2f}"
+                                     f"{h['fault_id']} {plain_name(h.get('name'))} suspected ({h['posterior']:.0%} confidence"
                                      + (f", severity {sev:.2f}" if sev is not None else "") + ")",
                                      fault_id=h["fault_id"], value=h["posterior"]), None, None))
         for p in time_to_limit:

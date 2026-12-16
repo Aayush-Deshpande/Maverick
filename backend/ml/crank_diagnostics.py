@@ -1,5 +1,5 @@
 """
-Per-cylinder combustion diagnostics from crank angular velocity — F02/F03/F04/F05/F06.
+Per-cylinder combustion diagnostics from crank angular velocity - F02/F03/F04/F05/F06.
 
 This is the payoff of the crank-angle chain, and the answer to the ambiguity the
 isolability analysis found: on the as-built 20 Hz sensor set, misfire and
@@ -32,8 +32,7 @@ difference between a spectrum that works in a lab and one that works in flight.
 
 from __future__ import annotations
 
-import math
-from collections import defaultdict, deque
+from collections import deque
 from dataclasses import dataclass, field
 from typing import Deque, Dict, List, Optional, Sequence, Tuple
 
@@ -49,7 +48,7 @@ __all__ = [
 
 
 # ---------------------------------------------------------------------------
-# F02 / F03 — per-cylinder work from omega(theta)
+# F02 / F03 - per-cylinder work from omega(theta)
 # ---------------------------------------------------------------------------
 
 
@@ -223,7 +222,7 @@ class CrankDiagnostics:
         """Cycle-to-cycle coefficient of variation of each cylinder's work.
 
         Rising COV is the standard measure of combustion instability and shows
-        up *before* any cycle actually misfires — a cylinder becoming erratic is
+        up *before* any cycle actually misfires - a cylinder becoming erratic is
         detectable while its mean contribution still looks normal.
         """
         out: Dict[int, float] = {}
@@ -249,7 +248,7 @@ class CrankDiagnostics:
             deficits[cyl] = (sum(max(0.0, 1.0 - v) for v in hist) / len(hist)) if hist else 0.0
 
         cov = self.cov_per_cylinder()
-        worst = max(rates, key=lambda c: (rates[c], deficits[c])) if rates else None
+        max(rates, key=lambda c: (rates[c], deficits[c])) if rates else None
 
         ratios = {c: (sum(self._history[c]) / len(self._history[c]))
                   if self._history[c] else 1.0
@@ -304,7 +303,7 @@ class CrankDiagnostics:
 
 
 # ---------------------------------------------------------------------------
-# F04 / F05 / F06 — order tracking, order features, envelope
+# F04 / F05 / F06 - order tracking, order features, envelope
 # ---------------------------------------------------------------------------
 
 
@@ -414,7 +413,7 @@ def envelope_spectrum(signal: Sequence[float], sample_rate_hz: float,
         return ([], [])
     x = x - x.mean()
 
-    # Band-pass by zeroing outside the band in the frequency domain — adequate
+    # Band-pass by zeroing outside the band in the frequency domain - adequate
     # here and avoids a scipy dependency in the core path.
     spec = np.fft.rfft(x)
     freqs = np.fft.rfftfreq(x.size, d=1.0 / sample_rate_hz)

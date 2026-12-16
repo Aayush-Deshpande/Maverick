@@ -10,7 +10,7 @@ Evidence Class: SIMULATION
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
 import numpy as np
 
 from backend.core.frame import Frame, TruthRecord, FaultTruth
@@ -58,7 +58,6 @@ class CWRULoader(BaseDatasetLoader):
         # Generate 100 samples representing sequential time frames
         for i in range(100):
             t = i * 0.1
-            vib_amp = 0.05 if not is_fault else 0.45
             frame = Frame(
                 t=t,
                 source="PLANT",

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Dict, Optional, Tuple
+from typing import Dict
 import numpy as np
 
 from backend.physics.engine_config import EngineConfig, IgnitionMode, InductionType

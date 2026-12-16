@@ -1,16 +1,16 @@
 """
-Mission Knowledge Graph & Fleet Intelligence Engine — Phase J
+Mission Knowledge Graph & Fleet Intelligence Engine - Phase J
 DRDO / iDEX Problem Statement ID: 26054
 
 Builds and maintains an air-gapped property graph of sorties, subsystem degradation histories,
 anomaly events, and maintenance actions for fleet-wide Condition-Based Maintenance (CBM).
 
-PS reference: doc01 §3 Pillar 4 — "Fleet Intelligence & Condition-Based Maintenance"
+PS reference: doc01 §3 Pillar 4 - "Fleet Intelligence & Condition-Based Maintenance"
 Operates 100% offline with zero external cloud dependencies.
 """
 
-from dataclasses import dataclass, field, asdict
-from typing import Dict, Any, List, Optional, Set
+from dataclasses import dataclass, asdict
+from typing import Dict, Any, List, Optional
 import os
 import time
 import json
@@ -25,7 +25,7 @@ class SortieNode:
     flight_hours: float = 0.0
     final_health_index: float = 1.0
     status: str = "ACTIVE"  # "ACTIVE" | "COMPLETED" | "ABORTED"
-    # Rich mission-record fields (doc04 §2 MISSION_xxx.md schema) — populated by
+    # Rich mission-record fields (doc04 §2 MISSION_xxx.md schema) - populated by
     # EngineStateService as the sortie progresses so the debrief can cite real
     # flight-envelope data instead of the placeholder values used before.
     uav_tail_number: str = "TAPAS-BH-201-AF01"
@@ -61,7 +61,7 @@ class AnomalyEventNode:
     ata_chapter: str
     recommended_action: str
     # Concurrent degradation-trend context at the moment of detection (from
-    # DegradationTrendAnalyser via PrognosticsWorker), if one was active — grounds the
+    # DegradationTrendAnalyser via PrognosticsWorker), if one was active - grounds the
     # debrief's timeline in real drift-rate data instead of narrating it after the fact.
     trend_note: Optional[str] = None
 
@@ -89,7 +89,7 @@ class MaintenanceActionNode:
 class MissionKnowledgeGraph:
     """
     Knowledge graph storing multi-sortie engineering data, anomaly histories,
-    and CBM lifecycle events — optionally persisted to disk (data/graph_db/)
+    and CBM lifecycle events - optionally persisted to disk (data/graph_db/)
     so subsystem wear and fleet history survive a server restart instead of
     resetting to a blank graph every process start.
     """
@@ -107,7 +107,7 @@ class MissionKnowledgeGraph:
 
         self._init_standard_subsystems()
 
-        # If a persist_path is given and already holds a prior fleet history, load it now —
+        # If a persist_path is given and already holds a prior fleet history, load it now -
         # this overlays/replaces the freshly-initialised subsystems above with their real
         # accumulated health/stress-hours, and repopulates every past sortie/anomaly/action.
         self.persist_path = persist_path
@@ -120,7 +120,7 @@ class MissionKnowledgeGraph:
                 pass
 
     # ------------------------------------------------------------------
-    # Persistence — JSON, no pickle, air-gapped-safe
+    # Persistence - JSON, no pickle, air-gapped-safe
     # ------------------------------------------------------------------
 
     def to_dict(self) -> Dict[str, Any]:
@@ -235,7 +235,7 @@ class MissionKnowledgeGraph:
         """
         Widen the sortie's recorded ambient flight envelope (doc04 §2's
         ambient_environment.oat_range_celsius / density_altitude_ft). Called every tick
-        from EngineStateService — cheap dict-field updates only, never autosaves (that
+        from EngineStateService - cheap dict-field updates only, never autosaves (that
         would mean a disk write 20x/sec); persistence happens on the next meaningful
         mutation (anomaly, maintenance action, or sortie completion).
         """
@@ -384,7 +384,7 @@ class MissionKnowledgeGraph:
 
     def get_region_comparison(self) -> Dict[str, Any]:
         """
-        Cross-theater wear/anomaly comparison (PS-26054 doc01 §3 Pillar 4 — "harsh climate
+        Cross-theater wear/anomaly comparison (PS-26054 doc01 §3 Pillar 4 - "harsh climate
         modeling ... maximizing UAV fleet readiness"), aggregated across every sortie this
         graph has ever recorded per region (e.g. Ladakh vs Thar Desert), not just the
         currently-active sortie.

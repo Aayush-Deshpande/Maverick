@@ -1,5 +1,5 @@
 """
-Comprehensive Test Suite — New Analytical Modules
+Comprehensive Test Suite - New Analytical Modules
 DRDO / iDEX Problem Statement ID: 26054
 
 Tests:
@@ -8,9 +8,9 @@ Tests:
   3. GearboxSpectralAnalyser   (Phase E)
   4. DegradationTrendAnalyser  (Phase C)
   5. ProbabilisticRULEstimator (Phase C)
-  6. PrognosticsWorker         (Phase C — background thread)
-  7. ScoreBuffer               (Phase C — shared buffer)
-  8. DetectionPipeline         (Phase F — end-to-end)
+  6. PrognosticsWorker         (Phase C - background thread)
+  7. ScoreBuffer               (Phase C - shared buffer)
+  8. DetectionPipeline         (Phase F - end-to-end)
   9. PS Pillar 2 scenario      (the "+0.38°C / 10 min" early warning)
 """
 
@@ -25,8 +25,8 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 from backend.physics.thermo_model import (
     RotaxThermoModel, EnginePhysicalState, ResidualVector
 )
-from backend.physics.sensor_validator import SensorSanityValidator, SanityReport
-from backend.ml.anomaly_detector import ResidualAutoencoder, FEATURE_ORDER
+from backend.physics.sensor_validator import SensorSanityValidator
+from backend.ml.anomaly_detector import ResidualAutoencoder
 from backend.ml.spectral_analyser import GearboxSpectralAnalyser
 from backend.ml.trend_analyser import (
     ScoreBuffer, DegradationTrendAnalyser, ProbabilisticRULEstimator,
@@ -109,7 +109,7 @@ class TestSensorSanityValidator(unittest.TestCase):
         self.assertTrue(report.suppressed_anomaly)
 
     def test_physical_ramp_not_flagged(self):
-        """A slow 1°C rise per second is physical — must not be flagged."""
+        """A slow 1°C rise per second is physical - must not be flagged."""
         prev = nominal_state(t=0.0)
         self.validator.validate(prev, 0.05)
         # 1°C/s × 0.05s = 0.05°C rise → well within 10°C/frame limit
@@ -177,7 +177,7 @@ class TestResidualAutoencoder(unittest.TestCase):
             f"Fault {fault_score:.3f} should exceed nominal {score:.3f}")
         # Also verify nominal is not saturated at 1.0
         self.assertLess(score, 0.98,
-            f"Nominal residual scored {score:.3f} — should not be saturated")
+            f"Nominal residual scored {score:.3f} - should not be saturated")
 
     def test_fault_vector_scores_higher_than_nominal(self):
         """A residual with +50°C CHT_2 drift should score higher than nominal."""
@@ -318,7 +318,7 @@ class TestGearboxSpectralAnalyser(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 4. DegradationTrendAnalyser — linear regression helpers
+# 4. DegradationTrendAnalyser - linear regression helpers
 # ---------------------------------------------------------------------------
 
 class TestTrendAnalyserFitting(unittest.TestCase):
@@ -388,7 +388,7 @@ class TestProbabilisticRUL(unittest.TestCase):
 
     def _make_trend_report_with_model(self, slope: float = 0.005,
                                        current: float = 0.25) -> object:
-        from backend.ml.trend_analyser import ChannelTrendReport, DegradationModel
+        from backend.ml.trend_analyser import ChannelTrendReport
         model = DegradationModel(
             model_type="linear",
             a=current, b=slope,
@@ -546,12 +546,12 @@ class TestMajorityVoteBuffer(unittest.TestCase):
         for i in range(10):
             vote.update(i % 3 + 1)   # alternates 1, 2, 3, 1, 2, 3...
         result = vote.update(1)
-        # 4 votes for fault 1 out of 10 = 0.4 — below 0.8 threshold
+        # 4 votes for fault 1 out of 10 = 0.4 - below 0.8 threshold
         self.assertIsNone(result)
 
 
 # ---------------------------------------------------------------------------
-# 8. DetectionPipeline — end-to-end integration
+# 8. DetectionPipeline - end-to-end integration
 # ---------------------------------------------------------------------------
 
 class TestDetectionPipeline(unittest.TestCase):
@@ -562,7 +562,7 @@ class TestDetectionPipeline(unittest.TestCase):
             score_buffer=self.buffer,
             sortie_id="TEST-SORTIE-001",
         )
-        # Do NOT call load_models() — no model files in test environment
+        # Do NOT call load_models() - no model files in test environment
 
     def test_nominal_frame_returns_none(self):
         """Nominal telemetry produces no event."""
@@ -599,7 +599,7 @@ class TestDetectionPipeline(unittest.TestCase):
             self.pipeline.process_frame(curr, prev, dt_sec=0.05)
             prev = curr
 
-        # May or may not emit — depends on thermo model expected value at 20k ft
+        # May or may not emit - depends on thermo model expected value at 20k ft
         # Just verify the buffer received all frames and no crash occurred
         self.assertGreaterEqual(len(self.buffer), 12)
 
@@ -632,7 +632,7 @@ class TestDetectionPipeline(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 9. PS Pillar 2 scenario — "+0.38°C per 10 minutes" early warning
+# 9. PS Pillar 2 scenario - "+0.38°C per 10 minutes" early warning
 # ---------------------------------------------------------------------------
 
 class TestPS_Pillar2_EarlyWarning(unittest.TestCase):
@@ -652,7 +652,7 @@ class TestPS_Pillar2_EarlyWarning(unittest.TestCase):
         Simulate CHT_2 rising at +0.38°C per 10 minutes (0.038°C/min).
         The thermo_model baseline for 20k ft Ladakh loiter is ~96°C.
         Fault threshold is 135°C → residual fault threshold ≈ 39°C.
-        At 0.038°C/min, breach in ~1026 minutes — but residual anomaly score
+        At 0.038°C/min, breach in ~1026 minutes - but residual anomaly score
         rises much faster because it's normalised against baseline std.
 
         We test that by the time CHT_2 = 112°C (still green, no threshold alarm),
@@ -689,7 +689,7 @@ class TestPS_Pillar2_EarlyWarning(unittest.TestCase):
                           {"d_CHT_2": cht2_score, "__composite__": composite})
             t_sec += 60.0   # 1 sample per minute
 
-        # At minute 60, CHT_2 = 96 + 0.038*60 = 98.28°C — still well below 135°C
+        # At minute 60, CHT_2 = 96 + 0.038*60 = 98.28°C - still well below 135°C
         final_cht2 = cht2_nominal + 0.038 * 59
         self.assertLess(final_cht2, 135.0,
             f"CHT_2={final_cht2:.2f}°C must still be in green zone")
@@ -742,7 +742,7 @@ class TestPS_Pillar2_EarlyWarning(unittest.TestCase):
 
 
 # ---------------------------------------------------------------------------
-# 10. PrognosticsWorker — background thread lifecycle
+# 10. PrognosticsWorker - background thread lifecycle
 # ---------------------------------------------------------------------------
 
 class TestPrognosticsWorker(unittest.TestCase):

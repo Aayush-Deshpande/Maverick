@@ -1,5 +1,5 @@
 """
-Physics-of-failure damage accumulation — F36 / F37.
+Physics-of-failure damage accumulation - F36 / F37.
 
 Aerospace does not curve-fit a health index to obtain RUL; it counts damage.
 This module converts a load history (cylinder metal temperature, shaft speed)
@@ -30,8 +30,8 @@ US7243042 "Engine component life monitoring system ... remaining useful life"
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Iterable, List, Sequence, Tuple
+from dataclasses import dataclass
+from typing import List, Sequence
 
 __all__ = [
     "Cycle",
@@ -147,7 +147,7 @@ class CoffinManson:
     C: float = 1.0e9
     m: float = 2.6
     threshold_c: float = 12.0
-    source: str = "placeholder — NOT traceable to engine LCF substantiation"
+    source: str = "placeholder - NOT traceable to engine LCF substantiation"
 
     def cycles_to_failure(self, delta_t_c: float) -> float:
         """Allowable cycles at a given temperature swing (inf if below threshold)."""
@@ -175,7 +175,7 @@ class ShockCoolingLaw:
     exponent: float = 2.0
     # Seconds at twice the limit that would consume the whole component life.
     reference_seconds: float = 3.0e5
-    source: str = "placeholder — operator practice, not an OEM limit"
+    source: str = "placeholder - operator practice, not an OEM limit"
 
     def damage_rate(self, dtemp_dt_c_per_min: float) -> float:
         """Damage per second at the given (signed) cooling rate."""
@@ -224,8 +224,8 @@ class ComponentDamage:
 class DamageAccumulator:
     """Streaming damage accounting for one component's temperature channel.
 
-    Rainflow counting is not causal — a cycle only closes when a later reversal
-    proves it closed — so the temperature history is buffered and recounted.
+    Rainflow counting is not causal - a cycle only closes when a later reversal
+    proves it closed - so the temperature history is buffered and recounted.
     To keep that bounded on a long sortie, the buffer is reduced to its turning
     points on every update, which is lossless for cycle counting purposes.
 

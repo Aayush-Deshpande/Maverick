@@ -18,7 +18,7 @@ in which submodule) incrementally as different symbols are first accessed, and t
 population is not thread-safe: two threads pulling different symbols (e.g.
 `AutoModel` via sentence-transformers, `AlbertModel` via Kokoro) while `transformers`
 is still mid-import can corrupt that table, causing an unrelated later import to
-fail with a spurious `ImportError: cannot import name 'X' from 'transformers'` — this
+fail with a spurious `ImportError: cannot import name 'X' from 'transformers'` - this
 was reproduced directly during voice-integration testing. Once fully imported once,
 `transformers` is safe to use concurrently, so this lock only needs to be held around
 each engine's *first* load, never around later inference calls.
@@ -27,7 +27,7 @@ This module is also the one guaranteed choke point both engines import before th
 ever touch `transformers` (see the `with TRANSFORMERS_FIRST_IMPORT_LOCK:` blocks in
 each), which makes it the right place to set backend-selection env vars that must be
 in place before transformers' own first import. In particular: if a `tensorflow`
-install happens to be present on the machine (pulled in by some unrelated package —
+install happens to be present on the machine (pulled in by some unrelated package -
 nothing in this repo imports it), `transformers.modeling_utils` eagerly imports it
 purely to register TF loss-function utilities, which drags in Keras and even
 `google-api-core`/`googleapiclient` along the way. Measured on this project's own

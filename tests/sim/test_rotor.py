@@ -1,5 +1,4 @@
 """M1-03 rotor + propeller + constant-speed governor (P Part 4 Step 1.3b, T-PHY-9 governor part)."""
-import math
 
 import pytest
 

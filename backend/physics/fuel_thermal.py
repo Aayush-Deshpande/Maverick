@@ -1,5 +1,5 @@
 """
-Fuel thermal management and cold-fuel risk — F42.
+Fuel thermal management and cold-fuel risk - F42.
 
 At 28,000 ft the ambient is around -40 C, and a MALE UAV loiters there for
 hours. For a kerosene-burning compression-ignition engine (AE300 on TAPAS) this
@@ -21,7 +21,7 @@ temperature, filter dP, OAT).
 The second mechanism is cold-soaked injectors. Common-rail injectors hold
 micron-level clearances; cold metal contraction increases the hydraulic force
 needed to lift the needle, degrading injected quantity and timing. This is a
-*restart* risk after a long cold loiter — precisely the endurance mission the
+*restart* risk after a long cold loiter - precisely the endurance mission the
 problem statement names.
 
 Fuel property defaults are for Jet A-1 (DEF STAN 91-091 / ASTM D1655): max
@@ -31,7 +31,7 @@ freeze point -47 C. Cloud point is typically a few degrees above freeze point.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Optional
 
 __all__ = ["FuelProperties", "FuelThermalState", "FuelThermalModel", "JET_A1", "AVGAS_100LL"]

@@ -9,8 +9,7 @@ Implements:
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 import numpy as np
 
 
@@ -58,7 +57,7 @@ class SINDyIdentifier:
     def fit(self, X: np.ndarray, X_dot: np.ndarray, U: Optional[np.ndarray] = None) -> np.ndarray:
         """Sequential Thresholded Least Squares (STLS) to identify sparse coefficient matrix Xi."""
         Theta = self.build_library(X, U)
-        n_features = Theta.shape[1]
+        Theta.shape[1]
         n_targets = X_dot.shape[1]
 
         # Initial least-squares solve

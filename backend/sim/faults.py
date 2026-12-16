@@ -13,7 +13,7 @@ from __future__ import annotations
 import math
 
 import re
-from typing import Any, Dict, Iterable, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Tuple
 
 from backend.sim.params import physics_values
 

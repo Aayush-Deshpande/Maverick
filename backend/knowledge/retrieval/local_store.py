@@ -9,9 +9,7 @@ sub-second semantic search & retrieval for the Diagnostic Agent and LLM Copilot.
 
 from pathlib import Path
 from typing import List, Dict, Any, Optional
-import json
 import logging
-import os
 
 from backend.knowledge.loaders import load_and_chunk_file
 from backend.knowledge.retrieval.reranker import rerank_passages
@@ -42,7 +40,7 @@ class LocalKnowledgeStore:
         self._load_all_documents()
 
     # Preference order when the same manual exists in multiple formats (e.g. an exported
-    # "Manual.md" alongside the original "Manual.docx"/"Manual.pdf") — lowest index wins.
+    # "Manual.md" alongside the original "Manual.docx"/"Manual.pdf") - lowest index wins.
     # Loading every format of the same document (which the old suffix-only glob filter did)
     # silently duplicates every passage 2-3x in the corpus: retrieval then burns most of its
     # top_k budget returning near-identical chunks of the SAME manual instead of drawing from

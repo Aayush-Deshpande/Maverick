@@ -11,7 +11,7 @@ import time
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from backend.telemetry.socketcan_bridge import SocketCANBridge
-from backend.telemetry.mavlink_efi import efi_to_anumaan, EFIFrame
+from backend.telemetry.mavlink_efi import efi_to_anumaan
 from backend.physics.engine_config import load_engine_config, available_engines
 
 def test_socketcan():

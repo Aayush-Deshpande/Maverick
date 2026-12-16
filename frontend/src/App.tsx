@@ -31,7 +31,7 @@ export function App() {
       const h = window.location.hash.replace('#', '');
       if (h === 'twin' || h === 'runtime' || h === 'tactical' || h === 'landing') return h;
       if (h === 'legacy') return 'tactical';
-    } catch {}
+    } catch { /* no URL params (e.g. sandboxed frame): start on the landing page */ }
     return 'landing';
   });
 

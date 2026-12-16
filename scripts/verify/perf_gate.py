@@ -45,8 +45,9 @@ def main():
         ok = v is not None and (v <= b if op == "<=" else v >= b)
         ok_all &= ok
         lines.append(f"| {label} | {op} {b} | {'NO DATA' if v is None else v} | {'yes' if ok else 'NO'} |")
-    lines.append(f"
-Boot peak memory: {got.get('boot_peak_mb')} MB. 5 visitors (above max_sessions, refused in session mode; information only): {got.get('mb_5')} MB. Render free tier: 512 MB.")
+    lines.append("")
+    lines.append(f"Boot peak memory: {got.get('boot_peak_mb')} MB. 5 visitors (above max_sessions, refused in session "
+                 f"mode; information only): {got.get('mb_5')} MB. Render free tier: 512 MB.")
     out_p = ROOT / "docs" / "verification" / f"perf_{dt.date.today()}.md"
     out_p.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))

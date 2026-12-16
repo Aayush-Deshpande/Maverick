@@ -1,10 +1,10 @@
 """
-Mission reliability — F56.
+Mission reliability - F56.
 
 The problem statement is titled "... Health Monitoring, Fault Prediction and
 **Mission Reliability Enhancement**". Every implementation in this field, ours
 included, has answered the first two and replaced the third with a go/no-go
-heuristic — a coloured badge derived from a health-index threshold.
+heuristic - a coloured badge derived from a health-index threshold.
 
 Mission reliability is not a badge. It is a defined, computable quantity:
 
@@ -13,7 +13,7 @@ Mission reliability is not a badge. It is a defined, computable quantity:
 
 This module computes it by Monte Carlo over per-component hazard models, phase
 by phase, and reports it with a confidence interval and a **limiting component**
-— the part actually driving the risk, which is what a mission commander can act
+- the part actually driving the risk, which is what a mission commander can act
 on.
 
 Why hazard rates rather than "health index < 0.4 => no-go"
@@ -140,7 +140,7 @@ class MissionProfile:
         return sum(p.duration_hours for p in self.phases)
 
     def truncated_to(self, hours: float) -> "MissionProfile":
-        """The same profile flown only up to `hours` — used for re-planning."""
+        """The same profile flown only up to `hours` - used for re-planning."""
         out: List[MissionPhase] = []
         remaining = hours
         for p in self.phases:
@@ -153,7 +153,7 @@ class MissionProfile:
         return MissionProfile(f"{self.name} (truncated {hours:.1f}h)", out)
 
     def derated(self, power_scale: float) -> "MissionProfile":
-        """The same profile at reduced power — the prescriptive lever (F57)."""
+        """The same profile at reduced power - the prescriptive lever (F57)."""
         return MissionProfile(
             f"{self.name} @ {power_scale:.0%} power",
             [MissionPhase(p.name, p.duration_hours, p.altitude_ft,
@@ -162,7 +162,7 @@ class MissionProfile:
         )
 
 
-# An 18-hour ISR sortie at 28,000 ft — the TAPAS BH-201 demonstrated envelope.
+# An 18-hour ISR sortie at 28,000 ft - the TAPAS BH-201 demonstrated envelope.
 ISR_18H_PROFILE = MissionProfile(
     name="ISR 18h @ 28000ft",
     phases=[
@@ -187,7 +187,7 @@ class ComponentHazard:
     """Failure hazard for one component, conditioned on its damage state.
 
     `base_hazard_per_hour` is the healthy-component rate. `damage_exponent`
-    controls how sharply hazard rises as accumulated damage approaches 1.0 — a
+    controls how sharply hazard rises as accumulated damage approaches 1.0 - a
     wear-out mechanism has a high exponent, a random-failure mechanism (an
     electrical connector, say) has one close to zero.
     """
@@ -197,7 +197,7 @@ class ComponentHazard:
     damage_fraction: float = 0.0  # 0 = new, 1 = life consumed (from F36)
     damage_exponent: float = 3.0
     mission_critical: bool = True  # False = degrades capability, not a hard abort
-    source: str = "PLACEHOLDER — not from fleet reliability data"
+    source: str = "PLACEHOLDER - not from fleet reliability data"
 
     def hazard(self, stress_factor: float = 1.0) -> float:
         """Instantaneous hazard, failures per hour, under the given stress."""
@@ -387,7 +387,7 @@ class MissionReliabilityEngine:
 
 
 def _wilson_interval(successes: int, n: int, z: float = 1.96) -> Tuple[float, float]:
-    """Wilson score interval — behaves correctly as R approaches 1.
+    """Wilson score interval - behaves correctly as R approaches 1.
 
     The normal approximation collapses to a zero-width interval when every trial
     succeeds, which would report certainty we do not have.

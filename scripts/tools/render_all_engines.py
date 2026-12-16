@@ -1,5 +1,5 @@
 """
-Multi-Engine 3D Rendering Pipeline — ANUMAAN
+Multi-Engine 3D Rendering Pipeline - ANUMAAN
 Renders high-resolution beauty shots and fault visualization stills for all 5 UAV engines:
 - Rotax 912 iS (Naturally Aspirated Spark Ignition)
 - Rotax 914 (Turbocharged Spark Ignition)

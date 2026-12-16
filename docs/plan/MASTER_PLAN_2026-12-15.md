@@ -1,4 +1,4 @@
-# ANUMAAN — master plan to "everything done" (Beta only; main/deploy only on "GO TO MAIN")
+# ANUMAAN - master plan to "everything done" (Beta only; main/deploy only on "GO TO MAIN")
 
 ## Context
 Goal: production-grade DRDO demo. Inject a fault from anywhere (web, Tactical GCS, phone, Blender) and every
@@ -11,12 +11,12 @@ legacy copilot (via /api/debrief, /api/cbm building EngineStateService), dead co
 Every step: tests first, no weakened tests, commit per working unit (no AI attribution), RESUME HERE in
 PROGRESS_2.txt at each commit, web search before using any library/API (D39), downloads only to D:.
 
-## Phase 1 — Baseline
+## Phase 1 - Baseline
 Run full backend suite, tsc, Vitest; record the real counts (AGENTS.md says 1 known failure; Q1-b
 `test_calibration_is_per_tail` and the CPU-load timing test are also known) and fix any new regression.
 Commit `scripts/verify/boot_probe.py` (Render-like boot memory/ready probe, now only in scratchpad).
 
-## Phase 2 — Tactical GCS natively on /api/v1 + /ws/v1 (same look), no invented values
+## Phase 2 - Tactical GCS natively on /api/v1 + /ws/v1 (same look), no invented values
 - New `frontend/src/utils/v1ToTactical.ts`: map the v1 StateMessage (readings, derived, virtual_sensors,
   vibration_orders, residuals, hypotheses, prognostics, status, alerts, maintenance, highlights) to the Tactical
   panels' shape; App.tsx feeds the Tactical tabs from `useEngineRuntime`/engineStore (focus engine) and drops
@@ -33,7 +33,7 @@ Commit `scripts/verify/boot_probe.py` (Render-like boot memory/ready probe, now 
 - `tests/dynamic/scan.py`: add exemption for `*.test.ts(x)` (tests may name engines, AGENTS rule 5).
 Done: Tactical tabs render from /ws/v1 only (one socket), T-DYN-1 + ratchet pass, Vitest + tsc, browser check.
 
-## Phase 3 — Retire legacy (M8-02, M0-08)
+## Phase 3 - Retire legacy (M8-02, M0-08)
 `git mv` to `archive_tracked/` after replacements pass (D12, ports per D38): `engine_service.py` + MissionCopilot
 answer path (keep `guardrail_denial`), `legacy_adapter.py`, `/api/state|control`, `/ws/telemetry`, `/ws/blender`,
 `/api/debrief`, `/api/cbm/*`, `/api/replay/*` (+ replay_engine), `/api/copilot/flight-command`, `/api/ai/*` (Tactical
@@ -44,7 +44,7 @@ archive), unreferenced backend modules from the audit. Blender client: `/api/eng
 survey `/api/engines/*` adapter → v1 then retire `engine_api.py`.
 Done: subsystem scan re-run with zero unexplained modules; Render-like boot memory re-measured; archive independent.
 
-## Phase 4 — Isolation: private session per visitor
+## Phase 4 - Isolation: private session per visitor
 `ANUMAAN_ISOLATION=shared` (local/tunnel) | `session` (deployed). `backend/runtime/sessions.py`: registry, idle
 eviction, capacity banner; per session clone ONLY engines the visitor subscribes to (lazy), sharing immutable heavy
 objects across clones (EngineConfig, RULService model bundle, glide polar, calibrated detector reference tables,
@@ -55,36 +55,36 @@ fallbacks in ConnectionModal/localStorage. Blender `ANUMAAN_SESSION`.
 Done: `tests/api/test_sessions.py` (A never leaks to B; same id joins), memory for 1/3/5 sessions measured with the
 probe, `max_sessions` set from the numbers.
 
-## Phase 5 — 3D correctness (no geometry changes)
+## Phase 5 - 3D correctness (no geometry changes)
 Remap in `configs/faults.json`/`configs/components/*` to EXISTING nodes only: 915 F17→turbocharger, F20→
 coolant_hoses, F28→gearbox; 914 F32→crankcase (generator), F10→intake_manifold; re-check 912 mappings (F01/F02/
 F30/F31, F03, F26, F05/F07) against the real node list; no match → unlit + label. Parity test over 5 engines.
 Prop/flange spin only where a real separate node with a usable pivot exists (inspect GLB nodes/pivots first; 912/915
 have none → skip). Done: parity test, inject-anywhere re-run, 0 wrong highlights.
 
-## Phase 6 — Realism (materials/lighting only; Prasad approval gate, D53)
+## Phase 6 - Realism (materials/lighting only; Prasad approval gate, D53)
 Before-renders (Blender + web) of 5 engines; PBR materials, textures, HDRI/studio light, render settings on
 `_work.blend` + web material tuning; if GLBs are re-exported: node-name parity test + Draco/WebP to current sizes.
 
-## Phase 7A — Demo-critical evidence
+## Phase 7A - Demo-critical evidence
 UX-05 latency p50/p95 sensor-to-screen; AI-04 RAG eval (recall@5, MRR); AI-07 golden copilot answers (F01/F06/F23/
 S03); AI-02 create `configs/llm.json`; M5-03 T-MIS-2; honest wording for anything not built (D17).
 
-## Phase 7B — Research track (after core is stable)
+## Phase 7B - Research track (after core is stable)
 Connectome E19 re-run (5 engines, ≥5 seeds, controls) → D80 switch only if it holds, then re-run acceptance;
 datasets in `D:/AI/datasets`: real loaders, ACES real-flight check of the 914 (REAL_FLIGHT, nominal), C-MAPSS/CWRU/
 IMS/ALFA benchmarks (PUBLIC_PROXY); SHAP or reword M3-06; edge/federation wired+measured or reworded as roadmap.
 
-## Phase 8 — Product completeness
+## Phase 8 - Product completeness
 UX-02 what-if side-by-side; copilot conversation memory on v1 agent; `deploy/nginx.conf`; UX-03 fleet wall; UX-04
 Hindi labels; M6-03 energy Sankey; M4-05 exposure scheduling; M6-06 accessibility pass.
 
-## Phase 9 — Quality gates
+## Phase 9 - Quality gates
 M6-07 Playwright (authorised; browsers on D:\AI\ms-playwright): landing/film, Tactical tabs, inject → right part,
 5 models, two-device sync, session isolation, desktop + phone; M8-06 CI (pytest, tsc, Vitest, Playwright smoke);
 M8-03 pin all requirements; M8-04 ratchet/timing tests.
 
-## Phase 10 — Docs, slide, final
+## Phase 10 - Docs, slide, final
 M8-05 docs_site rewrite (drop DO-178 / 99.2 % / AES-256 claims), DECISIONS_2 D80+, corrected slide. M9-01:
 Render-like boot, full suite, acceptance, e2e, demo script ×3, backup video, tag. Then Prasad decides GO TO MAIN.
 

@@ -217,7 +217,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
       if (convRecRef.current) {
         try {
           convRecRef.current.abort();
-        } catch {}
+        } catch { /* speech/audio API unavailable in this browser: keep the text chat working */ }
       }
 
       const rec = new SpeechRecognition();
@@ -306,7 +306,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
       if (convRecRef.current) {
         try {
           convRecRef.current.stop();
-        } catch {}
+        } catch { /* speech/audio API unavailable in this browser: keep the text chat working */ }
       }
       return;
     }
@@ -329,7 +329,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
       if (convRecRef.current) {
         try {
           convRecRef.current.abort();
-        } catch {}
+        } catch { /* speech/audio API unavailable in this browser: keep the text chat working */ }
       }
       stopSpeaking();
       setConvState('IDLE');
@@ -390,7 +390,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
       if (convRecRef.current) {
         try {
           convRecRef.current.abort();
-        } catch {}
+        } catch { /* speech/audio API unavailable in this browser: keep the text chat working */ }
       }
     };
   }, []);
@@ -570,7 +570,7 @@ Answer: 7 sections built from the tool results; an LLM only rephrases them when 
                   {convState === 'LISTENING' && 'Listening to operator...'}
                   {convState === 'THINKING' && 'Calling the engine tools...'}
                   {convState === 'SPEAKING' && 'MAVERICK speaking directive aloud...'}
-                  {convState === 'IDLE' && 'Continuous voice active — speak naturally'}
+                  {convState === 'IDLE' && 'Continuous voice active - speak naturally'}
                 </span>
 
                 {/* Equalizer Wave bars */}
@@ -614,14 +614,14 @@ Answer: 7 sections built from the tool results; an LLM only rephrases them when 
       <div className="space-y-3">
         <div className="flex items-center justify-between border-b border-surface-border/60 pb-1.5">
           <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
-            CONVERSATION <span className="text-slate-500 font-sans font-normal">(each question answered from the live engine state — diagnosis: {diagnosis})</span>
+            CONVERSATION <span className="text-slate-500 font-sans font-normal">(each question answered from the live engine state - diagnosis: {diagnosis})</span>
           </span>
           <span className="text-[11px] font-mono text-slate-500">
             Grounding: ATA 72-00 + 20 Hz Bus
           </span>
         </div>
 
-        {/* Messages Stream (Inner Scroll Only — Never scrolls browser window) */}
+        {/* Messages Stream (Inner Scroll Only - Never scrolls browser window) */}
         <div ref={chatContainerRef} className="space-y-3.5 max-h-[460px] overflow-y-auto pr-1">
           {messages.map((m) =>
             m.sender === 'user' ? (

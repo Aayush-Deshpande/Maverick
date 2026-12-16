@@ -1,5 +1,5 @@
 """
-Universal Multi-Engine Cinematic Showcase Generator — DRDO ANUMAAN
+Universal Multi-Engine Cinematic Showcase Generator - DRDO ANUMAAN
 ===================================================================
 Generates complete 6-station cinematic technical showcases for all ANUMAAN engines:
 - rotax_912is    : Rotax 912 iS Sport (Naturally Aspirated Spark Ignition, Dual FADEC)

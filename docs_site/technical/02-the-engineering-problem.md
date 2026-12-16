@@ -173,7 +173,7 @@ graph TD
     end
 ```
 
-Each pillar is backed by a test or a measured report: the real-flight limits check (NASA ACES), the RUL method on NASA C-MAPSS (error about half the null control, 91-95 % interval coverage), the drift-vs-bias isolation tests and the golden copilot answers. Simulator results are labelled SIMULATION and never quoted as field accuracy.
+Each pillar is backed by a test or a measured report: the real-flight limits check (NASA ACES), a method check of the RUL intervals on NASA C-MAPSS (a turbofan benchmark, so it shows the method works, not aero-piston accuracy), the drift-vs-bias isolation tests and the golden copilot answers. Simulator results are labelled SIMULATION and never quoted as field accuracy.
 
 ---
 

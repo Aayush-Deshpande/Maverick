@@ -9,7 +9,6 @@ made before this fix (see docs/build/RESEARCH_LEDGER.md Sec 4).
 
 from __future__ import annotations
 
-import json
 
 import pytest
 

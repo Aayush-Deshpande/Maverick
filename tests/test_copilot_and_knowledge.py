@@ -13,7 +13,6 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')
 
 from backend.knowledge.loaders.text_loader import load_text
 from backend.knowledge.loaders.chunker import chunk_document
-from backend.knowledge.retrieval.reranker import rerank_passages
 from backend.knowledge.retrieval.local_store import LocalKnowledgeStore
 from backend.agent.copilot import MissionCopilot
 
@@ -99,7 +98,7 @@ class TestKnowledgeAndCopilot(unittest.TestCase):
         }
         block = self.copilot._build_live_state_block(nominal_ctx)
         self.assertIsNotNone(block)
-        self.assertIn("NOMINAL — no fault detected", block)
+        self.assertIn("NOMINAL - no fault detected", block)
         self.assertNotIn("ACTIVE FAULT", block)
         self.assertIn("Health index 0.98", block)
         self.assertIn("Oil 3.85 bar", block)
@@ -115,7 +114,7 @@ class TestKnowledgeAndCopilot(unittest.TestCase):
             "go_no_go_reason": "CRITICAL_OVERHEAT"
         }
         fault_block = self.copilot._build_live_state_block(fault_ctx)
-        self.assertIn("ACTIVE FAULT — CYLINDER_HEAD_OVERHEAT, severity CRITICAL", fault_block)
+        self.assertIn("ACTIVE FAULT - CYLINDER_HEAD_OVERHEAT, severity CRITICAL", fault_block)
 
     def test_condense_chunk_for_prompt(self):
         """Validates that _condense_chunk_for_prompt drops headers, table borders, and section numbers."""

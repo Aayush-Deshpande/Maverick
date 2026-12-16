@@ -96,6 +96,18 @@ Perf gate (16 Dec, docs/verification/perf_2026-12-16.md): all budgets met - read
 Phase 10 (commit "PH10"): docs_site claims match the built system; docs/plan/DECK_CORRECTIONS_2026-12-16.md (the
   .pptx was NOT edited: 64 claim runs listed with replacements for Prasad to paste and check visually);
   docs/plan/DEMO_SCRIPT.md (rehearse x3, record the backup video: Prasad).
+Final hardening (16 Dec, Prasad: "no tsc, build, lint errors, no em dash, then push Beta"):
+  - inject-anywhere re-run (docs/verification/inject_anywhere_2026-12-16.csv): 142/142 accepted and live, 124 left GO,
+    130 top-3 (same as 21 Nov), highlights exact 109/131 (was 95); only 912 F26/F30 differ (honest locators, Phase 5).
+  - Status text in plain English ("F23 Oil pressure loss suspected (100% confidence)").
+  - Lint: ruff.toml (ruff defaults E4/E7/E9/F; vendor, apps, Blender scripts excluded) clean; ESLint flat config
+    (eslint 10.17.0, typescript-eslint 8.76.0, react-hooks 7.1.1) 0 errors, 48 warnings (34 `any`, hook deps).
+    Fixed: perf_gate.py syntax error, Blender mathutils guard, dead loop in sortie scenes, unsafe optional chain.
+  - Em dashes removed from project source/docs (435). tsc clean, `npm run build` OK, initial JS 335 kB gzip.
+  - CI run locally: clean Python 3.13 venv + clean `git archive` frontend. It FOUND 4 missing runtime packages: the
+    deployed server could not switch to the CAN source or read terrain tiles -> requirements-server.txt now pins
+    python-can, cantools, tifffile, imagecodecs (boot still 208 MB, ready 27 s). e2e 8 passed on the final code.
+  - C-MAPSS reframed: turbofan = method check only; aero-piston evidence = ACES (real 914) + 5-engine simulation.
 Next steps (Prasad): apply the deck corrections; rehearse the demo; decide GO TO MAIN (deploy: ANUMAAN_ISOLATION=session).
   Agent work left: Phase 6 realism (materials/lighting renders for approval, D53); deferred features (what-if, fleet
   wall, Hindi, Sankey, exposure scheduling, time-scale selector).

@@ -10,8 +10,6 @@ Defense-Grade Safety Guardrails.
 
 from pathlib import Path
 from typing import Callable, Dict, Any, List, Optional
-import os
-import json
 import re
 
 from backend.agent.diagnostic_agent import DiagnosticAgent, DiagnosticDirective
@@ -22,20 +20,20 @@ from backend.voice.conversation import VoiceConversationManager
 
 AI_DIAGNOSIS_SYSTEM_PROMPT = (
     "You are the propulsion diagnostic voice of a Rotax 912 iS MALE UAV digital twin (DRDO), writing a finding for the operator to read. A deterministic physics/ML engine "
-    "has already computed the active fault, its severity, and its causal propagation chain — "
+    "has already computed the active fault, its severity, and its causal propagation chain - "
     "this is GROUND TRUTH, not something you're inferring or hedging about. Retrieved passages "
     "from Rotax maintenance manuals and DRDO FMECA documents back up the explanation.\n\n"
-    "State the finding directly in the first sentence — never open with 'The current diagnostic "
+    "State the finding directly in the first sentence - never open with 'The current diagnostic "
     "state is marked as...', 'This indicates that there's a significant issue...', or any other "
     "throat-clearing. Say what's wrong and where, walk the causal chain in plain operational "
     "language, then give one clear, prioritized recommendation. Write like an engineer reporting "
     "what they found, not a document summarizing itself: never write 'the root cause analysis "
     "reveals/indicates', 'the retrieved passages state', or 'the pattern points towards this "
     "without confirming it fully, but I'd recommend...'. If a cause is likely but not confirmed "
-    "by the ground truth, say so once, plainly, and move on ('likely cause: X — confirm by doing "
+    "by the ground truth, say so once, plainly, and move on ('likely cause: X - confirm by doing "
     "Y') instead of hedging every sentence.\n\n"
     "Never invent sensor values, fault IDs, causal steps, or numeric limits that are not present "
-    "in the provided material — if the retrieved material doesn't cover something, say so rather "
+    "in the provided material - if the retrieved material doesn't cover something, say so rather "
     "than guessing. Be concise: 5-8 sentences, plain operational language, no markdown headers."
 )
 
@@ -77,7 +75,7 @@ AI_VOICE_COPILOT_SYSTEM_PROMPT = (
     "- State corrective procedures directly in your own words with ATA chapters where applicable.\n\n"
     "LENGTH & SPOKEN FORMAT:\n"
     "- Default to 2 to 3 crisp, natural spoken sentences. "
-    "- Absolutely NO markdown syntax, NO asterisks (**), NO hash headers (##), and NO bullet points — this output is spoken directly by a voice synthesizer."
+    "- Absolutely NO markdown syntax, NO asterisks (**), NO hash headers (##), and NO bullet points - this output is spoken directly by a voice synthesizer."
 )
 
 _MARKDOWN_STRIP_PATTERNS = [
@@ -105,7 +103,7 @@ _HEADER_FILTER_RE = re.compile(
 
 def _trim_to_complete_sentence(text: str) -> str:
     """If generation got cut off by the max_new_tokens budget mid-sentence, trim back to the
-    last complete sentence instead of leaving a dangling half-thought — a response that just
+    last complete sentence instead of leaving a dangling half-thought - a response that just
     stops mid-word reads as broken in a way that's worse than being a little shorter. If no
     sentence boundary is found at all (a very short truncated burst), returns the text as-is
     rather than discarding it entirely."""
@@ -115,7 +113,7 @@ def _trim_to_complete_sentence(text: str) -> str:
     last_boundary = max(text.rfind("."), text.rfind("!"), text.rfind("?"))
     if last_boundary == -1:
         return text
-    # Require the trimmed version to keep a reasonable majority of the response — if the last
+    # Require the trimmed version to keep a reasonable majority of the response - if the last
     # sentence boundary was very early (e.g. the model rambled for one sentence, then got cut
     # deep into a second, much longer one), trimming would throw away most of the answer, so
     # prefer keeping the truncated tail over losing most of the content.
@@ -172,7 +170,7 @@ class MissionCopilot:
         "shocks. Confidence on this is 98 percent."
     )
     _DEMO_MISFIRE_HOW_TO_SOLVE = (
-        "Switch FADEC ignition arbitration over to the redundant Lane B coil circuit — that "
+        "Switch FADEC ignition arbitration over to the redundant Lane B coil circuit - that "
         "isolates the fault immediately since Lane B doesn't share the degraded lead. Once "
         "you've switched, confirm RPM stabilizes and the vibration jitter drops off, then "
         "maintain cruise power and continue the mission on Lane B. On the ground, the ignition "
@@ -251,13 +249,13 @@ class MissionCopilot:
 
     def _is_conversational_followup(self, query: str) -> bool:
         """Detects spoken follow-ups ('why is that?', 'what should I do?', 'go on') that only
-        make sense in light of the preceding conversation turns — used in voice mode to decide
+        make sense in light of the preceding conversation turns - used in voice mode to decide
         whether to keep grounding the reply in the active fault directive even when the
         utterance alone doesn't name the fault explicitly. Matches by phrase, not word count:
         an earlier "<=4 words" shortcut caught every short standalone question ('what does EGT
         mean?', 'how's the engine doing?') as a fault follow-up, so whenever any fault happened
         to be active, short questions kept getting swamped with that fault's ground truth
-        regardless of what was actually asked — reported directly by the operator as "always
+        regardless of what was actually asked - reported directly by the operator as "always
         the same response no matter the question."""
         q = query.lower().strip()
         patterns = [
@@ -273,7 +271,7 @@ class MissionCopilot:
         speech-only ("why's cylinder 2 running hot?" doesn't match any exact phrase), but
         text-chat operators phrase things just as loosely ("what to do about high cylinder
         head temperature?"), so both channels now match on general diagnostic vocabulary
-        rather than _is_active_fault_inquiry()'s narrow exact phrases — this only widens
+        rather than _is_active_fault_inquiry()'s narrow exact phrases - this only widens
         when the deterministic fault directive gets attached as grounding, it never changes
         what the directive itself says."""
         if self._is_active_fault_inquiry(query) or self._is_conversational_followup(query):
@@ -281,11 +279,11 @@ class MissionCopilot:
         q = query.lower()
         # Reference/spec lookups ("torque for cylinder head bolts", "part number for the
         # baffle seal", "oil capacity") name a component or symptom word too, but the operator
-        # is asking for a manual fact, not reasoning about the live fault — matching these on
+        # is asking for a manual fact, not reasoning about the live fault - matching these on
         # diagnostic_words below force-fed the active fault's full diagnostic state into every
         # such question, and the model just recited that instead of answering what was asked
         # (same underlying failure mode as the short-follow-up bug fixed above, via a different
-        # path — reported again as "gives the same response no matter what I ask"). These
+        # path - reported again as "gives the same response no matter what I ask"). These
         # markers take priority over the broader diagnostic-word match.
         reference_lookup_markers = [
             "torque", "part number", "part no", "specification", "spec for",
@@ -304,7 +302,7 @@ class MissionCopilot:
         return any(w in q for w in diagnostic_words)
 
     def _classify_system_status_query(self, query: str) -> bool:
-        """Detects 'how are things / is anything wrong' questions — the class of question that
+        """Detects 'how are things / is anything wrong' questions - the class of question that
         must be answered from live telemetry alone, never from the manuals. Deliberately
         narrower than _is_fault_relevant_voice_query(): this decides whether to answer purely
         from the engine's actual state, so a false positive here would starve a genuine
@@ -335,7 +333,7 @@ class MissionCopilot:
         This exists because the copilot was previously blind: the flight-context argument was
         accepted but never used, and both API call sites passed None. With no telemetry in the
         prompt, "what's the issue?" on a healthy engine could only be answered from retrieved
-        manual passages — which describe faults — so the model reported faults that weren't
+        manual passages - which describe faults - so the model reported faults that weren't
         happening. Giving it the actual numbers removes the reason to invent any.
 
         Deliberately selective and short. The full state dict carries residuals,
@@ -353,16 +351,16 @@ class MissionCopilot:
         severity = analytics.get("severity", "NORMAL")
         is_nominal = analytics.get("diagnosed_fault_id", 0) == 0
 
-        # Line 1 is the verdict, phrased so the model can lift it verbatim — the single most
+        # Line 1 is the verdict, phrased so the model can lift it verbatim - the single most
         # important line in the block.
         if is_nominal:
             lines = [
-                "LIVE ENGINE STATUS (ground truth, authoritative): NOMINAL — no fault "
+                "LIVE ENGINE STATUS (ground truth, authoritative): NOMINAL - no fault "
                 "detected, nothing is wrong."
             ]
         else:
             lines = [
-                f"LIVE ENGINE STATUS (ground truth, authoritative): ACTIVE FAULT — "
+                f"LIVE ENGINE STATUS (ground truth, authoritative): ACTIVE FAULT - "
                 f"{fault_name}, severity {severity}."
             ]
 
@@ -377,7 +375,7 @@ class MissionCopilot:
             f"{analytics.get('go_no_go', 'GO')} ({analytics.get('go_no_go_reason', '')})"
         )
 
-        # Collapse the four CHTs/EGTs into a range rather than listing 27 raw fields — the
+        # Collapse the four CHTs/EGTs into a range rather than listing 27 raw fields - the
         # spread is what actually matters diagnostically, and a wall of numbers is padding
         # material for a small model.
         chts = [_num(f"CHT_{i}") for i in range(1, 5)]
@@ -412,7 +410,7 @@ class MissionCopilot:
 
     def _classify_fault_query_intent(self, query: str) -> str:
         """Narrows a fault-relevant query down to what's actually being asked, so the prompt
-        can hand the small local model only the directive fields that answer it — a 1.5B model
+        can hand the small local model only the directive fields that answer it - a 1.5B model
         doesn't reliably pick the relevant slice out of a big dumped block, it just paraphrases
         whatever's dominant in the context, so the selection has to happen in code, not just as
         an instruction the model might ignore. Returns one of:
@@ -446,7 +444,7 @@ class MissionCopilot:
 
     def _extract_sentence_cap(self, query: str) -> Optional[int]:
         """Picks up an explicit length request ('in 2-3 sentences', 'one sentence',
-        'briefly') so it can be turned into a hard token budget below — the system prompt's
+        'briefly') so it can be turned into a hard token budget below - the system prompt's
         general brevity guidance is easy for a small model to override once a large directive
         block dominates the context, so an explicit per-turn cap is enforced separately."""
         q = query.lower()
@@ -472,7 +470,7 @@ class MissionCopilot:
             )
         if intent == "SOLUTION":
             return (
-                f"Active Fault: {directive.fault_name} — the operator already knows this, "
+                f"Active Fault: {directive.fault_name} - the operator already knows this, "
                 f"don't re-explain it.\n"
                 f"Recommended action (ground truth, state directly, no hedging): "
                 f"{directive.prescriptive_action}\n"
@@ -480,9 +478,9 @@ class MissionCopilot:
             )
         if intent == "CONFIRM":
             return (
-                f"Active Fault: {directive.fault_name} — already diagnosed and already "
+                f"Active Fault: {directive.fault_name} - already diagnosed and already "
                 f"explained to the operator, don't re-explain it.\n"
-                f"Action already given to the operator (ground truth — this IS the fix, "
+                f"Action already given to the operator (ground truth - this IS the fix, "
                 f"confirm it will help, don't hedge or re-derive it): "
                 f"{directive.prescriptive_action}"
             )
@@ -496,21 +494,21 @@ class MissionCopilot:
         )
 
     def _intent_instruction(self, intent: str) -> str:
-        """The per-turn instruction line that pairs with _build_directive_block — kept short
+        """The per-turn instruction line that pairs with _build_directive_block - kept short
         and specific to the intent rather than one generic instruction, since a specific
         instruction ('answer only with the fix') holds up better against a small model's
         tendency to paraphrase the whole block than a general 'don't just restate it' does."""
         if intent == "IDENTITY":
             return "Say what the fault is and why, in your own words. Do not mention the fix yet."
         if intent == "SOLUTION":
-            return "Answer with only the fix — do not re-explain the fault or its cause."
+            return "Answer with only the fix - do not re-explain the fault or its cause."
         if intent == "CONFIRM":
             return (
                 "Confirm directly (yes, and briefly why) that the action already given will "
-                "help — do not re-explain the fault or root cause."
+                "help - do not re-explain the fault or root cause."
             )
         return (
-            "Respond the way you'd actually say it out loud to a colleague — reason about why "
+            "Respond the way you'd actually say it out loud to a colleague - reason about why "
             "this happened and what it means using the state and excerpts above; don't just "
             "restate them verbatim."
         )
@@ -646,11 +644,11 @@ class MissionCopilot:
     ) -> str:
         """
         Speech-friendly deterministic fallback used when the local LLM is unavailable
-        (still fully grounded — no markdown, no invention; also the only path that runs
+        (still fully grounded - no markdown, no invention; also the only path that runs
         when ANUMAAN_LLM_PROVIDER=none, the default). Mirrors the reasoning the LLM
         path would explain out loud: root cause, what changed, and what to do.
 
-        This runs whenever Ollama is down, and always under pytest by design — so it's the
+        This runs whenever Ollama is down, and always under pytest by design - so it's the
         one guaranteed to fire in tests. Without a nominal branch, a status question with no
         active fault fell through to the manual-recitation branch below, which is itself a
         parrot ("According to the {source}, ..."); that's the template a "hardcoded-feeling"
@@ -664,8 +662,8 @@ class MissionCopilot:
                 oil_p = telemetry.get("OIL_PRESS", 3.85)
                 chts = [telemetry.get(f"CHT_{i}") for i in range(1, 5) if isinstance(telemetry.get(f"CHT_{i}"), (int, float))]
                 avg_cht = sum(chts) / len(chts) if chts else 105
-                return f"Everything's nominal right now — health index {health:.2f}, CHTs around {avg_cht:.0f} C, oil pressure {oil_p:.2f} bar."
-            return "Everything's nominal right now — no fault detected, all readings in range."
+                return f"Everything's nominal right now - health index {health:.2f}, CHTs around {avg_cht:.0f} C, oil pressure {oil_p:.2f} bar."
+            return "Everything's nominal right now - no fault detected, all readings in range."
         if is_status_branch:
             trend = ((current_flight_context or {}).get("analytics") or {}).get("early_warning_trend")
             if trend:
@@ -716,12 +714,12 @@ class MissionCopilot:
     ) -> Dict[str, Any]:
         """
         Voice-mode counterpart to ask(): same guardrails, RAG retrieval, and deterministic
-        grounding, but conversational — it carries per-session dialogue history so follow-up
+        grounding, but conversational - it carries per-session dialogue history so follow-up
         questions resolve naturally, and it produces plain spoken sentences (never markdown)
         so the reply can go straight into the TTS engine.
 
         `on_delta`, if given, is invoked with each text chunk as the reply streams in (see
-        LocalLLMEngine.generate_chat_stream) — used to surface a live "thinking" preview in
+        LocalLLMEngine.generate_chat_stream) - used to surface a live "thinking" preview in
         the voice UI instead of a silent wait for the full reply. Purely a side channel: the
         function's return value is unaffected, and the deterministic fallback path below
         (used when the LLM call fails or is skipped) never streams since it's already instant.
@@ -750,7 +748,7 @@ class MissionCopilot:
         is_engine_nominal = analytics.get("diagnosed_fault_id", 0) == 0
         has_drift = bool(analytics.get("early_warning_trend")) or analytics.get("severity", "NORMAL") != "NORMAL"
         # A pure status question ("what's the issue?") gets answered from telemetry alone, with
-        # NO manual excerpts in its context at all — not just an instruction to ignore them. With
+        # NO manual excerpts in its context at all - not just an instruction to ignore them. With
         # nothing fault-shaped in the prompt to lift from, there's nothing for the model to
         # invent a fault out of. This only applies when there's no active diagnosed fault; an
         # active fault always goes through the `directive` branch below instead.
@@ -789,7 +787,7 @@ class MissionCopilot:
 
         response_text = ""
 
-        # Always attempt the LLM — generate_chat() lazy-loads on first call (ensure_loaded()
+        # Always attempt the LLM - generate_chat() lazy-loads on first call (ensure_loaded()
         # is a fast no-op once READY or permanently ERROR) and fails soft into the deterministic
         # fallback below on any error. Gating this on a pre-checked `is_ready` flag was the bug:
         # nothing ever triggered the load outside the separate /api/ai/warmup button, so every
@@ -831,7 +829,7 @@ class MissionCopilot:
                     status_instruction = (
                         "Nothing is wrong right now. Tell the operator everything is nominal in "
                         "one or two short spoken sentences, and you may name one or two of the "
-                        "readings above. Do not name any fault, cause, or component problem — "
+                        "readings above. Do not name any fault, cause, or component problem - "
                         "there is none."
                     )
                 else:
@@ -855,11 +853,11 @@ class MissionCopilot:
                 else:
                     context_block = (
                         "No manual section covers this. Answer from the live engine state above "
-                        "and say plainly if you're not sure — do not invent a manual reference."
+                        "and say plainly if you're not sure - do not invent a manual reference."
                     )
 
                 # Deliberately a single line here, not the full multi-line block used in the
-                # other two branches — this is a reference/general question, and a big status
+                # other two branches - this is a reference/general question, and a big status
                 # block would dominate a short answer the way the full directive dump used to.
                 if live_state_block:
                     verdict_line = live_state_block.splitlines()[0]
@@ -881,7 +879,7 @@ class MissionCopilot:
                 prompt_history,
                 user_prompt,
                 # Kept tighter than the text-chat budget (320) as a backstop for the "default
-                # short, one to three sentences" instruction above — a long ceiling invites
+                # short, one to three sentences" instruction above - a long ceiling invites
                 # padding and scene-setting even when the prompt asks for brevity. 160 still
                 # leaves room for a real "why does this matter" explanation without turning
                 # every turn into a monologue; _trim_to_complete_sentence below cleans up
@@ -993,7 +991,7 @@ class MissionCopilot:
         if is_fault_inquiry and active_fault_id and active_fault_id in range(1, 9):
             directive = self.diagnostic_agent.diagnose(active_fault_id)
 
-        # 3. Live telemetry grounding — see ask_voice()'s identical block for why this exists:
+        # 3. Live telemetry grounding - see ask_voice()'s identical block for why this exists:
         # without it, a pure status question ("what's the issue?") on a healthy engine had
         # nothing but fault-describing manual chunks to answer from, and invented a fault.
         live_state_block = self._build_live_state_block(current_flight_context)
@@ -1007,7 +1005,7 @@ class MissionCopilot:
             and (self._classify_system_status_query(user_query) or is_greeting)
         )
 
-        # 4. Document Retrieval via Local Semantic Embedding Store — skipped for a pure status
+        # 4. Document Retrieval via Local Semantic Embedding Store - skipped for a pure status
         # question, so there's no fault-shaped manual text in context for the model to lift a
         # fault from.
         if is_status_branch:
@@ -1022,7 +1020,7 @@ class MissionCopilot:
         response_text = ""
 
         # Branch A: Generative Conversational AI (local LLM, provider-configurable, disabled by
-        # default). Always attempted — generate()
+        # default). Always attempted - generate()
         # lazy-loads on first call and fails soft into Branch B on any error. Previously this was
         # gated on a pre-checked `is_ready` flag that nothing ever set True outside the separate
         # /api/ai/warmup button, so this branch silently never ran and every answer came from the
@@ -1050,7 +1048,7 @@ class MissionCopilot:
                     f"ACTIVE ENGINE DIAGNOSTIC STATE:\n{directive_block}\n\n"
                     f"GROUNDING TECHNICAL MANUAL EXCERPTS:\n{context_block}\n\n"
                     f"Reason over the state and excerpts above to explain the situation, root cause, and "
-                    f"prioritized operational actions — don't just restate them, actually explain the "
+                    f"prioritized operational actions - don't just restate them, actually explain the "
                     f"reasoning a competent engineer would walk through."
                 )
             elif is_status_branch:
@@ -1065,7 +1063,7 @@ class MissionCopilot:
                     status_instruction = (
                         "Nothing is wrong right now. Tell the operator everything is nominal, "
                         "and you may cite one or two of the readings above. Do not name any "
-                        "fault, cause, or component problem — there is none."
+                        "fault, cause, or component problem - there is none."
                     )
                 else:
                     status_instruction = (
@@ -1088,10 +1086,10 @@ class MissionCopilot:
                 else:
                     context_block = (
                         "No manual section covers this. Answer from the live engine state above "
-                        "and say plainly if you're not sure — do not invent a manual reference."
+                        "and say plainly if you're not sure - do not invent a manual reference."
                     )
 
-                # Single line only — see ask_voice()'s identical comment: a full status block
+                # Single line only - see ask_voice()'s identical comment: a full status block
                 # here would dominate what should be a short reference/general answer.
                 if live_state_block:
                     state_header = f"{live_state_block.splitlines()[0]}\n\n"
@@ -1153,11 +1151,11 @@ class MissionCopilot:
                     chts = [telemetry.get(f"CHT_{i}") for i in range(1, 5) if isinstance(telemetry.get(f"CHT_{i}"), (int, float))]
                     avg_cht = sum(chts) / len(chts) if chts else 105
                     response_text = (
-                        f"Everything's nominal right now — health index {health:.2f}, CHTs around {avg_cht:.0f} C, "
+                        f"Everything's nominal right now - health index {health:.2f}, CHTs around {avg_cht:.0f} C, "
                         f"oil pressure {oil_p:.2f} bar. All systems operating within normal certified limits."
                     )
                 else:
-                    response_text = "Everything's nominal right now — no fault detected, all readings in range."
+                    response_text = "Everything's nominal right now - no fault detected, all readings in range."
             elif is_status_branch:
                 trend = ((current_flight_context or {}).get("analytics") or {}).get("early_warning_trend")
                 if trend:
@@ -1254,7 +1252,7 @@ class MissionCopilot:
             f"it out loud, then give prioritized recommendations. Don't just restate the chain."
         )
 
-        # Always attempt the LLM (lazy-loads on first call, fails soft) — see ask_voice()/ask() above
+        # Always attempt the LLM (lazy-loads on first call, fails soft) - see ask_voice()/ask() above
         # for why this must not be gated on a pre-checked `is_ready` flag.
         text = None
         try:

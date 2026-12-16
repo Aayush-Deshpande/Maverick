@@ -3,9 +3,7 @@ Unit Tests for Multi-Parameter Causal Fault Propagation
 DRDO / iDEX PS-26054 Rotax 912 iS Digital Twin
 """
 
-import pytest
 from backend.telemetry.can_streamer import TelemetryStreamer
-from backend.physics.thermo_model import RotaxThermoModel
 
 
 def test_streamer_fault_causality():

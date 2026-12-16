@@ -7,7 +7,6 @@ Provides deterministic lexical fallback if flashrank is not installed.
 """
 
 from typing import List, Dict, Any
-import time
 
 
 _ranker = None

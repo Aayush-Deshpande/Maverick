@@ -36,7 +36,7 @@ Rehearse it 3 times, and record one clean run as a backup video. Every claim mad
 
 ## 5. Prognosis and mission (1 min)
 
-- **RUL:** "This is a 95 % interval. We measured its coverage: 95 % on the simulator, 91–95 % on NASA's C-MAPSS benchmark, where it halves the error of the baseline." [bench_cmapss]
+- **RUL:** "This is a 95 % interval, and we measured that it really covers 95 % on our piston-engine simulator." [M4 RUL retrain] Only if asked about public benchmarks: "The same method also holds its coverage on NASA's turbofan run-to-failure data; that checks the method, not piston-engine accuracy." [bench_cmapss]
 - **Mission:** show the glide reach on the map.
 
 ## 6. Engineering credibility (1 min)

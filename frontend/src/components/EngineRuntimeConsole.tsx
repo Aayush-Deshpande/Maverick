@@ -145,7 +145,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
   ] : [];
 
   const badge = runtime.connection === 'LIVE'
-    ? `LIVE · ${state?.rate_hz_actual != null ? `${num(state.rate_hz_actual, 1)} Hz` : 'rate —'} · age ${age != null ? `${Math.round(age)} ms` : NO_DATA}`
+    ? `LIVE · ${state?.rate_hz_actual != null ? `${num(state.rate_hz_actual, 1)} Hz` : 'rate -'} · age ${age != null ? `${Math.round(age)} ms` : NO_DATA}`
     : runtime.connection;
 
   return <LabelsContext.Provider value={labels}><div className="space-y-4">
@@ -307,7 +307,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
     {show('OPERATOR', 'ENGINEER') && <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
       {[
         ['Engine speed', `${num(state?.readings?.rpm?.value, 0)} RPM`, 'CRANK SPEED', 'Crankshaft Speed (RPM)', 'How fast the engine crankshaft is spinning in revolutions per minute. Tells you throttle response and power output.'],
-        ['Cylinder head', `${num(maxOf(readings.filter(([k]) => k.startsWith('cht[')).map(([, r]) => r.value)))} °C`, `MAX OF ${profile?.cylinders ?? '—'} CYLINDERS`, 'Peak Cylinder Temperature', 'The hottest temperature across all cylinder heads (°C). Shows if cooling airflow and coolant are keeping combustion temperatures safe.'],
+        ['Cylinder head', `${num(maxOf(readings.filter(([k]) => k.startsWith('cht[')).map(([, r]) => r.value)))} °C`, `MAX OF ${profile?.cylinders ?? '-'} CYLINDERS`, 'Peak Cylinder Temperature', 'The hottest temperature across all cylinder heads (°C). Shows if cooling airflow and coolant are keeping combustion temperatures safe.'],
         ['Exhaust gas', `${num(maxOf(readings.filter(([k]) => k.startsWith('egt[')).map(([, r]) => r.value)))} °C`, 'MAX CYLINDER', 'Exhaust Gas Temperature (EGT)', 'Temperature of burning gases exiting the cylinders (°C). Key indicator of whether the fuel mixture is burning too rich or too lean.'],
         ['Fault detector', !det ? 'Starting up' : det.confirmed ? 'Fault confirmed' : det.raw_alarm ? 'Checking an anomaly' : 'No anomaly', 'READINGS VS ENGINE MODEL', 'Anomaly Detector', 'Compares live sensor readings against the healthy digital twin. A score above 1.0 means readings are behaving abnormally, triggering deeper diagnosis.'],
       ].map(([label, value, caption, tipTitle, tipContent], index) => <div key={label} className={`surface-panel p-4 rounded-sm ${index === 3 && det?.confirmed ? 'surface-panel-critical' : ''}`}>
@@ -409,7 +409,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
         {detectorEntries.length ? <div className="mt-5 space-y-4">{detectorEntries.map(([name, ratio]) => <div key={name}><div className="flex justify-between text-xs font-mono"><span className="text-slate-300">{title(name)}</span><span className={ratio >= 1 ? 'text-warning tabular-nums font-semibold' : 'text-slate-400 tabular-nums'}>{num(ratio, 2)}× threshold</span></div><div className="mt-2 h-1.5 rounded-full bg-surface overflow-hidden border border-surface-border"><div className={`h-full rounded-full ${ratio >= 1 ? 'bg-warning' : 'bg-accent'}`} style={{ width: `${Math.min(100, Math.max(2, ratio * 35))}%` }} /></div></div>)}</div> : <div className="mt-6 rounded-sm bg-white/[0.03] p-4 text-xs font-mono text-slate-400">{profile?.ready ? 'Waiting for first scored frame…' : 'Calibration is preparing the residual baseline.'}</div>}
         {det && <div className={`mt-5 flex gap-2 rounded-sm border p-3 text-xs font-mono ${det.confirmed ? 'border-critical/60 bg-critical-dim text-critical' : det.raw_alarm ? 'border-warning/60 bg-warning-dim text-warning' : 'border-surface-border text-slate-300'}`}>
           {det.confirmed ? <AlertTriangle className="w-4 h-4 shrink-0" /> : det.raw_alarm ? <CircleHelp className="w-4 h-4 shrink-0" /> : <Check className="w-4 h-4 shrink-0" />}
-          <span>{det.confirmed ? 'Persistence confirmed anomaly' : det.raw_alarm ? 'Raw anomaly — persistence gate has not confirmed it' : 'No active residual alarm'}{det.top_channels?.length ? ` · Leading channels: ${channelEvidence(det.top_channels)}` : ''}</span>
+          <span>{det.confirmed ? 'Persistence confirmed anomaly' : det.raw_alarm ? 'Raw anomaly - persistence gate has not confirmed it' : 'No active residual alarm'}{det.top_channels?.length ? ` · Leading channels: ${channelEvidence(det.top_channels)}` : ''}</span>
         </div>}
         {hypotheses.length > 0 && <div className="mt-4 rounded-sm border border-surface-border bg-white/[0.03] p-3">
           <div className="flex items-center justify-between text-xs font-medium font-mono text-slate-200">

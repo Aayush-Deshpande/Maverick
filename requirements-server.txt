@@ -19,3 +19,7 @@ httpx==0.29.0
 pypdf==7.4.0
 python-multipart==0.0.34
 google-genai==3.9.0
+python-can==4.6.1  # CAN data source (backend/sources/can_link.py, D72)
+tifffile==2026.11.16  # terrain elevation tiles (backend/terrain/dem.py)
+cantools==45.2.0  # DBC decoding for the CAN data source
+imagecodecs==2026.11.11  # compressed GeoTIFF tiles read by tifffile

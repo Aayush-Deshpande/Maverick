@@ -1,5 +1,5 @@
 """
-Local LLM Reasoning Engine — served via Ollama (GGUF, GPU-offloaded)
+Local LLM Reasoning Engine - served via Ollama (GGUF, GPU-offloaded)
 DRDO / iDEX Problem Statement ID: 26054
 
 Runs a local model fully on-device (no cloud, no API keys) through a local
@@ -33,12 +33,12 @@ Design constraints (do not relax without re-reading the caller):
     deterministic engine and the "1-click" launcher are unaffected if Ollama is
     busy, absent, or the feature is never used.
   * Fails soft: any connection or generation error is captured into `self.status`
-    / `self.load_error` and raised as a plain RuntimeError to the caller — it
+    / `self.load_error` and raised as a plain RuntimeError to the caller - it
     must NEVER crash the FastAPI process or the 20 Hz engine thread.
   * Blocking by design: `generate()`/`generate_chat()` run synchronous HTTP calls
     that block on GPU-bound inference server-side. Callers MUST invoke them from
     a worker thread (`asyncio.to_thread` from a route handler, or a plain
-    `threading.Thread` from the engine tick) — never from the asyncio event loop
+    `threading.Thread` from the engine tick) - never from the asyncio event loop
     or the engine's `state_lock` critical section.
   * External dependency: requires an Ollama server running locally (`ollama
     serve`, or the Windows/Mac app, which runs it as a background service) with
@@ -88,7 +88,7 @@ QWEN_MODEL_ID = os.environ.get(
 )  # QWEN_MODEL_ID kept as a fallback env var name for anyone with it already set
 QWEN_MAX_NEW_TOKENS = int(os.environ.get("QWEN_MAX_NEW_TOKENS", _LLM_CFG["ollama"]["max_new_tokens"]))
 # 262144-token native context windows are wildly oversized for this diagnostic-assistant
-# use case — asking Ollama to allocate a KV cache for the full window fails outright
+# use case - asking Ollama to allocate a KV cache for the full window fails outright
 # (observed: a 37GB buffer allocation error) on a 6GB laptop GPU. 4096 comfortably covers
 # a system prompt + retrieved manual excerpts + conversation history + reply for every
 # prompt this app constructs.
@@ -96,7 +96,7 @@ QWEN_NUM_CTX = int(os.environ.get("QWEN_NUM_CTX", _LLM_CFG["ollama"]["num_ctx"])
 # Hybrid "thinking" reasoning preambles are disabled by default: the extra latency isn't
 # needed for this diagnostic-assistant use case.
 QWEN_ENABLE_THINKING = os.environ.get("QWEN_ENABLE_THINKING", "1" if _LLM_CFG["ollama"]["enable_thinking"] else "0") == "1"
-# Keeps the model resident in VRAM between turns instead of reloading on every request —
+# Keeps the model resident in VRAM between turns instead of reloading on every request -
 # reloading is fast on Ollama (~1-3s) but still needless overhead for an active session.
 QWEN_KEEP_ALIVE = os.environ.get("QWEN_KEEP_ALIVE", _LLM_CFG["ollama"]["keep_alive"])
 
@@ -148,10 +148,10 @@ class LocalLLMEngine:
         if self.status == "READY":
             return True
         # ask()/ask_voice()/diagnose_with_ai() always attempt real generation now (no
-        # pre-checked is_ready gate — see backend/agent/copilot.py), so keep this engine
+        # pre-checked is_ready gate - see backend/agent/copilot.py), so keep this engine
         # fast-failing under pytest (PYTEST_CURRENT_TEST is set by pytest itself for the
         # run's duration) rather than depending on a real Ollama/Gemini connection being
-        # reachable in every test environment — callers exercise their fail-soft fallback
+        # reachable in every test environment - callers exercise their fail-soft fallback
         # path instead.
         if "PYTEST_CURRENT_TEST" in os.environ:
             self.status = "ERROR"
@@ -195,7 +195,7 @@ class LocalLLMEngine:
 
         # The empty-prompt load above gets the model into VRAM and is enough on its
         # own for steady-state speed (confirmed: with this and the RAG index below both
-        # warmed, the first real voice turn measured ~4s, same as every turn after it —
+        # warmed, the first real voice turn measured ~4s, same as every turn after it -
         # a suspected extra "first real decode" penalty turned out to actually be the
         # RAG embedding index's own one-time cold-start bleeding into that measurement,
         # not this engine; see engine_service.py's warm-up thread for the real fix).
@@ -321,7 +321,7 @@ class LocalLLMEngine:
         """Same request as _chat() but streamed, invoking on_delta(text_chunk) as each piece
         of the reply arrives so a caller can surface live "thinking" output (e.g. a voice UI
         showing the reply being composed instead of a silent multi-second wait). Still fully
-        blocking/synchronous — the streaming is HTTP-level, not async — so this has the same
+        blocking/synchronous - the streaming is HTTP-level, not async - so this has the same
         worker-thread requirement as _chat(). Returns the full accumulated text, identical in
         content to what non-streaming _chat() would have returned."""
         if self.provider == "gemini":
@@ -444,7 +444,7 @@ class LocalLLMEngine:
         max_new_tokens: Optional[int] = None,
         on_delta: Optional[Callable[[str], None]] = None,
     ) -> str:
-        """Streaming counterpart to generate_chat() — identical message construction and
+        """Streaming counterpart to generate_chat() - identical message construction and
         return value, but calls on_delta(chunk) as text arrives instead of blocking silently
         until the full reply is done. Used by the voice copilot so the operator sees the
         reply being composed live rather than staring at a silent "thinking" state."""

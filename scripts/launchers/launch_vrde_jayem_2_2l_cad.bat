@@ -1,6 +1,6 @@
 @echo off
 set "ROOT=%~dp0..\..\"
-title VRDE / JAYEM 2.2L CAD 3D MODEL — BLENDER VIEWPORT
+title VRDE / JAYEM 2.2L CAD 3D MODEL - BLENDER VIEWPORT
 color 0E
 
 set "BLENDER_EXE="

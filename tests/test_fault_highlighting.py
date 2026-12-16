@@ -4,7 +4,7 @@ import math
 import unittest.mock as mock
 
 try:
-    import bpy
+    import bpy  # noqa: F401  (only checks that Blender is available)
 except ImportError:
     mock_bpy = mock.MagicMock()
     sys.modules['bpy'] = mock_bpy

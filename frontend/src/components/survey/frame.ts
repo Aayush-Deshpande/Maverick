@@ -44,7 +44,7 @@ export function toSurveyFrame(m: StateMessage): EngineFrame {
   // the maintenance directive is the open work order the twin raised from its own evidence (never the injected fault)
   const wo = (m.maintenance ?? []).filter((w) => w.fault_id && w.status !== 'SIGNED_OFF').slice(-1)[0] as Raw | undefined;
   const diagnosis = wo
-    ? { fault_name: String(wo.title ?? wo.fault_id), ata_chapter: String(wo.ata_chapter ?? '—'), severity: m.status.level }
+    ? { fault_name: String(wo.title ?? wo.fault_id), ata_chapter: String(wo.ata_chapter ?? '-'), severity: m.status.level }
     : m.status.level === 'GO' ? { fault_name: '', ata_chapter: NO_ACTION_ATA, severity: 'GO' } : null;
   return {
     engine_id: m.engine_id, t: m.sim_time_s, source: m.source ?? 'SIM', evidence_class: m.evidence_class ?? 'SIMULATION',

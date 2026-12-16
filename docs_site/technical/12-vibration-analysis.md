@@ -1,5 +1,7 @@
 # Vibration Analysis
 
+> **Built vs roadmap (vibration).** Order extraction from a raw accelerometer waveform is implemented (`backend/dsp/order_tracker.py`, windowed FFT). In the live twin the simulator publishes the order amplitudes (0.5X, 1X, 2X, gear mesh) directly, and running this DSP on onboard edge hardware is roadmap.
+
 Vibration is one of the richest signals a piston engine produces, and one of the most underused in conventional monitoring. Every combustion event, every gear mesh, every bearing rotation writes itself into the vibration signature at a frequency determined by engine geometry and speed. Most threshold-based systems ignore this entirely and watch only slow scalar channels like temperature and pressure. ANUMAAN treats vibration as a primary detection channel, but doing so correctly on a UAV engine requires solving a problem that a fixed-speed industrial machine does not have to face: the engine's shaft speed changes continuously with throttle.
 
 ## The problem

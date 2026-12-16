@@ -10,7 +10,7 @@ so that the production runtime path does not depend on non-commercial code.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 import numpy as np
 
 

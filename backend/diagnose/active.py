@@ -9,8 +9,8 @@ All tests require human approval (requires_approval=True).
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from dataclasses import dataclass
+from typing import List, Optional
 import numpy as np
 
 from backend.diagnose.bn import Hypothesis

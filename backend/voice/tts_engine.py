@@ -4,18 +4,18 @@ DRDO / iDEX Problem Statement ID: 26054
 
 Synthesizes the Mission Copilot's spoken response using the `Voice/Kokoro-82M`
 weights already present in the repo (StyleTTS2-based `kokoro` package), entirely
-on-device — no cloud TTS API.
+on-device - no cloud TTS API.
 
-Design constraints (mirrors backend/agent/llm_engine.py — do not relax without
+Design constraints (mirrors backend/agent/llm_engine.py - do not relax without
 re-reading the caller):
   * Lazy-loaded: the model is only built on first real use, never at server
     import/startup time.
   * Fails soft: any load or synthesis error is captured into `self.status` /
-    `self.load_error` and raised as a plain RuntimeError to the caller — it
+    `self.load_error` and raised as a plain RuntimeError to the caller - it
     must NEVER crash the FastAPI process or the 20 Hz engine thread.
   * Blocking by design: `synthesize()` runs synchronous inference (sub-second
     on GPU, a few seconds on CPU for a long reply). Callers MUST invoke it from
-    a worker thread (`asyncio.to_thread`) — never from the asyncio event loop.
+    a worker thread (`asyncio.to_thread`) - never from the asyncio event loop.
   * GPU-optional: unlike Qwen3-4B (hard CUDA requirement for 4-bit kernels),
     Kokoro is only 82M parameters and runs acceptably on CPU, so it degrades
     gracefully instead of refusing to load when no GPU is present.
@@ -104,7 +104,7 @@ class LocalKokoroTTS:
                 t0 = time.time()
                 logger.info(f"[VoiceTTS] Loading Kokoro-82M from {self.model_dir} ...")
 
-                # Serialized against LocalQwenEngine/embedding_index's first load — see
+                # Serialized against LocalQwenEngine/embedding_index's first load - see
                 # backend/ml_runtime_lock.py: `transformers`'s lazy top-level module isn't
                 # safe against two threads pulling different symbols from it for the first
                 # time concurrently (reproduced directly during voice-integration testing:

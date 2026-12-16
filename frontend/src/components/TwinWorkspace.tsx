@@ -11,7 +11,7 @@ type Props = {
 };
 
 const num = (v: number | null | undefined, digits = 2) =>
-  v === null || v === undefined ? '—' : v.toFixed(digits);
+  v === null || v === undefined ? '-' : v.toFixed(digits);
 
 export default function TwinWorkspace({ serverUrl, onNavigateToRuntime }: Props) {
   const runtime = useEngineRuntime(serverUrl);

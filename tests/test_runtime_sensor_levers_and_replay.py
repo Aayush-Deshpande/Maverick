@@ -1,8 +1,6 @@
 """Tests for SensorLevers (R7) and bit-exact live-vs-replay (D05)."""
 
-import numpy as np
-import pytest
-from backend.core.frame import Frame, TruthRecord
+from backend.core.frame import Frame
 from backend.runtime.engine_runtime import EngineRuntime
 from backend.runtime.sensor_levers import SensorLevers
 
@@ -78,8 +76,8 @@ def test_bit_exact_live_vs_replay():
     """Prove that live ticking and ingesting recorded Frames produce identical detector outputs (D05).
 
     Both runtimes must share the identical detector (including its gate object) so
-    that the confirmation state — which depends on the gate's consecutive-alarm
-    history — starts from the same point.  D05 requires "same seeds + same frames
+    that the confirmation state - which depends on the gate's consecutive-alarm
+    history - starts from the same point.  D05 requires "same seeds + same frames
     ⇒ identical streams"; the gate is part of the stream state.
     """
     rt_live = EngineRuntime("rotax_914", seed=7, warmup_ticks=400)
@@ -94,7 +92,7 @@ def test_bit_exact_live_vs_replay():
         live_ticks.append(t)
 
     # Create a fresh replay runtime with the EXACT same calibration + gate state.
-    # D05 specifies "live = replay at 1×" — the replay must inherit the full
+    # D05 specifies "live = replay at 1×" - the replay must inherit the full
     # detector (calibration + gate) to guarantee bit-exact confirmation behaviour.
     import copy
     rt_replay = EngineRuntime("rotax_914", seed=7, warmup_ticks=400)
@@ -104,7 +102,7 @@ def test_bit_exact_live_vs_replay():
 
     # Re-calibrate the live runtime's gate to the same fresh state, then replay
     # through the exact same frames with both runtimes starting from the same gate.
-    gate_copy = copy.deepcopy(rt_replay.detector.gate)
+    copy.deepcopy(rt_replay.detector.gate)
 
     # Actually: the simplest correct replay is to clone the full detector state
     # BEFORE the 50 live ticks, then run both through the same frames.

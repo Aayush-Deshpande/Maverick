@@ -9,8 +9,7 @@ Evidence Class: SIMULATION
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Dict, List, Optional
-import numpy as np
+from typing import List, Optional
 
 from backend.core.frame import Frame, TruthRecord, FaultTruth
 from backend.datasets.base import BaseDatasetLoader, DatasetManifest, DatasetRecord, EvidenceClass

@@ -168,7 +168,7 @@ export const LandingPillars: React.FC = () => {
         <div className="flex items-center gap-2 text-[11px] font-hud tracking-[0.2em] text-cyan-400 uppercase">
           <span className="w-1.5 h-1.5 rounded-full bg-cyan-400" />
           <span>03 / THE 6 ARCHITECTURAL PILLARS</span>
-          <span className="text-slate-600">—</span>
+          <span className="text-slate-600">-</span>
           <span>SYSTEM ARCHITECTURE</span>
         </div>
 

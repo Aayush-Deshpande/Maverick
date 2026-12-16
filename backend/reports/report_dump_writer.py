@@ -1,5 +1,5 @@
 """
-Post-Mission Report Dump Writer — DRDO / iDEX Problem Statement ID: 26054
+Post-Mission Report Dump Writer - DRDO / iDEX Problem Statement ID: 26054
 
 Every simulated mission (backend 20 Hz engine service, or the standalone Blender
 canyon simulator) writes one self-contained folder under report_dump/:
@@ -22,11 +22,11 @@ prediction, degradation trending / RUL, and prescriptive action.
 Contract with the viewer application (apps/mission_graph_viewer):
   * A category folder is written ONLY when there is real content for it. The viewer
     renders a child node per folder actually present, so an absent category simply
-    means no node — never an empty placeholder.
+    means no node - never an empty placeholder.
   * mission.json is small and complete enough to render the whole node graph without
     opening a single report file. Report bodies are lazy-loaded on click.
 
-Stdlib only — importable from Blender's bundled Python.
+Stdlib only - importable from Blender's bundled Python.
 """
 
 import csv
@@ -140,7 +140,7 @@ class ReportDumpWriter:
         """
         Write a complete mission bundle. Returns the mission folder path.
 
-        Any category passed as None (or as an empty payload) is skipped entirely —
+        Any category passed as None (or as an empty payload) is skipped entirely -
         no folder is created, so the viewer renders no node for it.
         """
         mission_dir = self.allocate_mission_dir()
@@ -148,7 +148,7 @@ class ReportDumpWriter:
 
         written: Dict[str, List[str]] = {}
 
-        # 1. Sensor readings — the raw telemetry record plus per-channel statistics.
+        # 1. Sensor readings - the raw telemetry record plus per-channel statistics.
         reading_files: List[str] = []
         if telemetry_csv_source and os.path.exists(telemetry_csv_source):
             reading_files.append(
@@ -208,7 +208,7 @@ class ReportDumpWriter:
         tmp = path + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(payload, f, indent=2, default=str)
-        os.replace(tmp, path)  # atomic — the viewer never sees a half-written report
+        os.replace(tmp, path)  # atomic - the viewer never sees a half-written report
 
     def _write_text(self, mission_dir: str, category: str, filename: str, text: str) -> str:
         path = os.path.join(self._category_dir(mission_dir, category), filename)

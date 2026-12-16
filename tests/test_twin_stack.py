@@ -1,11 +1,10 @@
 """Tests for Twin Stack (B4.1, B4.2, B4.4, B4.5, B4.6): dynamic twin, UKF estimation, SINDy, priors."""
 
 import numpy as np
-import pytest
 
 from backend.physics.engine_config import load_engine_config
 from backend.twin.degradation import DegradationParticleFilter, SINDyIdentifier
-from backend.twin.model import DynamicThermofluidModel, ThermofluidParams
+from backend.twin.model import DynamicThermofluidModel
 from backend.twin.priors import FleetPrior, TailPriorEngine
 from backend.twin.ukf import ThermofluidUKF
 
@@ -55,7 +54,7 @@ def test_sindy_sparse_law_discovery():
     X = np.linspace(0.1, 2.0, 50)[:, None]
     X_dot = 0.5 * X + 0.1 * (X ** 2)
 
-    xi = sindy.fit(X, X_dot)
+    sindy.fit(X, X_dot)
     pred_dot = sindy.predict_derivative(X)
     assert np.allclose(pred_dot, X_dot, atol=1e-3)
 

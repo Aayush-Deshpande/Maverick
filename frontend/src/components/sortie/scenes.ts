@@ -160,11 +160,6 @@ export function drawUnseen(g: CanvasRenderingContext2D, R: Region, k: number, re
   const ev = evaluate(Array.from(U.features.slice(uf * 13, uf * 13 + 13)));
   const post = U.forest.slice(uf * C, uf * C + C);
   const gate = noveltyGate(post, U.distance[uf]);
-  let withheld = 0, named = 0;
-  for (let q = 0; q <= uf; q++) {
-    const p = U.forest.slice(q * C, q * C + C); let b = 0; for (let c = 1; c < C; c++) if (p[c] > p[b]) b = c;
-    if (b !== 0) { named++; if (noveltyGate(p, U.distance[q]).unknown) withheld++; }
-  }
   const big = R.compact ? 18 : 30;
   const colW = R.compact ? R.w : (R.w - 36) / 2;
   const top = R.y + 8;

@@ -1,23 +1,23 @@
 """
-Engine class as configuration, not hardcoding — F31.
+Engine class as configuration, not hardcoding - F31.
 
 The twin was written around one engine, with its constants at module level. The
 problem statement asks for a *scalable, modular* framework, and asserting that
 in a document is not the same as demonstrating it. This module makes the engine
 a data file, so the same twin can run:
 
-  * Rotax 912 iS  — naturally aspirated spark ignition, AVGAS/MOGAS (Bayraktar TB2)
-  * Rotax 914     — turbocharged spark ignition (MQ-1 Predator, IAI Heron,
+  * Rotax 912 iS  - naturally aspirated spark ignition, AVGAS/MOGAS (Bayraktar TB2)
+  * Rotax 914     - turbocharged spark ignition (MQ-1 Predator, IAI Heron,
                     Elbit Hermes 900, and the engine flown on the Altus II UAV
                     whose real telemetry is the NASA ACES dataset)
-  * Austro AE300  — turbocharged common-rail compression ignition on Jet-A1
+  * Austro AE300  - turbocharged common-rail compression ignition on Jet-A1
                     (TAPAS BH-201 / Rustom-2), licensed from the Mercedes OM640
 
 That last pair is the point: a spark-ignition boxer and a kerosene-burning
 inline diesel are genuinely different combustion architectures, so running both
 through one twin is a demonstration of modularity rather than a claim about it.
 
-Ignition mode drives real behavioural differences downstream — a CI engine has
+Ignition mode drives real behavioural differences downstream - a CI engine has
 no spark advance and cannot "misfire" in the SI sense, but suffers injector
 coking, needle stick and rail-pressure decay, all of which appear as the same
 per-cylinder torque deficit the crank-angle detector measures.
@@ -101,7 +101,7 @@ class CylinderLayout:
 
     @property
     def dominant_order(self) -> float:
-        """Firing order in shaft orders — 2.0 for a four-cylinder four-stroke.
+        """Firing order in shaft orders - 2.0 for a four-cylinder four-stroke.
 
         This is the validation anchor for the crank-angle chain: a healthy
         engine's order spectrum must be dominated by this line, or the model
@@ -167,7 +167,7 @@ class EngineConfig:
     nominal_ign_timing_btdc: Optional[float] = 24.0  # None on CI engines
     rail_pressure_bar: Optional[float] = 3.0         # fuel rail pressure; None on carburetted engines
 
-    # Fuel thermal properties — drives the CFPP / waxing model (F42)
+    # Fuel thermal properties - drives the CFPP / waxing model (F42)
     fuel_cloud_point_c: Optional[float] = None  # kerosene only
     fuel_cfpp_c: Optional[float] = None
 

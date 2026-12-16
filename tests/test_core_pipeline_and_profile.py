@@ -5,7 +5,7 @@ from backend.core.channels import channel_names, channel_specs
 from backend.core.frame import Frame
 from backend.core.limits import check_limits
 from backend.core.pipeline import FunctionStage, Pipeline
-from backend.core.profile import load_all_profiles, load_profile
+from backend.core.profile import load_all_profiles
 from backend.osacbm import Layer
 from backend.physics.engine_config import load_engine_config
 
@@ -76,7 +76,7 @@ def test_pipeline_execution_and_cadence():
 
 def test_channel_registry():
     cfg_rotax = load_engine_config("rotax_912is")
-    specs_rotax = channel_specs(cfg_rotax)
+    channel_specs(cfg_rotax)
     names_rotax = channel_names(cfg_rotax)
 
     assert "cht_1" in names_rotax and "cht_4" in names_rotax
@@ -84,7 +84,7 @@ def test_channel_registry():
     assert "rail_p" not in names_rotax  # SI NA engine has no rail_p
 
     cfg_diesel = load_engine_config("vrde_jayem_2_2l")
-    specs_diesel = channel_specs(cfg_diesel)
+    channel_specs(cfg_diesel)
     names_diesel = channel_names(cfg_diesel)
 
     assert "rail_p" in names_diesel

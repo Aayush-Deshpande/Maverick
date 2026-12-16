@@ -1,5 +1,5 @@
 """
-OSA-CBM / ISO 13374 architecture mapping — F34.
+OSA-CBM / ISO 13374 architecture mapping - F34.
 
 Read the problem statement's structure back: data ingestion, signal processing,
 detection of abnormal conditions, health indices, RUL and degradation trends,
@@ -17,7 +17,7 @@ six functional blocks:
 
 Mapping our modules onto those blocks costs almost nothing and buys two things.
 First, a certification-literate reviewer recognises the architecture instantly
-rather than having to learn ours. Second — and more useful to us — the mapping
+rather than having to learn ours. Second - and more useful to us - the mapping
 is enforceable: every module declares its layer, and a module that reaches
 across layers in the wrong direction is a design error this file can detect.
 
@@ -30,7 +30,7 @@ differently depending on the diagnosis, which is untestable and uncertifiable.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional
+from typing import Dict, List
 
 __all__ = ["Layer", "ModuleRegistration", "OSACBM_REGISTRY", "architecture_markdown",
            "check_layering", "coverage"]
@@ -246,10 +246,10 @@ def coverage() -> Dict[str, dict]:
 def architecture_markdown() -> str:
     """Render the architecture document from the registry itself."""
     lines = [
-        "# ANUMAAN architecture — ISO 13374 / MIMOSA OSA-CBM mapping",
+        "# ANUMAAN architecture - ISO 13374 / MIMOSA OSA-CBM mapping",
         "",
-        "The problem statement's structure — ingestion, processing, abnormal-condition",
-        "detection, health indices, RUL and degradation, maintenance advisory — is an",
+        "The problem statement's structure - ingestion, processing, abnormal-condition",
+        "detection, health indices, RUL and degradation, maintenance advisory - is an",
         "unlabelled restatement of ISO 13374. This document maps every module onto the",
         "standard's six functional blocks, and is generated from",
         "`backend/osacbm.py` so it cannot drift from the code.",
@@ -260,18 +260,18 @@ def architecture_markdown() -> str:
         info = cov[layer]
         code = layer.split("_")[0]
         lines += [
-            f"## {code} — {layer.split('_', 1)[1].replace('_', ' ').title()}",
+            f"## {code} - {layer.split('_', 1)[1].replace('_', ' ').title()}",
             "",
             f"*{info['description']}*",
             "",
             f"{info['implemented']}/{info['modules']} modules implemented. "
-            f"PS requirements served: {', '.join(info['ps_requirements']) or '—'}",
+            f"PS requirements served: {', '.join(info['ps_requirements']) or '-'}",
             "",
             "| Module | Purpose | Reads | Status |",
             "|---|---|---|---|",
         ]
         for reg in [r for r in OSACBM_REGISTRY if r.layer == layer]:
-            reads = ", ".join(s.split("_")[0] for s in reg.reads_from) or "—"
+            reads = ", ".join(s.split("_")[0] for s in reg.reads_from) or "-"
             status = "implemented" if reg.implemented else "**pending**"
             lines.append(f"| `{reg.module}` | {reg.purpose} | {reads} | {status} |")
         lines.append("")

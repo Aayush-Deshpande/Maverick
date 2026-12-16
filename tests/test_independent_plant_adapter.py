@@ -1,5 +1,5 @@
 """
-Tests for backend.plant.adapter.IndependentPlantAdapter — the G01 wiring.
+Tests for backend.plant.adapter.IndependentPlantAdapter - the G01 wiring.
 
 These are deliberately independent of EngineStateService (a no-arg singleton;
 env-var-gated construction there is exercised manually, not under pytest) and
@@ -106,7 +106,6 @@ def test_unmapped_faults_pass_through_untouched(fault_id):
     adapter, streamer = _make_adapter(seed=100 + fault_id)
     streamer.set_fault(fault_id, severity=1.0, ramp_duration_sec=2.0)
 
-    plain_streamer = streamer  # same object; adapter wraps it, doesn't copy it
     for _ in range(20):
         via_adapter, _, _ = adapter.generate_frame(
             throttle_cmd=75.0, altitude_cmd=15000.0, oat_cmd=-10.0, dt_sec=1.0

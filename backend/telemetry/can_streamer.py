@@ -7,7 +7,6 @@ multi-regime flight profiles (Ladakh high-altitude, Thar desert heat),
 and parameterized injection for all 8 DRDO canonical failure modes.
 """
 
-import time
 import random
 import math
 from typing import Dict, Any, Tuple, Optional, List

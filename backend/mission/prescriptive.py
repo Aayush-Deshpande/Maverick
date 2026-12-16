@@ -1,10 +1,10 @@
 """
-Prescriptive advisory and mission re-planning — F57 / F58.
+Prescriptive advisory and mission re-planning - F57 / F58.
 
 Predictive maintenance tells an operator what will fail. Prescriptive
 maintenance tells them what to *do about it now*, on this sortie. The published
 result this is built on is that progressively derating load to hold a constant
-damage rate extends useful life substantially versus reactive control — the
+damage rate extends useful life substantially versus reactive control - the
 lever exists and is well evidenced; what has been missing here is the
 accounting that makes it actionable on a specific mission.
 
@@ -18,7 +18,7 @@ Three outputs, in ascending order of usefulness to the operator:
       22,000 ft at reliability 0.93."                                 (F58)
 
 The third is the one that changes a mission. It is a search over the profile
-space — reduce power, reduce altitude, shorten the loiter — for the closest
+space - reduce power, reduce altitude, shorten the loiter - for the closest
 plan that meets the required reliability, which is how "prognostics driven
 decision making" is framed in the literature: an optimisation that reduces use
 of the impaired component.
@@ -31,9 +31,8 @@ the difference between a system that could be fielded and one that could not.
 
 from __future__ import annotations
 
-import math
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import List, Optional, Sequence
 
 from .reliability import MissionProfile, MissionReliabilityEngine
 
@@ -130,7 +129,7 @@ class PrescriptiveAdvisor:
         """Stress-hours: the integral of stress over the mission.
 
         This is the quantity a constant-damage-rate policy holds flat, and it
-        is what makes the trade legible — the operator is buying reliability
+        is what makes the trade legible - the operator is buying reliability
         with stress-hours, not with an abstraction.
         """
         return sum(p.stress_factor * p.duration_hours for p in profile.phases)
@@ -204,7 +203,7 @@ class PrescriptiveAdvisor:
             return ReplanResult(True, p, opt.reliability, opt.ci_lower,
                                 [f"reduce power to {opt.power_scale:.0%}"])
 
-        # 2. Power plus reduced cruise altitude — lowers turbo pressure ratio
+        # 2. Power plus reduced cruise altitude - lowers turbo pressure ratio
         #    and restores cooling mass flow, both of which cut hazard.
         for scale in (0.90, 0.85, 0.80):
             for alt_cut in (4000.0, 6000.0, 8000.0):
@@ -233,7 +232,7 @@ class PrescriptiveAdvisor:
             if res["ci_lower"] >= self.required:
                 return ReplanResult(
                     True, candidate, res["reliability"], res["ci_lower"],
-                    [f"reduce power to 90%", f"shorten sortie to {hours:.1f} h"])
+                    ["reduce power to 90%", f"shorten sortie to {hours:.1f} h"])
 
         return ReplanResult(False, None, base["reliability"], base["ci_lower"],
                             ["no achievable variation found"])

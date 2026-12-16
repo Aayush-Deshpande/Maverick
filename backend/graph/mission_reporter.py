@@ -1,11 +1,11 @@
 """
-Post-Flight Mission Reporter — Phase J
+Post-Flight Mission Reporter - Phase J
 DRDO / iDEX Problem Statement ID: 26054
 
 Generates standardized post-flight engineering debriefs (MISSION_xxx.md)
 with YAML frontmatter, verified against the Mission Knowledge Graph.
 
-PS reference: doc04 §2 — "Standardized Mission Records (MISSION_xxx.md)"
+PS reference: doc04 §2 - "Standardized Mission Records (MISSION_xxx.md)"
 Schema fields (uav_tail_number, ambient_environment, telemetry_log_path,
 chronological timeline, checkbox-style maintenance directives) match the
 documented example there field-for-field, sourced from real graph/sortie
@@ -19,7 +19,7 @@ from backend.graph.mission_graph import MissionKnowledgeGraph, SortieNode, Anoma
 
 # Static per-theater context. Only oat/altitude are ever sensor-derived (SortieNode's
 # tracked envelope); base/flight_profile/humidity are documented operational reference
-# values for the two PS-26054 theaters, not telemetry — the 27-parameter dictionary
+# values for the two PS-26054 theaters, not telemetry - the 27-parameter dictionary
 # (doc03 §1) has no onboard humidity channel, so that figure is explicitly labeled as
 # a climatological reference rather than a live reading.
 THEATER_INFO = {
@@ -113,7 +113,7 @@ class MissionReporter:
                 f"  oat_range_celsius: [{oat_range[0]:.1f}, {oat_range[1]:.1f}]",
                 f"  density_altitude_ft: [{int(alt_range[0])}, {int(alt_range[1])}]",
                 f"  humidity_percent_reference: {theater_info['humidity_percent_reference']}"
-                "  # regional climatological reference — no onboard humidity sensor channel exists",
+                "  # regional climatological reference - no onboard humidity sensor channel exists",
             ]
 
         telemetry_line = ""
@@ -172,7 +172,7 @@ class MissionReporter:
                                 actions: List[MaintenanceActionNode]) -> List[str]:
         lines = ["\n## 2. Chronological Timeline & Anomaly Events"]
         # Interleave anomalies and their matching maintenance actions (same sortie, matched by
-        # subsystem — actions don't carry their own detection timestamp, so they're shown
+        # subsystem - actions don't carry their own detection timestamp, so they're shown
         # immediately after the anomaly that triggered them).
         events = sorted([(a.timestamp_epoch, a) for a in anomalies], key=lambda x: x[0])
 
@@ -202,7 +202,7 @@ class MissionReporter:
                 if act.rul_p10_hours is not None:
                     lines.append(
                         f"* **{rel} [MAINTENANCE ORDER `{act.action_id}`]:** {act.description} "
-                        f"(RUL at time of order — P10: {act.rul_p10_hours:.1f} hrs / "
+                        f"(RUL at time of order - P10: {act.rul_p10_hours:.1f} hrs / "
                         f"P50: {act.rul_p50_hours:.1f} hrs)"
                     )
         return lines
@@ -218,7 +218,7 @@ class MissionReporter:
             rul_note = ""
             if act.rul_p10_hours is not None:
                 comp = act.limiting_component or act.subsystem_id
-                rul_note = (f" Remaining Useful Life at time of order — {comp}: "
+                rul_note = (f" Remaining Useful Life at time of order - {comp}: "
                            f"P10 {act.rul_p10_hours:.1f} hrs / P50 {act.rul_p50_hours:.1f} hrs.")
             lines.append(
                 f"- {box} **Maintenance Order `{act.action_id}` [{act.ata_chapter}]:** {act.description}{rul_note}"
@@ -234,7 +234,7 @@ class MissionReporter:
             ])
             for act in actions:
                 rul_cell = (f"{act.rul_p10_hours:.1f} / {act.rul_p50_hours:.1f}"
-                           if act.rul_p10_hours is not None else "—")
+                           if act.rul_p10_hours is not None else "-")
                 lines.append(
                     f"| `{act.action_id}` | {act.subsystem_id} | `{act.ata_chapter}` | {act.description} "
                     f"| {rul_cell} | `{act.status}` |"

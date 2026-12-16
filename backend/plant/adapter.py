@@ -1,8 +1,8 @@
 """
-Independent-plant adapter — bridges VirtualEngine into the twin's data path.
+Independent-plant adapter - bridges VirtualEngine into the twin's data path.
 
 `virtual_engine.py` fixed the design problem: it is a genuinely independent
-plant, deliberately not the twin. This module is what was missing — the
+plant, deliberately not the twin. This module is what was missing - the
 thing that actually wires it into `EngineStateService`. Before this file
 existed, `VirtualEngine` was built, correct, and never called from anywhere
 in `backend/server/`.
@@ -14,7 +14,7 @@ models: RPM, MAP, TPS, the four CHT/EGT pairs, oil pressure/temperature, fuel
 flow, bus voltage, battery current. It does not yet model vibration,
 injection-timing/BSFC/efficiency context fields, or DRDO faults 5-8
 (gearbox vibration, isolated EGT imbalance, alternator, FADEC/MAP-sensor
-drift) — those simply are not in its fault library yet.
+drift) - those simply are not in its fault library yet.
 
 A full swap of `TelemetryStreamer.generate_frame()` for `VirtualEngine.step()`
 would therefore silently zero or drop fields the rest of the pipeline reads
@@ -23,8 +23,8 @@ the HMS-11/VIS-07 injection-timing and efficiency fields), and would erase
 the fault-5..8 deltas entirely, breaking every test and demo scenario that
 exercises them.
 
-So this adapter runs the *existing* streamer/twin pipeline first — that
-still supplies every field, and every fault, exactly as before — and then,
+So this adapter runs the *existing* streamer/twin pipeline first - that
+still supplies every field, and every fault, exactly as before - and then,
 only for the channels and faults `VirtualEngine` actually models (nominal
 flight, and DRDO faults 1-4), overwrites those specific channels with the
 plant's independently-computed values, and recomputes `expected` and
@@ -43,14 +43,14 @@ Why it defaults to off
 `backend/ml/models/model_metrics.json`'s published 0.9751 held-out accuracy
 was measured against the *old* generator's residual distribution. Swapping
 in an independently-computed `actual` for faults 1-4 changes that
-distribution — the classifier may do better, worse, or the same, and nobody
+distribution - the classifier may do better, worse, or the same, and nobody
 knows which until it is retrained and re-evaluated against the new
 distribution with the same mission-level group isolation the original
 figure used. Flipping this on by default would silently invalidate a
 published, cited number without a replacement number to put in its place.
 That is exactly the kind of unverified claim this project's own evidence-
 label discipline exists to prevent. Turn it on deliberately, retrain, and
-publish the new figure alongside the old one — do not swap it silently.
+publish the new figure alongside the old one - do not swap it silently.
 """
 
 from __future__ import annotations

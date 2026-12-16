@@ -1,29 +1,29 @@
 """
-External validation, protocol correctness and novelty handling — F14/F16/F17/F62/F63.
+External validation, protocol correctness and novelty handling - F14/F16/F17/F62/F63.
 
 Four instruments that exist to stop us fooling ourselves, and one that stops a
 bad sensor fooling the rest of the stack.
 
-**F16/F63 — validation against real flight data.** Every number this project
+**F16/F63 - validation against real flight data.** Every number this project
 produces comes from a simulator we wrote. The NASA ACES dataset is real Rotax 914
 telemetry from a real MALE-class UAV, and it is already in the repo. This module
 scores the twin's expectation model against it and reports the sim2real gap
 honestly: where the model matches real flight, where it does not, and by how
 much. A model that only agrees with its own generator has demonstrated nothing.
 
-**F62 — correct anomaly-detection protocol.** The point-adjust convention used in
+**F62 - correct anomaly-detection protocol.** The point-adjust convention used in
 much of the time-series anomaly literature marks an entire ground-truth window as
 correctly detected if the detector fires anywhere inside it. That inflates F1 to
 near 1.0 for detectors that are barely better than random, and it is why
 published AD numbers are frequently not comparable. Both conventions are computed
 here so the difference is visible rather than hidden.
 
-**F17 — the UNKNOWN class.** A classifier trained on eight faults will confidently
+**F17 - the UNKNOWN class.** A classifier trained on eight faults will confidently
 name one of those eight when shown a ninth. Reporting "anomalous, matches no known
 signature" is more useful and more honest than a confident wrong label, and it is
 the behaviour a maintainer can actually act on.
 
-**F14 — residual shielding.** We detect that a sensor has failed and then keep
+**F14 - residual shielding.** We detect that a sensor has failed and then keep
 feeding its residual into the health index. A quarantined channel must be
 excluded from every downstream computation, or one bad thermocouple degrades the
 whole diagnosis.
@@ -31,10 +31,8 @@ whole diagnosis.
 
 from __future__ import annotations
 
-import math
-import statistics
-from dataclasses import dataclass, field
-from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Sequence, Set, Tuple
 
 __all__ = [
     "ResidualShield",
@@ -46,7 +44,7 @@ __all__ = [
 
 
 # ---------------------------------------------------------------------------
-# F14 — residual shielding
+# F14 - residual shielding
 # ---------------------------------------------------------------------------
 
 
@@ -91,7 +89,7 @@ class ResidualShield:
         return {k: (0.0 if self.is_quarantined(k) else v) for k, v in residuals.items()}
 
     def usable(self, residuals: Dict[str, float]) -> Dict[str, float]:
-        """Drop quarantined channels entirely — preferred for aggregate health.
+        """Drop quarantined channels entirely - preferred for aggregate health.
 
         Zeroing keeps a channel in the average and biases it toward 'healthy';
         dropping it shrinks the evidence base honestly instead.
@@ -105,7 +103,7 @@ class ResidualShield:
         if not usable:
             return {"health_index": None, "channels_used": 0,
                     "channels_quarantined": len(self._quarantined),
-                    "note": "no usable channels — diagnosis unavailable"}
+                    "note": "no usable channels - diagnosis unavailable"}
         scales = scales or {}
         zs = [abs(v) / max(scales.get(k, 1.0), 1e-9) for k, v in usable.items()]
         worst = max(zs)
@@ -120,7 +118,7 @@ class ResidualShield:
 
 
 # ---------------------------------------------------------------------------
-# F17 — novelty / UNKNOWN
+# F17 - novelty / UNKNOWN
 # ---------------------------------------------------------------------------
 
 
@@ -182,7 +180,7 @@ class NoveltyGate:
 
 
 # ---------------------------------------------------------------------------
-# F62 — anomaly-detection scoring, both conventions
+# F62 - anomaly-detection scoring, both conventions
 # ---------------------------------------------------------------------------
 
 
@@ -191,7 +189,7 @@ def ad_scores(predictions: Sequence[int], labels: Sequence[int]) -> dict:
 
     Point-adjust marks every sample in a ground-truth anomaly window as detected
     if the detector fires anywhere in that window. It is widely used and it
-    massively inflates F1 — a detector that fires once at random inside a long
+    massively inflates F1 - a detector that fires once at random inside a long
     window scores as if it had found the whole thing. Reporting both makes the
     inflation visible instead of letting it pass as a result.
     """
@@ -240,7 +238,7 @@ def ad_scores(predictions: Sequence[int], labels: Sequence[int]) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# F16 / F63 — validation against real flight data
+# F16 / F63 - validation against real flight data
 # ---------------------------------------------------------------------------
 
 

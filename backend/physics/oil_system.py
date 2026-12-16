@@ -1,12 +1,12 @@
 """
-Oil system health: wear-metal spectrum, debris, blow-by — F39.
+Oil system health: wear-metal spectrum, debris, blow-by - F39.
 
 The problem statement names "Lubrication issues" as a fault target. Every
 implementation in this field, ours included, models oil *pressure*. That is the
 symptom of a failure already in progress.
 
 The actual technique, used by the US military on aircraft engines since the
-early 1960s, is SOAP — Spectrometric Oil Analysis Program — which measures wear
+early 1960s, is SOAP - Spectrometric Oil Analysis Program - which measures wear
 metals in the lubricant to determine wear quantity, rate **and source**. Modern
 practice adds online debris sensors (inductive, capacitive, optical) because
 periodic sampling cannot catch abrupt wear events.
@@ -19,7 +19,7 @@ identifies the wearing component:
     Cu  -> bearings, bushings, oil cooler
     Pb  -> bearing overlay
     Cr  -> rings, plated surfaces
-    Si  -> INGESTED DUST — confirms an air filter breach (see induction.py)
+    Si  -> INGESTED DUST - confirms an air filter breach (see induction.py)
     Ag  -> specific bearing types
     Sn  -> bearing overlay
 
@@ -53,7 +53,7 @@ WEAR_METAL_SOURCES: Dict[str, str] = {
     "Cu": "bearings / bushings / oil cooler",
     "Pb": "bearing overlay",
     "Cr": "rings / plated surfaces",
-    "Si": "ingested dust — air filter breach",
+    "Si": "ingested dust - air filter breach",
     "Ag": "bearings (silver-plated)",
     "Sn": "bearing overlay",
 }
@@ -78,7 +78,7 @@ class WearMetalLimits:
         "Fe": 75.0, "Al": 30.0, "Cu": 40.0, "Pb": 50.0,
         "Cr": 18.0, "Si": 30.0, "Ag": 8.0, "Sn": 22.0,
     })
-    source: str = "representative fleet-statistical values — replace with operator data"
+    source: str = "representative fleet-statistical values - replace with operator data"
 
 
 @dataclass
@@ -115,8 +115,8 @@ class OilSystemModel:
     """Wear-metal generation, debris, dilution and oil condition.
 
     Wear rates are driven by the same physical state the rest of the twin
-    already tracks — bore wear from ingested silica, bearing condition, oil
-    temperature — so the oil spectrum is a *consequence* of modelled damage
+    already tracks - bore wear from ingested silica, bearing condition, oil
+    temperature - so the oil spectrum is a *consequence* of modelled damage
     rather than an independently invented signal.
     """
 
@@ -182,7 +182,7 @@ class OilSystemModel:
         self._prev_conc = dict(s.concentrations_ppm)
 
         # Online debris sensor. Bearing spalling produces large particles;
-        # abrasive wear produces many small ones. The distinction matters —
+        # abrasive wear produces many small ones. The distinction matters -
         # one is a maintenance advisory, the other is a flight safety issue.
         s.debris_count += int(max(0.0, 40.0 * bore_wear_index * load * dt_hours))
         s.large_debris_count += int(max(0.0, 12.0 * (bearing_wear ** 2) * load * dt_hours))
@@ -218,7 +218,7 @@ class OilSystemModel:
         return flagged, verdict
 
     def diagnose_source(self) -> List[dict]:
-        """Attribute elevated elements to components — the SOAP payoff.
+        """Attribute elevated elements to components - the SOAP payoff.
 
         Returns entries ordered by severity so the maintainer sees the dominant
         wear source first, with the silicon case called out explicitly because
@@ -242,7 +242,7 @@ class OilSystemModel:
             }
             if element == "Si":
                 entry["action"] = (
-                    "Inspect air filter and induction sealing — silicon indicates "
+                    "Inspect air filter and induction sealing - silicon indicates "
                     "ingested dust, not internal component wear"
                 )
             out.append(entry)

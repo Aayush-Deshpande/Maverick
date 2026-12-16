@@ -1,5 +1,5 @@
 """
-Local Whisper.cpp Speech-to-Text Engine — ggml-tiny.en (CPU, offline).
+Local Whisper.cpp Speech-to-Text Engine - ggml-tiny.en (CPU, offline).
 DRDO / iDEX Problem Statement ID: 26054
 
 Transcribes operator speech captured in the browser (any container ffmpeg can
@@ -7,16 +7,16 @@ demux: webm/opus, ogg, wav, mp3, ...) into text for the existing Mission Copilot
 RAG pipeline. Uses the `Voice/ggml-tiny.en.bin` model already present in the repo
 via `pywhispercpp` (Python bindings around whisper.cpp).
 
-Design constraints (mirrors backend/agent/llm_engine.py — do not relax without
+Design constraints (mirrors backend/agent/llm_engine.py - do not relax without
 re-reading the caller):
   * Lazy-loaded: the whisper.cpp context is only built on first real use, never
     at server import/startup time.
   * Fails soft: any load, decode, or transcription error is captured into
     `self.status` / `self.load_error` and raised as a plain RuntimeError to the
-    caller — it must NEVER crash the FastAPI process or the 20 Hz engine thread.
+    caller - it must NEVER crash the FastAPI process or the 20 Hz engine thread.
   * Blocking by design: `transcribe()` runs synchronous CPU-bound inference.
     Callers MUST invoke it from a worker thread (`asyncio.to_thread` from a route
-    handler) — never from the asyncio event loop.
+    handler) - never from the asyncio event loop.
   * CPU-only and small (~75MB): unlike the Qwen3-4B engine, this does not
     require or reserve any GPU VRAM, so it can safely load in parallel with the
     Qwen engine on the same laptop GPU without contention.
@@ -44,7 +44,7 @@ WHISPER_SAMPLE_RATE = 16000
 # the caller's `if not transcript` check passes, the copilot answers the "question" [BLANK_AUDIO]
 # by inventing something from whatever manual chunks retrieval happened to return, and that
 # phantom exchange is written into the session's dialogue history where it skews later turns.
-# Continuous listening mode hits this constantly — every VAD-bounded silence gap produces one.
+# Continuous listening mode hits this constantly - every VAD-bounded silence gap produces one.
 _WHISPER_NON_SPEECH_RE = re.compile(
     r"[\[(\*]\s*(BLANK_AUDIO|BLANK|INAUDIBLE|SILENCE|MUSIC|SOUND|NOISE|APPLAUSE|"
     r"NO_SPEECH|CLICK|BEEP)[^\])\*]*[\])\*]",
@@ -143,7 +143,7 @@ class LocalWhisperSTT:
         called from a worker thread. Raises RuntimeError (never crashes) if the
         engine or ffmpeg decode is unavailable.
 
-        Returns "" for a clip that carried no actual speech — see
+        Returns "" for a clip that carried no actual speech - see
         _WHISPER_NON_SPEECH_RE above for why a silence marker must never be
         allowed to reach the copilot as if it were a question.
         """
@@ -152,7 +152,7 @@ class LocalWhisperSTT:
 
         pcm = self._decode_to_pcm16k(audio_bytes)
         if pcm.size < WHISPER_SAMPLE_RATE * 0.15:
-            # Shorter than ~150ms of audio — not enough signal for a meaningful transcript.
+            # Shorter than ~150ms of audio - not enough signal for a meaningful transcript.
             return ""
 
         with self._transcribe_lock:
@@ -172,7 +172,7 @@ class LocalWhisperSTT:
         cleaned = _WHISPER_NON_SPEECH_RE.sub(" ", text)
         cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
         # Nothing alphanumeric left (bare punctuation, or a single stray character) means
-        # there was no real utterance — treat it as silence rather than passing a fragment
+        # there was no real utterance - treat it as silence rather than passing a fragment
         # through as a question.
         if len(cleaned) < 2 or not re.search(r"[A-Za-z0-9]", cleaned):
             return ""

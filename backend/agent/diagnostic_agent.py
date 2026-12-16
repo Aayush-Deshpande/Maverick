@@ -1,20 +1,18 @@
 """
-Cognitive Diagnostic Agent & ATA Citation Reasoner — Plane 2
+Cognitive Diagnostic Agent & ATA Citation Reasoner - Plane 2
 DRDO / iDEX Problem Statement ID: 26054
 
 Provides authoritative, ATA-cited prescriptive directives grounded in official
 Rotax 912 iS Maintenance Manuals (ATA 72-79) and DRDO Standard Operating Procedures (SOP).
 
-PS reference: doc01 §3 Pillar 3 — "Prescriptive Action Directives with ATA citations"
-doc02 §5 Plane 2 — "Local LLM / SLM or Rule-Based Diagnostic Reasoner"
+PS reference: doc01 §3 Pillar 3 - "Prescriptive Action Directives with ATA citations"
+doc02 §5 Plane 2 - "Local LLM / SLM or Rule-Based Diagnostic Reasoner"
 Operates 100% offline, air-gapped, zero cloud or external API dependencies.
 """
 
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, asdict
 from typing import Dict, Any, List, Optional
-import os
 import re
-import sys
 
 
 @dataclass

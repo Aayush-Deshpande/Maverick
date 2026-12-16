@@ -95,12 +95,12 @@ Mission reliability: R = (1/N) Σ 1[no failure and no limit crossing in trial n]
         </div>
       </div>
 
-      {/* Per-component RUL breakdown — doc §1.2 "Multi-Subsystem Health Interrogation" */}
+      {/* Per-component RUL breakdown - doc §1.2 "Multi-Subsystem Health Interrogation" */}
       <div>
         <div className="flex items-baseline gap-2 mb-2">
           <span className="text-xs font-mono text-slate-600">05</span>
           <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">Time to Limit</h3>
-          <span className="text-xs text-slate-600">— residual trends extrapolated to the engine's limits</span>
+          <span className="text-xs text-slate-600">- residual trends extrapolated to the engine's limits</span>
         </div>
         {ttl.length === 0 ? (
           <div className="text-xs text-slate-500 border border-surface-border bg-surface-card px-3 py-3">
@@ -141,7 +141,7 @@ Mission reliability: R = (1/N) Σ 1[no failure and no limit crossing in trial n]
           <div className="flex items-baseline gap-2 mb-2">
             <span className="text-xs font-mono text-slate-600">06</span>
             <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">Live Mission Reliability</h3>
-            <span className="text-xs text-slate-600">— {a.mission_reliability.method ?? 'Monte Carlo'}{a.mission_reliability.n_trials ? `, ${a.mission_reliability.n_trials} trials` : ''}</span>
+            <span className="text-xs text-slate-600">- {a.mission_reliability.method ?? 'Monte Carlo'}{a.mission_reliability.n_trials ? `, ${a.mission_reliability.n_trials} trials` : ''}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div className="bg-surface-card p-2.5 rounded border border-surface-border">

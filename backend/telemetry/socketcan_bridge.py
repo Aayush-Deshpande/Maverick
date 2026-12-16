@@ -1,6 +1,6 @@
 """
 SocketCAN & SAE J1939 Telemetry Ingestion Bridge
-DRDO / iDEX Problem Statement ID: 26054 — Defence GCS Ready Ingestion
+DRDO / iDEX Problem Statement ID: 26054 - Defence GCS Ready Ingestion
 
 Supports:
 - Native Linux SocketCAN ('socketcan', e.g. vcan0 or can0)
@@ -12,7 +12,7 @@ Supports:
 import time
 import struct
 import logging
-from typing import Dict, Any, Optional, Iterator, Tuple
+from typing import Dict, Optional, Tuple
 
 logger = logging.getLogger("SOCKETCAN_BRIDGE")
 
@@ -75,7 +75,7 @@ class SocketCANBridge:
         oil_p = float(telem.get("OIL_PRESSURE", telem.get("oil_pressure", 4.8)))
         oil_t = float(telem.get("OIL_TEMP", telem.get("oil_temp", 95.0)))
         map_kpa = float(telem.get("MAP", telem.get("manifold_pressure", 102.0)))
-        fuel_flow = float(telem.get("FUEL_FLOW", telem.get("fuel_flow", 22.0)))
+        float(telem.get("FUEL_FLOW", telem.get("fuel_flow", 22.0)))
 
         # 1. PGN 61444 (EEC1) - Engine Speed (0.125 rpm/bit, uint16)
         rpm_raw = int(min(65535, max(0, rpm / 0.125)))

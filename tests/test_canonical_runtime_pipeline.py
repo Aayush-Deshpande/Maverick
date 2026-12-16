@@ -14,11 +14,8 @@ Verifies the complete unbroken live pipeline:
 """
 
 import math
-import pytest
-import numpy as np
 
-from backend.core.frame import Frame, Q_SHIELDED
-from backend.physics.engine_config import load_engine_config
+from backend.core.frame import Q_SHIELDED
 from backend.runtime.engine_runtime import EngineRuntime
 
 

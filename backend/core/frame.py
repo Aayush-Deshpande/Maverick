@@ -22,7 +22,7 @@ staged pipeline (B1.3/B1.4) will consume.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, Dict, List, Optional
 
 __all__ = [
     "FRAME_SCHEMA_VERSION",

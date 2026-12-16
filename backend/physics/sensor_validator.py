@@ -15,7 +15,7 @@ be misdiagnosed as mechanical engine destruction.
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple, Any
+from typing import Dict, List, Optional, Tuple
 import math
 
 from .thermo_model import ResidualVector
@@ -26,7 +26,7 @@ from .thermo_model import ResidualVector
 # Format: channel_name → (max_physical_rate_per_sec, flag_threshold_per_frame_50ms)
 # ──────────────────────────────────────────────────────────────────────────────
 RATE_LIMITS: Dict[str, Tuple[float, float]] = {
-    # Thermal channels — °C/s
+    # Thermal channels - °C/s
     "CHT_1":         (1.5,  10.0),   # max physical 1.5°C/s; sensor fault: >10°C in 50ms
     "CHT_2":         (1.5,  10.0),
     "CHT_3":         (1.5,  10.0),
@@ -39,9 +39,9 @@ RATE_LIMITS: Dict[str, Tuple[float, float]] = {
     # Mechanical / fluid channels
     "OIL_PRESS":     (0.8,   4.0),   # bar/s; pump transient max 0.8 bar/s
     "FUEL_FLOW":     (5.0,  20.0),   # L/hr/s
-    "MAP":           (5.0,  25.0),   # kPa/s — throttle transient
+    "MAP":           (5.0,  25.0),   # kPa/s - throttle transient
     "VIB_GEARBOX_RMS": (2.0, 10.0), # mm/s per second
-    # Electrical channels — V/s
+    # Electrical channels - V/s
     "BUS_VOLTAGE":   (0.5,   3.0),   # max load switching 0.5V/s; fault: >3V jump
 }
 
@@ -50,7 +50,7 @@ RATE_LIMITS: Dict[str, Tuple[float, float]] = {
 # calibrated sensor noise sigma (doc §2 "Sensor Noise Distributions"), so a healthy sensor
 # never trips it: OIL_PRESS sigma=0.03 bar -> true variance ~0.0009 bar^2. The floor used to
 # be 0.001 (ABOVE that true variance), so a perfectly nominal oil pressure sensor's rolling
-# variance was, on average, already below the "frozen" threshold — a chronic false FROZEN_ADC
+# variance was, on average, already below the "frozen" threshold - a chronic false FROZEN_ADC
 # alarm on a healthy channel, exactly what SensorSanityValidator exists to prevent.
 NOISE_FLOOR_VARIANCE: Dict[str, float] = {
     "CHT_1": 0.01, "CHT_2": 0.01, "CHT_3": 0.01, "CHT_4": 0.01,
