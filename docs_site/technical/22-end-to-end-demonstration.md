@@ -1,5 +1,8 @@
 # End to End Demonstration
 
+> **Playback speed.** The live demo runs the simulation at **20x** (one simulated second per 50 ms tick), so a 30-second fault ramp shows in about 1.5 s. Detection, diagnosis, status and RUL run on simulated time, so the results are identical at any speed (test T-MIS-2); the state message reports the measured speed (D80).
+
+
 Every article in this documentation describes one piece of ANUMAAN in isolation: the physics core, the novelty layer, Bayesian diagnosis, mission reliability, the 3D twin. None of those pieces demonstrates its value alone. The value is in the unbroken chain: one fault, observed as a physics deviation, becoming a ranked diagnosis, becoming a highlighted component, becoming a mission-level consequence, becoming a recorded record an operator can revisit. This article walks that chain from end to end, as a single operational scenario, to show how the subsystems connect during a mission.
 
 The scenario below uses a cylinder CHT overheat on the Rotax 912 iS as a concrete thread through the entire pipeline. The mechanism generalizes to all ten failure modes in the FMECA matrix; this one is chosen because it has a clean, physically direct signature that makes the chain easy to follow.

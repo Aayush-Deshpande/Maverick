@@ -1,5 +1,8 @@
 # Validation, Experiments & Airworthiness Verification
 
+> **Built vs roadmap.** Items marked *(roadmap)* are designed but not built or not certified; everything else is running code with a test or a measured report (docs/verification/). ANUMAAN is a research prototype: it is not certified to DO-178C, CEMILAC or ASTM standards.
+
+
 A digital twin's operational value depends on absolute reliability and mathematical rigor. In defence aviation, unvalidated telemetry processing presents severe operational risks: false alarms during operational flight missions cause unwarranted mission aborts, while undetected thermal or mechanical drift risks in-flight propulsion failure and asset loss.
 
 This article details ANUMAAN's comprehensive validation methodology: the **10-Level V&V Pyramid**, quantitative acceptance thresholds, the **3-Stage Sim-to-Real Protocol**, an adversarial **Red-Team Vulnerability Audit**, our **ASTM F3269-17 Simplex Run-Time Monitor** safety architecture, and the regulatory certification roadmap aligning with **CEMILAC DDPMAS** and **DO-178C DAL-C**.
@@ -17,7 +20,7 @@ flowchart TD
     L8["Level 8: Real-Time Determinism & Latency Budget<br/>(<= 170 ms end-to-end latency; UKF step < 0.8 ms on ARM Cortex)"]
     L7["Level 7: Mission Coupling & Aerodynamic Reachability<br/>(Glide polar L/D cone boundary error < 3.5%; 100% reachability precision)"]
     L6["Level 6: Prognostics & Conformal Prediction Coverage<br/>(Empirical coverage >= 95% guaranteed; mean interval width <= 0.25 * RUL)"]
-    L5["Level 5: Fault Diagnosis & FMECA Classification Accuracy<br/>(Macro F1 >= 0.94 across 6 fault classes; top-2 XAI SHAP features match FMECA)"]
+    L5["Level 5: Fault Diagnosis & FMECA Classification Accuracy<br/>(target; measured isolation results: docs/verification/inject_anywhere_*.csv)"]
     L4["Level 4: Anomaly Detection & EVT False Alarm Rate<br/>(True Positive Rate >= 98%; False Alarm Rate alpha <= 10^-4 via EVT POT)"]
     L3["Level 3: Digital Twin State Observer Tracking Accuracy<br/>(UKF innovation whiteness p > 0.05; unmeasured state error < 2.5%)"]
     L2["Level 2: Telemetry Ingestion, Ring-Buffering & Parity Space<br/>(Zero frame loss @ 20 Hz CAN stream; parity sensor fault recall > 99.2%)"]
@@ -41,7 +44,7 @@ Every level of the pyramid is governed by strict quantitative thresholds pinned 
 | **L4: Anomaly Detection** | False Alarm Rate ($\alpha$) | Extreme Value Theory POT $u_{\alpha}$ | $\alpha \le 10^{-4}$ (Zero nuisance alerts) |
 | | Detection Latency on Injection | Time to persistence confirmation | $< 3.0\text{ seconds}$ |
 | **L5: FMECA Diagnostics** | Multi-Class Macro F1-Score | $\frac{1}{K}\sum_{k=1}^K F1_k$ across 6 classes | $\ge 0.94$ |
-| | XAI Physical Consistency | Top-2 SHAP feature alignment | $100\%$ match to FMECA failure physics |
+| | XAI Physical Consistency | Supporting channels match the registry signature | target, checked per fault in tests/diagnose |
 | **L6: Conformal Prognostics** | Empirical Prediction Coverage | $\frac{1}{N}\sum \mathbb{I}(RUL_i \in \mathcal{C}(X_i))$ | $\ge 0.950$ (Exact finite-sample validity) |
 | | Mean Prediction Interval Width | $\mathbb{E}[RUL_{\text{high}} - RUL_{\text{low}}]$ | $\le 0.25 \cdot RUL_{\text{true}}$ |
 | **L7: Mission Glide Coupling** | Glide Cone Boundary Error | $\frac{\lvert R_{\text{glide, est}} - R_{\text{glide, 6DOF}}\rvert}{R_{\text{glide, 6DOF}}}$ | $< 3.5\%$ vs. 6-DOF aerodynamic model |

@@ -1,5 +1,8 @@
 # System Architecture
 
+> **Built vs roadmap.** Items marked *(roadmap)* are designed but not built or not certified; everything else is running code with a test or a measured report (docs/verification/). ANUMAAN is a research prototype: it is not certified to DO-178C, CEMILAC or ASTM standards.
+
+
 ANUMAAN runs as an integrated cyber-physical architecture hosting two coordinated backend workspaces, a shared physics and state-estimation core, and an operator-facing ground control station that renders their output in real time. This article describes how those pieces fit together: the 7-tier end-to-end pipeline, the two coordinated backend paths, the runtime data flow from telemetry to operator display, the avionics bus standards, the 170 ms system latency budget, and the edge-versus-ground compute split.
 
 ---
@@ -154,9 +157,9 @@ To maintain reactive situation awareness during high-stress flight maneuvers, th
 
 ## Avionics Protocol Standards
 
-The ingestion layer connects directly to certified aerospace and military data busses:
-1. **Linux SocketCAN (CAN 2.0B / CAN FD):** The primary powertrain bus for the Rotax 914/915 iS and VRDE 2.2L engines. Operates at $1\text{ Mbps}$ with 29-bit extended frames. Implemented via native Linux SocketCAN C bindings for zero-copy userspace transfer, guaranteeing zero packet drops under 50 Hz frame bursts.
-2. **ARINC 429:** Point-to-point certified avionics bus ($100\text{ kbps}$ high-speed mode) providing high-integrity barometric altimeter, indicated airspeed ($v_{\text{ias}}$), and outside air temperature ($T_0$) to the thermodynamic flight core.
+The ingestion layer is designed for these data busses (today a virtual CAN bus with the same frames; the hardware drivers are roadmap):
+1. **Linux SocketCAN (CAN 2.0B / CAN FD)** *(roadmap)*: The primary powertrain bus for the Rotax 914/915 iS and VRDE 2.2L engines. Operates at $1\text{ Mbps}$ with 29-bit extended frames. Implemented via native Linux SocketCAN C bindings for zero-copy userspace transfer, guaranteeing zero packet drops under 50 Hz frame bursts.
+2. **ARINC 429** *(roadmap)*: Point-to-point certified avionics bus ($100\text{ kbps}$ high-speed mode) providing high-integrity barometric altimeter, indicated airspeed ($v_{\text{ias}}$), and outside air temperature ($T_0$) to the thermodynamic flight core.
 3. **MAVLink v2 / NATO STANAG 4586:** Encapsulates scalar engine parameters into standard `ENGINE_STATUS` (#225) messages and custom `AP_CPDT_TWIN_STATE` messages for integration with military UAV ground command stations.
 
 ---

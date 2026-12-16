@@ -45,7 +45,7 @@ flowchart TD
         Engineer --> E1["4-Cylinder Individual EGT/CHT Spread Matrix"]
         Engineer --> E2["Real-Time Physics Residual Waterfalls (r*(t))"]
         Engineer --> E3["Virtual Sensor Strip (Pmax, TIT, h_min)"]
-        Engineer --> E4["XAI SHAP Diagnostic Attribution Trees"]
+        Engineer --> E4["Per-channel Evidence Attribution"]
         Engineer --> E5["Deterministic Flight Blackbox Replay Engine"]
     end
 ```
@@ -63,7 +63,7 @@ Designed for deep diagnostic triage during flight testing, line maintenance, or 
 * **4-Cylinder Individual EGT/CHT Spread Matrix:** Displays individual cylinder bars with dynamic inter-cylinder divergence limits ($\Delta CHT > 25^\circ\text{C}$ flags non-uniform mixture or cooling blockage).
 * **Real-Time Physics Residual Waterfalls:** Interactive line plots showing $\Delta EGT, \Delta CHT, \Delta P_{oil}, \Delta MAP$ normalized against 0D/1D MVEM predictions, revealing subtle component drifts hours before hard threshold trips.
 * **Virtual Sensor Telemetry Strip:** Displays estimated unmeasured internal quantities ($P_{\max}$, Turbine Inlet Temperature $TIT$, Minimum Oil Film Thickness $h_{\min}$, Indicated Engine Power $P_{\text{ind}}$).
-* **XAI SHAP Diagnostic Attribution Chart:** Explains the physical root-cause of active neural classifier alerts by ranking the top contributing thermodynamic channels.
+* **Evidence attribution:** every diagnosis lists the channels that support and contradict it, each with its z-score; the per-channel terms add up exactly to the isolator's evidence score (exact, so no SHAP approximation is needed).
 * **Raw CAN / MAVLink Frame Inspector:** Real-time raw packet viewer with timestamp jitter metrics, bit-level parity flags, and bus load statistics.
 
 ---

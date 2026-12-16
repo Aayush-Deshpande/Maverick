@@ -1,5 +1,8 @@
 # SIH Problem Statement 26054
 
+> **Built vs roadmap.** Items marked *(roadmap)* are designed but not built or not certified; everything else is running code with a test or a measured report (docs/verification/). ANUMAAN is a research prototype: it is not certified to DO-178C, CEMILAC or ASTM standards.
+
+
 Smart India Hackathon Problem Statement 26054 was issued by the Defence Research and Development Organisation (DRDO), under the Department of Defence R&D, in the Software category under the Robotics and Drones theme. Its title is **AI-Enabled Real-Time Digital Twin System for Health Monitoring, Fault Prediction and Mission Reliability Enhancement of Aero Piston Engines used in MALE UAVs**.
 
 The statement asks for something specific, rigorous, and cyber-physical: an active state observer, not a cosmetic CAD visualizer; a system that computes tactical mission reliability and aerodynamic reachability, not one that merely displays sensor values after they cross a fixed threshold. This article introduces the problem on its own terms, as DRDO framed it, before describing how ANUMAAN answers it.
@@ -64,9 +67,9 @@ graph TD
     subgraph CoreDRDOIntent["The Five Pillars of DRDO's Solution Intent"]
         P1["Pillar 1: Real-Time Synchronization<br/>Not an offline CAD animation, but an active UKF state observer<br/>mirroring thermodynamic lag and fluid pressures via live CAN telemetry."]
         P2["Pillar 2: True Multi-Physics Modeling<br/>0D/1D thermodynamics, mass/energy conservation, and lubrication physics<br/>acting as the deterministic baseline that constrains and guides AI."]
-        P3["Pillar 3: Honest & Certified AI/ML<br/>Unsupervised anomaly detection with dynamic EVT thresholds;<br/>RUL stated with certified Conformal Prediction intervals rather than fake precision."]
+        P3["Pillar 3: Honest AI/ML<br/>Unsupervised anomaly detection with dynamic EVT thresholds;<br/>RUL stated with conformal 95% intervals whose coverage is measured, not assumed."]
         P4["Pillar 4: Tactical Mission Reliability<br/>Translating thermodynamic degradation into operational pilot guidance:<br/>throttle derating, cooling descent, RTB reachability cones, and glide optimization."]
-        P5["Pillar 5: Defence Sovereignty & Modularity<br/>Self-contained, offline execution; CEMILAC DO-178C DAL-C alignment;<br/>plug-and-play modularity supporting VRDE test benches and indigenous engines."]
+        P5["Pillar 5: Defence Sovereignty & Modularity<br/>Self-contained, offline execution; a DO-178C-style certification path (roadmap);<br/>plug-and-play modularity supporting VRDE test benches and indigenous engines."]
 
         P1 <--> P2
         P2 <--> P3
@@ -78,9 +81,9 @@ graph TD
 
 1. **Pillar 1: Real-Time Synchronization.** An active Unscented Kalman Filter (UKF) running at $20\text{ Hz}$ that estimates internal unmeasured states ($P_{\max}$, Turbine Inlet Temperature, hydrodynamic oil film thickness) synchronously with CAN/MAVLink telemetry.
 2. **Pillar 2: True Multi-Physics Modeling.** 0D/1D thermodynamics (modified Seiliger combustion, intake manifold filling/emptying, turbocharger compressor-turbine matching) providing an invariant physical baseline that normalizes flight envelopes.
-3. **Pillar 3: Honest & Certified AI/ML.** Machine learning models that ingest **normalized physics residuals** rather than raw temperatures, utilizing Extreme Value Theory (EVT) and Conformal Prediction intervals with guaranteed 95% statistical coverage instead of fabricated scalar point estimates.
+3. **Pillar 3: Honest AI/ML.** Machine learning models that ingest **normalized physics residuals** rather than raw temperatures, utilizing Extreme Value Theory (EVT) and Conformal Prediction intervals targeting 95% coverage (measured: 94.5-95.5% on the simulator, 91-95% on NASA C-MAPSS) instead of bare point estimates.
 4. **Pillar 4: Tactical Mission Reliability.** Closing the loop between propulsion health and flight operations: calculating Remaining Mission Endurance ($RME$), dynamic ceiling derating, and aerodynamic glide reachability cones ($L/D_{\max}$) for emergency divert airfield selection.
-5. **Pillar 5: Defence Sovereignty & Modularity.** 100% sovereign, offline architecture aligned with CEMILAC DDPMAS and DO-178C DAL-C airworthiness guidelines, utilizing an ASTM F3269-17 Simplex Run-Time Monitor to guarantee deterministic failover.
+5. **Pillar 5: Defence Sovereignty & Modularity.** Offline-capable architecture (local LLM optional); a certification path along CEMILAC DDPMAS / DO-178C and an ASTM F3269-style run-time monitor are roadmap, not built or certified.
 
 ---
 
@@ -91,7 +94,7 @@ Every module in the architecture traces directly to explicit requirements in DRD
 | PS Requirement Clause | Real-World Engineering Capability | Architectural Subsystem | Algorithmic Mechanism | Scientific Acceptance Metric |
 | :--- | :--- | :--- | :--- | :--- |
 | **"Digital Twin of UAV Engine"** | Real-time state-space synchronization and virtual sensing | `DigitalTwinObserver` | 0D/1D MVEM + 12-state Continuous-Discrete UKF | Residual innovation whiteness ($p > 0.05$); state error $< 2.5\%$ |
-| **"Real-time Telemetry Ingestion"** | Avionics bus capture, frame decoding, and clock alignment | `AvionicsIngestion` | Linux SocketCAN 2.0B / MAVLink / ARINC 429 | Ingestion latency $\le 15\text{ ms}$; zero frame loss at $20\text{ Hz}$ |
+| **"Real-time Telemetry Ingestion"** | Avionics bus capture, frame decoding, and clock alignment | `AvionicsIngestion` | SAE J1939-style CAN frames with DBC decoding on a virtual bus (SocketCAN, MAVLink, ARINC 429: roadmap) | Measured: state build-to-screen p95 2.6 ms, 0 dropped messages |
 | **"Monitor Engine Parameters"** | Analytical redundancy & sensor fault isolation | `SensorValidator` | Parity space matrix ($\mathbf{V}_p \mathbf{C}_s = \mathbf{0}$) + Mahalanobis distance | Sensor isolation $> 99\%$; False Alarm Rate $< 0.1\%$ |
 | **"Predict Degradation & RUL"** | Prognostic wear tracking under stochastic flight loading | `ConformalPrognostics` | Physics-informed Wiener drift + Conformal Prediction | Empirical coverage $1 - \alpha \ge 95\%$; finite-sample validity |
 | **"Correlate Health to Reliability"** | Tactical flight envelope derating & margin projection | `MissionReliabilityEngine` | Monte Carlo phase integration + Aerodynamic glide polar | Margin error $< 3\%$; zero false non-reachability alarms |

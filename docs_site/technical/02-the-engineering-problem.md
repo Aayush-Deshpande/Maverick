@@ -1,14 +1,10 @@
 # Understanding the Engineering Problem
 
-[Introducing PS-26054](01-introducing-ps26054.md) laid out what DRDO asked for. This article details why conventional health monitoring fails catastrophically on a MALE UAV, the empirical statistics of UAV hull loss, the single-engine pusher dilemma, and why solving this requires a genuine cyber-physical digital twin.
+[Introducing PS-26054](01-introducing-ps26054.md) laid out what DRDO asked for. This article details why conventional health monitoring falls short on a MALE UAV, the single-engine pusher dilemma, and why solving this requires a genuine cyber-physical digital twin.
 
 ---
 
-## The Operational Reality: 55% of MALE UAV Losses are Propulsion-Driven
-
-In military aviation, propulsion failure statistics on unmanned systems reveal a stark reality:
-
-> **Propulsion subsystem failures account for over 55% of all in-flight catastrophic MALE UAV hull losses.**
+## The Operational Reality: One Engine, No Second Chance
 
 Unlike commercial airliners or twin-engine military transports that possess multi-engine redundancy, tactical and MALE UAV platforms (such as the ADE Tapas-BH-201 and Archer) operate in a **single-engine pusher configuration**. If the aero-piston powerplant fails in flight:
 
@@ -32,20 +28,20 @@ flowchart TD
     end
     subgraph Anumaan["ANUMAAN Digital Twin Paradigm"]
         A1["Physics Model Expected State"] --> A2["Continuous Residual Generation"]
-        A2 --> A3["20 Hz Novelty Coding"]
-        A3 --> A4["Exact Bayesian Fault Isolation"]
+        A2 --> A3["Residual Detection (persistence gate + CUSUM)"]
+        A3 --> A4["Bayesian Fault Isolation (engine vs sensor)"]
         A4 --> A5["Conformal RUL & Mission R(t)"]
-        A5 --> A6["Preemptive Throttle Derate & Safe Recovery"]
+        A5 --> A6["Mitigation, Glide Reach & Maintenance Action"]
     end
 ```
 
 ### 1. The "Structurally Late" Dilemma
 
-A threshold trip marks the end of a catastrophic process, not its beginning. By the time a cylinder head temperature exceeds $140^\circ\text{C}$ or oil pressure plunges below $1.5\text{ bar}$, mechanical degradation (such as con-rod bearing spalling or exhaust valve neck stretching) has progressed to irreversible failure. The time window left for operator intervention is measured in seconds.
+A threshold trip marks the end of a catastrophic process, not its beginning. By the time a cylinder head temperature crosses its redline or oil pressure drops below its minimum, mechanical degradation (such as con-rod bearing spalling or exhaust valve neck stretching) has progressed to irreversible failure. The time window left for operator intervention is measured in seconds.
 
 ### 2. High False Alarm Rates Under Dynamic Mission Profiles
 
-A fixed redline cannot distinguish a high-stress climb from an engine failure. For example, a $CHT$ of $135^\circ\text{C}$ is normal during a maximum-power climb out of AFS Leh on a hot summer afternoon, but is alarming during a cold night cruise over maritime patrol waters at identical throttle settings. Fixed thresholds either trigger nuisance false alarms during combat maneuvers, or must be relaxed so high that real failures go undetected.
+A fixed band cannot tell a hot climb from a failing engine. We measured this on real data: on 39 airborne hours of a real Rotax 914 (NASA ACES flights, docs/verification/bench_aces_2026-12-16.md) the oil temperature sat below the manual's 90-110 °C "normal" band 93 % of the time, so a band-based alert would have shown amber for most of every healthy flight. Fixed thresholds either nuisance-alarm or must be relaxed until real failures slip through. ANUMAAN compares each reading with what the twin expects for the current altitude, outside air temperature and power, so a hot day raises the expected values instead of raising an alarm (test: an ISA+30 desert flight gives no confident fault).
 
 ---
 
@@ -66,7 +62,7 @@ If $y_{\text{meas}}$ drops by $50^\circ\text{C}$, a naive monitoring system cann
 - If the **sensor is failing**, the engine is healthy; aborting a multi-million-dollar surveillance mission is an operational failure.
 - If the **injector is failing**, the cylinder is burning lean; continuing the flight will burn through the exhaust valve within 20 minutes, causing catastrophic in-flight shutdown (IFSD).
 
-ANUMAAN resolves this via **Analytical Parity Space Sensor Validation** and cross-channel thermal lag correlation, mathematically isolating sensor faults from true combustion failures within $40\text{ ms}$.
+ANUMAAN separates the two in two layers. One-channel checks catch stuck, spiking, out-of-range and too-fast readings. The Bayesian isolator then compares hypotheses: a real engine fault moves its physically coupled channels together (a clogged injector changes EGT, CHT and power), while a sensor fault moves one channel only. It also tells a steadily growing offset (drift, S03) from one that appears and holds (bias, S02) by watching the trend over two minutes. Every diagnosis lists the channels that support and contradict it.
 
 ---
 
@@ -109,7 +105,7 @@ flowchart TD
 The remedy demanded by DRDO PS-26054 is a **continuous, physics-grounded Digital Twin**:
 
 1. **Dynamic Expected-Value Generation:** The 0D/1D physics engine continuously computes what every sensor _ought to read_ given altitude, outside temperature, throttle setting, and airspeed.
-2. **Normalized Physics Residuals:** Taking the difference between measured and expected states ($\mathbf{r}^*(t) = \mathbf{y}_{\text{meas}} - \hat{\mathbf{y}}_{\text{mvem}}$) completely removes flight-envelope dependencies, exposing microscopic mechanical wear hours before hard limits are approached.
+2. **Normalized Physics Residuals:** Taking the difference between measured and expected states ($\mathbf{r}^*(t) = \mathbf{y}_{\text{meas}} - \hat{\mathbf{y}}_{\text{mvem}}$) removes most of the flight-envelope dependence, so a fault shows as a residual well before a hard limit is reached (how early depends on the fault; see the inject-anywhere acceptance run).
 3. **Closing the Loop to Mission Reliability:** Connecting real-time engine health to tactical flight envelopes, remaining mission endurance ($RME$), and aerodynamic glide reachability cones ($L/D_{\max}$) to guide the operator toward safe landing fields before catastrophe strikes.
 
 ---
@@ -141,11 +137,9 @@ To quantify propulsion dependability under military operational requirements, AN
 
 3. **Mean Time Between Failures (MTBF):**
    $$\text{MTBF} = \int_0^\infty R(t) \, dt$$
-   _For military MALE UAV aero-piston engines, the target operational MTBF is $1,500 \text{ to } 2,000 \text{ flight hours}$._
 
 4. **Mean Time to Repair (MTTR):**
    $$\text{MTTR} = \frac{\sum (\text{Maintenance Downtime Hours})}{\text{Total Corrective Actions}}$$
-   _Operational doctrine mandates $\text{MTTR} \le 2.0 \text{ hours}$ for field-swappable line-replaceable units (LRUs) at forward operating bases._
 
 ---
 
@@ -171,15 +165,15 @@ graph TD
 
         subgraph Pillars["5 Defence Credibility Pillars"]
             P1["1. Physical Traceability: Every residual traceable to energy conservation"]
-            P2["2. Real-World Telemetry: Direct Linux SocketCAN / DBC frame ingestion"]
-            P3["3. Sensor vs Engine Isolation: Parity space separates probe from plant"]
-            P4["4. Honest Uncertainty: Certified 95% Conformal Prediction bounds"]
-            P5["5. Actionable Pilot Guidance: Prescriptive tactics (derate 82%, glide cone)"]
+            P2["2. Real-World Telemetry: J1939-style CAN frames with DBC decoding; limits checked on real 914 flights"]
+            P3["3. Sensor vs Engine Isolation: coupled-channel evidence separates probe from plant"]
+            P4["4. Honest Uncertainty: 95% conformal intervals with MEASURED coverage"]
+            P5["5. Actionable Guidance: registry mitigation, maintenance action, glide reach"]
         end
     end
 ```
 
-By enforcing these five credibility pillars across every subsystem, ANUMAAN delivers an authentic, defensible cyber-physical system ready for test bench and flight line deployment.
+Each pillar is backed by a test or a measured report: the real-flight limits check (NASA ACES), the RUL method on NASA C-MAPSS (error about half the null control, 91-95 % interval coverage), the drift-vs-bias isolation tests and the golden copilot answers. Simulator results are labelled SIMULATION and never quoted as field accuracy.
 
 ---
 

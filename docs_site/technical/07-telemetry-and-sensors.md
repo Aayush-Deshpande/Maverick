@@ -1,5 +1,8 @@
 # Telemetry, Avionics Interfaces & Sensor Intelligence
 
+> **Built vs roadmap.** Items marked *(roadmap)* are designed but not built or not certified; everything else is running code with a test or a measured report (docs/verification/). ANUMAAN is a research prototype: it is not certified to DO-178C, CEMILAC or ASTM standards.
+
+
 Every judgment ANUMAAN makes rests on telemetry acquired deterministically from the engine, avionics data buses, and ambient flight context. In military MALE UAVs (such as ADE Tapas-BH-201 and Archer), the telemetry subsystem bridges the physical engine controller (FADEC / ECU) to the on-board edge computer and downlinks actionable health vectors across bandwidth-constrained tactical radio links.
 
 This article details the avionics communication hierarchy, the **Minimum Viable Sensor Suite**, sensor integrity and analytical parity checking, **SWaP-C edge compute constraints**, in-situ edge vibration reduction, and **anti-spoofing cybersecurity protocols**.
@@ -164,7 +167,7 @@ Telemetry frames are serialized using Google Protocol Buffers (Protobuf), compre
 ### 2. Cybersecurity & Anti-Spoofing Protocols
 In contested electronic warfare environments, propulsion telemetry is a prime target for hostile electronic interception, jamming, and false message injection:
 * **Sensor Spoofing Defense via Physical Plausibility:** If an adversary injects false CAN messages claiming normal oil pressure while the physical engine is seizing, the digital twin detects this immediately: injected false sensor states violate thermodynamic conservation laws ($P_{\text{oil}}$ cannot remain at 5.0 bar if $T_{\text{oil}} = 150^\circ\text{C}$ and RPM is decaying).
-* **Cryptographic Integrity:** Telemetry packets transmitted over RF datalinks are authenticated using **HMAC-SHA256** and encrypted with **AES-256-GCM**, preventing packet injection or man-in-the-middle manipulation.
+* **Integrity (built):** a CAN intrusion check flags unknown frame IDs, sequence gaps and out-of-range values, and flight logs are hash-chained. **Datalink encryption (HMAC-SHA256 / AES-256-GCM)** *(roadmap)*: not implemented.
 
 ---
 

@@ -25,7 +25,7 @@ Every subsystem in the AP-CPDT cyber-physical architecture is fully realized, va
 
 | Subsystem Module | Implementation File / Component | Architectural Realization & Operational Status |
 | :--- | :--- | :--- |
-| **Multi-Engine Fleet Profiles** | `configs/engines/*.json` | **OPERATIONAL:** Certified engineering parameters for Rotax 912 iSc Sport, 914 Turbo, 915 iSc, Austro AE300, and VRDE Jayem 2.2L. |
+| **Multi-Engine Fleet Profiles** | `configs/engines/*.json` | **OPERATIONAL:** Published engineering parameters (with provenance) for Rotax 912 iSc Sport, 914 Turbo, 915 iSc, Austro AE300, and VRDE Jayem 2.2L. |
 | **Avionics CAN Bus & IDS Hub** | `backend/server/api_v1.py`, `frontend/src/components/CanBusInspector.tsx` | **OPERATIONAL:** SAE J1939 29-bit CAN frame emulator with real-time Intrusion Detection System and live defense threat injection. |
 | **Multi-Mode 3D Viewport** | `frontend/src/components/viewer3d/EngineViewer3D.tsx`, `frontend/src/components/TwinStage.tsx` | **OPERATIONAL:** Four real-time viewport modes (Solid CAD, X-Ray Glass, Thermal FLIR, Wireframe) with 'V' hotkey cycling and camera centering. |
 | **Tactical Command Palette** | `frontend/src/components/CommandPalette.tsx` | **OPERATIONAL:** Keyboard-first launcher (`Ctrl+K`) for rapid engine switching, power lever manipulation, fault injection, and mode cycling. |
@@ -80,7 +80,7 @@ ANUMAAN/
 │   ├── package.json
 │   └── vite.config.ts
 ├── configs/                                # Engine models & fault calibration matrices
-│   ├── engines/                            # Certified engine parameters (JSON with provenance)
+│   ├── engines/                            # Engine parameters (JSON with provenance)
 │   │   ├── rotax_912_isc_sport.json        # 100 hp Naturally Aspirated EFI (Reference)
 │   │   ├── rotax_914.json                  # 115 hp Turbocharged with automatic TCU
 │   │   ├── rotax_915_isc.json              # 141 hp Turbocharged Intercooled Sprint
@@ -99,7 +99,7 @@ ANUMAAN/
 ├── edge/                                   # On-Board Embedded Daemon (Jetson Orin / ARM)
 │   ├── edge_daemon.py                      # Autonomous on-board telemetry acquisition & recorder
 │   ├── vibration_fft_engine.py             # 0 - 5 kHz piezoelectric accelerometer order tracker
-│   └── simplex_safety_monitor.py           # ASTM F3269-17 certified deterministic safety guard
+│   └── simplex_safety_monitor.py           # deterministic safety guard (ASTM F3269-style, not certified)
 ├── fleet/                                  # Fleet Intelligence & Depot Federated Learning
 │   ├── airbase_depot_node.py               # Local airbase maintenance server & LoRA trainer
 │   ├── central_fleet_hub.py                # DRDO central fleet intelligence & global aggregator
