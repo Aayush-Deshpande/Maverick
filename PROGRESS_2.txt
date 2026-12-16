@@ -6,7 +6,7 @@ Update the RESUME HERE block at every commit and at the end of every session.
 Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is preserved in PROGRESS.txt.
 
 =====================================================================================================================
-RESUME HERE  (last updated 15 Dec 2026, autonomous session while Prasad is away)
+RESUME HERE  (last updated 16 Dec 2026: Phases 7A, 7B, 8 (reduced), 9 done; next perf gate + Phase 10)
 =====================================================================================================================
 Phase:        Step 0 (production stability) done; Stage A (one source of truth / sync) part 1 done.
 Branch:       Beta only (D79). Nothing pushed or deployed. main is behind Beta from 0a92378 on.
@@ -42,8 +42,59 @@ Phase 4 DONE (commit "PH4"): private simulation per visitor (ANUMAAN_ISOLATION=s
   stays the default for laptop/LAN/tunnel). Measured: docs/verification/sessions_2026-12-16.md (max_sessions 3).
   Deploy note (for GO TO MAIN): set ANUMAAN_ISOLATION=session on Render; Render free 0.1 CPU limits tick rate in ANY mode.
 Phase 5 DONE (commit "PH5"): faults mapped to the real part that carries them; parity test over 5 engines.
-Next steps: docs/plan/MASTER_PLAN_2026-12-15.md Phase 6 (realism: materials/lighting renders, needs Prasad's visual
-  approval, D53) - prepare before/after renders; then Phase 7A.
+Phase 6 (realism) DEFERRED by Prasad 16 Dec ("skip phase 6 for now"); done last.
+Phase 7A DONE (commit "PH7A", 16 Dec), evidence class SIMULATION:
+  - UX-05 latency (scripts/verify/latency_probe.py): build->screen p50 1.8 ms, p95 2.6 ms (+ <= one 20 ms broadcaster
+    poll), 15.2 msg/s, 0 dropped.
+  - AI-04 RAG eval (configs/knowledge/retrieval_eval.json, 9 questions; scripts/verify/rag_eval.py;
+    docs/verification/rag_eval_2026-12-16.md): recall@5 0.78, MRR 0.50 vs random 0.04 / 0.02.
+  - AI-02 configs/llm.json (models, num_ctx, max_new_tokens, keep_alive, thinking) read by backend/agent/llm_engine.py.
+  - AI-07 tests/agent/test_golden_answers.py: 912 F23, 912 F01 cyl 2, AE300 F06 cyl 3, AE300 S03 oil_t: the twin
+    isolates each, the deterministic copilot gives registry mitigation + maintenance + ATA + sources.
+  - S03 finding fixed: the isolator reported every sensor offset as S02. It now tells drift from bias by time
+    (configs/diagnose/isolation.json drift_trend, ASSUMED: least-squares offset grew in every 40 s segment of the last
+    120 s by >= 1.5 z and >= 0.6 x the mean rate). Unit test in tests/diagnose/test_isolator.py (drift, held bias,
+    30 s ramped bias). An offset ramped slower than the window is physically a drift and is reported as one.
+  - M5-03 T-MIS-2 tests/mission/test_time_scale_invariance.py: same fault, wall clocks 20x faster -> identical
+    detection/status/diagnosis/prognostics per sim second (wall audit stamps excluded).
+  - FINDING (answered, D80: keep 20x): the live runtime ticks DT = 1 sim s at tick_rate_hz 20, i.e. it plays at 20x, and
+    the state message said time_scale 1.0. time_scale is now MEASURED (sim s per wall s, null until measured);
+    the 1/5/20/60x selector (backend/sim/clock.py SimClock) is not wired. D8 says default 1x: keep 20x (faults show in
+    seconds, D67) or add the selector? Not changed without Prasad.
+  - /health "ready" from api_v1.base_services() (test_production_ops liveness fixed).
+  - Copilot memory (Prasad: "at least last 5 back and forth"): backend/agent/memory.py in-process LRU keyed by
+    (visitor session, engine, conversation_id), configs/llm.json memory (5 turns, 200 conversations, 600 chars, about
+    1.1 MB worst case, no disk); history goes to the LLM only, numbers still grounded in live tools; server-side so a
+    client cannot forge history. Web copilots send one conversation_id per chat (new on clear).
+    tests/agent/test_copilot_memory.py.
+Phase 7B (16 Dec), only benchmarks that test what ANUMAAN uses (Prasad: "make sure they make sense"):
+  - C-MAPSS (PUBLIC_PROXY) scripts/verify/bench_cmapss.py -> docs/verification/bench_cmapss_2026-12-16.md: our
+    ConformalRUL RMSE 19.7-28.7 vs 43-55 null control on FD001-4, 95 % interval coverage 91-95 % (5 seeds).
+  - ACES (REAL_FLIGHT, Rotax 914, 39 airborne h) scripts/verify/bench_aces.py -> bench_aces_2026-12-16.md: no core
+    limit crossed; FOUND cool oil (median 71 C) raised CAUTION 93 % of flight -> oil_t below_normal_level ADVISORY.
+  - Loaders backend/datasets/real/ (cmapss, aces), configs/datasets.json (ANUMAAN_DATASETS_DIR). CWRU, IMS, ALFA tried
+    and dropped: raw bearing waveforms / electric UAV test nothing the twin processes (CWRU saturated, ALFA negative).
+  - SHAP: not installed on purpose: the isolator's supporting/contradicting channels are an exact per-channel
+    decomposition of its evidence projection (cheaper, exact, Render-friendly). Docs to say so (Phase 10).
+  - Connectome E19: earlier result stands (connectome reservoir ties degree-shuffled and random controls), runtime keeps
+    Reservoir.random; no D-switch. Edge/federation: research modules, not imported by the runtime -> "roadmap" in docs.
+Phase 8 (reduced) + Phase 9 (16 Dec):
+  - deploy/nginx.conf (static app, /api/v1, /ws/v1 upgrade, caching); STRUCTURE.txt.
+  - Playwright 1.66.0 + @axe-core/playwright 4.14.1 (pinned devDependencies; browsers D:/AI/ms-playwright;
+    https://playwright.dev/docs/test-webserver). frontend/e2e/product.spec.ts, `npm run e2e`: 8 passed - workspaces
+    render without page errors, F23 diagnosed on two browsers at once, 5 models served, copilot follow-up, axe
+    (wcag2a/aa) no critical issues on runtime + tactical (fixed: 4 unlabeled selects), tactical fits a phone.
+  - .github/workflows/ci.yml (pytest minus the 2 accepted failures, tsc, Vitest, Playwright). NOT verified on GitHub
+    (no push by an agent); the backend job may need packages beyond requirements-server.txt.
+  - requirements-server.txt exact-pinned to the Render-like venv versions (M8-03).
+  - scripts/verify/perf_gate.py (budgets of the completion plan) - run on an idle machine next.
+Full suite 16 Dec: 762 passed, 2 failed (the accepted test_calibration_is_per_tail + 5-engine timing), 5 skipped.
+Plan: docs/plan/COMPLETION_PLAN_2026-12-16.md (supersedes the remaining phases of MASTER_PLAN_2026-12-15.md).
+Next steps: run scripts/verify/perf_gate.py on an idle machine and fix any miss; then Phase 10 (docs_site claims
+  per 02-the-engineering-problem.md, slide, M9-01); Phase 6 last.
+  Phase 8 DEFERRED by Prasad 16 Dec ("skip the what if thing fleet wall extra features will do later"): UX-02 what-if,
+  UX-03 fleet wall, UX-04 Hindi, M6-03 Sankey, M4-05 exposure scheduling, copilot memory. Phase 8 keeps only
+  deploy/nginx.conf and the M6-06 accessibility pass.
 Known failing (accepted): test_calibration_is_per_tail (Q1 b); runtime_hub 5-engine concurrent load under CPU load.
 Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_service_dynamic_subsystems to tick
               through the full 6 s legacy fault ramp (140 ticks instead of 40). Thresholds unchanged. Please confirm.

@@ -1,0 +1,65 @@
+{
+  "_doc": "Public and real-flight datasets used for benchmarks (Phase 7B). Files stay OUT of Git on D: (D40); the root is ANUMAAN_DATASETS_DIR, else default_root. Sources, licences and URLs: <root>/SOURCES.txt. A missing file makes the loader report UNAVAILABLE, never fake data. Only datasets that test something ANUMAAN uses are benchmarked (Prasad 16 Dec): C-MAPSS for the RUL model, ACES for the Rotax 914 on real flights. CWRU, IMS and ALFA stay downloaded but unused (raw bearing waveforms / an electric UAV: nothing the twin processes).",
+  "default_root": "D:/AI/datasets",
+  "datasets": {
+    "cmapss": {
+      "path": "cmapss/CMAPSSData.zip",
+      "evidence_class": "PUBLIC_PROXY",
+      "ref": "NASA C-MAPSS turbofan run-to-failure (Saxena et al. 2008), https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data"
+    },
+    "aces": {
+      "path": "aces/extracted",
+      "evidence_class": "REAL_FLIGHT",
+      "ref": "NASA ACES aces1am, Altus II UAV with a Rotax 914, 2002, GHRC DAAC DOI 10.5067/ACES/MULTIPLE/DATA101",
+      "prepare": "extract every aces1am_2002_*.tar into aces/extracted (tar -xf); engine files are M*.mat",
+      "layout": "M*.mat: data = channels x 3601 one-second samples (one hour); m_name / m_units = 16-char columns, one per channel",
+      "channels": {
+        "status": "ASSUMED",
+        "ref": "matched by the start of the 16-char ACES label. Units: engine temperatures read in deg F (oil 192 / CHT 216 / EGT 1366 at their maxima are impossible in deg C for a Rotax 914, plausible in deg F); oil pressure psi; altitude ft",
+        "value": {
+          "rpm": [
+            "Engine Speed",
+            "rpm"
+          ],
+          "egt_1": [
+            "EGT 1",
+            "F"
+          ],
+          "egt_2": [
+            "EGT 2",
+            "F"
+          ],
+          "egt_3": [
+            "EGT 3",
+            "F"
+          ],
+          "egt_4": [
+            "EGT 4",
+            "F"
+          ],
+          "cht": [
+            "CHT",
+            "F"
+          ],
+          "coolant_t": [
+            "Water Temp",
+            "F"
+          ],
+          "oil_t": [
+            "Oil Temp",
+            "F"
+          ],
+          "oil_p": [
+            "Oil   Press",
+            "psi"
+          ],
+          "alt_agl_ft": [
+            "Altitude AGL",
+            "ft"
+          ]
+        }
+      },
+      "note": "The ACES Altus II flew a Rotax 914 with an added high-pressure turbo stage (HP Turbo RPM channel): the engine core and its limits are the 914's, the induction is not."
+    }
+  }
+}

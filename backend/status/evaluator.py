@@ -204,7 +204,8 @@ class StatusEvaluator:
                 return [(Reason("LIMIT_CAUTION_HIGH", "CAUTION", f"{name} {v:.1f} {unit} above normal {hi:.4g} {unit}",
                                channel=name, value=v, limit=hi), lo, hi)]
             if v < lo:
-                return [(Reason("LIMIT_CAUTION_LOW", "CAUTION", f"{name} {v:.1f} {unit} below normal {lo:.4g} {unit}",
+                level = lim.get("below_normal_level", "CAUTION")     # config: e.g. cool oil is an advisory
+                return [(Reason("LIMIT_CAUTION_LOW", level, f"{name} {v:.1f} {unit} below normal {lo:.4g} {unit}",
                                channel=name, value=v, limit=lo), lo, hi)]
         return []
 

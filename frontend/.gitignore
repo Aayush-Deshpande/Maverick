@@ -2,3 +2,7 @@
 .env*
 !.env.production
 !.env.example
+
+# Playwright output (npm run e2e)
+test-results/
+playwright-report/

@@ -46,6 +46,7 @@ DEPLOY AND CONFIG FILES (root, where the platforms expect them)
   Dockerfile, .dockerignore, render.yaml (Render deploys main), railway.json, firebase.json, .firebaserc, pytest.ini,
   requirements.txt, requirements-server.txt, requirements-optional.txt (optional features, D36), .env.example
   (.env holds secrets and is never committed), .gitignore, .gitattributes (Git LFS for .blend and other binaries)
+  deploy/nginx.conf: reverse proxy for a self-hosted box (static app + /api/v1 + /ws/v1 WebSocket; not used on Render).
 
 EXTERNAL DEPENDENCIES (not in the repo; DECISIONS D33, D40, D43) - what | where | needed for | if missing
   Ollama + models      | D:\AI\ollama\models (env OLLAMA_MODELS): qwen2.5 1.5b/7b/7b-instruct, coder 7b

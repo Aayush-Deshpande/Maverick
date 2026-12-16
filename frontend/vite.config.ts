@@ -28,6 +28,9 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    exclude: ['e2e/**', 'node_modules/**'],     // e2e/ is Playwright (npm run e2e), not Vitest
+  },
   server: {
     port: 5173,
     host: '0.0.0.0'

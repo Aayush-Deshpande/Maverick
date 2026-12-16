@@ -203,7 +203,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
                 width={280}
               />
             </span>
-            <select value={runtime.engineId ?? ''} onChange={(event) => runtime.selectEngine(event.target.value)} className="flex-1 min-w-0 w-0 truncate bg-transparent text-xs font-mono text-white outline-none appearance-none pr-6 cursor-pointer">
+            <select aria-label="Engine" value={runtime.engineId ?? ''} onChange={(event) => runtime.selectEngine(event.target.value)} className="flex-1 min-w-0 w-0 truncate bg-transparent text-xs font-mono text-white outline-none appearance-none pr-6 cursor-pointer">
               {runtime.engines.map((engine) => <option key={engine.engine_id} value={engine.engine_id} className="bg-surface-card text-[#101b20]">{engine.display_name}</option>)}
             </select><ChevronDown className="w-4 h-4 text-slate-400 pointer-events-none absolute right-3" />
           </label>
@@ -464,7 +464,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
             />
           </div>
           <div className="mt-2 flex gap-2">
-            <select value={missionId} onChange={(e) => setMissionId(e.target.value)} className="min-w-0 flex-1 rounded-sm border border-surface-border bg-surface-card px-2.5 py-2 text-xs font-mono text-slate-200"><option value="">Choose mission…</option>{availableMissions.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}</select>
+            <select aria-label="Mission" value={missionId} onChange={(e) => setMissionId(e.target.value)} className="min-w-0 flex-1 rounded-sm border border-surface-border bg-surface-card px-2.5 py-2 text-xs font-mono text-slate-200"><option value="">Choose mission…</option>{availableMissions.map((m) => <option key={m.id} value={m.id}>{m.title}</option>)}</select>
             <button disabled={!missionId || !live} onClick={() => missionCommand('START')} className="rounded-sm border border-surface-border px-3 text-xs font-mono text-slate-200 disabled:opacity-40 hover:bg-white/5">Fly</button>
             <button disabled={!mission || mission.state !== 'RUNNING'} onClick={() => missionCommand('ABORT')} className="rounded-sm border border-surface-border px-3 text-xs font-mono text-slate-200 disabled:opacity-40 hover:bg-white/5">Abort</button>
           </div>
@@ -484,8 +484,8 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
             />
           </div>
           <div className="mt-2 flex gap-2">
-            <select value={faultId} onChange={(e) => setFaultId(e.target.value)} className="min-w-0 flex-1 rounded-sm border border-surface-border bg-surface-card px-2.5 py-2 text-xs font-mono text-slate-200"><option value="">Choose fault…</option>{faults.map((f) => <option key={f.id} value={f.id}>{f.id} · {title(f.name)}</option>)}</select>
-            {fault?.scope === 'CYLINDER' && profile && <select value={cylinder} onChange={(e) => setCylinder(Number(e.target.value))} className="rounded-sm border border-surface-border bg-surface-card px-2 text-xs font-mono text-slate-200">{Array.from({ length: profile.cylinders }, (_, i) => <option key={i + 1} value={i + 1}>Cyl {i + 1}</option>)}</select>}
+            <select aria-label="Fault" value={faultId} onChange={(e) => setFaultId(e.target.value)} className="min-w-0 flex-1 rounded-sm border border-surface-border bg-surface-card px-2.5 py-2 text-xs font-mono text-slate-200"><option value="">Choose fault…</option>{faults.map((f) => <option key={f.id} value={f.id}>{f.id} · {title(f.name)}</option>)}</select>
+            {fault?.scope === 'CYLINDER' && profile && <select aria-label="Cylinder" value={cylinder} onChange={(e) => setCylinder(Number(e.target.value))} className="rounded-sm border border-surface-border bg-surface-card px-2 text-xs font-mono text-slate-200">{Array.from({ length: profile.cylinders }, (_, i) => <option key={i + 1} value={i + 1}>Cyl {i + 1}</option>)}</select>}
             {fault?.scope === 'CHANNEL' && <select value={sensorChannel} onChange={(e) => setSensorChannel(e.target.value)} aria-label="Sensor channel" className="rounded-sm border border-surface-border bg-surface-card px-2 text-xs font-mono text-slate-200"><option value="">Sensor…</option>{Object.keys(state?.readings ?? {}).map((k) => <option key={k} value={k}>{channelLabel(labels, k)}</option>)}</select>}
           </div>
           {fault && <div className="mt-2 flex items-center justify-between gap-2 font-mono"><span className="text-xs text-slate-400">{fault.description}</span><span className="text-xs text-accent font-semibold">{severity != null ? `${Math.round(severity * 100)}%` : NO_DATA}</span></div>}

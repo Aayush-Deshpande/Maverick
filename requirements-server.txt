@@ -1,20 +1,21 @@
 # Lean cloud/container dependencies for the FastAPI backend (no pygame / desktop GUI / optional ML-LLM stack).
-numpy>=1.24.0
-scipy>=1.10.0
+# M8-03: exact pins = the versions the Render-like boot probe ran on (Python 3.13 venv D:/AI/venvs/render313, 16 Dec 2026).
+numpy==2.5.5
+scipy==1.18.1
 # Exact-pinned: backend/ml/models/rotax_random_forest.joblib was pickled under 1.9.0 and
 # sklearn gives no pickle-compatibility guarantee across versions (InconsistentVersionWarning
 # otherwise). No training script in-repo to re-pickle if this drifts.
 scikit-learn==1.9.0
-joblib>=1.3.0
-pandas>=2.0.0
-networkx>=3.0.0
-fastapi>=0.100.0
-uvicorn[standard]>=0.22.0
-websockets>=11.0
-pydantic>=2.0.0
-jsonschema>=4.23  # config validation (configs/schema/*.schema.json, card M0-01/M0-02)
-python-dotenv>=1.0.0
-httpx>=0.24.0
-pypdf>=4.0.0
-python-multipart>=0.0.9
-google-genai>=0.3.0
+joblib==1.6.0
+pandas==3.1.2
+networkx==3.7
+fastapi==0.168.1
+uvicorn[standard]==0.57.0
+websockets==17.4
+pydantic==2.14.4
+jsonschema==4.26.0  # config validation (configs/schema/*.schema.json, card M0-01/M0-02)
+python-dotenv==1.2.4
+httpx==0.29.0
+pypdf==7.4.0
+python-multipart==0.0.34
+google-genai==3.9.0

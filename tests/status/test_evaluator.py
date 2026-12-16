@@ -130,3 +130,12 @@ def test_desert_heat_is_expected_not_diagnosed_as_a_fault():
         confident += any(h.get("fault_id") and (h.get("posterior") or 0) >= min_p
                          for h in getattr(tick, "hypotheses", None) or [])
     assert confident == 0
+
+
+def test_cool_oil_in_flight_is_advisory_not_caution(ev):
+    """Real Rotax 914 flights (NASA ACES 2002, docs/verification/bench_aces_*.md) run oil at about 71 C, below the OM's
+    90-110 C normal band, 93 % of airborne time: that is an operating advisory (run warmer to boil off condensation),
+    not an alert. Below the 50 C minimum stays NO-GO; low OIL PRESSURE below its band stays CAUTION."""
+    assert ev.evaluate(0, frame(oil_t=71.0), engine_state="RUNNING").level == "ADVISORY"
+    assert ev.evaluate(1, frame(oil_p=1.5), engine_state="RUNNING").level == "CAUTION"
+    assert ev.evaluate(2, frame(oil_t=45.0), engine_state="RUNNING").level == "NO-GO"     # (NO-GO then holds)

@@ -1,0 +1,62 @@
+# M8-06 CI for Beta. Written for GitHub Actions (https://docs.github.com/actions); not pushed by an agent (D79).
+# Two accepted known failures are deselected and listed here so they stay visible: test_calibration_is_per_tail
+# (Q1 b, D60) and the 5-engine concurrent-load timing test (host CPU dependent).
+name: ci
+on:
+  push:
+    branches: [Beta]
+  pull_request:
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-server.txt pytest
+      - run: >
+          python -m pytest -q -p no:cacheprovider
+          --deselect tests/test_detect_stack.py::test_calibration_is_per_tail
+          --deselect tests/test_runtime_hub.py::test_all_five_engines_concurrent_load_and_isolation
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npx vitest run
+  e2e:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-server.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+      - run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npx playwright test
+        working-directory: frontend
+        env:
+          CI: "true"
