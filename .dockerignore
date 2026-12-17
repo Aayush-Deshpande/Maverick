@@ -1,31 +1,13 @@
-# Version control & tooling
-.git/
-.github/
-.vscode/
-.idea/
-
-# Python cache & virtual environments
+# Whitelist: the image gets only what the API server reads at runtime (see Dockerfile). Everything else (Blender
+# masters, renders, node_modules, tests, docs, datasets, archives, .git) never enters the build context.
+*
+!requirements-server.txt
+!backend/
+!configs/
+!data/models/
+!data/graph_db/
+!docs/reliability/
+!docs/reference/*.pdf
+!assets/web/engines/
 **/__pycache__/
 **/*.py[cod]
-*$py.class
-.venv/
-venv/
-env/
-.pytest_cache/
-
-# Node dependencies and local build outputs
-frontend/node_modules/
-frontend/dist/
-docs_site/node_modules/
-docs_site/dist/
-.vercel/
-
-# Heavy blender binary sources & offline renders (models are in frontend/public/models)
-assets/blender/
-assets/renders/
-archive_tracked/
-
-# Environment secrets
-.env
-.env.local
-.env.*.local

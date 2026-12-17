@@ -117,6 +117,11 @@ Type-safety round (16 Dec, Prasad: "fix the any error and all"): frontend has 0 
   Tried plant substep 0.1 s (5-engine tick 24 -> under 20 ms) and REJECTED it: inject-anywhere lost 915 F14 (boost
   leak, fastest dynamics) from the top 3. Kept 0.05 s; optional sim.plant_step_s support stays (defaults to the
   clock step). So test_runtime_hub 5-engine load stays over budget on this laptop (about 24 ms vs 20 ms).
+17 Dec: 3D highlight lag fixed (two broadcaster bugs: clients grouped by session id starved every screen but one in
+  shared mode; a fleet tab ticked all five engines at 20 Hz). Docker image 6.11 GB -> 1.01 GB (whitelist .dockerignore,
+  API-only image: the web app is on Vercel, D30; non-root; layers deps -> data -> configs -> code); render.yaml health
+  check /health. OPEN: Render-limit run (docker run --cpus=0.1 --memory=512m anumaan:prod, watch /ready and the
+  /ws/v1 rate) was started but not read before the session ended.
 Open for Prasad: test_calibration_is_per_tail (19.6 % vs > 20 %): suggest a relative criterion (other tail alarms
   >= 5x own tail's rate), which is a pass-criterion change only Prasad can approve.
 Next steps (Prasad): apply the deck corrections; rehearse the demo; decide GO TO MAIN (deploy: ANUMAAN_ISOLATION=session).
