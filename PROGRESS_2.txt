@@ -10,6 +10,9 @@ RESUME HERE  (last updated 16 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism a
 =====================================================================================================================
 Latest (17 Dec): Render free-tier container run done (docs/verification/render_free_tier_2026-12-17.md):
               ready 241 s, 172 MB, 3.8x playback at 0.1 CPU; render.yaml sets ANUMAAN_ISOLATION=shared.
+              Deck corrected in place (docs/plan/DECK_CORRECTIONS_2026-12-16.md applied; claims baked into slide
+              images such as NVIDIA/FLARE logos and hospital diagrams on slides 6, 7, 11 still need Prasad's edit).
+              main (2b4af4e) has no commits Beta lacks; Beta is 35 commits ahead (384 files).
               Next: Prasad pushes Beta; GO TO MAIN is Prasad's call. Then Phase 6 realism and deferred features.
 Phase:        Step 0 (production stability) done; Stage A (one source of truth / sync) part 1 done.
 Branch:       Beta only (D79). Nothing pushed or deployed. main is behind Beta from 0a92378 on.
