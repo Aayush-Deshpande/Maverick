@@ -1,5 +1,5 @@
-"""One-off generator for configs/faults.json (card M0-02). Source: ANUMAAN_AUDIT_REPORT.txt section 22 (F01-F37, S01-S07),
-ANUMAAN_COMPONENTS_ADDENDUM.txt section 5 (components), DECISIONS D9/D45. After generation configs/faults.json is
+"""One-off generator for configs/faults.json (card M0-02). Source: docs/plan/ANUMAAN_AUDIT_REPORT.txt section 22 (F01-F37, S01-S07),
+docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt section 5 (components), DECISIONS D9/D45. After generation configs/faults.json is
 the source of truth; edit the JSON, not this script (re-running overwrites it).
 
 Channel names follow backend/core/frame.py: rpm, prop_rpm, map_kpa, cht[{cyl}], egt[{cyl}], coolant_t, oil_p, oil_t,
@@ -301,7 +301,7 @@ for sid, name, mode, desc, legacy in SENSOR_FAULTS:
 
 registry = {
     "schema_version": 1,
-    "source": "ANUMAAN_AUDIT_REPORT.txt section 22; DECISIONS D9, D45",
+    "source": "docs/plan/ANUMAAN_AUDIT_REPORT.txt section 22; DECISIONS D9, D45",
     "channel_note": "Channels follow backend/core/frame.py. {cyl} = cylinder number, [*] = all cylinders, {channel} = the sensor channel chosen at injection. direction +1/-1 = up/down, 0 = oscillation or channel-only change.",
     "faults": FAULTS,
 }

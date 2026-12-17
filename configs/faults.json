@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "ANUMAAN_AUDIT_REPORT.txt section 22; DECISIONS D9, D45",
+  "source": "docs/plan/ANUMAAN_AUDIT_REPORT.txt section 22; DECISIONS D9, D45",
   "channel_note": "Channels follow backend/core/frame.py. {cyl} = cylinder number, [*] = all cylinders, {channel} = the sensor channel chosen at injection. direction +1/-1 = up/down, 0 = oscillation or channel-only change.",
   "faults": [
     {

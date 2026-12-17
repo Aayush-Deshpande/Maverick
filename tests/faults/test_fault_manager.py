@@ -1,4 +1,4 @@
-"""Card M0-04: fault manager. Edge cases from ANUMAAN_AUDIT_REPORT.txt section 19.4 that apply at this layer."""
+"""Card M0-04: fault manager. Edge cases from docs/plan/ANUMAAN_AUDIT_REPORT.txt section 19.4 that apply at this layer."""
 import pytest
 
 from backend.faults.manager import FaultManager, RuntimeAdapter

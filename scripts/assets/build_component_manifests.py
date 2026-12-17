@@ -1,5 +1,5 @@
 """Card M0-03: build configs/components/<engine_id>.json from the canonical web models (assets/web/engines/*.glb)
-using the component patterns of ANUMAAN_COMPONENTS_ADDENDUM.txt section 3. Patterns are used ONCE here to produce
+using the component patterns of docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt section 3. Patterns are used ONCE here to produce
 exact node-name lists; viewers match exact names only (never substrings).
 
 Prints, per engine: patterns that match nothing (error) and mesh nodes that no component claims (to review).

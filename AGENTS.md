@@ -13,13 +13,13 @@ One developer (Prasad) works with AI agents. These rules apply to every tool: Cl
 - Every major folder has its own `AGENTS.md` with folder rules: `backend/`, `frontend/`, `configs/`, `tests/`, `apps/`, `assets/`, `scripts/`, `docs/`, `data/`, `web/`, `docs_site/`, `archive_tracked/`. Read it before editing in that folder.
 - `CLAUDE.md` files only import the `AGENTS.md` beside them. Edit rules in `AGENTS.md`, never in `CLAUDE.md`.
 
-## Plan documents (repo root)
+## Plan documents (docs/plan/)
 Read only the sections the current card names. These files are long.
 
-- `ANUMAAN_AI_COURSE_OF_ACTION.txt`: the card backlog (section 5), review checklist (6), PROGRESS format (7) and prompts (8).
-- `ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt` (P): the "completely dynamic" rule (Part 0), engine data (Part 2), PS coverage (3), milestones (4), cleanup (5), UX (6) and the test catalogue (7).
-- `ANUMAAN_COMPONENTS_ADDENDUM.txt` (A): 3D components per engine, the fault-to-component matrix and the file-by-file phases A-J.
-- `ANUMAAN_AUDIT_REPORT.txt` (R): what is broken (sections 1-17), physics equations (21) and the fault catalogue F01-F37/S01-S07 (22).
+- `docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt`: the card backlog (section 5), review checklist (6), PROGRESS format (7) and prompts (8).
+- `docs/plan/ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt` (P): the "completely dynamic" rule (Part 0), engine data (Part 2), PS coverage (3), milestones (4), cleanup (5), UX (6) and the test catalogue (7).
+- `docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt` (A): 3D components per engine, the fault-to-component matrix and the file-by-file phases A-J.
+- `docs/plan/ANUMAAN_AUDIT_REPORT.txt` (R): what is broken (sections 1-17), physics equations (21) and the fault catalogue F01-F37/S01-S07 (22).
 - `PROGRESS_2.txt`: the active session log (Phase 8 onwards). Read the RESUME HERE block and last entry before you start, and append yours when you finish. (Part 1 historical log: `PROGRESS.txt`).
 
 Precedence when documents disagree: `DECISIONS_2.md` > `DECISIONS.md` > course of action > P > A > R.
@@ -37,7 +37,7 @@ Precedence when documents disagree: `DECISIONS_2.md` > `DECISIONS.md` > course o
 
 ## If the context resets (new session, compacted conversation, different AI tool)
 1. Read `PROGRESS_2.txt`: its top block "RESUME HERE" says the current phase, card, branch, the last commit and the exact next step.
-2. Read this file, `DECISIONS_2.md`, `DECISIONS.md`, and the current card in `ANUMAAN_AI_COURSE_OF_ACTION.txt`.
+2. Read this file, `DECISIONS_2.md`, `DECISIONS.md`, and the current card in `docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt`.
 3. Run `git branch --show-current`, `git status` and `git log --oneline -5`, and compare them with RESUME HERE. If they disagree, trust git and update RESUME HERE.
 4. Continue from the stated next step. Do not redo finished cards. Do not re-derive decisions already in DECISIONS.md or DECISIONS_2.md.
 5. Update RESUME HERE in `PROGRESS_2.txt` whenever you stop: at every commit and at the end of every session.

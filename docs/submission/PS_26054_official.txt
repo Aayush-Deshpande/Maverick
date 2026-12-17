@@ -1,5 +1,5 @@
 SIH Problem Statement 26054 - official text as given to the team (pasted by Prasad, 20 Nov 2026).
-Line-by-line coverage and the milestone that delivers each item: ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt Part 3.
+Line-by-line coverage and the milestone that delivers each item: docs/plan/ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt Part 3.
 Typos are kept as in the original (e.g. "logit" = logic, "Defection" = detection, "Coding degradation" = cooling).
 
 Problem Statement ID: 26054

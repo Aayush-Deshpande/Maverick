@@ -48,3 +48,5 @@ Restore with git mv and record why in DECISIONS.md (archive_tracked/AGENTS.md).
 2026-12-16 | PH3 | apps/blender_twin/standalone_fault_diagnostic_app.py -> archive_tracked/legacy_blender/ | old Blender client on /api/state; standalone_digital_twin_app.py is on v1
 2026-12-16 | PH3 | frontend/src/{hooks/useTelemetrySocket.ts, components/DiagnosticCard.tsx, components/VoiceCopilot.tsx, components/studio/} -> archive_tracked/legacy_frontend/ | unreferenced after the Tactical GCS moved to /ws/v1
 2026-12-16 | PH3 | backend/{agent/flight_intent.py, reports/mission_bundle.py, telemetry/replay_engine.py, voice/thinking_stream.py} -> archive_tracked/legacy_backend/ | only the retired endpoints used them (replay -> backend/recording/replay_view.py)
+2026-12-17 | PH10h | ANUMAAN_CLAUDE_HANDOFF_REPORT.txt, PROJECT_FORENSIC_REPORT.md, task.md, PRODUCT.md -> archive_tracked/root_notes/ | old notes, no runtime use; root tidy
+2026-12-17 | PH10h | railway.json (stale /api/health check), firebase.json, .firebaserc -> archive_tracked/unused_deploy_configs/ | frontend deploys on Vercel, D30

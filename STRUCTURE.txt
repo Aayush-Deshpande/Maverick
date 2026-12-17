@@ -6,10 +6,10 @@ START HERE
   AGENTS.md / CLAUDE.md          rules for every AI agent (CLAUDE.md imports AGENTS.md + DECISIONS.md)
   DECISIONS.md                   binding decisions D1, D2, ... (newest at the bottom)
   PROGRESS.txt                   session log; the RESUME HERE block at the top says what to do next
-  ANUMAAN_AI_COURSE_OF_ACTION.txt   the plan: phases 0-10, cards, checks, prompts
-  ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt  dynamic rule, engine data, PS coverage, milestones, test catalogue
-  ANUMAAN_COMPONENTS_ADDENDUM.txt   3D components per engine and the fault->component matrix
-  ANUMAAN_AUDIT_REPORT.txt       what was broken (issues 1-73) and the physics/fault specification
+  docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt   the plan: phases 0-10, cards, checks, prompts
+  docs/plan/ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt  dynamic rule, engine data, PS coverage, milestones, test catalogue
+  docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt   3D components per engine and the fault->component matrix
+  docs/plan/ANUMAAN_AUDIT_REPORT.txt       what was broken (issues 1-73) and the physics/fault specification
 
 CODE
   backend/        FastAPI server, simulation, twin, detection, diagnosis, prognostics, copilot (backend/AGENTS.md)
@@ -43,7 +43,7 @@ ARCHIVE
                     separate experiment), docs_study_zip, plus older archives
 
 DEPLOY AND CONFIG FILES (root, where the platforms expect them)
-  Dockerfile, .dockerignore, render.yaml (Render deploys main), railway.json, firebase.json, .firebaserc, pytest.ini,
+  Dockerfile, .dockerignore, render.yaml (Render deploys main), pytest.ini,
   requirements.txt, requirements-server.txt, requirements-optional.txt (optional features, D36), .env.example
   (.env holds secrets and is never committed), .gitignore, .gitattributes (Git LFS for .blend and other binaries)
   deploy/nginx.conf: reverse proxy for a self-hosted box (static app + /api/v1 + /ws/v1 WebSocket; not used on Render).

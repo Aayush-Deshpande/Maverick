@@ -1,8 +1,8 @@
 # DECISIONS: binding project decisions (newest at the bottom)
 
 Every AI session must follow these decisions. When the plan documents disagree, these decisions win:
-`DECISIONS.md` > `ANUMAAN_AI_COURSE_OF_ACTION.txt` > `ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt` (P) >
-`ANUMAAN_COMPONENTS_ADDENDUM.txt` (A) > `ANUMAAN_AUDIT_REPORT.txt` (R).
+`DECISIONS.md` > `docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt` > `docs/plan/ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt` (P) >
+`docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt` (A) > `docs/plan/ANUMAAN_AUDIT_REPORT.txt` (R).
 
 To change a decision, add a new entry that supersedes the old one. Never edit an old entry silently.
 
@@ -20,7 +20,7 @@ To change a decision, add a new entry that supersedes the old one. Never edit an
 | D10 | 2026-11-19 | `apps/threejs_twin` gets minimal changes only (card M0-10). It is retired when the React Three Fiber viewer passes T-3D-1..3. | |
 | D11 | 2026-11-19 | Python 3.14 is the main interpreter. The JSBSim cross-check runs in a separate 3.12/3.13 venv. | jsbsim wheels stop at 3.13. |
 | D12 | 2026-11-19 | "Delete"/"remove" in R and A means: stop using it at runtime, then `git mv` it to `archive_tracked/` after its replacement passes tests. Only generated files are really deleted. | |
-| D13 | 2026-11-19 | Prasad works alone with AI agents. There are no team roles: owner tags in old docs (P1-P4, "team lead") mean "Prasad". Cards run one at a time in backlog order. Parallel AI sessions are allowed only in separate git worktrees on separate `beta/<card>` branches. P Part 8's 4-person week plan is replaced by the order in `ANUMAAN_AI_COURSE_OF_ACTION.txt` section 5. | P Part 8 assumed 4 people. |
+| D13 | 2026-11-19 | Prasad works alone with AI agents. There are no team roles: owner tags in old docs (P1-P4, "team lead") mean "Prasad". Cards run one at a time in backlog order. Parallel AI sessions are allowed only in separate git worktrees on separate `beta/<card>` branches. P Part 8's 4-person week plan is replaced by the order in `docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt` section 5. | P Part 8 assumed 4 people. |
 | D14 | 2026-11-19 | All work happens on branch `Beta` (from main 9b5942e) and `beta/<card>` branches made from it. Nothing touches `main`. Pushing to origin happens only when Prasad asks. | |
 | D15 | 2026-11-19 | AI instructions are layered. Root `AGENTS.md` is the tool-agnostic source of the rules. Root `CLAUDE.md` imports `AGENTS.md` and `DECISIONS.md`. Each major folder has its own `AGENTS.md` (folder rules), and a `CLAUDE.md` that imports it. Edit the rules only in `AGENTS.md` files. | Keeps Claude Code, Codex, Gemini/Antigravity and others on the same rules without duplication. |
 | D16 | 2026-11-19 | Provenance `status` keeps the labels the configs already use: PUBLIC, MANUAL, ASSUMED, PLACEHOLDER. CALIBRATED (output of our calibration run, with its date) and OWNER (owner-community report, needs confirmation) are added. The source document (e.g. "EASA TCDS E.121 issue 17") goes in `ref`. | P used TCDS/OM/DRDO as status words. They become `ref` text, so the existing schema stays valid. |

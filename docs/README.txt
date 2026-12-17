@@ -1,8 +1,8 @@
 docs/ - index (rules for this folder: docs/AGENTS.md)
 
 CURRENT PLAN AND RULES (repo root, not here):
-  AGENTS.md, DECISIONS.md, PROGRESS.txt, ANUMAAN_AI_COURSE_OF_ACTION.txt, ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt,
-  ANUMAAN_COMPONENTS_ADDENDUM.txt, ANUMAAN_AUDIT_REPORT.txt
+  AGENTS.md, DECISIONS.md, PROGRESS.txt, docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt, docs/plan/ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt,
+  docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt, docs/plan/ANUMAAN_AUDIT_REPORT.txt
 
 IN THIS FOLDER
   00_official_problem_statement.md   SIH PS-26054 problem statement (dead links/claims fixed in M8-05)

@@ -72,7 +72,7 @@ for f in tfiles:
 tested = reach(test_imports)
 
 plan = ""
-for p in ["ANUMAAN_AUDIT_REPORT.txt", "ANUMAAN_COMPONENTS_ADDENDUM.txt", "ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt", "ANUMAAN_AI_COURSE_OF_ACTION.txt"]:
+for p in ["docs/plan/ANUMAAN_AUDIT_REPORT.txt", "docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt", "docs/plan/ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt", "docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt"]:
     plan += open(os.path.join(ROOT, p), encoding="utf-8").read()
 
 out = os.path.join(ROOT, "docs", "cleanup", "subsystem_scan_latest.csv")

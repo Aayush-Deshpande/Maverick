@@ -1,6 +1,6 @@
 ANUMAAN - PROGRESS LOG (PART 2: Phase 8 Onwards)
 Rules: AGENTS.md ("If the context resets"), DECISIONS.md D22/D23, DECISIONS_2.md D70.
-Entry format: ANUMAAN_AI_COURSE_OF_ACTION.txt section 19.1.
+Entry format: docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt section 19.1.
 Update the RESUME HERE block at every commit and at the end of every session.
 
 Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is preserved in PROGRESS.txt.

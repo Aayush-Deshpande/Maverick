@@ -1,4 +1,4 @@
-# Pitch deck corrections: Project_ANUMAAN_DRDO_Pitch_Deck.pptx (16 Dec 2026)
+# Pitch deck corrections: docs/pitch/Project_ANUMAAN_DRDO_Pitch_Deck.pptx (16 Dec 2026)
 
 **Who this is for:** Prasad, before the deck is shown to DRDO.
 

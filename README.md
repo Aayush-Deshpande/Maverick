@@ -12,10 +12,10 @@ reliability, 3D CAD visualization, and a React ground control station.
 - **Rules for any AI agent:** `AGENTS.md` (Claude Code reads `CLAUDE.md`, which imports it). Every major folder has its own `AGENTS.md`.
 - **Decisions:** `DECISIONS.md` (binding). Progress and the next step: `PROGRESS.txt` (the RESUME HERE block).
 - **The plan:**
-  - `ANUMAAN_AI_COURSE_OF_ACTION.txt`: phases 0-10, the cards, and checks;
-  - `ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt`;
-  - `ANUMAAN_COMPONENTS_ADDENDUM.txt`;
-  - `ANUMAAN_AUDIT_REPORT.txt`: issues 1-73.
+  - `docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt`: phases 0-10, the cards, and checks;
+  - `docs/plan/ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt`;
+  - `docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt`;
+  - `docs/plan/ANUMAAN_AUDIT_REPORT.txt`: issues 1-73.
 - **Honesty notes:**
   - The old RAG "manuals" were generated text and are archived (`archive_tracked/synthetic_rag_corpus/`).
   - The sections below describe the system as it was before the Beta work. They are rewritten in card M8-05.

@@ -1,6 +1,6 @@
 # Demo rework: audit and plan (2026-11-19)
 
-Brief: `task.md`. Rule for every scene: show what the code does, with the code's own names and numbers.
+Brief: `archive_tracked/root_notes/task.md`. Rule for every scene: show what the code does, with the code's own names and numbers.
 Claims are limited to recorded evidence (E17, E19, E20 in `docs/build/FINDINGS.md`), all SIMULATION.
 
 ## 1. What the brief's names map to (verified in code)

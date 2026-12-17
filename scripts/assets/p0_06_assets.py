@@ -48,8 +48,8 @@ MOVES = [  # (old, new, reason)
 ]
 
 SKIP_REWRITE = ("archive_tracked/", "docs/history/", "docs/build/", "docs/cleanup/", "assets/blender/_archive/")
-SKIP_FILES = {"ANUMAAN_AUDIT_REPORT.txt", "ANUMAAN_COMPONENTS_ADDENDUM.txt", "ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt",
-              "ANUMAAN_AI_COURSE_OF_ACTION.txt", "DECISIONS.md", "PROGRESS.txt", "scripts/assets/p0_06_assets.py"}
+SKIP_FILES = {"docs/plan/ANUMAAN_AUDIT_REPORT.txt", "docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt", "docs/plan/ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt",
+              "docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt", "DECISIONS.md", "PROGRESS.txt", "scripts/assets/p0_06_assets.py"}
 TEXT_EXT = (".py", ".bat", ".ps1", ".json", ".ts", ".tsx", ".js", ".md", ".txt", ".yaml", ".yml", ".html")
 
 

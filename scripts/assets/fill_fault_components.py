@@ -1,4 +1,4 @@
-"""Card M0-03: fill configs/faults.json "components" per engine from ANUMAAN_COMPONENTS_ADDENDUM.txt section 5
+"""Card M0-03: fill configs/faults.json "components" per engine from docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt section 5
 (the NOW lists, valid for today's models). Phase 7 (card B-06) adds the TARGET lists after the Blender work.
 
 Per fault and engine: {"now": [component ids, "{cyl}" allowed], "marker": bool, "marker_for": text}

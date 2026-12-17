@@ -1,7 +1,7 @@
 # DECISIONS_2.md: ANUMAAN binding decisions (Part 2: D70 onwards)
 
 This file records binding architectural, domain, and workflow decisions starting from D70.
-Precedence: `DECISIONS_2.md` > `DECISIONS.md` (Part 1: D1–D69) > `ANUMAAN_AI_COURSE_OF_ACTION.txt` > `ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt` (P) > `ANUMAAN_COMPONENTS_ADDENDUM.txt` (A) > `ANUMAAN_AUDIT_REPORT.txt` (R).
+Precedence: `DECISIONS_2.md` > `DECISIONS.md` (Part 1: D1–D69) > `docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt` > `docs/plan/ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt` (P) > `docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt` (A) > `docs/plan/ANUMAAN_AUDIT_REPORT.txt` (R).
 
 Part 1 decisions D1 through D69 are preserved in [DECISIONS.md](DECISIONS.md).
 

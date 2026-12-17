@@ -1,4 +1,4 @@
-"""Card M0-03 (ANUMAAN_COMPONENTS_ADDENDUM.txt section 8, tests 1-4): component manifests match the canonical web
+"""Card M0-03 (docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt section 8, tests 1-4): component manifests match the canonical web
 models exactly, and every applicable fault on every engine resolves to real parts or an explicit location marker."""
 import json
 import sys
