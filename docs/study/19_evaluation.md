@@ -1,4 +1,4 @@
-# Part XIX — Evaluation Metrics
+# Part XIX - Evaluation Metrics
 
 *How to measure whether this actually works, and why the obvious metrics mislead.*
 
@@ -18,7 +18,7 @@ Detection, diagnosis and prognosis need different metrics. Reporting one number 
 
 ## 19.2 Regression metrics
 
-### RMSE — Root Mean Square Error
+### RMSE - Root Mean Square Error
 
 ```
 RMSE = √( (1/n) Σ (ŷᵢ − yᵢ)² )
@@ -28,13 +28,13 @@ Squaring penalises large errors disproportionately. Units match the target, so "
 
 ✅ RMSE is the standard loss and reporting metric for C-MAPSS RUL work.
 
-### MAE — Mean Absolute Error
+### MAE - Mean Absolute Error
 
 ```
 MAE = (1/n) Σ |ŷᵢ − yᵢ|
 ```
 
-More robust to outliers than RMSE. **Report both:** RMSE ≫ MAE indicates a few large errors rather than uniform mediocrity, which is diagnostically useful — and in a safety context, a few large errors may matter more than the average.
+More robust to outliers than RMSE. **Report both:** RMSE ≫ MAE indicates a few large errors rather than uniform mediocrity, which is diagnostically useful - and in a safety context, a few large errors may matter more than the average.
 
 ### RUL error
 
@@ -42,7 +42,7 @@ More robust to outliers than RMSE. **Report both:** RMSE ≫ MAE indicates a few
 error = RUL_predicted − RUL_true
 ```
 
-**The sign is the whole point.** Positive means we predicted more life than existed — a late warning. Negative means early. See §19.5.
+**The sign is the whole point.** Positive means we predicted more life than existed - a late warning. Negative means early. See §19.5.
 
 ---
 
@@ -67,7 +67,7 @@ High precision, low recall   → alerts are trusted, but faults are missed
                              → an aircraft is lost
 ```
 
-🔶 The first row is the subtler failure, and the more common one. A system that cries wolf is not merely annoying — it converges to being switched off, at which point its measured recall becomes irrelevant. **This is why false-alarm rate is a safety metric, not a convenience metric.**
+🔶 The first row is the subtler failure, and the more common one. A system that cries wolf is not merely annoying - it converges to being switched off, at which point its measured recall becomes irrelevant. **This is why false-alarm rate is a safety metric, not a convenience metric.**
 
 ---
 
@@ -88,7 +88,7 @@ At 20 Hz: 0.1% per-sample FPR  =  72 false alarms per hour   ← unusable
 
 ### Detection latency
 
-Time from fault onset to alarm. Requires known onset times — which ⬜ our synthetic data provides by construction and ✅ ALFA provides via its ground-truth fault times.
+Time from fault onset to alarm. Requires known onset times - which ⬜ our synthetic data provides by construction and ✅ ALFA provides via its ground-truth fault times.
 
 ```
 detection_latency = t_alarm − t_fault_onset
@@ -98,13 +98,13 @@ Report the distribution, not just the mean. A method with 5 s median latency but
 
 ### Missed detection rate
 
-Fraction of injected faults never detected before end-of-scenario. **Report per fault type** — an overall figure hides that (say) misfire detection is excellent while injector faults are being missed.
+Fraction of injected faults never detected before end-of-scenario. **Report per fault type** - an overall figure hides that (say) misfire detection is excellent while injector faults are being missed.
 
 ---
 
 ## 19.5 Asymmetric RUL scoring
 
-✅ **VERIFIED** — this is built into the standard C-MAPSS evaluation: RMSE is symmetric, but the scoring function assigns more penalty when predicted RUL exceeds true RUL, because that delays the maintenance plan. ([Asymmetric-loss RUL](https://arxiv.org/pdf/2604.13459))
+✅ **VERIFIED** - this is built into the standard C-MAPSS evaluation: RMSE is symmetric, but the scoring function assigns more penalty when predicted RUL exceeds true RUL, because that delays the maintenance plan. ([Asymmetric-loss RUL](https://arxiv.org/pdf/2604.13459))
 
 ### The standard score
 
@@ -141,13 +141,13 @@ LATE:   "RUL 15 h" but 10 h remained
 
 These are not comparable, so the loss function must not treat them as comparable.
 
-⬜ **Our practice:** train with an asymmetric loss, report RMSE *and* the asymmetric score, and — the operationally important part — **plan against the lower confidence bound, not the point estimate** ([Part XI §11.6](11_mission_simulation.md)).
+⬜ **Our practice:** train with an asymmetric loss, report RMSE *and* the asymmetric score, and - the operationally important part - **plan against the lower confidence bound, not the point estimate** ([Part XI §11.6](11_mission_simulation.md)).
 
 ---
 
 ## 19.6 Prognostic metrics
 
-✅ **VERIFIED** — Saxena et al. defined four metrics now standard in PHM: Prognostic Horizon, α-λ performance, Relative Accuracy, and Convergence. NASA maintains a reference implementation. ([NASA NTRS](https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/20100023445.pdf), [PrognosticsMetricsLibrary](https://github.com/nasa/PrognosticsMetricsLibrary))
+✅ **VERIFIED** - Saxena et al. defined four metrics now standard in PHM: Prognostic Horizon, α-λ performance, Relative Accuracy, and Convergence. NASA maintains a reference implementation. ([NASA NTRS](https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/20100023445.pdf), [PrognosticsMetricsLibrary](https://github.com/nasa/PrognosticsMetricsLibrary))
 
 ### Prognostic Horizon (PH)
 
@@ -174,7 +174,7 @@ RUL
 
 ### Relative Accuracy
 
-Accuracy normalised by the remaining life at prediction time — so a 2-hour error with 100 hours remaining is scored differently from a 2-hour error with 5 hours remaining, as it should be.
+Accuracy normalised by the remaining life at prediction time - so a 2-hour error with 100 hours remaining is scored differently from a 2-hour error with 5 hours remaining, as it should be.
 
 ### Convergence
 
@@ -263,8 +263,8 @@ Every result must state: dataset, split method, whether data is synthetic or rea
 4. **Show the system behaviour**, which does not depend on data realism at all: latency, bandwidth, link-loss autonomy, replay determinism, graceful degradation.
 5. **Show the roadmap** to real validation: the instrumented test-cell campaign that would be needed ([Part XIV §14.8](14_datasets.md)).
 
-🔶 Point 4 is undervalued. The architectural properties — 4,000× bandwidth reduction, full function under jamming, deterministic replay — are **demonstrably true regardless of how realistic our synthetic data is**, because they are properties of the system rather than of the models. They are the most defensible things we have, and they should be foregrounded rather than buried under accuracy figures we cannot fully support.
+🔶 Point 4 is undervalued. The architectural properties - 4,000× bandwidth reduction, full function under jamming, deterministic replay - are **demonstrably true regardless of how realistic our synthetic data is**, because they are properties of the system rather than of the models. They are the most defensible things we have, and they should be foregrounded rather than buried under accuracy figures we cannot fully support.
 
 ---
 
-**Next:** [Part XX — Novelty and Research Opportunities](20_novelty_and_research.md)
+**Next:** [Part XX - Novelty and Research Opportunities](20_novelty_and_research.md)

@@ -1,4 +1,4 @@
-# TEI-PD170 — 360° Render Set Matched to the `ai-tagert` Reference
+# TEI-PD170 - 360° Render Set Matched to the `ai-tagert` Reference
 
 Renders of `ANUMAAN/Models/engines/tei_pd170.blend` shot at the camera angles
 defined by `ANUMAAN/Models_Images/ai-tagert/TEI PD170/`, for 1:1 comparison
@@ -14,7 +14,7 @@ python ANUMAAN/scripts/tools/compose_ai_target_sheets.py <out_dir> "<ai-tagert/T
 - The `.blend`'s authored studio lights and `Environment` collection are
   suppressed; a 4-light rig is re-solved per camera so every azimuth is lit
   the same way.
-- `film_transparent` is on — plates ship with alpha, and `flat/` holds the same
+- `film_transparent` is on - plates ship with alpha, and `flat/` holds the same
   plates flattened onto the reference's `#F1F1F1` studio grey.
 - Framing is auto-fit: 33,340 sampled world-space vertices are projected through
   the camera and the distance (or `ortho_scale`) is solved until the silhouette
@@ -33,9 +33,9 @@ python ANUMAAN/scripts/tools/compose_ai_target_sheets.py <out_dir> "<ai-tagert/T
 | `tei_pd170_render_accessory_hero.png` | 1920×1080 | Accessory-side hero, 85 mm |
 
 ## Sheets
-- `tei_pd170_render_turnaround_sheet.jpg` — 4-view, mirrors the reference turnaround layout
-- `tei_pd170_render_rear_top_sheet.jpg` — 3-view rear / top / turbo hero
-- `tei_pd170_render_vs_reference.jpg` — reference over render, same four angles
+- `tei_pd170_render_turnaround_sheet.jpg` - 4-view, mirrors the reference turnaround layout
+- `tei_pd170_render_rear_top_sheet.jpg` - 3-view rear / top / turbo hero
+- `tei_pd170_render_vs_reference.jpg` - reference over render, same four angles
 
 ## Two deviations from the reference, both in the asset rather than the render
 
@@ -50,6 +50,6 @@ python ANUMAAN/scripts/tools/compose_ai_target_sheets.py <out_dir> "<ai-tagert/T
    reference shows royal-blue silicone hoses, saturated yellow alternator
    housings, a yellow common-rail bracket, a red anodised wastegate actuator and
    braided lines. The model renders as near-monochrome cast aluminium with pale
-   yellow accents. Geometry, proportion and component placement match well —
+   yellow accents. Geometry, proportion and component placement match well -
    shading does not. This is a material-authoring gap in the `.blend`; the
    comparison sheet is the clearest view of it.

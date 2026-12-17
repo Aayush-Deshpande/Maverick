@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ANUMAAN // Aero-Piston Digital Twin — 3D Technical Showcase</title>
+  <title>ANUMAAN // Aero-Piston Digital Twin - 3D Technical Showcase</title>
   <style>
     :root {
       --cyan: #bd4b2b;
@@ -524,15 +524,15 @@
 <!-- Top Ticker -->
 <div class="ticker">
   <div class="ticker-item"><span class="ticker-dot"></span><span class="ticker-val" id="tk-status">TWIN SYNC ACTIVE</span></div>
-  <div class="ticker-item">ENGINE: <span class="ticker-val" id="tk-engine">—</span></div>
-  <div class="ticker-item">NODES: <span class="ticker-val" id="tk-nodes">—</span></div>
+  <div class="ticker-item">ENGINE: <span class="ticker-val" id="tk-engine">-</span></div>
+  <div class="ticker-item">NODES: <span class="ticker-val" id="tk-nodes">-</span></div>
   <div class="ticker-item">MODE: <span class="ticker-val" id="tk-mode">FULL ASSEMBLY</span></div>
-  <div class="ticker-item">RPM: <span class="ticker-val" id="tk-rpm">—</span></div>
-  <div class="ticker-item">EGT: <span class="ticker-val" id="tk-egt">—</span></div>
-  <div class="ticker-item">CHT: <span class="ticker-val" id="tk-cht">—</span></div>
-  <div class="ticker-item">MAP: <span class="ticker-val" id="tk-map">—</span></div>
+  <div class="ticker-item">RPM: <span class="ticker-val" id="tk-rpm">-</span></div>
+  <div class="ticker-item">EGT: <span class="ticker-val" id="tk-egt">-</span></div>
+  <div class="ticker-item">CHT: <span class="ticker-val" id="tk-cht">-</span></div>
+  <div class="ticker-item">MAP: <span class="ticker-val" id="tk-map">-</span></div>
   <div class="ticker-item">LINK: <span class="ticker-val" id="tk-link">CONNECTING</span></div>
-  <div class="ticker-item">FPS: <span class="ticker-val" id="tk-fps">—</span></div>
+  <div class="ticker-item">FPS: <span class="ticker-val" id="tk-fps">-</span></div>
   <div class="ticker-item">DRDO SIH: <span class="ticker-val">PS-26054</span></div>
 </div>
 
@@ -657,7 +657,7 @@
   <div class="diagnostic-name" id="diag-name">Awaiting backend stream</div>
   <div class="diagnostic-caption" id="diag-caption">Residual scoring and temporal confirmation appear here.</div>
   <div class="diagnostic-evidence" id="diag-evidence"></div>
-  <div class="diagnostic-footer"><span id="diag-source">NO STREAM</span><span id="diag-clock">SIM T+ —</span></div>
+  <div class="diagnostic-footer"><span id="diag-source">NO STREAM</span><span id="diag-clock">SIM T+ -</span></div>
   <div class="diagnostic-footer" style="margin-top:6px;padding-top:0;border:0"><span>STREAM 20 HZ</span><span>SIM CLOCK ×20</span></div>
 </div>
 
@@ -675,17 +675,17 @@
 
 <!-- Engine Title Overlay -->
 <div class="engine-title-overlay" id="engine-title-overlay">
-  <div class="et-tag" id="et-tag">—</div>
-  <div class="et-name" id="et-name">—</div>
-  <div class="et-sub" id="et-sub">—</div>
+  <div class="et-tag" id="et-tag">-</div>
+  <div class="et-name" id="et-name">-</div>
+  <div class="et-sub" id="et-sub">-</div>
 </div>
 
 <!-- HUD Info Card -->
 <div class="hud-card" id="hud-card">
-  <div class="hud-station-tag" id="hud-tag">—</div>
-  <div class="hud-title" id="hud-title">—</div>
-  <div class="hud-subtitle" id="hud-subtitle">—</div>
-  <div class="hud-desc" id="hud-desc">—</div>
+  <div class="hud-station-tag" id="hud-tag">-</div>
+  <div class="hud-title" id="hud-title">-</div>
+  <div class="hud-subtitle" id="hud-subtitle">-</div>
+  <div class="hud-desc" id="hud-desc">-</div>
   <div class="hud-divider"></div>
   <div class="hud-specs" id="hud-specs"></div>
 </div>
@@ -2784,10 +2784,10 @@ function updateTelemetry() {
   const elCht = document.getElementById('tk-cht');
   const elMap = document.getElementById('tk-map');
   
-  if (elRpm) elRpm.textContent = telemetryData.rpm ?? '—';
-  if (elEgt) elEgt.textContent = telemetryData.egt === null ? '—' : telemetryData.egt + '°C';
-  if (elCht) elCht.textContent = telemetryData.cht === null ? '—' : telemetryData.cht + '°C';
-  if (elMap) elMap.textContent = telemetryData.map === null ? '—' : telemetryData.map + ' inHg';
+  if (elRpm) elRpm.textContent = telemetryData.rpm ?? '-';
+  if (elEgt) elEgt.textContent = telemetryData.egt === null ? '-' : telemetryData.egt + '°C';
+  if (elCht) elCht.textContent = telemetryData.cht === null ? '-' : telemetryData.cht + '°C';
+  if (elMap) elMap.textContent = telemetryData.map === null ? '-' : telemetryData.map + ' inHg';
   
   updateAudioPitch(telemetryData.rpm);
 }

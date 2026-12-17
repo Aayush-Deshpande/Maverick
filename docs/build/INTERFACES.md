@@ -12,33 +12,33 @@ Replaces `EnginePhysicalState` (in [`thermo_model.py`](../../backend/physics/the
 
 | Field | Type | Unit | Notes | Current `EnginePhysicalState` name |
 |---|---|---|---|---|
-| `schema_version` | str | — | `"frame/1"` | — |
+| `schema_version` | str | - | `"frame/1"` | - |
 | `t` | float64 | s | Monotonic, source clock | `TIMESTAMP_SEC` |
-| `source` | enum | — | `PLANT` · `REPLAY` · `MAVLINK` · `CAN` · `SITL` | — |
-| `tail_id`, `engine_serial`, `engine_config_id` | str | — | `engine_config_id` must name a file in `configs/engines/` | — |
+| `source` | enum | - | `PLANT` · `REPLAY` · `MAVLINK` · `CAN` · `SITL` | - |
+| `tail_id`, `engine_serial`, `engine_config_id` | str | - | `engine_config_id` must name a file in `configs/engines/` | - |
 | `rpm` | float | rpm | Crankshaft | `ENGINE_RPM` |
 | `prop_rpm` | float | rpm | | `PROP_RPM` |
 | `throttle` | float | % | | `TPS` |
 | `map` | float | kPa abs | | `MAP` |
-| `boost_target` | float | kPa abs | FADEC set-point | — |
+| `boost_target` | float | kPa abs | FADEC set-point | - |
 | `cht[i]`, `egt[i]` | float[n_cyl] | °C | Index 0 = cylinder 1 | `CHT_1..4`, `EGT_1..4` |
-| `coolant_t` | float | °C | Liquid-cooled engines | — |
+| `coolant_t` | float | °C | Liquid-cooled engines | - |
 | `oil_p` / `oil_t` | float | bar / °C | | `OIL_PRESS` / `OIL_TEMP` |
 | `fuel_flow` | float | kg/h | **Mass flow**; convert at the adapter | `FUEL_FLOW` (L/h in the old code; fix at the adapter) |
-| `fuel_t` | float | °C | | — |
+| `fuel_t` | float | °C | | - |
 | `rail_p` | float | bar | CRDi rail (SI: fuel pressure) | `FUEL_RAIL_P` |
 | `soi_cmd[i]` | float[n_cyl] | ° BTDC | Commanded start of injection | `INJ_TIMING_BTDC` (scalar in old code) |
-| `qty_cmd[i]` | float[n_cyl] | mm³/stroke | Commanded quantity | — (old: `INJ_PULSE_WIDTH_MS`) |
+| `qty_cmd[i]` | float[n_cyl] | mm³/stroke | Commanded quantity | - (old: `INJ_PULSE_WIDTH_MS`) |
 | `ign_cmd` | float | ° BTDC | SI only; `null` for CI | `IGN_TIMING_BTDC` |
-| `fadec_trim[i]` | float[n_cyl] | % | **Cylinder-balancing correction** (via XCP) | — |
-| `fadec_adapt[i]` | float[n_cyl] | % | **Drift-adaptation value** (via XCP) | — |
-| `fadec_lane` | enum | — | `A` · `B` | `FADEC_ACTIVE_LANE` |
-| `bus_v` / `bus_i` / `batt_i` | float | V / A / A | | `BUS_VOLTAGE` / — / `BATTERY_CURRENT` |
+| `fadec_trim[i]` | float[n_cyl] | % | **Cylinder-balancing correction** (via XCP) | - |
+| `fadec_adapt[i]` | float[n_cyl] | % | **Drift-adaptation value** (via XCP) | - |
+| `fadec_lane` | enum | - | `A` · `B` | `FADEC_ACTIVE_LANE` |
+| `bus_v` / `bus_i` / `batt_i` | float | V / A / A | | `BUS_VOLTAGE` / - / `BATTERY_CURRENT` |
 | `alt` | float | ft | Pressure altitude | `ALTITUDE_FT` |
 | `oat` | float | °C | | `OAT_C` |
 | `tas` | float | kt | | `TAS_KNOTS` |
-| `phase` | enum | — | `GROUND` · `TAKEOFF` · `CLIMB` · `CRUISE` · `LOITER` · `DESCENT` · `LANDING` | `FLIGHT_PHASE` |
-| `quality[channel]` | bitmask | — | Bits: stale, frozen, out-of-range, lane-disagree, shielded, interpolated | — |
+| `phase` | enum | - | `GROUND` · `TAKEOFF` · `CLIMB` · `CRUISE` · `LOITER` · `DESCENT` · `LANDING` | `FLIGHT_PHASE` |
+| `quality[channel]` | bitmask | - | Bits: stale, frozen, out-of-range, lane-disagree, shielded, interpolated | - |
 
 **Forbidden in `Frame`:** `FAULT_ID`, `HEALTH_INDEX`, `RUL_HOURS`, and anything derived from ground truth or from the twin itself. Those are *outputs* (§6–§7) or *truth* (§2). A test must import every detector and assert that it never reads a forbidden name (backlog B0.1).
 
@@ -183,7 +183,7 @@ Gate:      canary_suite_version, canary_pass(bool), coverage_check(bool), nonreg
 | FADEC measurement | **XCP, ASAM MCD-1** (on CAN) | Variables: `fadec_trim[i]`, `fadec_adapt[i]`, controller duties, rail-PCV duty | To build |
 | Autopilot | MAVLink 2 `EFI_STATUS` (#225) | Standard engine fields | Decoder exists: [`mavlink_efi.py`](../../backend/telemetry/mavlink_efi.py) |
 | Health downlink | MAVLink 2 custom `ANUMAAN_HEALTH` (dialect XML in `configs/mavlink/`, ID from the private range) | §5 v2 payload, signed | To build |
-| GCS API | REST + WebSocket, as in [`docs/04_system_guide.md`](../04_system_guide.md) §5 | — | Exists |
+| GCS API | REST + WebSocket, as in [`docs/04_system_guide.md`](../04_system_guide.md) §5 | - | Exists |
 
 ## 12. Experiment result JSON (`docs/evaluation/*.json`)
 

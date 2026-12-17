@@ -1,4 +1,4 @@
-# Project ANUMAAN — Implementation Gap Plan
+# Project ANUMAAN - Implementation Gap Plan
 
 **Purpose:** for every requirement in [fun_req.md](fun_req.md), record whether the current system implements it *genuinely*, what is missing, and exactly what to build so that each officially stated requirement is met in good faith, not just in name.
 
@@ -291,31 +291,31 @@ Summary across the 83 requirements: **✅ 27 · 🟨 39 · 🟥 10 · ⬛ 6 · �
 | INT-02 | Thermodynamic behaviour models | 🟨 | G17 |
 | INT-03 | Engine performance maps | ⬛ | G07 |
 | INT-04 | Failure/degradation logic | 🟨 | G13–G16 |
-| INT-05 | AI/ML predictive analytics | ✅ | — |
+| INT-05 | AI/ML predictive analytics | ✅ | - |
 | INT-06 | Live telemetry | 🟥 | G01, G11 |
 | INT-07 | Physics-based models | 🟨 | G17 |
 | INT-08 | Operational history | ❔ | G21 |
-| INT-09 | AI-driven analytics | ✅ | — |
+| INT-09 | AI-driven analytics | ✅ | - |
 
 ### Capabilities
 
 | ID | Requirement | Status | Gap |
 |---|---|---|---|
-| CAP-01 | Real-time parameter visualization | ✅ | — |
-| CAP-02 | Health indicator monitoring | ✅ | — |
+| CAP-01 | Real-time parameter visualization | ✅ | - |
+| CAP-02 | Health indicator monitoring | ✅ | - |
 | CAP-03 | Detection of abnormal conditions | 🟥 | G01, G03 |
 | CAP-04 | Predicting failures before occurrence | 🟥 | G03 |
 | CAP-05 | Degradation trends | 🟨 | G03 |
 | CAP-06 | RUL | 🟨 | G03 |
 | CAP-07 | Mission profile simulation | 🟨 | G02, G12 |
 | CAP-08 | Environmental condition simulation | 🟨 | G02 |
-| CAP-09 | Post-flight analysis | ✅ | — |
-| CAP-10 | Mission replay | ✅ | — |
+| CAP-09 | Post-flight analysis | ✅ | - |
+| CAP-10 | Mission replay | ✅ | - |
 | CAP-11 | Real-time state estimation | 🟨 | G17 |
 | CAP-12 | Anomaly detection | 🟨 | G01, G03 |
 | CAP-13 | Degradation tracking | 🟨 | G03 |
 | CAP-14 | Fault prediction | 🟨 | G03 |
-| CAP-15 | Mission replay capability | ✅ | — |
+| CAP-15 | Mission replay capability | ✅ | - |
 
 ### A. Digital twin core
 
@@ -332,14 +332,14 @@ Summary across the 83 requirements: **✅ 27 · 🟨 39 · 🟥 10 · ⬛ 6 · �
 
 | ID | Requirement | Status | Gap |
 |---|---|---|---|
-| HMS-01 | Continuous subsystem assessment | ✅ | — |
-| HMS-02 | Health indices | ✅ | — |
-| HMS-03 | RPM | ✅ | — |
-| HMS-04 | CHT | ✅ | — |
-| HMS-05 | EGT | ✅ | — |
-| HMS-06 | Oil pressure | ✅ | — |
-| HMS-07 | Oil temperature | ✅ | — |
-| HMS-08 | Fuel flow | ✅ | — |
+| HMS-01 | Continuous subsystem assessment | ✅ | - |
+| HMS-02 | Health indices | ✅ | - |
+| HMS-03 | RPM | ✅ | - |
+| HMS-04 | CHT | ✅ | - |
+| HMS-05 | EGT | ✅ | - |
+| HMS-06 | Oil pressure | ✅ | - |
+| HMS-07 | Oil temperature | ✅ | - |
+| HMS-08 | Fuel flow | ✅ | - |
 | HMS-09 | Vibration signatures | 🟥 | G04 |
 | HMS-10 | Battery/alternator health | 🟨 | G16 |
 | HMS-11 | Injection timing parameters | ⬛ | G06 |
@@ -367,8 +367,8 @@ Summary across the 83 requirements: **✅ 27 · 🟨 39 · 🟥 10 · ⬛ 6 · �
 | AIM-03 | Intelligent maintenance planning | ✅ | Go/No-Go, CBM work orders |
 | AIM-04 | Anomaly detection algorithms | 🟨 | G03 |
 | AIM-05 | RUL estimation | 🟨 | G03 |
-| AIM-06 | Trend analysis | ✅ | — |
-| AIM-07 | Predictive maintenance recommendations | ✅ | — |
+| AIM-06 | Trend analysis | ✅ | - |
+| AIM-07 | Predictive maintenance recommendations | ✅ | - |
 
 ### E. Simulation & replay
 
@@ -376,7 +376,7 @@ Summary across the 83 requirements: **✅ 27 · 🟨 39 · 🟥 10 · ⬛ 6 · �
 |---|---|---|---|
 | SIM-01 | Simulation tools reproducing engine behaviour | 🟨 | G01, G02 |
 | SIM-02 | Mission scenario analysis | 🟨 | G12 |
-| SIM-03 | Historical mission replay | ✅ | — |
+| SIM-03 | Historical mission replay | ✅ | - |
 | SIM-04 | Environmental condition simulation | 🟨 | G02 |
 | SIM-05 | High altitude | 🟨 | G02, G12 |
 | SIM-06 | Endurance mission | 🟨 | G12 |
@@ -387,25 +387,25 @@ Summary across the 83 requirements: **✅ 27 · 🟨 39 · 🟥 10 · ⬛ 6 · �
 
 | ID | Requirement | Status | Gap |
 |---|---|---|---|
-| VIS-01 | Intuitive operational interface | ✅ | — |
-| VIS-02 | Serves UAV operators | ✅ | — |
+| VIS-01 | Intuitive operational interface | ✅ | - |
+| VIS-02 | Serves UAV operators | ✅ | - |
 | VIS-03 | Serves propulsion engineers | 🟨 | G10 |
 | VIS-04 | Serves maintenance team | 🟨 | G10 |
-| VIS-05 | Real-time health status | ✅ | — |
-| VIS-06 | Fault alerts | ✅ | — |
+| VIS-05 | Real-time health status | ✅ | - |
+| VIS-06 | Fault alerts | ✅ | - |
 | VIS-07 | Engine efficiency trends | ⬛ | G09 |
-| VIS-08 | Maintenance advisory | ✅ | — |
-| VIS-09 | Mission-wise health reports | ✅ | — |
+| VIS-08 | Maintenance advisory | ✅ | - |
+| VIS-09 | Mission-wise health reports | ✅ | - |
 
 ### Deliverables
 
 | ID | Deliverable | Status | Gap |
 |---|---|---|---|
-| DEL-01 | Functional prototype | ✅ | — |
+| DEL-01 | Functional prototype | ✅ | - |
 | DEL-02 | Architecture design | 🟨 | G20 |
 | DEL-03 | Engine simulation model | 🟨 | G01, G17 |
 | DEL-04 | AI/ML anomaly detection module | 🟨 | G03 |
-| DEL-05 | Visualization dashboard | ✅ | — |
+| DEL-05 | Visualization dashboard | ✅ | - |
 | DEL-06 | Demonstration with datasets | 🟨 | G18 |
 | DEL-07 | Documentation & deployment roadmap | 🟨 | G20 |
 

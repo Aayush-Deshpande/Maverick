@@ -39,7 +39,7 @@ Read in order. Each part assumes the previous ones. Parts I–VI build the physi
 
 ### Implementation-grade reference (Parts XXIV–XXVII)
 
-Added after the [competitive audit](../audit/README.md). Parts I–XXIII teach the domain; these four are **working references for building the differentiating features** — every equation is meant to be typed into code. Read only if implementing.
+Added after the [competitive audit](../audit/README.md). Parts I–XXIII teach the domain; these four are **working references for building the differentiating features** - every equation is meant to be typed into code. Read only if implementing.
 
 | # | File | What it specifies | Feature |
 |---|---|---|---|
@@ -48,13 +48,13 @@ Added after the [competitive audit](../audit/README.md). Parts I–XXIII teach t
 | XXVI | [26_order_tracking_and_envelope.md](26_order_tracking_and_envelope.md) | Angular resampling algorithm, order features, Hilbert envelope, compute budget | F04–F07 |
 | XXVII | [27_conformal_prediction_for_rul.md](27_conformal_prediction_for_rul.md) | Split conformal, one-sided lower bound for go/no-go, coverage validation | F12 |
 
-**Why these exist:** [Part XVII §17.5](17_simulation_design.md) synthesises vibration as a sum of *prescribed* order components and never computes crankshaft angular velocity — so a misfire signature is asserted rather than derived, and the per-cylinder detector has no signal to run on. Part XXIV supplies that missing physics layer; XXV–XXVII build on it.
+**Why these exist:** [Part XVII §17.5](17_simulation_design.md) synthesises vibration as a sum of *prescribed* order components and never computes crankshaft angular velocity - so a misfire signature is asserted rather than derived, and the per-cylinder detector has no signal to run on. Part XXIV supplies that missing physics layer; XXV–XXVII build on it.
 
 Related: the datasets themselves are catalogued in [`Datasets/`](../../Datasets/README.md) at the repository root. The competitive and self-audit set is in [`../audit/`](../audit/README.md).
 
 ---
 
-## Evidence labels — read this before anything else
+## Evidence labels - read this before anything else
 
 Aerospace work fails when a guess gets quoted as a fact. Every non-obvious claim in these documents carries one of four labels:
 
@@ -69,7 +69,7 @@ Aerospace work fails when a guess gets quoted as a fact. Every non-obvious claim
 
 ---
 
-## The mental model — the whole system in one picture
+## The mental model - the whole system in one picture
 
 ```
    ┌──────────────────────────────────────────────────────────────────────┐

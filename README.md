@@ -1,4 +1,4 @@
-# ANUMAAN — Rotax 912 iS MALE UAV Digital Twin & Health Monitoring System
+# ANUMAAN - Rotax 912 iS MALE UAV Digital Twin & Health Monitoring System
 **DRDO / SIH Problem Statement ID: 26054**
 
 AI-enabled real-time digital twin for health monitoring, fault prediction and mission reliability
@@ -21,12 +21,12 @@ reliability, 3D CAD visualization, and a React ground control station.
   - The sections below describe the system as it was before the Beta work. They are rewritten in card M8-05.
 
 **Older hand-off docs (history, see DECISIONS D17):** [`docs/build/MENTAL_MODEL.md`](docs/build/MENTAL_MODEL.md)
-— one read, tells you what's real, what's designed-but-unbuilt, and the traps (a large fraction of
+- one read, tells you what's real, what's designed-but-unbuilt, and the traps (a large fraction of
 this repo's code is disconnected from the live demo, not missing). Then
 [`docs/build/SUPERSEDED_VS_CURRENT.md`](docs/build/SUPERSEDED_VS_CURRENT.md) before touching any
 existing file, [`docs/build/UNIVERSALITY_AUDIT.md`](docs/build/UNIVERSALITY_AUDIT.md) for why this is still a one-engine simulator and how to fix it, [`docs/build/VERIFICATION_CHECKLIST.md`](docs/build/VERIFICATION_CHECKLIST.md) to run before/after every change, and [`docs/build/BACKLOG.md`](docs/build/BACKLOG.md) for the ordered task list.
 
-**Start here for the general documentation index:** [`docs/README.md`](docs/README.md) — evidence-label
+**Start here for the general documentation index:** [`docs/README.md`](docs/README.md) - evidence-label
 convention and where every part of the system is explained. [`docs/04_system_guide.md`](docs/04_system_guide.md)
 covers the current (as-shipped) architecture end to end. [`docs/audit/`](docs/audit/README.md) has the
 competitive audit and the full technical design (docs 07–12).
@@ -38,7 +38,7 @@ competitive audit and the full technical design (docs 07–12).
 ```
 3d_engine/
 │
-├── backend/                    Python backend — the system's actual intelligence
+├── backend/                    Python backend - the system's actual intelligence
 │   ├── physics/                 Thermodynamic twin, sensor validation, engine configs, turbo/fuel/injector models
 │   ├── plant/                   Independent plant model (VirtualEngine) + the adapter wiring it into the live service
 │   ├── ml/                      Detection pipeline, fault classifier, anomaly detector, RUL, crank-angle
@@ -50,7 +50,7 @@ competitive audit and the full technical design (docs 07–12).
 │   ├── twin/                     Twin validity monitoring, physics-constrained telemetry integrity
 │   ├── edge/                     Edge feature compression, bandwidth/power/latency accounting
 │   ├── telemetry/                Synthetic telemetry generator, CAN-style streamer, dataset fusion, parsers
-│   ├── server/                   FastAPI app — REST + WebSocket, the authoritative EngineStateService
+│   ├── server/                   FastAPI app - REST + WebSocket, the authoritative EngineStateService
 │   ├── agent/                    Deterministic ATA-chapter diagnostic agent + conversational copilot
 │   ├── graph/                    Mission knowledge graph, sortie/anomaly/maintenance persistence
 │   ├── knowledge/                Offline RAG (PDF/office/text loaders, embedding index, reranker)
@@ -76,16 +76,16 @@ competitive audit and the full technical design (docs 07–12).
 │   ├── renders/                   Presentation and validation renders
 │   └── manifests/                 Engine/platform asset manifests
 │
-├── docs/                        PRIMARY documentation — problem statement, 27-part study course,
+├── docs/                        PRIMARY documentation - problem statement, 27-part study course,
 │                                 competitive audit, asset program, pitch material. See docs/README.md.
 ├── analysis/                    Background/as-built documentation superseded by docs/ on conflict.
 │                                 See analysis/README.md.
 ├── UpdatedReport/                Narrative project report set. ⚠️ See
-│                                 UpdatedReport/31_VERIFICATION_AND_CORRECTIONS.md before quoting it —
+│                                 UpdatedReport/31_VERIFICATION_AND_CORRECTIONS.md before quoting it -
 │                                 some file paths and competitor claims in it do not match this repo.
 │
 ├── Datasets/                     Dataset catalogue (metadata only; raw data untracked by design)
-├── data/                         Live application data — missions, telemetry, graph DB, documents
+├── data/                         Live application data - missions, telemetry, graph DB, documents
 ├── report_dump/                  Generated mission report bundles
 ├── scripts/                      Build, asset-generation and data-harvesting scripts
 ├── tests/                        pytest suite
@@ -118,14 +118,14 @@ and open `http://127.0.0.1:8000/app`. Engine selection, live telemetry, flight-c
 controls, and fault injection are available in the browser UI; no separate Three.js launcher is needed.
 
 ### Windows one-click launchers (in scripts/launchers/, or use start_anumaan.bat)
-- `launch_backend_server.bat` — FastAPI telemetry/control backend (`http://127.0.0.1:8000`, docs at `/docs`).
-- `launch_standalone_app.bat` — starts the backend if not already running, then opens the native
+- `launch_backend_server.bat` - FastAPI telemetry/control backend (`http://127.0.0.1:8000`, docs at `/docs`).
+- `launch_standalone_app.bat` - starts the backend if not already running, then opens the native
   Blender 3D digital twin viewport (`assets/blender/engines/rotax_912is/rotax_912is.blend`).
-- `launch_canyon_simulation.bat` — Ladakh canyon flight simulation (`assets/blender/terrain/terrain_N34E077.blend`).
-- `launch_web_dashboard.bat` — builds and serves the React GCS dashboard.
-- `launch_anumaan_site.bat` — serves the static presentation site (`web/site/`).
-- `launch_mission_graph.bat` — simulates missions, then opens the mission graph viewer.
-- `launch_public_tunnel.bat` — exposes the backend over a tunnel for off-network access.
+- `launch_canyon_simulation.bat` - Ladakh canyon flight simulation (`assets/blender/terrain/terrain_N34E077.blend`).
+- `launch_web_dashboard.bat` - builds and serves the React GCS dashboard.
+- `launch_anumaan_site.bat` - serves the static presentation site (`web/site/`).
+- `launch_mission_graph.bat` - simulates missions, then opens the mission graph viewer.
+- `launch_public_tunnel.bat` - exposes the backend over a tunnel for off-network access.
 
 ### Production containerization (Docker & Kubernetes)
 ```bash
@@ -158,7 +158,7 @@ Open `http://localhost:5173` (laptop) or `http://<laptop-lan-ip>:5173` (phone on
 
 By default the twin validates against a synthetic generator built from its own equations. Set
 `ANUMAAN_USE_INDEPENDENT_PLANT=1` before launching the backend to route nominal flight and DRDO
-faults 1–4 through `backend/plant/VirtualEngine` instead — a physically independent model with its
+faults 1–4 through `backend/plant/VirtualEngine` instead - a physically independent model with its
 own build-to-build variation, sensor bias/lag/noise, and hidden fault injection, so residuals reflect
 genuine model mismatch rather than a generator checking itself. **Off by default**: the published
 classifier accuracy was measured against the old distribution and has not yet been re-validated
@@ -186,7 +186,7 @@ launch_backend_server.bat
 | 08 | Dual FADEC ECU Drift | MAP sensor Lane A/B delta | Dual-lane ECU module |
 
 Each fault carries a deterministic ATA-chapter directive (root cause, prescriptive action, emergency
-checklist) from `backend/agent/diagnostic_agent.py` — no LLM involved in the diagnosis itself.
+checklist) from `backend/agent/diagnostic_agent.py` - no LLM involved in the diagnosis itself.
 
 ---
 
@@ -198,7 +198,7 @@ pytest tests/ -q
 
 ## Documentation
 
-- [`docs/README.md`](docs/README.md) — full index, evidence-label convention (✅/🔶/⬜/🔒)
-- [`docs/04_system_guide.md`](docs/04_system_guide.md) — current architecture, read from source
-- [`docs/audit/README.md`](docs/audit/README.md) — competitive audit, self-audit, build plan
-- [`docs/study/`](docs/study/README.md) — 27-part technical course, first principles to implementation
+- [`docs/README.md`](docs/README.md) - full index, evidence-label convention (✅/🔶/⬜/🔒)
+- [`docs/04_system_guide.md`](docs/04_system_guide.md) - current architecture, read from source
+- [`docs/audit/README.md`](docs/audit/README.md) - competitive audit, self-audit, build plan
+- [`docs/study/`](docs/study/README.md) - 27-part technical course, first principles to implementation

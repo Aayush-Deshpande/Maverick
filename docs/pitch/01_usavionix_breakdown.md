@@ -1,4 +1,4 @@
-# USAvionix — Storytelling & Frontend Breakdown
+# USAvionix - Storytelling & Frontend Breakdown
 
 **What this is:** an analysis of the USAvionix website (`usavionix.com`), studied to understand *why* it persuades so well, so ANUMAAN can pitch at the same level with its own story, assets and code.
 
@@ -37,11 +37,11 @@ The home page is **one continuous mission told as a film**. Scrolling moves time
 
 | # | Frame | Scene | Headline & caption | Visual | HUD (bottom-right, monospace) |
 |---|---|---|---|---|---|
-| 0 | — | **Loader** | — | Flat dark silhouette of the drone on near-black | — |
-| 1 | `home_001` | `intro-scene` | **"Securing the skies with autonomous intelligence"** · "The first agent in the air, built with the speed, range, and onboard intelligence to search vast areas on its own." · pill button **Scroll To Explore ↓** | Photoreal flying-wing drone over dramatic mountain terrain, low-contrast golden-grey grade | — |
-| 2 | `home_002` | `delta-drone` (label **SPECS**) | — | Camera moves to **top-down**; drone centred with **thin leader lines** to four spec callouts: *VTOL Architecture · Multi-Sensor Payload Suite · 400 km/h Top Speed · Onboard AI Compute*, each a title plus one sentence | — |
+| 0 | - | **Loader** | - | Flat dark silhouette of the drone on near-black | - |
+| 1 | `home_001` | `intro-scene` | **"Securing the skies with autonomous intelligence"** · "The first agent in the air, built with the speed, range, and onboard intelligence to search vast areas on its own." · pill button **Scroll To Explore ↓** | Photoreal flying-wing drone over dramatic mountain terrain, low-contrast golden-grey grade | - |
+| 2 | `home_002` | `delta-drone` (label **SPECS**) | - | Camera moves to **top-down**; drone centred with **thin leader lines** to four spec callouts: *VTOL Architecture · Multi-Sensor Payload Suite · 400 km/h Top Speed · Onboard AI Compute*, each a title plus one sentence | - |
 | 3 | `home_003` | `swarm-scene` (**SWARM**) | **"Understanding the Swarm System"** · "Fully autonomous ISR platform that operates and coordinates without human oversight…" | Three drones with **ID tags** (`DSA011`, `DSA012`, `DSA013`) linked by dashed lines | Key-value table: *Autonomy · Scalability · Collaboration · Coverage* |
-| 4 | `home_004` | `mission-preset` (**MISSION**) | **"Mission preset"** · "Monitor a wide operational area continuously to identify tactical threats, environmental hazards, and early-stage anomalies…" · button **Start Mission ↓** | Three drones in formation over terrain | — |
+| 4 | `home_004` | `mission-preset` (**MISSION**) | **"Mission preset"** · "Monitor a wide operational area continuously to identify tactical threats, environmental hazards, and early-stage anomalies…" · button **Start Mission ↓** | Three drones in formation over terrain | - |
 | 5 | `home_005` | `flock-scene` (**SYNC**) | "Coordinated in real time, Delta units share intelligence and respond as one synchronized system." | **World changes:** terrain dissolves into a **dark tactical grid** with dozens of drone glyphs linked in a mesh network | `BOOT SEQUENCE_ · THERMAL / LIDAR / RGB / IR [ONLINE] · AI: 2 AGENTS / DUAL GPU [ACTIVE] · LINK: PHALANX SYSTEM [ESTABLISHED]` |
 | 6 | `home_006` | `real-time-detection` (**DETECTION**) | **"Real-time detection"** · "Real-time detection and classification of tens of thousands of objects across the battlespace." | Back to photoreal terrain; drone flies over it while **yellow computer-vision bounding boxes** pop up with labels and confidences (`PERSON 90%`, `ROAD BLOCK 95%`, `CAMPFIRE 93%`, `POWER LINE 87%`) | `SCAN MODE: ACTIVE · COORD · ALT 1,240M │ SPEED 74 KM/H · 32 CAR / 4 TRUCK / 1 PERSON / 2 UAV` |
 | 7 | `home_007` | `thermal-irregularity` | **"Thermal irregularity detected"** · "Thermal sensors detect an abnormal heat pattern and smoke, prompting an automatic alert to authorities." | Side view of the drone; a **sensor cone** projects onto the ground and connects to an **inset thermal camera feed** with a temperature scale (148 °C → 0 °C) | `ALERT: THERMAL ANOMALY · COORD · TARGET ZONE LOCKED · EMERGENCY AGENCIES NOTIFIED` |
@@ -51,10 +51,10 @@ The home page is **one continuous mission told as a film**. Scrolling moves time
 | 11 | `home_011` | `integrated-notifications` (**INT ALERTS**) | **"Integrated notifications"** · "Automatically notifies authorities through its integrations, keeping ground teams informed." | Hotspots turn **cyan**; tag becomes cyan `SERVICES ON SITE` | `AUTHORITIES CONTACTED · AREA STATUS: SECURED` (**cyan**) |
 | 12 | `home_012` | `interdrone-coordination` (**COORDINATION**) | **"Inter-drone coordination"** · "Autonomous coordination between agents to expand coverage and reinforce critical zones." | Camera pans wider: a second region appears with **amber** `SENSITIVE AREA` | Status stack carried over from previous scene |
 | 13 | `home_013` | `extra-support` | "The swarm detects the need for extra support and deploys another drone to stabilize and secure the zone." | Region turns **red** `ALERT AREA`; a **red 3D power-station model** rises from the map; a drone flies in | `DRONE ASSIGNED TO TARGET AREA · CONFIRMED ON LOCATION · WILDFIRE NEAR ELECTRICAL STATION` (**red**) |
-| 14 | `home_014` | `multi-threat-response` (**RESPONSE**) | **"Multi-threat response"** · "Complete awareness across entire area of a complex multi-site threat…" | Zoom out: five regions, all **cyan** — `ZONE STABILIZED`, `AREA SECURED`, `AREA CONTAINED`, `SERVICES ON SITE` | — |
-| 15 | `home_015` | Scenario cards → globe | "One platform, many missions": image cards *Wildfire Cascade · Border Storm · Critical Infrastructure in Crisis* → **"USAvionix covers vast areas and long distances across real-world missions, proving its versatility in critical operations."** | Dark **wireframe globe** with a single cyan marker `FLOOD AREA SECURED` | — |
-| 16 | `home_016` | Credibility | "Founded by leaders from SpaceX, Apple, Tesla, Palantir, JPL, and elite military units…" | Logo wall (SpaceX, Apple, Tesla, Palantir, Skycatch, Navy SEAL insignia, Google, JPL) | — |
-| 17 | `home_017` | Close | **"Ready to talk to us?"** · **Contact Us →** | Giant outlined wordmark behind a top-down **3D render of the drone standing on its VTOL legs** | — |
+| 14 | `home_014` | `multi-threat-response` (**RESPONSE**) | **"Multi-threat response"** · "Complete awareness across entire area of a complex multi-site threat…" | Zoom out: five regions, all **cyan** - `ZONE STABILIZED`, `AREA SECURED`, `AREA CONTAINED`, `SERVICES ON SITE` | - |
+| 15 | `home_015` | Scenario cards → globe | "One platform, many missions": image cards *Wildfire Cascade · Border Storm · Critical Infrastructure in Crisis* → **"USAvionix covers vast areas and long distances across real-world missions, proving its versatility in critical operations."** | Dark **wireframe globe** with a single cyan marker `FLOOD AREA SECURED` | - |
+| 16 | `home_016` | Credibility | "Founded by leaders from SpaceX, Apple, Tesla, Palantir, JPL, and elite military units…" | Logo wall (SpaceX, Apple, Tesla, Palantir, Skycatch, Navy SEAL insignia, Google, JPL) | - |
+| 17 | `home_017` | Close | **"Ready to talk to us?"** · **Contact Us →** | Giant outlined wordmark behind a top-down **3D render of the drone standing on its VTOL legs** | - |
 
 ### 2.2 The narrative arc
 

@@ -1,4 +1,4 @@
-# Current State Audit — Models, References, Code
+# Current State Audit - Models, References, Code
 
 **Purpose:** establish what actually exists today, verified by inspection rather than assumed from folder names. Several things that look complete are not, and one thing that looks missing is already done.
 
@@ -10,8 +10,8 @@
 
 | Asset | Location | Size | Format | Verdict |
 |---|---|---|---|---|
-| **Rotax 912 iS Sport** | `assets/blender/engines/rotax_912is/rotax_912is.blend` | 78 MB | Blender, textured, individually named meshes | ✅ **REUSE AS-IS** — production baseline |
-| **Bayraktar TB3** | `assets/blender/airframes/bayraktar_tb3/variants/bayraktar_tb3_digital_twin.blend` (⚠️ a second, unresolved copy also exists at `assets/blender/_archive/bayraktar_tb3_digital_twin.blend` — still-unresolved duplication, see [`docs/audit/06_repo_cleanup_plan.md`](../audit/06_repo_cleanup_plan.md) §6) + `scripts/build_tb3_digital_twin.py` | 219 KB + 68 KB script | Procedurally generated Blender | ⚠️ **REUSE + MODIFY** — see §3 |
+| **Rotax 912 iS Sport** | `assets/blender/engines/rotax_912is/rotax_912is.blend` | 78 MB | Blender, textured, individually named meshes | ✅ **REUSE AS-IS** - production baseline |
+| **Bayraktar TB3** | `assets/blender/airframes/bayraktar_tb3/variants/bayraktar_tb3_digital_twin.blend` (⚠️ a second, unresolved copy also exists at `assets/blender/_archive/bayraktar_tb3_digital_twin.blend` - still-unresolved duplication, see [`docs/audit/06_repo_cleanup_plan.md`](../audit/06_repo_cleanup_plan.md) §6) + `scripts/build_tb3_digital_twin.py` | 219 KB + 68 KB script | Procedurally generated Blender | ⚠️ **REUSE + MODIFY** - see §3 |
 
 **Measured with Blender 5.2.1 (2026-09-16):**
 
@@ -26,9 +26,9 @@
 | Cameras | `Cam_Beauty_Orbit`, `Cam_Front_Sensor`, `Cam_Hero_Image_PNG`, `Cam_Wireframe_FDDA` | `MainCamera` |
 | Animation | `CTRL_Gear_Retract`, `CTRL_Wing_Fold`, `Pivot_Propeller` keyframed; no drivers | None |
 | Name hygiene | Clean | **15 duplicate `.00N` names**; `Cooling_Air_Baffle_M_PlasticCable_0` is targeted by `FAULT_DATABASE` but **does not exist** (37 of 38 fault targets resolve) |
-| Rotax 912 iS CAD | `Models/engine-rotax-912is-1.snapshot.15/` | 374 MB | STEP / IGS / SLDASM | ⬜ **REDUNDANT** — .blend above already supersedes it. Keep as dimensional cross-reference only |
-| Rotax 914 CAD | `Models/engine-rotax-914-1.snapshot.2/` | 147 MB | Parasolid `.x_t`, Cyrillic part names | ⚠️ **CONVERT REQUIRED** — raw CAD, no materials, no UVs, no twin-compatible naming |
-| Rotax 915 | `Models/Rotax_915.FBX` + `915_complete.max` | 45 MB + 38 MB | FBX / 3ds Max | ⚠️ **CONVERT REQUIRED** — same caveats; FBX is the usable path |
+| Rotax 912 iS CAD | `Models/engine-rotax-912is-1.snapshot.15/` | 374 MB | STEP / IGS / SLDASM | ⬜ **REDUNDANT** - .blend above already supersedes it. Keep as dimensional cross-reference only |
+| Rotax 914 CAD | `Models/engine-rotax-914-1.snapshot.2/` | 147 MB | Parasolid `.x_t`, Cyrillic part names | ⚠️ **CONVERT REQUIRED** - raw CAD, no materials, no UVs, no twin-compatible naming |
+| Rotax 915 | `Models/Rotax_915.FBX` + `915_complete.max` | 45 MB + 38 MB | FBX / 3ds Max | ⚠️ **CONVERT REQUIRED** - same caveats; FBX is the usable path |
 | Nubra terrain | `Models/terrain.blend` | 52 MB | Blender | ⬜ Out of scope for this program (environment, not platform) |
 
 ### 1.1 What "CONVERT REQUIRED" actually costs
@@ -41,17 +41,17 @@ Raw CAD is **not** a 3D asset. STEP/Parasolid/FBX from CAD carries:
 - Machine part names (`Patrubok voda 1.x_t`, `Koleno summatora 2.x_t`) → **incompatible with the fault-binding contract**, which addresses meshes by name (doc 03 §2)
 - Full assembly detail including internal parts never visible → polycount vastly exceeding the LOD budget
 
-**Estimate honestly:** converting a CAD engine dump into a twin-bound asset at Rotax-912 standard is comparable in effort to modelling it, not a shortcut. The one genuine saving is dimensional accuracy — the geometry is *correct*, which removes all guesswork about proportions.
+**Estimate honestly:** converting a CAD engine dump into a twin-bound asset at Rotax-912 standard is comparable in effort to modelling it, not a shortcut. The one genuine saving is dimensional accuracy - the geometry is *correct*, which removes all guesswork about proportions.
 
 ### 1.2 Engines with no 3D source at all
 
-**TEI PD170, Austro AE330, Lark HFE** — reference imagery only. These three are also the three diesels, i.e. the ones requiring new physics. They are the program's real content gap.
+**TEI PD170, Austro AE330, Lark HFE** - reference imagery only. These three are also the three diesels, i.e. the ones requiring new physics. They are the program's real content gap.
 
 ---
 
 ## 2. Reference Library Inventory
 
-`Models_Images/` — 690 files across 10 folders. Category coverage per UAV:
+`Models_Images/` - 690 files across 10 folders. Category coverage per UAV:
 
 | UAV | Ortho | Exterior | Engine | Prop | Sensors | Gear | Textures | Markings | Dims | CAD | Docs |
 |---|---|---|---|---|---|---|---|---|---|---|---|
@@ -66,17 +66,17 @@ Standalone engine folders (flat, not categorized): **Austro AE330** (73), **Lark
 
 ### 2.1 Three findings that change planning
 
-**(a) Four of six UAVs have zero orthographic reference.** Orthographic top/side/front views are the single non-negotiable input for dimensionally accurate airframe modelling. Without them, an airframe is built by eyeballing perspective photos, which reliably produces wrong proportions — exactly the kind of error a domain-expert judge notices instantly.
+**(a) Four of six UAVs have zero orthographic reference.** Orthographic top/side/front views are the single non-negotiable input for dimensionally accurate airframe modelling. Without them, an airframe is built by eyeballing perspective photos, which reliably produces wrong proportions - exactly the kind of error a domain-expert judge notices instantly.
 
 **(b) Three UAVs have zero airframe imagery of any kind** (TAPAS, ANKA, CH-4). Their folders contain only engine photos. **The highest-priority platform, TAPAS BH-201, is in this group.** No amount of modelling skill substitutes for reference that does not exist.
 
-**(c) The reference catalogs are machine-generated and unreliable.** `REFERENCE_CATALOG.md` files rate every asset "Source: Aviation Photography Archive / Confidence: **CONFIRMED** / Suitable for 3D: YES". Spot-check of `Bayraktar_TB2_01_Orthographic_013.png` — rated CONFIRMED, suitable for 3D — is **a world map of TB2 operator countries**. The catalogs are harvester boilerplate, not verified provenance.
+**(c) The reference catalogs are machine-generated and unreliable.** `REFERENCE_CATALOG.md` files rate every asset "Source: Aviation Photography Archive / Confidence: **CONFIRMED** / Suitable for 3D: YES". Spot-check of `Bayraktar_TB2_01_Orthographic_013.png` - rated CONFIRMED, suitable for 3D - is **a world map of TB2 operator countries**. The catalogs are harvester boilerplate, not verified provenance.
 
 > **Do not trust the reference counts in the table above as usable-asset counts.** They are file counts. A manual triage pass (Phase 0) must re-grade every file before any of it drives modelling.
 
 ### 2.2 Reference quality is not uniformly bad
 
-Engine references are materially better than airframe references. `TAPAS_Austro_E4_ref_003.jpg` is an annotated manufacturer component-callout diagram labelling common rail, HP fuel pump, glow plug control unit, turbocharger, oil cooler, water pump, generator, gearbox and oil sump. That single image is directly usable as the **component taxonomy for the fault-binding manifest** — it names the exact parts a diesel fault model needs to address.
+Engine references are materially better than airframe references. `TAPAS_Austro_E4_ref_003.jpg` is an annotated manufacturer component-callout diagram labelling common rail, HP fuel pump, glow plug control unit, turbocharger, oil cooler, water pump, generator, gearbox and oil sump. That single image is directly usable as the **component taxonomy for the fault-binding manifest** - it names the exact parts a diesel fault model needs to address.
 
 The `descr.md` spec sheets (TEI PD170, Lark HFE, Austro AE330) are likewise high-value: displacement, power curves, altitude ratings, TBO, fuel system type, FADEC configuration. These are the physics-model inputs for doc 04.
 
@@ -84,13 +84,13 @@ The `descr.md` spec sheets (TEI PD170, Lark HFE, Austro AE330) are likewise high
 
 ## 3. Code & Integration Audit
 
-### 3.1 The Rotax 912 twin — functional baseline ✅
+### 3.1 The Rotax 912 twin - functional baseline ✅
 
 `apps/blender_twin/standalone_digital_twin_app.py` (1,405 lines) is the reference implementation of twin integration:
 
-- `FAULT_DATABASE` — 8 faults, each binding `fault_id` → `target_parts[]` (exact mesh names) + camera pose (`target_center`, `target_angle`, `target_elevation`, `target_distance`)
-- `TelemetryReceiverThread` — polls `http://127.0.0.1:8000/api/state`
-- `HUDDrawer` — live fault matrix and system-health panels drawn over the viewport
+- `FAULT_DATABASE` - 8 faults, each binding `fault_id` → `target_parts[]` (exact mesh names) + camera pose (`target_center`, `target_angle`, `target_elevation`, `target_distance`)
+- `TelemetryReceiverThread` - polls `http://127.0.0.1:8000/api/state`
+- `HUDDrawer` - live fault matrix and system-health panels drawn over the viewport
 - Ghost materials, pulsing fault emission, auto-camera focus on the faulted subsystem
 - Interactive fault injection → `send_server_command("SET_FAULT")`
 
@@ -98,7 +98,7 @@ Backend side: `backend/telemetry/can_streamer.py` holds `DRDO_FAULT_DEFINITIONS`
 
 **This is the contract every new asset must satisfy.** Formalized in doc 03.
 
-### 3.2 The TB3 airframe — visual baseline, zero twin integration ⚠️
+### 3.2 The TB3 airframe - visual baseline, zero twin integration ⚠️
 
 `scripts/build_tb3_digital_twin.py` sets a high structural standard: metric units, ground-contact `Z_OFFSET` constant, 10 named collections, root empty, three material systems (tactical PBR / wireframe clay / X-ray hologram with an `XRayFactor` value node), 4K PBR maps, decals integrated into mesh UVs, five named inspection cameras, subsurf viewport-0/render-2, EEVEE-first for viewport speed with AgX color management.
 
@@ -112,15 +112,15 @@ Backend side: `backend/telemetry/can_streamer.py` holds `DRDO_FAULT_DEFINITIONS`
 
 `build_tb3_digital_twin.py:40` points at `rotax_912_is_sport.blend` as the TB3's internal powerplant. **Measured:** the saved `.blend` contains no engine geometry at all. `Internal_Systems` holds a single empty, `Engine_Internal_Assembly`, with nothing under it.
 
-Per the reference spec sheet in `Models_Images/TEI PD170/descr.md`, the TB3's actual engine is the **TEI PD170** — a 2.1 L inline-4 turbodiesel, 172 HP, liquid-cooled, HPCR direct injection, dual-redundant FADEC. The Rotax 912 iS is a 1.35 L air/oil-cooled naturally-aspirated spark-ignition **boxer**, 100 HP, fitted to the **TB2**.
+Per the reference spec sheet in `Models_Images/TEI PD170/descr.md`, the TB3's actual engine is the **TEI PD170** - a 2.1 L inline-4 turbodiesel, 172 HP, liquid-cooled, HPCR direct injection, dual-redundant FADEC. The Rotax 912 iS is a 1.35 L air/oil-cooled naturally-aspirated spark-ignition **boxer**, 100 HP, fitted to the **TB2**.
 
 These are not interchangeable: different cylinder layout, different cooling, different combustion cycle, different sensor set. A propulsion engineer on a judging panel would catch this immediately.
 
-**Fix path:** either build the PD170 (correct, Phase 2) or re-label the airframe as TB2 (cheap, but TB2 and TB3 planforms differ — TB3 has folding wings for carrier operations, which the current model *does* implement). Recommend building the PD170.
+**Fix path:** either build the PD170 (correct, Phase 2) or re-label the airframe as TB2 (cheap, but TB2 and TB3 planforms differ - TB3 has folding wings for carrier operations, which the current model *does* implement). Recommend building the PD170.
 
 ### 3.4 The physics model is single-engine and hardcoded ❌
 
-`backend/physics/thermo_model.py` — module-level constants:
+`backend/physics/thermo_model.py` - module-level constants:
 
 ```python
 DISPLACEMENT_CC = 1352.0   # Rotax 912 iS, 4-cyl boxer
@@ -136,11 +136,11 @@ Consequences and the required generalization are specified in [04_rigging_animat
 
 `scripts/` contains six UAV-harvesting scripts written today (`harvest_all_uavs.py`, `harvest_parallel_uavs.py`, `run_fast_uav_harvester.py`, `harvest_all_uav_categories.py`, `harvest_all_uavs_clean.py`, `collect_uav_datasets.py`) plus `scratch/` test files probing Bing/Google/DDG image search. The output of this tooling is the contaminated library described in §2.1.
 
-**Verdict:** the acquisition problem is not "we need a scraper" — six exist. It is **relevance filtering and manual triage**, which no scraper solves. Phase 0 should assume human review, not another harvester iteration.
+**Verdict:** the acquisition problem is not "we need a scraper" - six exist. It is **relevance filtering and manual triage**, which no scraper solves. Phase 0 should assume human review, not another harvester iteration.
 
 ---
 
-## 4. Reuse / Modify / Rebuild / Acquire — Summary Verdicts
+## 4. Reuse / Modify / Rebuild / Acquire - Summary Verdicts
 
 | Item | Verdict | Notes |
 |---|---|---|
@@ -149,8 +149,8 @@ Consequences and the required generalization are specified in [04_rigging_animat
 | TB3 airframe geometry & materials | **REUSE** | Meets visual baseline |
 | TB3 engine linkage | **REBUILD** | Wrong engine (§3.3) |
 | TB3 twin integration | **BUILD NEW** | Does not exist (§3.2) |
-| `thermo_model.py` | **MODIFY — parameterize** | Blocks all new engines (§3.4) |
-| `FAULT_DATABASE` (hardcoded in Blender app) | **MODIFY — externalize to manifests** | Does not scale to 7 platforms (doc 03) |
+| `thermo_model.py` | **MODIFY - parameterize** | Blocks all new engines (§3.4) |
+| `FAULT_DATABASE` (hardcoded in Blender app) | **MODIFY - externalize to manifests** | Does not scale to 7 platforms (doc 03) |
 | Rotax 914 / 915 raw geometry | **CONVERT** | Dimensionally useful, structurally unusable as-is (§1.1) |
 | PD170 / AE330 / Lark HFE geometry | **ACQUIRE or MODEL** | Nothing exists |
 | Engine `descr.md` spec sheets | **REUSE** | Direct physics-model inputs |
@@ -166,11 +166,11 @@ Reviewed `assets/blender/renders/render_01_hero_image_png.png` directly.
 
 **What it achieves:** clean silhouette, correct proportions, integrated decals (roundels, Turkish flag, PT-2 stencils), red/yellow hazard banding, MAM-L munitions with distinct material slots, panel-line detail, competent studio lighting, no floating decal quads.
 
-**Where it falls short of "pixel-perfect photorealism":** surfaces read as smooth CGI plastic rather than a weathered composite airframe — no rivet or fastener detail, no panel-gap occlusion, no edge wear, grime, streaking or environmental staining; some visible faceting on wing surfaces; uniform roughness across the airframe with no variation from handling or exhaust.
+**Where it falls short of "pixel-perfect photorealism":** surfaces read as smooth CGI plastic rather than a weathered composite airframe - no rivet or fastener detail, no panel-gap occlusion, no edge wear, grime, streaking or environmental staining; some visible faceting on wing surfaces; uniform roughness across the airframe with no variation from handling or exhaust.
 
 **Implication:** the script header claims "pixel-perfect"; the render is high-quality *product visualization*, one clear tier below photorealism. Two honest options:
 
-1. **Adopt the real baseline** — define the standard as "clean product-viz with integrated decals" (what exists) and apply it consistently. Cheaper, uniform, defensible.
-2. **Raise the baseline first** — add a surface-detail pass (rivets, wear masks, panel-gap AO) to the TB3, then hold new assets to the uplifted standard.
+1. **Adopt the real baseline** - define the standard as "clean product-viz with integrated decals" (what exists) and apply it consistently. Cheaper, uniform, defensible.
+2. **Raise the baseline first** - add a surface-detail pass (rivets, wear masks, panel-gap AO) to the TB3, then hold new assets to the uplifted standard.
 
-Doc 02 specifies option 1 as the default tier-1 standard, with the uplift itemized as an optional enhancement — because for PS-26054 scoring, surface weathering contributes nothing, while a missing fault binding costs a requirement.
+Doc 02 specifies option 1 as the default tier-1 standard, with the uplift itemized as an optional enhancement - because for PS-26054 scoring, surface weathering contributes nothing, while a missing fault binding costs a requirement.

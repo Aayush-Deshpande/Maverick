@@ -1,4 +1,4 @@
-# Part XXVII — Conformal Prediction for RUL
+# Part XXVII - Conformal Prediction for RUL
 
 *How to produce an RUL interval that means something, and how to prove it does. Implements feature F12.*
 
@@ -6,7 +6,7 @@
 
 ## 27.1 The problem with every RUL interval in this field
 
-[Part IX](09_rul_prognostics.md) states that "RUL without a visible degradation trend and an uncertainty bound is decoration." Correct — but *how* the bound is produced decides whether it is decoration too.
+[Part IX](09_rul_prognostics.md) states that "RUL without a visible degradation trend and an uncertainty bound is decoration." Correct - but *how* the bound is produced decides whether it is decoration too.
 
 Across the 15 competing implementations audited ([`05_expanded_survey.md`](../audit/05_expanded_survey.md)), every one that reports uncertainty reports it heuristically:
 
@@ -18,7 +18,7 @@ Across the 15 competing implementations audited ([`05_expanded_survey.md`](../au
 | Dronanetra / GARUDA | "95% CI" | undefined |
 | **Us, currently** | margin only | no interval |
 
-⚠️ **None of them verify that their 90% interval actually contains the truth 90% of the time.** An unvalidated "90% CI" is a decorative number with a percent sign. **0 of 15 report empirical coverage** — this remains genuinely open.
+⚠️ **None of them verify that their 90% interval actually contains the truth 90% of the time.** An unvalidated "90% CI" is a decorative number with a percent sign. **0 of 15 report empirical coverage** - this remains genuinely open.
 
 ---
 
@@ -28,15 +28,15 @@ Across the 15 competing implementations audited ([`05_expanded_survey.md`](../au
 
 Three properties that matter here:
 
-1. **Distribution-free** — no Gaussian assumption on errors. RUL errors are famously skewed.
-2. **Finite-sample** — the guarantee holds at our calibration-set size, not asymptotically.
-3. **Model-agnostic** — wraps our *existing* `RULEstimator` unchanged. We do not replace what works; we jacket it.
+1. **Distribution-free** - no Gaussian assumption on errors. RUL errors are famously skewed.
+2. **Finite-sample** - the guarantee holds at our calibration-set size, not asymptotically.
+3. **Model-agnostic** - wraps our *existing* `RULEstimator` unchanged. We do not replace what works; we jacket it.
 
 ✅ Established for this exact task: [uncertainty-aware bearing RUL via CP (2026)](https://papers.phmsociety.org/index.php/phme/article/view/4902), and [isotonic-calibrated split-CP validated on C-MAPSS (2026)](https://www.sciencedirect.com/science/article/pii/S0951832026005740).
 
 ---
 
-## 27.3 Split conformal — the algorithm
+## 27.3 Split conformal - the algorithm
 
 ⬜ Use **split (inductive) conformal**. It costs one extra data split and one quantile computation.
 
@@ -60,24 +60,24 @@ GUARANTEE
 
 ⚠️ **The `ceil((n+1)(1−α))/n` correction is not cosmetic.** Using the plain empirical quantile under-covers at small `n`. With n=500 calibration points and α=0.1 the difference is small but real; with n=50 it is large.
 
-⚠️ **Calibration data must never have been used for fitting.** Reusing training data collapses the guarantee silently — coverage looks perfect in development and fails on test.
+⚠️ **Calibration data must never have been used for fitting.** Reusing training data collapses the guarantee silently - coverage looks perfect in development and fails on test.
 
 ✅ Our existing mission-level group isolation (`model_metrics.json`: *"Strict Mission-Level Group Isolation"*, 10/10/10 missions) is already the correct structure. We split the 10 validation missions into calibration and a coverage-test set.
 
 ---
 
-## 27.4 Adaptive intervals — because RUL error is not uniform
+## 27.4 Adaptive intervals - because RUL error is not uniform
 
 A single global `q` gives every prediction the same width. That is wrong: a nearly-new engine and one near end-of-life have very different predictability.
 
-⬜ **Normalised (Mondrian) conformal** — scale the score by a difficulty estimate `σ(x)`:
+⬜ **Normalised (Mondrian) conformal** - scale the score by a difficulty estimate `σ(x)`:
 ```
     s_j = |RUL_true_j − RUL_pred_j| / σ(x_j)
     interval = [ pred − q·σ(x) , pred + q·σ(x) ]
 ```
 ⬜ Candidates for `σ(x)`: predicted RUL magnitude (error typically grows with horizon), degradation-rate variance, or ensemble spread if we have one.
 
-🔶 Coverage is preserved; intervals become narrow when we are confident and wide when we are not — which is the behaviour an operator expects and the earlier flat interval cannot provide.
+🔶 Coverage is preserved; intervals become narrow when we are confident and wide when we are not - which is the behaviour an operator expects and the earlier flat interval cannot provide.
 
 ✅ [Bearing RUL work (2026)](https://papers.phmsociety.org/index.php/phme/article/view/4902) finds exactly this: irregular or non-stationary degradation needs wider calibrated intervals to hold coverage.
 
@@ -89,7 +89,7 @@ A single global `q` gives every prediction the same width. That is wrong: a near
 
 [Part XIX](19_evaluation.md) already adopts asymmetric RUL scoring. The interval should be asymmetric too:
 
-⬜ **One-sided conformal lower bound** — the operationally meaningful quantity:
+⬜ **One-sided conformal lower bound** - the operationally meaningful quantity:
 ```
     s_j = RUL_true_j − RUL_pred_j        # SIGNED, not absolute
     q_lo = Quantile({s_j}, α)            # lower tail only
@@ -98,13 +98,13 @@ A single global `q` gives every prediction the same width. That is wrong: a near
     Guarantee: P( RUL_true ≥ RUL_lower ) ≥ 1 − α
 ```
 
-🔶 **This is the number that should drive go/no-go.** Not the point estimate, not the interval centre — the **lower bound**. Our `MissionGoNoGoAdvisory` should compare `planned_sortie_hours` against `RUL_lower`, not against `estimated_rul_hours`.
+🔶 **This is the number that should drive go/no-go.** Not the point estimate, not the interval centre - the **lower bound**. Our `MissionGoNoGoAdvisory` should compare `planned_sortie_hours` against `RUL_lower`, not against `estimated_rul_hours`.
 
 ⬜ That is a small code change in `backend/ml/rul_estimator.py` with a large defensibility gain: *"we plan against the statistically guaranteed lower bound, not the expected value."*
 
 ---
 
-## 27.6 Validation — the part that makes it a claim rather than a decoration
+## 27.6 Validation - the part that makes it a claim rather than a decoration
 
 ⬜ **Produce this plot. It is the single most credible artifact in the project.**
 
@@ -118,10 +118,10 @@ COVERAGE CURVE
 | Diagnostic | Meaning | Action |
 |---|---|---|
 | Empirical ≈ nominal | Calibrated ✅ | Report it |
-| Empirical < nominal | **Over-confident — dangerous** | Check calibration/test leakage |
-| Empirical > nominal | Conservative — safe but wide | Try normalised CP (§27.4) |
+| Empirical < nominal | **Over-confident - dangerous** | Check calibration/test leakage |
+| Empirical > nominal | Conservative - safe but wide | Try normalised CP (§27.4) |
 
-**Also report:** mean interval width (a trivially wide interval achieves coverage and is useless — width is the honesty check), and coverage broken down by degradation stage.
+**Also report:** mean interval width (a trivially wide interval achieves coverage and is useless - width is the honesty check), and coverage broken down by degradation stage.
 
 🔶 **The sentence this earns:** *"We claim 90% coverage, and here is the measurement showing we achieved 89.4% on held-out missions."* **No competitor can currently say anything equivalent.**
 
@@ -131,7 +131,7 @@ COVERAGE CURVE
 
 ⚠️ State these; a sharp panel will ask.
 
-**Exchangeability.** CP assumes calibration and test data are exchangeable. Degradation time-series are *not* i.i.d. — consecutive samples are correlated.
+**Exchangeability.** CP assumes calibration and test data are exchangeable. Degradation time-series are *not* i.i.d. - consecutive samples are correlated.
 - ⬜ Mitigation: treat each **mission** as the exchangeable unit (mission-level splitting, which we already do). Within-mission correlation then sits inside the unit rather than across the split.
 - 🔶 Residual risk: if test missions are drawn from a different regime than calibration missions, coverage degrades. Report coverage per regime.
 

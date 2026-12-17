@@ -1,4 +1,4 @@
-# ANUMAAN — Documentation
+# ANUMAAN - Documentation
 
 **AI-Enabled Real-Time Digital Twin for Health Monitoring, Fault Prediction and Mission Reliability Enhancement of Aero Piston Engines used in MALE UAVs**
 DRDO · Smart India Hackathon · Problem Statement **26054**
@@ -22,16 +22,16 @@ This is the **primary** documentation set. Supporting and background material li
 ## Contents
 
 ### Problem definition
-- [`00_official_problem_statement.md`](00_official_problem_statement.md) — official text, OCR artifacts corrected, no requirement altered
-- [`01_problem_statement_breakdown.md`](01_problem_statement_breakdown.md) — our engineering interpretation
-- [`fun_req.md`](fun_req.md) — functional requirements
+- [`00_official_problem_statement.md`](00_official_problem_statement.md) - official text, OCR artifacts corrected, no requirement altered
+- [`01_problem_statement_breakdown.md`](01_problem_statement_breakdown.md) - our engineering interpretation
+- [`fun_req.md`](fun_req.md) - functional requirements
 
-### [`audit/`](audit/README.md) — competitive and self assessment
+### [`audit/`](audit/README.md) - competitive and self assessment
 21 competitor repositories found, 15 analysed in depth. Contains the scoring, who currently wins, an unsparing audit of our own code against its documentation, the strategic conclusion, and a 30-item feature specification with build order.
 
-⚠️ Read [`audit/05_expanded_survey.md`](audit/05_expanded_survey.md) — it corrects two headline claims made in `audit/01`.
+⚠️ Read [`audit/05_expanded_survey.md`](audit/05_expanded_survey.md) - it corrects two headline claims made in `audit/01`.
 
-### [`study/`](study/README.md) — the technical course
+### [`study/`](study/README.md) - the technical course
 Parts **I–XXIII** teach the domain from first principles: sensors, CAN/ECU, telemetry, edge AI, vibration analysis, anomaly detection, fault diagnosis, RUL, digital twins, mission simulation, datasets, architecture, stack, roadmap, evaluation.
 
 Parts **XXIV–XXVII** are implementation-grade references added after the audit: combustion cycle and crank dynamics, misfire diagnostics, order tracking and envelope analysis, and conformal prediction for RUL.
@@ -39,13 +39,13 @@ Parts **XXIV–XXVII** are implementation-grade references added after the audit
 Also: [`study/proposal.md`](study/proposal.md) (frequency and edge/ground split) and [`study/rnd_solution_report.md`](study/rnd_solution_report.md) (independent R&D report).
 
 ### Current state
-- [`04_system_guide.md`](04_system_guide.md) — **the current system, read from source.** Architecture, the 9-stage pipeline, module reference, API surface, the 8 faults, and what is real vs synthetic. Start here for "how does it work today"
-- [`02_comprehensive_audit_summary.md`](02_comprehensive_audit_summary.md) — implementation audit summary
-- [`03_implemented_features_technical_deep_dive.md`](03_implemented_features_technical_deep_dive.md) — earlier feature deep-dive ⚠️ predates `04`; re-verify where they conflict
-- [`gap_plan.md`](gap_plan.md) — gaps against the PS
+- [`04_system_guide.md`](04_system_guide.md) - **the current system, read from source.** Architecture, the 9-stage pipeline, module reference, API surface, the 8 faults, and what is real vs synthetic. Start here for "how does it work today"
+- [`02_comprehensive_audit_summary.md`](02_comprehensive_audit_summary.md) - implementation audit summary
+- [`03_implemented_features_technical_deep_dive.md`](03_implemented_features_technical_deep_dive.md) - earlier feature deep-dive ⚠️ predates `04`; re-verify where they conflict
+- [`gap_plan.md`](gap_plan.md) - gaps against the PS
 
-### [`pitch/`](pitch/) — presentation material
-### [`assets/`](assets/) — 3D asset program: audit, integration spec, rigging/animation, deliverables and acceptance
+### [`pitch/`](pitch/) - presentation material
+### [`assets/`](assets/) - 3D asset program: audit, integration spec, rigging/animation, deliverables and acceptance
 
 ---
 

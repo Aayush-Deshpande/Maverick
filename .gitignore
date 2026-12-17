@@ -57,24 +57,24 @@ build/
 # Stray empty artifact, not a real binary
 /cmd.exe
 
-# Redistributable stock model weights (~7.6GB) — re-pull via Ollama instead of storing in git:
+# Redistributable stock model weights (~7.6GB) - re-pull via Ollama instead of storing in git:
 #   ollama pull qwen3:4b-instruct-2507-q4_K_M
 Qwen3-4B/
 
 # Scratch transient heavy blends (>100MB)
 scratch/phase_c_blends/
 
-# Large model weights / voice assets — excluded from Maverick push (size/LFS quota)
+# Large model weights / voice assets - excluded from Maverick push (size/LFS quota)
 /Voice/
 /Qwen3-4B/
 
-# Competitor repos cloned for audit — not our code, never commit
+# Competitor repos cloned for audit - not our code, never commit
 competitors/
 
-# Local LLM weights vendored for tooling — too large for GitHub/LFS quota
+# Local LLM weights vendored for tooling - too large for GitHub/LFS quota
 /vendor/Qwen3-4B/
 
-# Local TTS voice assets vendored for tooling — contains a 327MB .pth over GitHub's
+# Local TTS voice assets vendored for tooling - contains a 327MB .pth over GitHub's
 # 100MB non-LFS limit; keep excluded like the old /Voice/ rule did before the move.
 /vendor/Voice/
 
@@ -105,7 +105,7 @@ final_touch.rar
 .vite/
 unity_bridge/
 
-# Downloaded third-party binaries for local dev tooling (e.g. ngrok.exe, ~33MB) —
+# Downloaded third-party binaries for local dev tooling (e.g. ngrok.exe, ~33MB) -
 # fetched on demand by launch_public_tunnel.bat, never committed
 /tools/
 

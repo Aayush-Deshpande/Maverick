@@ -1,4 +1,4 @@
-# TAI_ANKA — Master Visual Reference Catalog
+# TAI_ANKA - Master Visual Reference Catalog
 
 **Target Variant:** TAI ANKA-S / Block B MALE UCAV
 

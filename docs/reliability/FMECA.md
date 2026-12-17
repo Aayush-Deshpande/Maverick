@@ -1,4 +1,4 @@
-# FMECA — MALE UAV piston propulsion
+# FMECA - MALE UAV piston propulsion
 
 Derived per MIL-STD-1629A. RPN = severity x occurrence x detection
 difficulty; higher is more urgent. A row marked GAP has no channel or
@@ -6,7 +6,7 @@ no detection method and is an open finding.
 
 | ID | Item | Failure mode | Sev | RPN | Signature | Channels | Detection | Implemented by |
 |---|---|---|---|---|---|---|---|---|
-| FM-19 | Sensor | Drift / bias | II | 252 | Slow divergence from redundant channels or physics expectation | CHT_n, EGT_n, MAP | Redundancy voting plus model-based bias estimation | backend/physics/sensor_validator.py (partial — G05 open) |
+| FM-19 | Sensor | Drift / bias | II | 252 | Slow divergence from redundant channels or physics expectation | CHT_n, EGT_n, MAP | Redundancy voting plus model-based bias estimation | backend/physics/sensor_validator.py (partial - G05 open) |
 | FM-20 | Reduction gearbox | Gear tooth wear / micro-pitting | I | 180 | Sidebands around gear mesh frequency; Fe rise in oil | VIB, OIL_Fe_PPM | Sideband energy around GMF (planned F05); wear metals | backend/physics/oil_system.py (order analysis F05 planned) |
 | FM-02 | Injector | Nozzle coking / IDID | II | 168 | Asymmetric per-cylinder torque deficit; Retarded effective injection; EGT imbalance | CRANK_OMEGA, EGT_n, INJ_n_DELIVERY | Injector bank imbalance metrics (asymmetric) | backend/physics/injector_faults.py |
 | FM-07 | Cylinder head | Thermal fatigue cracking | I | 140 | Accumulated LCF damage fraction; Compression loss; Blow-by rise | CHT_n, BLOWBY | Rainflow + Miner damage accumulation | backend/evaluation/damage_accumulation.py |

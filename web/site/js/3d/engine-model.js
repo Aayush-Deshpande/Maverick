@@ -1,5 +1,5 @@
 /**
- * PROJECT ANUMAAN — 3D MULTI-ENGINE DIGITAL TWIN WEBGL SYSTEM
+ * PROJECT ANUMAAN - 3D MULTI-ENGINE DIGITAL TWIN WEBGL SYSTEM
  * High-Performance Three.js & Draco GLTF Client for all 5 UAV Aero-Piston Engines:
  * - Rotax 912 iS Sport (Naturally Aspirated EFI)
  * - Rotax 914 F (Turbocharged TCU)

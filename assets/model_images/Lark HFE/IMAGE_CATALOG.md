@@ -1,4 +1,4 @@
-# Lark HFE — Master Reference Dataset
+# Lark HFE - Master Reference Dataset
 
 ## 3D Blender Production Reference Catalog
 

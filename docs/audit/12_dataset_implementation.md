@@ -1,4 +1,4 @@
-# 12 — Datasets: Why, Which, and Exactly How They Plug In
+# 12 - Datasets: Why, Which, and Exactly How They Plug In
 
 *Written 23 September 2026, after inspecting the files that actually arrived on disk. It answers three questions: what the downloads are, whether they are needed, and how they are implemented.*
 
@@ -129,15 +129,15 @@ Each experiment is one script. It produces one JSON and one report section, and 
 | ID | Dataset | Component under test | Protocol | Compared against | Metrics | PS clause |
 |---|---|---|---|---|---|---|
 | **E01** | ACES | Thermal twin + detectors on **real healthy flight** | Fix EGT binding → replay all granules → twin + threshold baseline | Threshold monitor | Sim-to-real error per channel; **false alarms per flight hour with 95 % upper bound** | Background; §3A; §3C |
-| E02 | ACES | Full pipeline as live replay over the link emulator | 1× replay; 1–20 kbit/s; injected link loss | — | End-to-end latency, dropped frames, store-and-forward recovery | §2 replay; §3A ingestion |
+| E02 | ACES | Full pipeline as live replay over the link emulator | 1× replay; 1–20 kbit/s; injected link loss | - | End-to-end latency, dropped frames, store-and-forward recovery | §2 replay; §3A ingestion |
 | **E03** | C-MAPSS | Dual-path RUL + conformal intervals | Unit-grouped splits; standard test sets | Published baselines | RMSE, NASA score, **PH, α-λ, RA**, interval coverage | §3D; F12/F38/F60 |
 | **E04** | C-MAPSS FD001–FD004 as 4 operators | **Federated RUL** | Local / centralised / FedAvg / FedProx / personalised; then 1–2 **failure-masking poisoners** | Robust aggregation ± personalisation ± **canary gate** | Accuracy per client; attack success rate; bytes per round | **§5 federated learning** |
 | E05 | C-MAPSS | SINDy / physics-informed degradation law | Fit on training units | Pure data-driven | Law sparsity; extrapolation error | **§5 physics-informed AI** |
 | **E06** | **3500-DEFault** | **The fly-vs-RF bake-off on order spectra**, plus per-cylinder localisation | Train on healthy only (novelty), and on labelled faults (recognition); across 0/15/30/60 dB; hold one fault family out (open-set); k = 1/5/10 examples (few-shot) | FlyHash-FBF · FlyNN · **dense random-projection null** · RF · LightGBM · MLP · PCA-Mahalanobis | AUROC at fixed false-alarm rate; per-cylinder localisation accuracy; open-set detection; few-shot accuracy; latency and memory; **explanation-to-cylinder agreement** | §3C injector/combustion; §5 XAI; §5 edge AI |
 | E07 | Marine diesel (after download) | Anomaly detection + fault classification on a **real** diesel | Train on baseline; test on 5 fault classes, split by recording | Same contenders as E06 | Detection at fixed false-alarm rate; classification F1 | §3C on real engine data |
 | **E08** | CWRU, Paderborn | DSP chain (order tracking, kurtogram → envelope → defect orders) + novelty; **Paderborn artificial → real damage transfer**; edge latency at real sample rates under CPU/memory caps | Split by bearing (never by window) | Published envelope baselines | Defect-order detection; transfer accuracy; p99 latency under caps | §3C abnormal vibration; **§5 edge AI** |
-| E09 | IMS, FEMTO (optional) | Vibration-based RUL | Run-to-failure split by bearing | — | PH, α-λ | §3D |
-| E10 | NASA battery | Battery state of health / RUL (equivalent-circuit EKF + data-driven) | Split by cell | — | Capacity estimation error; RUL metrics | **§3B battery/alternator** |
+| E09 | IMS, FEMTO (optional) | Vibration-based RUL | Run-to-failure split by bearing | - | PH, α-λ | §3D |
+| E10 | NASA battery | Battery state of health / RUL (equivalent-circuit EKF + data-driven) | Split by cell | - | Capacity estimation error; RUL metrics | **§3B battery/alternator** |
 | **E11** | ALFA | Engine-failure detection in real UAV flight | Replay flights; flight-phase conditioning | Threshold on engine telemetry | Detection delay after the ground-truth failure time; false alarms on no-fault flights | §3C in UAV context |
 | **E12** | ROAD, SynCAN | CAN intrusion detection | Time-ordered splits; attack types held out | Published CAN IDS baselines | Point-wise **and** point-adjusted F1 (F62) side by side; masquerade detection | **§5 secure telemetry** |
 | E13 | SKAB | Anomaly-scoring protocol sanity check | Official splits | SKAB leaderboard | Our numbers match the leaderboard's under the same protocol | §4 evidence credibility |

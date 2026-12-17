@@ -1,5 +1,5 @@
 """
-ROTAX 912 iS SPORT — NATIVE AEROSPACE DIGITAL TWIN & GCS LAUNCHER
+ROTAX 912 iS SPORT - NATIVE AEROSPACE DIGITAL TWIN & GCS LAUNCHER
 DRDO / iDEX Problem Statement ID: 26054
 
 Unified entry point for Native 3D Engine, GCS, and Diagnostic applications:
@@ -167,7 +167,7 @@ def launch_backend_server():
 
 def show_menu():
     print("=" * 75)
-    print("  ROTAX 912 iS SPORT — DEFENSE DIGITAL TWIN ARCHITECTURE")
+    print("  ROTAX 912 iS SPORT - DEFENSE DIGITAL TWIN ARCHITECTURE")
     print("  DRDO / iDEX Problem Statement ID: 26054")
     print("=" * 75)
     print("  Select Application Target:")

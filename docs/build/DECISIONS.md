@@ -2,7 +2,7 @@
 
 *New here? Read [`MENTAL_MODEL.md`](MENTAL_MODEL.md) first for orientation.*
 
-Every architectural decision the build depends on, in one place. Each entry records what was decided, why, the evidence, what it supersedes, and whether it is implemented yet. **If a document elsewhere contradicts this register, this register wins, unless the actual code and passing tests prove otherwise** — a decision recorded here that the code has since diverged from is a bug in the code or in this file, not a reason to silently pick one.
+Every architectural decision the build depends on, in one place. Each entry records what was decided, why, the evidence, what it supersedes, and whether it is implemented yet. **If a document elsewhere contradicts this register, this register wins, unless the actual code and passing tests prove otherwise** - a decision recorded here that the code has since diverged from is a bug in the code or in this file, not a reason to silently pick one.
 
 Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not built yet) · **ROADMAP** (deliberately deferred)
 
@@ -48,7 +48,7 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
 
 ---
 
-### D01 — Target engines
+### D01 - Target engines
 
 - **Decision:** engine class is configuration. Configs in scope:
 
@@ -64,42 +64,42 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
 - **Supersedes:** the Rotax-912-only codebase, [`audit/07`](../audit/07_unoccupied_axes_and_ground_up_plan.md) Part II ("switch to AE300"), and the claim in [`UpdatedReport/31`](../../UpdatedReport/31_VERIFICATION_AND_CORRECTIONS.md) §2.2 that the VRDE figures are unsourced.
 - **Sources:** [`audit/08`](../audit/08_deployable_system_blueprint.md) §0 and [`audit/10`](../audit/10_red_team_readiness_review.md) §2.8.
 
-### D02 — Advisory-only, deterministic core
+### D02 - Advisory-only, deterministic core
 
 - **Decision:** the system advises and never commands. The deterministic core (DSP, physics estimators, thresholds) is verifiable. ML outputs are *evidence*, gated by runtime monitors.
 - **Why:** CEMILAC certifies all military airborne software; DO-178C has no accepted route for learned models in control paths; EASA's AI Concept Paper Issue 2 treats Level 1 (assistance) systems this way.
 - **Sources:** [`audit/07`](../audit/07_unoccupied_axes_and_ground_up_plan.md) Part III.4 · [`audit/09`](../audit/09_full_depth_architecture.md) §10 · [`audit/11`](../audit/11_entire_ps_software_only.md) §3.5
 
-### D03 — The twin is an estimator
+### D03 - The twin is an estimator
 
 - **Decision:** the digital twin is a dynamic lumped-parameter model plus **joint state/parameter estimation** (UKF, particle filter, differentiable calibration). Health means *estimated physical parameters with uncertainty*: per-cylinder injector efficiency, cooling effectiveness, turbo efficiency, sensor biases.
 - **Why:** it is asset-specific, calibrated and predictive, which is the definition of a twin; a class label is not.
 - **Supersedes:** [`thermo_model.py`](../../backend/physics/thermo_model.py)'s algebraic steady-state expectation as the twin.
 - **Sources:** [`audit/08`](../audit/08_deployable_system_blueprint.md) §3.4 · [`audit/09`](../audit/09_full_depth_architecture.md) §5 · [`audit/11`](../audit/11_entire_ps_software_only.md) §3.1
 
-### D04 — Plant ≠ twin; ground truth isolated
+### D04 - Plant ≠ twin; ground truth isolated
 
 - **Decision:** synthetic data comes only from [`backend/plant/virtual_engine.py`](../../backend/plant/virtual_engine.py), whose physics differs from the twin's. Ground truth goes to a **separate truth stream** that only evaluators may read; **no detector may access a truth field** (enforced by a test).
 - **Fixed 24 Sep (B0.1):** the FlyHash calibration no longer reads `actual.FAULT_ID`; `tests/test_no_truth_leak.py` enforces it. **Still open:** the live service runs on `EnginePhysicalState` (which carries `FAULT_ID`) and the circular streamer; `Frame`/`TruthRecord` (B1.1) exist but are not on the live path yet.
 - **Sources:** [`IMPLEMENTATION_LOG.md`](../IMPLEMENTATION_LOG.md) G01 · [`audit/08`](../audit/08_deployable_system_blueprint.md) §5.D
 
-### D05 — One pipeline, many sources
+### D05 - One pipeline, many sources
 
 - **Decision:** a single pipeline object serves the live service *and* the evaluation harness. Sources (plant, replay, MAVLink/SITL, CAN) are adapters. **Live = replay at 1×.** A bit-exact replay test proves that the service and the harness produce identical outputs.
 - **Why:** today the demonstrated system (`DetectionPipeline`) is not the measured one (`ResidualDetector` in the harness).
 - **Source:** [`audit/08`](../audit/08_deployable_system_blueprint.md) §1, §3.1
 
-### D06 — ISO 13374 / OSA-CBM layering
+### D06 - ISO 13374 / OSA-CBM layering
 
 - **Decision:** stages are typed DA → DM → SD → HA → PA → AG, and [`backend/osacbm.py`](../../backend/osacbm.py) becomes the *execution* graph, not only documentation.
 - **Source:** [`audit/07`](../audit/07_unoccupied_axes_and_ground_up_plan.md) Part III.1 · [`ARCHITECTURE_OSACBM.md`](../ARCHITECTURE_OSACBM.md)
 
-### D07 — The engine cycle is the unit of analysis
+### D07 - The engine cycle is the unit of analysis
 
 - **Decision:** process in the crank-angle domain. One engine cycle (720°) is one observation. Output: the **Cycle Health Vector** (see [`INTERFACES.md`](INTERFACES.md) §4).
 - **Source:** [`audit/09`](../audit/09_full_depth_architecture.md) §0, §4
 
-### D08 — Sampling plan
+### D08 - Sampling plan
 
 | Channel | Rate |
 |---|---|
@@ -115,18 +115,18 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
 - **Source:** [`audit/09`](../audit/09_full_depth_architecture.md) §2
 - In software-only mode (D23) these rates apply to the *synthesised* signals.
 
-### D09 — FADEC effort is a primary health signal; Kit 0 first
+### D09 - FADEC effort is a primary health signal; Kit 0 first
 
 - **Decision:** a CRDi FADEC's cylinder-balancing corrections and drift-adaptation values *mask* injector faults from the temperature channels, so **monitoring the corrections is the earliest injector-health signal**.
 - **Deployment order:** Kit 0, software reading existing FADEC data (CAN broadcast, UDS diagnostics, XCP measurement), comes before any new sensor.
 - **Sources:** [`audit/09`](../audit/09_full_depth_architecture.md) §4.4 · [`audit/10`](../audit/10_red_team_readiness_review.md) §2.5 · [`audit/11`](../audit/11_entire_ps_software_only.md) §4
 
-### D10 — Peer referencing
+### D10 - Peer referencing
 
 - **Decision:** per-cylinder features are expressed relative to the median of the other cylinders *in the same cycle*. Common-mode effects (altitude, load, fuel) cancel; a cylinder-specific fault stands out.
 - **Source:** [`audit/09`](../audit/09_full_depth_architecture.md) §0 principle 3, §4.2
 
-### D11 — Detectors are evidence; a Bayesian network decides
+### D11 - Detectors are evidence; a Bayesian network decides
 
 - **Decision:** four detectors produce *evidence*:
   1. Parameter change (GLR/CUSUM on θ̂)
@@ -138,7 +138,7 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
 - **Active diagnosis:** when hypotheses remain ambiguous, the twin requests the FADEC test with the highest expected information gain (cylinder cut-out, rail step, SOI sweep…).
 - **Source:** [`audit/09`](../audit/09_full_depth_architecture.md) §6
 
-### D12 — The fly-brain methods
+### D12 - The fly-brain methods
 
 - **Decision:**
   - FlyHash plus a regime-conditioned, time-decaying **Fly Bloom Filter** is the **edge novelty layer**, fed the *order spectrum and Cycle Health Vector*, not 14 residuals.
@@ -149,14 +149,14 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
 - **Do not claim** the algorithm is novel. It is published (Dasgupta et al. *Science* 2017, *PNAS* 2018; Ram & Sinha AAAI 2022).
 - **Sources:** [`study/20`](../study/20_novelty_and_research.md) · [`audit/08`](../audit/08_deployable_system_blueprint.md) §4 · [`audit/09`](../audit/09_full_depth_architecture.md) §6.3 · [`audit/12`](../audit/12_dataset_implementation.md) E06
 
-### D13 — Jev excluded from runtime
+### D13 - Jev excluded from runtime
 
 - **Decision:** TypeSafe's Jev (closed, hosted US API) is **not used**.
 - Community "OpenJev" reproductions are weeks old and unaudited. The only allowed use is *ranking maintenance actions* on-prem, logged, never auto-actioned. Preferred alternative: **distil to a transparent policy** (Model Kombat's 168-weight lesson).
 - The `mk-jev-fly-brain/` clone is reference material for **experimental method** (null controls, distillation, curriculum), not code.
 - **Source:** [`audit/08`](../audit/08_deployable_system_blueprint.md) §4.3–4.4
 
-### D14 — LLM
+### D14 - LLM
 
 - **Decision:** the LLM is optional and retrieval-grounded; it *phrases* facts produced by deterministic components and never decides. **The default must not be a Chinese-origin model.**
 - **Fixed 24 Sep (B0.2):** `backend/agent/llm_engine.py` now defaults to `ANUMAAN_LLM_PROVIDER=none` (disabled); Qwen remains an explicit opt-in only. The 7.6 GB Qwen weights in `vendor/` are vestigial.
@@ -164,7 +164,7 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
 - **Why:** the Army cancelled 400 drones in 2025 over Chinese components.
 - **Source:** [`audit/10`](../audit/10_red_team_readiness_review.md) §2.6
 
-### D15 — Federated learning
+### D15 - Federated learning
 
 - **Decision:** hierarchical and **cross-silo**: aircraft never train; bases, labs and depots train on the ground; updates flow squadron → service → DRDO/VRDE.
 - **Five shared objects:**
@@ -176,7 +176,7 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
 - **Robust aggregation + personalisation + a canary gate** (a candidate must still detect a seeded-fault suite) against failure-masking poisoning. Secure aggregation; client-level DP where classification requires; asynchronous buffered rounds; Flower (Apache-2.0).
 - **Source:** [`audit/11`](../audit/11_entire_ps_software_only.md) §3.4
 
-### D16 — Edge node
+### D16 - Edge node
 
 - **Decision:** a separate process under OS-enforced CPU and memory caps, with a mixed-criticality scheduler (DSP/physics > detectors > ML > compression) that degrades from the bottom.
   - Cascade inference: tier 0/1 every cycle; learned models only on trigger, at ≤ 5 % duty.
@@ -186,7 +186,7 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
   - Frozen in flight.
 - **Source:** [`audit/11`](../audit/11_entire_ps_software_only.md) §3.3
 
-### D17 — Security
+### D17 - Security
 
 **Eight layers:**
 
@@ -201,26 +201,26 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
 
 - **Source:** [`audit/11`](../audit/11_entire_ps_software_only.md) §3.6
 
-### D18 — Prognostics
+### D18 - Prognostics
 
 - **Decision:** dual-path RUL: physics-of-failure damage accumulation via a particle filter, plus data-driven parameter-trajectory extrapolation. Both carry **conformal intervals** (ACI under shift), and a **disagreement alarm** fires when they diverge. RUL is expressed in the maintainer's units (flight hours, sorties of a given profile).
 - **Built but unconnected:** [`damage_accumulation.py`](../../backend/evaluation/damage_accumulation.py), [`conformal.py`](../../backend/evaluation/conformal.py), [`prognostic_metrics.py`](../../backend/evaluation/prognostic_metrics.py)
 - **To be replaced:** [`rul_estimator.py`](../../backend/ml/rul_estimator.py), which uses hardcoded lifetimes
 - **Source:** [`audit/09`](../audit/09_full_depth_architecture.md) §7.1
 
-### D19 — Mission reliability and decisions
+### D19 - Mission reliability and decisions
 
 - **Decision:** mission reliability = P(no propulsion-induced abort | θ̂ posterior, damage, profile, environment), by Monte Carlo with an interval.
 - Go/No-Go is chosen by **expected loss**, not a threshold. Prescriptive derating and in-flight contingency follow. Electrical power availability is a separate reliability term (FADEC diesels quit without power).
 - **Built on placeholder hazards:** [`mission/reliability.py`](../../backend/mission/reliability.py), [`prescriptive.py`](../../backend/mission/prescriptive.py)
 - **Sources:** [`audit/07`](../audit/07_unoccupied_axes_and_ground_up_plan.md) Part X · [`audit/10`](../audit/10_red_team_readiness_review.md) §2.1
 
-### D20 — Maintenance autonomy
+### D20 - Maintenance autonomy
 
 - **Decision:** L1 recommend → L2 work package → L3 CP-SAT schedule → L4 close the loop on outcomes (the no-fault-found KPI), with a human approving at every level. Evaluated by a one-year, 12-tail fleet discrete-event simulation under three policies.
 - **Source:** [`audit/11`](../audit/11_entire_ps_software_only.md) §3.7
 
-### D21 — Evaluation discipline
+### D21 - Evaluation discipline
 
 - **Keep separate:** simulation, public proxy and real flight.
 - **Splits:** by unit, flight, bearing or engine only.
@@ -230,12 +230,12 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
 - **Every number in documents is generated by a script.**
 - **Sources:** [`audit/08`](../audit/08_deployable_system_blueprint.md) §6.6 · [`study/19`](../study/19_evaluation.md)
 
-### D22 — Datasets
+### D22 - Datasets
 
 - **Decision:** each public dataset enters **at the layer it validates**. Only flight telemetry (ACES, ALFA) is replayed through the full pipeline. Loaders return typed records with group keys and MANIFEST SHA-256 provenance. A proxy result is never presented as an engine result.
 - **Source:** [`audit/12`](../audit/12_dataset_implementation.md)
 
-### D23 — Software only for now
+### D23 - Software only for now
 
 - **Decision (user directive, 23 Sep 2026):** build everything in software:
   - the plant simulator synthesises the high-rate signals
@@ -244,7 +244,7 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
   - the edge node is a capped process
 - **Kept as roadmap:** hardware sections of [`audit/09`](../audit/09_full_depth_architecture.md) §2.3–§3 and [`audit/10`](../audit/10_red_team_readiness_review.md) §2.5 (sensor kits, EHU, indigenous processors).
 
-### D24 — Indigenous and supply chain
+### D24 - Indigenous and supply chain
 
 - No Chinese-origin software, models or components.
 - Permissive licences; an SBOM with origins.
@@ -252,25 +252,25 @@ Status: **DONE** (implemented and tested) · **PARTIAL** · **DECIDED** (not bui
 - Roadmap: deterministic core portable to Indian RISC-V (C-DAC VEGA / SHAKTI), with an FPGA front end.
 - **Source:** [`audit/10`](../audit/10_red_team_readiness_review.md) §2.6
 
-### D25 — 3D visualisation
+### D25 - 3D visualisation
 
 - **Decision:** Blender/WebGL shows **estimated** per-cylinder state (IMEP/SOC deviation, hypothesis location), not decoration. **No further investment** beyond wiring it to estimator outputs.
 - **Source:** [`audit/09`](../audit/09_full_depth_architecture.md) §11
 
-### D26 — How to work
+### D26 - How to work
 
 - **Decision:** no more broad brainstorming. Build **vertical slices** in [`BACKLOG.md`](BACKLOG.md) order. A slice is done only when it runs sensor → edge → link → twin → diagnosis → advisory **in the live service**, is measured by a Monte Carlo campaign with CIs, and is validated on at least one real dataset.
 - **Source:** [`audit/08`](../audit/08_deployable_system_blueprint.md) §6.1 · [`audit/10`](../audit/10_red_team_readiness_review.md) §4
 
-### D27 — Engine-universal by profile
+### D27 - Engine-universal by profile
 
 - **Decision:** the product is one codebase in which selecting an engine (dropdown -> `POST /api/engine/select`) rebuilds the twin, limits, channel list, fault list, RUL components, ML models, 3D assets and UI schema from an **`EngineProfile`** (= `configs/engines/<id>.json` + `assets/manifests/engines/<id>.json` + model registry entry). Inference, twin, service and UI code may **not** name an engine, a cylinder index or a redline.
-- **Why:** measured 24 Sep — the live system is a Rotax 912 iS simulator with configs beside it: 286 fixed-cylinder-index literals, 78 brand mentions and 37 model numbers in 19 modules that should be agnostic; no engine-selection path exists in API or UI; the fault list is named after one engine's CAD meshes. A DRDO reviewer would (rightly) read that as a single-engine simulation, and the PS itself asks for a "scalable and modular" framework (SYS-02/03, DTC-05).
+- **Why:** measured 24 Sep - the live system is a Rotax 912 iS simulator with configs beside it: 286 fixed-cylinder-index literals, 78 brand mentions and 37 model numbers in 19 modules that should be agnostic; no engine-selection path exists in API or UI; the fault list is named after one engine's CAD meshes. A DRDO reviewer would (rightly) read that as a single-engine simulation, and the PS itself asks for a "scalable and modular" framework (SYS-02/03, DTC-05).
 - **Scope honesty:** universal across **piston** engines (SI/CI, NA/turbo, 2-8 cyl, boxer/inline/V) is the achievable target. Rotary and turbine classes plug in later behind an `EnginePhysics` interface; do not claim them now. Universal architecture is not universal accuracy: each profile needs its own calibration and evidence; the honest test is leave-one-engine-out (E16).
 - **Enforcement:** `tests/test_engine_agnostic_ratchet.py` fails if any engine-specific literal count rises; baselines only go down.
 - **Sources:** [`UNIVERSALITY_AUDIT.md`](UNIVERSALITY_AUDIT.md) (evidence, design, hook points), backlog tier E12.
 
-### D28 — Artifact provenance sidecars
+### D28 - Artifact provenance sidecars
 
 - **Decision:** every trained model and generated dataset ships a sidecar recording the generating script and git commit, engine profile(s), source data and hash, date, and evaluation (with its split rule). No sidecar => untrusted.
 - **Why:** the current RF/autoencoder are dated 2 Sep (before ACES, the 914/915/VRDE configs, the independent plant and FMECA), were trained on the circular 912 iS generator, and the dataset manifest contains another machine's absolute paths.

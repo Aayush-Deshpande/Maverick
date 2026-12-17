@@ -17,7 +17,7 @@ DRDO / iDEX Problem Statement ID: 26054
 
 ## backend/osacbm.py (287 lines)
 
-OSA-CBM / ISO 13374 architecture mapping — F34.
+OSA-CBM / ISO 13374 architecture mapping - F34.
 
 Layer:39, ModuleRegistration:66, check_layering:210, coverage:227, architecture_markdown:246
 
@@ -36,7 +36,7 @@ _trim_to_complete_sentence:127, _strip_markdown_for_speech:148, MissionCopilot:1
 
 ## backend/agent/diagnostic_agent.py (343 lines)
 
-Cognitive Diagnostic Agent & ATA Citation Reasoner — Plane 2
+Cognitive Diagnostic Agent & ATA Citation Reasoner - Plane 2
 DRDO / iDEX Problem Statement ID: 26054
 
 DiagnosticDirective:21, DiagnosticAgent:234
@@ -50,7 +50,7 @@ FlightIntent:60, parse_flight_intent:89, _repo_root:104, default_queue_path:109,
 
 ## backend/agent/llm_engine.py (491 lines)
 
-Local LLM Reasoning Engine — served via Ollama (GGUF, GPU-offloaded)
+Local LLM Reasoning Engine - served via Ollama (GGUF, GPU-offloaded)
 DRDO / iDEX Problem Statement ID: 26054
 
 LocalLLMEngine:122
@@ -222,7 +222,7 @@ CostModelParameters:16, FleetEconomicMetrics:25, FleetEconomicsModel:37
 
 ## backend/edge/compressor.py (272 lines)
 
-Edge feature compression, bandwidth and power accounting — F08 / F67 / F68.
+Edge feature compression, bandwidth and power accounting - F08 / F67 / F68.
 
 LinkBudget:44, EdgeFeatureFrame:59, EdgeCompressor:115, PowerBudget:200, LatencyBudget:238
 
@@ -240,37 +240,37 @@ ANUMAAN evaluation package.
 
 ## backend/evaluation/conformal.py (237 lines)
 
-Conformal prediction for RUL intervals — F12 / F53.
+Conformal prediction for RUL intervals - F12 / F53.
 
 Interval:44, _conformal_quantile:71, SplitConformalRUL:88, AdaptiveConformal:149, empirical_coverage:192, coverage_curve:218
 
 ## backend/evaluation/damage_accumulation.py (313 lines)
 
-Physics-of-failure damage accumulation — F36 / F37.
+Physics-of-failure damage accumulation - F36 / F37.
 
 Cycle:53, extract_turning_points:65, rainflow_cycles:92, CoffinManson:134, ShockCoolingLaw:166, ComponentDamage:195, DamageAccumulator:224, accumulate_from_series:302
 
 ## backend/evaluation/harness.py (422 lines)
 
-Evaluation harness — closes G03, implements F18.
+Evaluation harness - closes G03, implements F18.
 
 Scenario:44, ScenarioResult:64, EvaluationHarness:123
 
 ## backend/evaluation/prognostic_metrics.py (206 lines)
 
-Standard PHM prognostic performance metrics — F60.
+Standard PHM prognostic performance metrics - F60.
 
 PrognosticSeries:48, _alpha_bounds:76, prognostic_horizon:82, alpha_lambda:104, relative_accuracy:124, convergence:139, evaluate:178
 
 ## backend/evaluation/threshold_baseline.py (217 lines)
 
-Conventional threshold monitor, as a measured baseline — F13.
+Conventional threshold monitor, as a measured baseline - F13.
 
 Limit:39, Alarm:57, ThresholdMonitor:97, compare_detection:161, false_alarm_rate:206
 
 ## backend/evaluation/validation.py (357 lines)
 
-External validation, protocol correctness and novelty handling — F14/F16/F17/F62/F63.
+External validation, protocol correctness and novelty handling - F14/F16/F17/F62/F63.
 
 ResidualShield:53, NoveltyGate:127, ad_scores:189, Sim2RealReport:248, validate_against_aces:276
 
@@ -318,14 +318,14 @@ TextClassificationResult:17, MaintenanceTextClassifier:27
 
 ## backend/graph/mission_graph.py (447 lines)
 
-Mission Knowledge Graph & Fleet Intelligence Engine — Phase J
+Mission Knowledge Graph & Fleet Intelligence Engine - Phase J
 DRDO / iDEX Problem Statement ID: 26054
 
 SortieNode:20, SubsystemNode:41, AnomalyEventNode:52, MaintenanceActionNode:70, MissionKnowledgeGraph:89
 
 ## backend/graph/mission_reporter.py (246 lines)
 
-Post-Flight Mission Reporter — Phase J
+Post-Flight Mission Reporter - Phase J
 DRDO / iDEX Problem Statement ID: 26054
 
 _fmt_relative:47, MissionReporter:55
@@ -419,7 +419,7 @@ DiversionAirfield:19, AirfieldReachability:30, GlideAssessment:56, UAVGlidePolar
 
 ## backend/mission/prescriptive.py (264 lines)
 
-Prescriptive advisory and mission re-planning — F57 / F58.
+Prescriptive advisory and mission re-planning - F57 / F58.
 
 DerateOption:44, ReplanResult:81, PrescriptiveAdvisor:111
 
@@ -431,7 +431,7 @@ MissionPhase:17, MissionSegment:31, MissionProfile:42, create_standard_male_surv
 
 ## backend/mission/reliability.py (391 lines)
 
-Mission reliability — F56.
+Mission reliability - F56.
 
 components_for_fault:80, MissionPhase:101, MissionProfile:129, ComponentHazard:181, DEFAULT_COMPONENTS:207, MissionReliabilityEngine:240, _wilson_interval:379
 
@@ -443,20 +443,20 @@ components_for_fault:80, MissionPhase:101, MissionProfile:129, ComponentHazard:1
 
 ## backend/ml/anomaly_detector.py (410 lines)
 
-Residual Autoencoder — Unsupervised Anomaly Detector
+Residual Autoencoder - Unsupervised Anomaly Detector
 DRDO / iDEX Problem Statement ID: 26054
 
 _relu:32, _sigmoid_list:36, _matmul_bias:40, _mse:52, _he_init:56, _zeros:65, _normalise:94, AutoencoderWeights:108, ResidualAutoencoder:122
 
 ## backend/ml/crank_diagnostics.py (439 lines)
 
-Per-cylinder combustion diagnostics from crank angular velocity — F02/F03/F04/F05/F06.
+Per-cylinder combustion diagnostics from crank angular velocity - F02/F03/F04/F05/F06.
 
 CylinderContribution:57, MisfireReport:79, CrankDiagnostics:119, angular_resample:311, order_spectrum:347, order_features:363, envelope_spectrum:398
 
 ## backend/ml/detection_pipeline.py (759 lines)
 
-Integrated Real-Time Detection Pipeline — Plane 1
+Integrated Real-Time Detection Pipeline - Plane 1
 DRDO / iDEX Problem Statement ID: 26054
 
 ThresholdBaselineReport:67, DiagnosticEvent:97, PipelineState:116, MajorityVoteBuffer:135, DetectionPipeline:181
@@ -508,43 +508,43 @@ CICombustionParams:21, calc_ignition_delay_deg:34, double_wiebe_mass_burned:47, 
 
 ## backend/physics/crank_dynamics.py (364 lines)
 
-Crank-angle-resolved engine dynamics — F01.
+Crank-angle-resolved engine dynamics - F01.
 
 EngineGeometry:52, WiebeCombustion:125, CylinderState:149, CrankDynamicsModel:164
 
 ## backend/physics/engine_config.py (312 lines)
 
-Engine class as configuration, not hardcoding — F31.
+Engine class as configuration, not hardcoding - F31.
 
 IgnitionMode:73, InductionType:78, CylinderLayout:84, TurbochargerSpec:110, EngineConfig:123, load_engine_config:296, available_engines:308
 
 ## backend/physics/exposure.py (229 lines)
 
-Environmental exposure accumulator — F40.
+Environmental exposure accumulator - F40.
 
 ExposureRecord:41, ExposureAccumulator:72
 
 ## backend/physics/fuel_thermal.py (219 lines)
 
-Fuel thermal management and cold-fuel risk — F42.
+Fuel thermal management and cold-fuel risk - F42.
 
 FuelProperties:41, FuelThermalState:76, FuelThermalModel:101
 
 ## backend/physics/induction.py (182 lines)
 
-Induction path: air filter restriction and the dust-ingestion wear chain — F43.
+Induction path: air filter restriction and the dust-ingestion wear chain - F43.
 
 DustEnvironment:40, InductionState:62, InductionModel:90
 
 ## backend/physics/injector_faults.py (274 lines)
 
-Compression-ignition injector fault library — F41.
+Compression-ignition injector fault library - F41.
 
 InjectorState:66, InjectorFault:88, InjectorBank:103
 
 ## backend/physics/oil_system.py (265 lines)
 
-Oil system health: wear-metal spectrum, debris, blow-by — F39.
+Oil system health: wear-metal spectrum, debris, blow-by - F39.
 
 WearMetalLimits:63, OilState:85, OilSystemModel:114
 
@@ -576,7 +576,7 @@ EnginePhysicalState:29, ResidualVector:87, RotaxThermoModel:117, lookup_performa
 
 ## backend/physics/turbo_model.py (254 lines)
 
-Turbocharger / boosted induction model — F32.
+Turbocharger / boosted induction model - F32.
 
 isa_ambient:50, TurboState:65, TurboFaults:96, TurbochargerModel:105
 
@@ -588,7 +588,7 @@ isa_ambient:50, TurboState:65, TurboFaults:96, TurbochargerModel:105
 
 ## backend/plant/adapter.py (187 lines)
 
-Independent-plant adapter — bridges VirtualEngine into the twin's data path.
+Independent-plant adapter - bridges VirtualEngine into the twin's data path.
 
 IndependentPlantAdapter:95
 
@@ -600,7 +600,7 @@ TriggerWheelConfig:21, HighRateSensorChain:28
 
 ## backend/plant/virtual_engine.py (435 lines)
 
-Independent virtual engine — the plant, not the twin. Closes G01.
+Independent virtual engine - the plant, not the twin. Closes G01.
 
 EngineVariation:67, SensorChannel:97, SensorModel:130, VirtualEngine:164
 
@@ -618,13 +618,13 @@ RULEstimate:19, DualPathRULEstimator:32
 
 ## backend/reliability/fmeca.py (450 lines)
 
-FMECA — failure mode, effects and criticality analysis — F33.
+FMECA - failure mode, effects and criticality analysis - F33.
 
 SeverityClass:36, FailureMode:48, FMECA:108, build_default_fmeca:220
 
 ## backend/reliability/isolability.py (292 lines)
 
-Fault detectability and isolability analysis — F35.
+Fault detectability and isolability analysis - F35.
 
 IsolabilityReport:39, SignatureMatrix:77, canonical_signature:258, from_fmeca:276
 
@@ -636,13 +636,13 @@ IsolabilityReport:39, SignatureMatrix:77, canonical_signature:258, from_fmeca:27
 
 ## backend/reports/mission_bundle.py (365 lines)
 
-Mission Knowledge Graph -> Report Dump adapter — DRDO / iDEX PS-26054
+Mission Knowledge Graph -> Report Dump adapter - DRDO / iDEX PS-26054
 
 build_and_write_mission_bundle:57, _build_health:139, _build_faults:177, _build_timeline:215, _build_predictions:294, _build_actions:328, _iso:364
 
 ## backend/reports/report_dump_writer.py (285 lines)
 
-Post-Mission Report Dump Writer — DRDO / iDEX Problem Statement ID: 26054
+Post-Mission Report Dump Writer - DRDO / iDEX Problem Statement ID: 26054
 
 default_report_root:73, worst_severity:78, format_elapsed:88, ReportDumpWriter:96, summarise_telemetry_csv:230
 
@@ -698,7 +698,7 @@ FlightLogEntry:18, MerkleFlightLog:26
 
 ## backend/server/__init__.py (4 lines)
 
-Rotax 912 iS MALE UAV Digital Twin — Laptop Backend Server Package
+Rotax 912 iS MALE UAV Digital Twin - Laptop Backend Server Package
 DRDO / iDEX Problem Statement ID: 26054
 
 
@@ -712,7 +712,7 @@ get_hub:32, _rt:47, SelectBody:54, FaultBody:58, LeverBody:67, list_engines:74, 
 ## backend/server/engine_service.py (1043 lines)
 
 Authoritative Real-Time Engine & Analytics Service
-Rotax 912 iS MALE UAV Digital Twin — Laptop Backend Server
+Rotax 912 iS MALE UAV Digital Twin - Laptop Backend Server
 DRDO / iDEX Problem Statement ID: 26054
 
 EngineStateService:97
@@ -720,7 +720,7 @@ EngineStateService:97
 ## backend/server/main.py (623 lines)
 
 FastAPI Real-Time Telemetry & Control Server
-Rotax 912 iS MALE UAV Digital Twin — Laptop Backend Server
+Rotax 912 iS MALE UAV Digital Twin - Laptop Backend Server
 DRDO / iDEX Problem Statement ID: 26054
 
 AIAskRequest:67, VoiceResetRequest:71, MaintenanceSignoffRequest:75, FlightCommandRequest:79, lifespan:99, serve_threejs_twin:143, broadcast_telemetry_loop:174, root:212, get_health:240, get_current_state:255, post_control_command:262, export_cbm_debrief:272, get_fleet_cbm_summary:284, get_region_comparison:297, list_replay_manifests:309, get_replay_manifest:315, get_replay_frame:324, post_flight_command:333, list_maintenance_work_orders:351, signoff_maintenance_action:360, get_ai_status:385, warmup_ai_engine:392, ask_ai_copilot:401, get_voice_status:424, warmup_voice_engines:436, reset_voice_session:459, voice_converse:467, get_voice_thinking:540, websocket_telemetry_endpoint:557, websocket_blender_endpoint:589
@@ -728,7 +728,7 @@ AIAskRequest:67, VoiceResetRequest:71, MaintenanceSignoffRequest:75, FlightComma
 ## backend/server/schemas.py (180 lines)
 
 Pydantic Data Schemas & API Contracts
-Rotax 912 iS MALE UAV Digital Twin — Laptop Backend Server
+Rotax 912 iS MALE UAV Digital Twin - Laptop Backend Server
 DRDO / iDEX Problem Statement ID: 26054
 
 EngineTelemetry:11, AnalyticsState:62, UnifiedTelemetryState:133, ControlCommand:144, VoiceConverseResponse:158, ServerHealthResponse:171
@@ -765,7 +765,7 @@ WaveformSource:26, WaveformRecorder:147
 
 ## backend/telemetry/aces_loader.py (289 lines)
 
-NASA ACES real-telemetry loader — F48.
+NASA ACES real-telemetry loader - F48.
 
 _decode_name_matrix:165, ACESGranule:182, load_granule:271, list_granules:285
 
@@ -778,7 +778,7 @@ TelemetryStreamer:75
 
 ## backend/telemetry/mavlink_efi.py (209 lines)
 
-MAVLink EFI_STATUS ingestion — F46.
+MAVLink EFI_STATUS ingestion - F46.
 
 EFIFrame:82, efi_to_anumaan:98, MAVLinkEFISource:132, replay_tlog:192
 
@@ -792,7 +792,7 @@ _repo_root:23, default_report_dump_dir:27, _FrameIndex:32, ReplayEngine:45
 ## backend/telemetry/socketcan_bridge.py (182 lines)
 
 SocketCAN & SAE J1939 Telemetry Ingestion Bridge
-DRDO / iDEX Problem Statement ID: 26054 — Defence GCS Ready Ingestion
+DRDO / iDEX Problem Statement ID: 26054 - Defence GCS Ready Ingestion
 
 SocketCANBridge:28
 
@@ -816,7 +816,7 @@ MaintenanceRecord:19, TailHistoryState:29, OperationalHistoryTracker:57
 
 ## backend/twin/integrity.py (301 lines)
 
-Physics-constrained telemetry integrity — F54 / F55.
+Physics-constrained telemetry integrity - F54 / F55.
 
 PhysicalConstraint:55, default_constraints:81, _expected_map:142, IntegrityVerdict:149, TelemetryIntegrityMonitor:172
 
@@ -834,7 +834,7 @@ FleetPrior:15, TailPriorEngine:38
 
 ## backend/twin/residual_detector.py (243 lines)
 
-Physics-residual detector with per-tail calibration — F50, and the detector the
+Physics-residual detector with per-tail calibration - F50, and the detector the
 evaluation harness actually needs.
 
 ExpectationModel:48, DetectionVerdict:89, ResidualDetector:107
@@ -847,7 +847,7 @@ ParameterEstimate:24, ThermofluidUKF:39
 
 ## backend/twin/validity.py (323 lines)
 
-Twin validity monitoring — F51 / F52.
+Twin validity monitoring - F51 / F52.
 
 chi2_bounds:60, ValidityVerdict:84, TwinValidityMonitor:124
 
@@ -859,7 +859,7 @@ VirtualSensorSynthesizer:20
 
 ## backend/voice/__init__.py (5 lines)
 
-Voice Interaction Layer (Plane 2 extension) — Speech-to-Text, Text-to-Speech, and
+Voice Interaction Layer (Plane 2 extension) - Speech-to-Text, Text-to-Speech, and
 multi-turn conversational orchestration for the Mission Copilot.
 DRDO / iDEX Problem Statement ID: 26054
 
@@ -874,7 +874,7 @@ VoiceConversationManager:21
 
 ## backend/voice/stt_engine.py (192 lines)
 
-Local Whisper.cpp Speech-to-Text Engine — ggml-tiny.en (CPU, offline).
+Local Whisper.cpp Speech-to-Text Engine - ggml-tiny.en (CPU, offline).
 DRDO / iDEX Problem Statement ID: 26054
 
 _find_ffmpeg:55, LocalWhisperSTT:67
@@ -1343,7 +1343,7 @@ glb_node_names:57, group_of:67, cylinder_of:84, classify:133, resolve_thermal:14
 ## scripts/ingest_rag_docs.py (573 lines)
 
 RAG Knowledge Ingestion & Document Downloader / Generator
-DRDO / iDEX Problem Statement ID: 26054 — Rotax 912 iS Digital Twin
+DRDO / iDEX Problem Statement ID: 26054 - Rotax 912 iS Digital Twin
 
 build_pdf_doc:441, build_docx_doc:496, ingest_knowledge:522
 
@@ -1673,7 +1673,7 @@ draw_hud_overlay:182, composite_all_stations:410, composite_all_frames:446, enco
 
 ## scripts/tools/create_engine_blend_files.py (196 lines)
 
-Engine Blend Generator — Creates dedicated, fully-configured standalone .blend files
+Engine Blend Generator - Creates dedicated, fully-configured standalone .blend files
 for all engine variants:
 - VRDE / Jayem 2.2L (Indigenous DRDO CRDi Diesel) -> assets/blender/vrde_jayem_2_2l.blend
 - Rotax 914 F (Turbocharged TCU)                  -> assets/blender/rotax_914.blend & rotax_914_f.blend
@@ -1689,7 +1689,7 @@ export_collection_to_glb:19, main:61
 
 ## scripts/tools/generate_all_engine_showcases.py (1170 lines)
 
-Universal Multi-Engine Cinematic Showcase Generator — DRDO ANUMAAN
+Universal Multi-Engine Cinematic Showcase Generator - DRDO ANUMAAN
 ===================================================================
 Generates complete 6-station cinematic technical showcases for all ANUMAAN engines:
 - rotax_912is    : Rotax 912 iS Sport (Naturally Aspirated Spark Ignition, Dual FADEC)
@@ -1737,7 +1737,7 @@ side_of:38, aim:95, place_rig:98, fits:116, shoot:126, ortho_fit:154
 
 ## scripts/tools/render_all_engines.py (375 lines)
 
-Multi-Engine 3D Rendering Pipeline — ANUMAAN
+Multi-Engine 3D Rendering Pipeline - ANUMAAN
 Renders high-resolution beauty shots and fault visualization stills for all 5 UAV engines:
 - Rotax 912 iS (Naturally Aspirated Spark Ignition)
 - Rotax 914 (Turbocharged Spark Ignition)
@@ -1755,7 +1755,7 @@ create_fault_emission_material:236, setup_camera:252, render_engine:268, main:36
 
 ## scripts/tools/render_rotax_914_showcase.py (488 lines)
 
-Rotax 914 F Turbo — Technical Digital Twin Cinematic Showcase
+Rotax 914 F Turbo - Technical Digital Twin Cinematic Showcase
 =============================================================
 Produces a 20-second (480 frames @ 24fps) cinematic engineering showcase:
 
@@ -1789,7 +1789,7 @@ test_egt_channels_bind_to_distinct_named_columns_not_to_water_temp:37, test_egt_
 
 ## tests/test_adversarial_validation.py (416 lines)
 
-Adversarial Validation Suite — DRDO iDEX PS-26054
+Adversarial Validation Suite - DRDO iDEX PS-26054
 ===================================================
 Verifies behavioral correctness under controlled perturbations:
 
@@ -1804,7 +1804,7 @@ TestDiagnosticAgent:19, TestMissionKnowledgeGraphAndReporter:48
 
 ## tests/test_analytical_pipeline.py (788 lines)
 
-Comprehensive Test Suite — New Analytical Modules
+Comprehensive Test Suite - New Analytical Modules
 DRDO / iDEX Problem Statement ID: 26054
 
 nominal_state:43, _make_residual:62, TestSensorSanityValidator:79, TestResidualAutoencoder:142, TestGearboxSpectralAnalyser:245, TestTrendAnalyserFitting:324, TestProbabilisticRUL:387, TestScoreBuffer:470, TestMajorityVoteBuffer:516, TestDetectionPipeline:557, TestPS_Pillar2_EarlyWarning:638, TestPrognosticsWorker:748
@@ -1965,14 +1965,14 @@ test_frame_has_no_truth_or_twin_output_fields:22, test_frame_from_dict_refuses_f
 ## tests/test_fun_req_compliance.py (290 lines)
 
 Comprehensive Functional Requirements & Gap Resolution Compliance Test Suite
-DRDO / iDEX Problem Statement ID: 26054 — Project ANUMAAN
+DRDO / iDEX Problem Statement ID: 26054 - Project ANUMAAN
 Rotax 912 iS Sport MALE UAV Digital Twin
 
 test_decoupled_plant_differential_dynamics:40, test_rotax_performance_maps_and_injection:64, test_sensor_drift_detection_and_residual_shielding:91, test_threshold_baseline_comparator_lead_time:130, test_canonical_mission_regimes:167, test_high_rate_vibration_dft_and_orders:195, test_conformal_rul_prediction_intervals:232, test_no_shortcut_fake_diagnosis_echo:260
 
 ## tests/test_independent_plant_adapter.py (150 lines)
 
-Tests for backend.plant.adapter.IndependentPlantAdapter — the G01 wiring.
+Tests for backend.plant.adapter.IndependentPlantAdapter - the G01 wiring.
 
 _make_adapter:20, test_nominal_frame_is_well_formed:26, test_nominal_residuals_are_structured_not_pure_noise:40, test_mapped_faults_move_the_expected_channel:70, test_unmapped_faults_pass_through_untouched:100, test_fault_switch_reinjects_plant_fault:122, test_truth_access_for_evaluation_only:141
 

@@ -1,4 +1,4 @@
-# Vibration — general machine-signal anomaly datasets
+# Vibration - general machine-signal anomaly datasets
 
 Proxy tier. Machine condition signals for developing unsupervised detection methods.
 
@@ -6,7 +6,7 @@ Bearing-specific datasets live in [`../Bearing/`](../Bearing/README.md).
 
 ---
 
-## MIMII — Malfunctioning Industrial Machine Investigation and Inspection
+## MIMII - Malfunctioning Industrial Machine Investigation and Inspection
 
 | Field | Value |
 |---|---|
@@ -14,10 +14,10 @@ Bearing-specific datasets live in [`../Bearing/`](../Bearing/README.md).
 | **Download** | https://zenodo.org/records/3384388 |
 | **Paper** | https://arxiv.org/abs/1909.09347 |
 | **Type** | Audio recordings of industrial machines |
-| **Machines** | Valves, pumps, fans, slide rails — 7 product models each |
+| **Machines** | Valves, pumps, fans, slide rails - 7 product models each |
 | **Volume** | 5,000–10,000 s normal, ~1,000 s anomalous per model |
 | **Anomalies** | Contamination, leakage, rotating unbalance, rail damage |
-| **Licence** | **CC BY-SA 4.0** (ShareAlike — note the obligation) |
+| **Licence** | **CC BY-SA 4.0** (ShareAlike - note the obligation) |
 | **Relevance** | ★★ method |
 
 ### Variants
@@ -37,7 +37,7 @@ Develop the unsupervised anomaly detection approach on real machine signals with
 
 ---
 
-## SKAB — Skoltech Anomaly Benchmark
+## SKAB - Skoltech Anomaly Benchmark
 
 | Field | Value |
 |---|---|
@@ -52,7 +52,7 @@ Develop the unsupervised anomaly detection approach on real machine signals with
 
 ### Why it suits us
 
-Multivariate, imbalanced, precisely labelled time series from a real physical system — the same statistical shape as engine telemetry. Good for testing:
+Multivariate, imbalanced, precisely labelled time series from a real physical system - the same statistical shape as engine telemetry. Good for testing:
 
 - Mahalanobis and PCA-residual methods
 - Isolation Forest and autoencoders on multivariate input
@@ -84,8 +84,8 @@ See [Part VI](../../ANUMAAN/docs/study/06_vibration_analysis.md) for the theory.
 |---|---|
 | FFT, PSD, windowing | Any of these |
 | STFT / spectrogram | MIMII |
-| Envelope analysis | [`../Bearing/`](../Bearing/README.md) — CWRU, Paderborn |
-| Order tracking | Requires a tach signal — synthetic data primarily |
+| Envelope analysis | [`../Bearing/`](../Bearing/README.md) - CWRU, Paderborn |
+| Order tracking | Requires a tach signal - synthetic data primarily |
 | Time-domain statistics | All |
 | Unsupervised anomaly scoring | MIMII, SKAB |
 

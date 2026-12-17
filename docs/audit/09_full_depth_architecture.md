@@ -1,4 +1,4 @@
-# 09 — ANUMAAN at Full Depth: Engine-Cycle Intelligence
+# 09 - ANUMAAN at Full Depth: Engine-Cycle Intelligence
 
 *Companion to [`08_deployable_system_blueprint.md`](08_deployable_system_blueprint.md). Doc 08 is about honesty and integration: making what exists into one trustworthy system. **This document is the full technical ambition.** It describes what the system becomes when every layer is built at the depth the physics allows, not at the depth a hackathon usually reaches.*
 
@@ -70,7 +70,7 @@ For each fault family: where its information first appears, and what it takes to
 | Cooling degradation | Per-cylinder heat-rejection parameter drift | Slow thermal | CHT/coolant/EGT | 1–10 Hz |
 | Lubrication / wear | Oil pressure–temperature–speed relation; debris count; Fe/Al/Cu/Cr/Si | Slow + chemical | Oil P/T, inductive debris sensor, SOAP lab results | 1 Hz + events |
 | Fuel waxing / cold soak (Jet-A1 at altitude) | **Ignition delay ↑ on *all* cylinders** (common mode); filter ΔP | Angle + slow | SOC − SOI; fuel temperature | Per cycle |
-| Sensor failure / spoofing | Physical inconsistency across channels; IEPE bias shift | Cross-channel | All | — |
+| Sensor failure / spoofing | Physical inconsistency across channels; IEPE bias shift | Cross-channel | All | - |
 
 🔶 **Two consequences follow.** First, the richest diagnostic domains are *control effort* and *angle-resolved high-frequency vibration*, and nobody else is using either. Second, the fuel-waxing row shows what physics buys you: a single measured quantity, ignition delay, separates a fuel problem (all cylinders together) from a compression problem (one cylinder) with no classifier involved.
 
@@ -116,17 +116,17 @@ f(m,n) = c · α(m,n) / (π · B)          c = √(γ R T) of burned gas,  B = b
 | Channel | Physics it must capture | Sampling | Resolution | Notes |
 |---|---|---|---|---|
 | **Crank tooth edges** | ω(θ), per-cylinder work | **Edge timestamps**, not samples | Timer ≤ 25 ns (40 MHz+) | At 4,000 rpm a 250 µs tooth measured at 25 ns gives 1 × 10⁻⁴ speed resolution per tooth |
-| Cam phase | Cycle phase (which revolution) | Edge | — | Resolves the 720° ambiguity |
+| Cam phase | Cycle phase (which revolution) | Edge | - | Resolves the 720° ambiguity |
 | **Prop-shaft edges** (🔶 new) | Torsional twist, coupling health | Edge | ≤ 25 ns | Twist from the phase difference against the crank |
 | **Block accelerometers ×2** (triaxial) | Combustion resonance, impacts, bearings | **51.2 kHz** | 24-bit ΣΔ, simultaneous | Stud-mounted near cylinders 1–2 and 3–4 |
 | **Head accelerometer** | Injector needle and valve impacts | **51.2 kHz** | 24-bit | Hot location; needs a 150 °C-rated sensor |
-| **Gearbox accelerometer** | Mesh orders and sidebands | 51.2 kHz | 24-bit | — |
+| **Gearbox accelerometer** | Mesh orders and sidebands | 51.2 kHz | 24-bit | - |
 | Turbo accelerometer | Sync, whirl, blade pass | **102.4 kHz** | 24-bit | 🔶 Compressor blade pass ≈ 20–50 kHz. Alternatively an eddy-current speed sensor gives blade pulses directly. |
 | **Rail pressure** | Per-injection pressure wave | **≥ 30 kHz** (✅ ≥ 10 kHz minimum, ~30 kHz preferred for injection duration; research uses 250 kHz) | 16-bit | From the FADEC's own sensor, exposed by the FADEC |
 | Injector drive current (optional) | Armature/needle motion signature | 250 kHz–1 MHz | 12–16-bit | Only if the FADEC exposes it |
-| FADEC CAN | Trims, commanded SOI/quantity, MAP, boost, temperatures | 10–100 Hz | — | Includes **cylinder-balancing corrections and drift adaptations** |
-| CHT/EGT per cylinder, oil P/T, fuel T/flow | Thermal and fluid state | 10 Hz | — | — |
-| Oil debris (inductive) | Ferrous/non-ferrous particle count and size | Event | — | — |
+| FADEC CAN | Trims, commanded SOI/quantity, MAP, boost, temperatures | 10–100 Hz | - | Includes **cylinder-balancing corrections and drift adaptations** |
+| CHT/EGT per cylinder, oil P/T, fuel T/flow | Thermal and fluid state | 10 Hz | - | - |
+| Oil debris (inductive) | Ferrous/non-ferrous particle count and size | Event | - | - |
 | **Test-cell only:** in-cylinder pressure | Ground truth for combustion | Encoder-triggered at 0.1–0.2° CA | 16-bit | Calibrates the virtual pressure sensor (§4.3) |
 
 ### 2.4 Data volume, and why onboard processing is mandatory
@@ -502,7 +502,7 @@ The requirement is not "must be cheaper than the Random Forest" (§9 shows compu
 | Thermofluid UKF (n = 40, 10 Hz) | 3.1 |
 | **Total DSP + estimation** | **≈ 300 MFLOP/s** |
 | Self-supervised encoder, standard 1D-CNN (74 MFLOP per cycle) | 2,480 |
-| — or depthwise-separable version | ≈ 310 |
+| - or depthwise-separable version | ≈ 310 |
 
 **Every second, the system fully analyses 133 individual combustion events** from 1.58 MB of raw data, for a total of **0.6–2.8 GFLOP/s**. The current Random Forest does about 24,000 comparisons per second. The full stack is roughly **10⁵× more computation**, and it still uses only a small fraction of a Jetson Orin-class module. The DSP core alone (0.3 GFLOP/s) runs on a single ARM Cortex-A76-class core with room to spare.
 
@@ -529,10 +529,10 @@ The requirement is not "must be cheaper than the Random Forest" (§9 shows compu
 
 | Role | Primary view | Example |
 |---|---|---|
-| UAV operator (GCS) | A few rationalised ISA-18.2 alarms, each with an action and a time-to-act; mission reliability with its interval | *"CAUTION — Cylinder 2 injection degrading. Mission reliability 0.95 [0.92–0.97]. No action required this sortie. Maintenance flagged."* |
+| UAV operator (GCS) | A few rationalised ISA-18.2 alarms, each with an action and a time-to-act; mission reliability with its interval | *"CAUTION - Cylinder 2 injection degrading. Mission reliability 0.95 [0.92–0.97]. No action required this sortie. Maintenance flagged."* |
 | Propulsion engineer | **Per-cylinder combustion view**: reconstructed p-θ curves overlaid across cylinders; SOC/CA50/IMEP/ignition-delay trends; cylinder × time heatmaps; OFSC maps | Sees cylinder 2's SOC drifting 1.4° late over 40 h while its trim climbs |
 | Maintainer | A work package with the expected finding, confidence, the disambiguation test, parts and time estimate | *"Run cut-out test. Expected: cylinder-2 contribution < 60 %. If confirmed, replace injector 2 (P/N …)."* |
-| Fleet manager | Tail health ranking, tail-to-mission assignment, parts forecast | — |
+| Fleet manager | Tail health ranking, tail-to-mission assignment, parts forecast | - |
 | Post-flight analyst | Synchronised replay of the full raw record: waveform, angle-domain views, estimator states and the 3D engine | Scrubs to the moment the anomaly began |
 
 🔶 **The 3D twin gets a real job.** The Blender and WebGL engine visualises **estimated per-cylinder state**: colouring by reconstructed IMEP or SOC deviation, animating the p-θ reconstruction, and marking the component each hypothesis points to. Visualisation becomes an interface to the estimator instead of a decoration.
@@ -656,7 +656,7 @@ This is a staircase in which **each step is independently demonstrable**. It map
 - FADEC compensation: [Bosch zero-fuel quantity calibration patent](https://www.freepatentsonline.com/y2015/0034048.html) · [method of controlling fuel injection (cylinder balancing, set-point adaptation)](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/9523324)
 - Cut-out testing: [cylinder cut-out test explained](https://www.wholefleet.ca/news/cylinder-cutout-test) · [cylinder power diagnosis by cut-off snap-throttle tests (patent)](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/6002980) · [Pico diesel performance test](https://www.picoauto.com/library/automotive-guided-tests/heavy-duty/heavy-duty-off-highway/AGT-904-diesel-engine-performance-test/)
 - Chamber resonance: [in-cylinder pressure resonance excitation, *Applied Energy*](https://www.sciencedirect.com/science/article/abs/pii/S0306261918310274) · [combustion acoustic phenomena (OSTI)](https://www.osti.gov/pages/servlets/purl/1660557). Mode coefficients are zeros of Bessel-function derivatives.
-- HUMS: [HBK — HUMS](https://www.hbkworld.com/en/solutions/applications/vibration/machine-analysis/health-and-usage-monitoring-systems-hums) · [flight-state-driven HUMS thresholds](https://doi.org/10.3390/aerospace12121110)
+- HUMS: [HBK - HUMS](https://www.hbkworld.com/en/solutions/applications/vibration/machine-analysis/health-and-usage-monitoring-systems-hums) · [flight-state-driven HUMS thresholds](https://doi.org/10.3390/aerospace12121110)
 - Vibration foundation models: [*Learning the Language of Vibration* (VibFM), PHME](https://papers.phmsociety.org/index.php/phme/article/view/4912) · [FISHER](https://arxiv.org/pdf/2507.16696) · [SSL + federated for condition monitoring](https://arxiv.org/pdf/2304.14398)
 - Fly methods: [Fly Bloom Filter, PNAS 2018](https://www.pnas.org/doi/10.1073/pnas.1814448115) · [FlyNN-FL, AAAI 2022](https://arxiv.org/abs/2112.07157)
 - Public diesel data: [3500-DEFault, Mendeley](https://data.mendeley.com/datasets/k22zxz29kr/1)

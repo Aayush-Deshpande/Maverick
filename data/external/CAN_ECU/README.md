@@ -1,4 +1,4 @@
-# CAN_ECU — bus data, tooling, and our own DBC
+# CAN_ECU - bus data, tooling, and our own DBC
 
 ---
 
@@ -20,7 +20,7 @@ Two reasons:
 1. Fabricating it is wrong, and a domain-expert evaluator may know it.
 2. **We do not need it.** Our architecture reads through a decoder layer. Swapping our DBC for a real one later is a configuration change, not a redesign.
 
-The strong answer when asked: *"the vendor mapping is proprietary, so we designed against a documented interface abstraction — our own DBC for the prototype, replaceable with the real one on integration."*
+The strong answer when asked: *"the vendor mapping is proprietary, so we designed against a documented interface abstraction - our own DBC for the prototype, replaceable with the real one on integration."*
 
 ---
 
@@ -43,22 +43,22 @@ Full tutorial in [Part III](../../ANUMAAN/docs/study/03_ecu_can_acquisition.md).
 | Property | Value |
 |---|---|
 | Identifier | 11-bit (CAN 2.0A) or 29-bit (CAN 2.0B); both can coexist |
-| Data payload | **Maximum 8 bytes** — the defining constraint |
+| Data payload | **Maximum 8 bytes** - the defining constraint |
 | Bit rate | Commonly 500 kbit/s |
 | Physical | Twisted pair CAN_H/CAN_L, 120 Ω at each end, differential |
 | Arbitration | Lowest ID wins, non-destructively |
-| Bit states | Dominant (0) actively driven; recessive (1) passive — a wired-AND |
+| Bit states | Dominant (0) actively driven; recessive (1) passive - a wired-AND |
 
 ---
 
 ## Tooling
 
-### SocketCAN — no hardware needed
+### SocketCAN - no hardware needed
 
 Linux exposes CAN as a standard network interface, so identical code works for virtual and real buses.
 
 ```bash
-# Virtual CAN — development without hardware
+# Virtual CAN - development without hardware
 sudo modprobe vcan
 sudo ip link add dev vcan0 type vcan
 sudo ip link set up vcan0
@@ -100,9 +100,9 @@ Every CAN signal needs exactly three things defined:
 
 1. **Byte position and width**
 2. **Byte order** (big-endian/Motorola or little-endian/Intel)
-3. **Scale and offset** — `physical = raw × scale + offset`
+3. **Scale and offset** - `physical = raw × scale + offset`
 
-⬜ **Illustrative example — our own layout, not Rotax:**
+⬜ **Illustrative example - our own layout, not Rotax:**
 
 ```
 CAN ID: 0x120     DLC: 8
@@ -114,7 +114,7 @@ bytes 4–5  Oil pressure uint16 BE, 0.01 bar/bit   0x01A4 = 4.20 bar
 bytes 6–7  reserved
 ```
 
-⬜ **Convention:** lower CAN ID = higher priority, so safety-critical engine data gets low IDs — mirroring real CAN practice.
+⬜ **Convention:** lower CAN ID = higher priority, so safety-critical engine data gets low IDs - mirroring real CAN practice.
 
 Store the DBC file here as `anumaan_engine.dbc` when written, with a header comment stating clearly that it is our own definition.
 
@@ -132,7 +132,7 @@ Store the DBC file here as `anumaan_engine.dbc` when written, with a header comm
 
 Comfortable; good practice keeps load below ~50–70%.
 
-**The engine bus is not our bottleneck — the radio link is.** Onboard you have bandwidth to spare; to the ground you have almost none. That asymmetry drives the whole architecture.
+**The engine bus is not our bottleneck - the radio link is.** Onboard you have bandwidth to spare; to the ground you have almost none. That asymmetry drives the whole architecture.
 
 ---
 

@@ -1,4 +1,4 @@
-# Fault isolability — as-built vs proposed instrumentation
+# Fault isolability - as-built vs proposed instrumentation
 
 Derived from the FMECA in [FMECA.md](FMECA.md). A mode with no observable
 signature is undetectable; modes sharing an identical signature set cannot be
@@ -47,7 +47,7 @@ sensors, as are a stuck wastegate and compressor surge.
 | FM-09 | BLOWBY_RISE, COMPRESSION_LOSS, OIL_SI_RISE | unique |
 | FM-10 | OIL_PRESSURE_LOW | unique |
 | FM-11 | BEARING_DEFECT_TONES, OIL_BEARING_METALS | unique |
-| FM-12 | — | UNDETECTABLE |
+| FM-12 | - | UNDETECTABLE |
 | FM-13 | MAP_TRACKING_ERROR, WASTEGATE_FROZEN | unique |
 | FM-14 | SHAFT_ORDER_VIBRATION, TURBO_EFFICIENCY_LOSS | unique |
 | FM-15 | MAP_TRACKING_ERROR, SURGE_MARGIN_LOSS | unique |

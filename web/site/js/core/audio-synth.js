@@ -1,5 +1,5 @@
 /**
- * PROJECT ANUMAAN — PROCEDURAL AEROSPACE AUDIO SYNTHESIZER
+ * PROJECT ANUMAAN - PROCEDURAL AEROSPACE AUDIO SYNTHESIZER
  * Built using native Web Audio API (Zero external MP3/WAV assets needed)
  * Generates: Subsonic aero-piston drone hum, tactical UI clicks, caution chimes, warning klaxons
  */

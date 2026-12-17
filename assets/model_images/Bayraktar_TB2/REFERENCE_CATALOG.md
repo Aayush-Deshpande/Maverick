@@ -1,4 +1,4 @@
-# Bayraktar_TB2 — Master Visual Reference Catalog
+# Bayraktar_TB2 - Master Visual Reference Catalog
 
 **Target Variant:** Bayraktar TB2 Block 2 (MALE UCAV)
 

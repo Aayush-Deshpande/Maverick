@@ -1,10 +1,10 @@
 # Build Backlog
 
-*Before ANY change run [`VERIFICATION_CHECKLIST.md`](VERIFICATION_CHECKLIST.md). New here? Read [`MENTAL_MODEL.md`](MENTAL_MODEL.md) and [`SUPERSEDED_VS_CURRENT.md`](SUPERSEDED_VS_CURRENT.md) first — several items below reference a specific "old/new pair" (Sxx) from that second file, and wiring the wrong half produces nothing.*
+*Before ANY change run [`VERIFICATION_CHECKLIST.md`](VERIFICATION_CHECKLIST.md). New here? Read [`MENTAL_MODEL.md`](MENTAL_MODEL.md) and [`SUPERSEDED_VS_CURRENT.md`](SUPERSEDED_VS_CURRENT.md) first - several items below reference a specific "old/new pair" (Sxx) from that second file, and wiring the wrong half produces nothing.*
 
 The complete, ordered work breakdown. **An agent should take the first unblocked item, build it, meet its acceptance criteria, log it in [`../IMPLEMENTATION_LOG.md`](../IMPLEMENTATION_LOG.md), update [`CURRENT_STATE.md`](CURRENT_STATE.md), and move on.**
 
-### Live status correction — 27 Sep 2026
+### Live status correction - 27 Sep 2026
 
 The default React landing view now has a first modern-runtime vertical slice: profile selector, five-engine fleet strip, per-engine WebSocket telemetry, profile schema units, residual detector evidence, selected-engine reservoir output, levers, profile-valid fault injection/clear, and explicit simulation/manual labels. See [`FRONTEND_SPEC.md`](FRONTEND_SPEC.md) and [`CURRENT_STATE.md`](CURRENT_STATE.md). This closes the initial viewer wiring portion of R4 and the UI portion of R2; it does **not** complete legacy-route aliasing, full channel/cylinder visualization, diagnosis/prognostics integration, waveform detection, or the remaining HMI screens.
 
@@ -19,26 +19,26 @@ Next user-visible slices, in order: (1) bounded residual/trend history plus cali
 
 ---
 
-## E0 — Truth and hygiene (do first; small)
+## E0 - Truth and hygiene (do first; small)
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
-| B0.1 | ✅ **DONE** (2026-09-24). Removed the ground-truth leak. FlyHash now calibrates on a frame-count startup window, not `actual.FAULT_ID`. Guard test added. | `backend/ml/detection_pipeline.py:391`, `backend/ml/flyhash_novelty.py`, `tests/test_no_truth_leak.py` | — | Test fails on the pre-fix code, passes post-fix; 131/131 (was 129) | FDP-01 | 08 §5.D |
-| B0.2 | ✅ **DONE** (2026-09-24). LLM is now a pluggable provider: `none` (default, disabled) / `sarvam` / `bharatgen` / `qwen` (opt-in only) / `local-other`. All user/reviewer-facing "Qwen3-4B" text updated. | `backend/agent/llm_engine.py`, `backend/agent/copilot.py`, `backend/server/main.py`, `requirements.txt`, `frontend/src/components/{DiagnosticCard,VoiceCopilot}.tsx`, `tests/test_llm_provider_default.py` | — | App runs with `provider=none`; copilot uses its deterministic fallback; no Chinese-origin model referenced by default; 134/134 (was 131) | SYS-05 | D14, 10 §2.6 |
-| B0.3 | ✅ **DONE** (2026-09-24). Fixed the binding: `find_channel()` now requires a start-of-string match (the name-matrix bleed-through was the real bug — see IMPLEMENTATION_LOG). Added EGT_3/EGT_4/CHT aliases. **The numeric scale (C vs F) remains genuinely unconfirmed** — do not report EGT/CHT in °C until the real ACES PDF is obtained; tracked as a B7.5 follow-on. | `backend/telemetry/aces_loader.py`, `tests/test_aces_channel_binding.py` | — | EGT_1 median far above the old ~170 mis-binding value; 5/5 new tests; 152/152 total (was 147) | CAP-11, DEL-06 | IMPL_LOG S1/S4/S5 |
-| B0.4 | ✅ **DONE** (2026-09-24). Added per-field `provenance` to `EngineConfig` (INTERFACES §8). All 5 configs fully labelled; `vrde_jayem_2_2l.json` relabelled (mostly ASSUMED/PLACEHOLDER, "specification" wording removed, unsourced Archer-NG platform claim dropped); `rotax_915is.json` added for the Heron Mk II. | `configs/engines/*.json`, `backend/physics/engine_config.py`, `tests/test_engine_config_provenance.py` | — | All configs load; 13/13 new tests pass; 147/147 total (was 134) | SYS-02/03, INT-03 | D01 |
+| B0.1 | ✅ **DONE** (2026-09-24). Removed the ground-truth leak. FlyHash now calibrates on a frame-count startup window, not `actual.FAULT_ID`. Guard test added. | `backend/ml/detection_pipeline.py:391`, `backend/ml/flyhash_novelty.py`, `tests/test_no_truth_leak.py` | - | Test fails on the pre-fix code, passes post-fix; 131/131 (was 129) | FDP-01 | 08 §5.D |
+| B0.2 | ✅ **DONE** (2026-09-24). LLM is now a pluggable provider: `none` (default, disabled) / `sarvam` / `bharatgen` / `qwen` (opt-in only) / `local-other`. All user/reviewer-facing "Qwen3-4B" text updated. | `backend/agent/llm_engine.py`, `backend/agent/copilot.py`, `backend/server/main.py`, `requirements.txt`, `frontend/src/components/{DiagnosticCard,VoiceCopilot}.tsx`, `tests/test_llm_provider_default.py` | - | App runs with `provider=none`; copilot uses its deterministic fallback; no Chinese-origin model referenced by default; 134/134 (was 131) | SYS-05 | D14, 10 §2.6 |
+| B0.3 | ✅ **DONE** (2026-09-24). Fixed the binding: `find_channel()` now requires a start-of-string match (the name-matrix bleed-through was the real bug - see IMPLEMENTATION_LOG). Added EGT_3/EGT_4/CHT aliases. **The numeric scale (C vs F) remains genuinely unconfirmed** - do not report EGT/CHT in °C until the real ACES PDF is obtained; tracked as a B7.5 follow-on. | `backend/telemetry/aces_loader.py`, `tests/test_aces_channel_binding.py` | - | EGT_1 median far above the old ~170 mis-binding value; 5/5 new tests; 152/152 total (was 147) | CAP-11, DEL-06 | IMPL_LOG S1/S4/S5 |
+| B0.4 | ✅ **DONE** (2026-09-24). Added per-field `provenance` to `EngineConfig` (INTERFACES §8). All 5 configs fully labelled; `vrde_jayem_2_2l.json` relabelled (mostly ASSUMED/PLACEHOLDER, "specification" wording removed, unsourced Archer-NG platform claim dropped); `rotax_915is.json` added for the Heron Mk II. | `configs/engines/*.json`, `backend/physics/engine_config.py`, `tests/test_engine_config_provenance.py` | - | All configs load; 13/13 new tests pass; 147/147 total (was 134) | SYS-02/03, INT-03 | D01 |
 | B0.9 | **Characterization tests for the research modules -- before wiring any of them.** Verified 24 Sep: NONE of `evaluation/{conformal,damage_accumulation,prognostic_metrics,validation,threshold_baseline,harness}`, `mission/*`, `reliability/*`, `edge/compressor`, `twin/{validity,integrity,residual_detector}`, `plant/virtual_engine`, `physics/{crank_dynamics,turbo_model,injector_faults,oil_system,fuel_thermal,induction,exposure}`, `telemetry/mavlink_efi`, `osacbm` has pytest coverage; their "Verified" entries in IMPLEMENTATION_LOG were ad-hoc runs. Pin each documented headline result as a regression test (e.g. ASTM rainflow series counts 5.0 cycles; conformal coverage 0.902 +/- SE on the seeded synthetic set; healthy 4-cyl order-2 dominance; misfire rate recovered 6.0/14.0/40.7 %; Wilson interval endpoints; isolability 55 % -> 95 %). **Status 24 Sep: PARTIAL -- `tests/test_char_*.py` (7 files, 92 pass + 1 xfail) cover evaluation/*, mission/*, reliability/*, osacbm, physics/exposure, edge/compressor, twin/{validity,integrity}, telemetry/{mavlink_efi,socketcan_bridge}, ml/crank_diagnostics; still open: plant/virtual_engine, physics/{turbo_model,injector_faults,oil_system,fuel_thermal,induction}, twin/residual_detector. Doc drift found: rainflow ASTM 9-pt series = 4.0 (not 5.0) cycles; isolability now 100 % on the default FMECA (docs say 55 -> 95 %); xfail bug: exposure brownout_events counts ticks not events.** | `tests/test_*.py` (one per module family) | -- | Every headline number in IMPLEMENTATION_LOG Sessions 1-4 is reproduced by a test that fails if the module regresses | DEL-01 | 08 s6.6, D21 |
 | B0.10 | **Reachability audit as a progress meter.** Keep `scripts/tools/audit_reachability.py` running in CI; record LIVE/HARNESS/TEST/ORPHAN line counts per milestone (orphan lines should fall toward zero as E1/E4/E5/E6 land). Act on `DEAD_CODE_AUDIT.md` in the safe-to-archive order. | `scripts/tools/`, `docs/evaluation/reachability_audit.json`, `archive/` | B0.6 | Counts committed per milestone; safe-tier deletions done | DEL-01 | `DEAD_CODE_AUDIT.md` |
-| B0.5 | **Archive stale reports.** Move `UpdatedReport/00–30` to `archive/UpdatedReport/`, keep 31 with its §2.2 corrected (VRDE engine is publicly reported), and update the links. **Also (FINDINGS F20):** fix or remove every reference to the non-existent `analysis/` folder (root `README.md`, `docs/README.md`, `docs/00_*`, `docs/01_*`, `docs/fun_req.md`, `docs/audit/06/07/09`). | `UpdatedReport/`, `archive/` | — | No link in `docs/` points to archived files except via the archive note | DEL-07 | 08 §6.7 |
-| B0.6 | **Repository hygiene** per [`../audit/06_repo_cleanup_plan.md`](../audit/06_repo_cleanup_plan.md): gitignore `report_dump/mission_*`, `data/telemetry/live_sorties/*.csv`, `scratch/`, root videos; move stray files to an attic. | `.gitignore` | — | `git status` is clean after a demo run | — | 08 §5.K |
-| B0.7 | **CI.** GitHub Actions on Windows and Ubuntu: `pytest`, ruff, and a small evaluation smoke run. | `.github/workflows/ci.yml` | — | Green on both | DEL-01 | 08 §6.2 |
+| B0.5 | **Archive stale reports.** Move `UpdatedReport/00–30` to `archive/UpdatedReport/`, keep 31 with its §2.2 corrected (VRDE engine is publicly reported), and update the links. **Also (FINDINGS F20):** fix or remove every reference to the non-existent `analysis/` folder (root `README.md`, `docs/README.md`, `docs/00_*`, `docs/01_*`, `docs/fun_req.md`, `docs/audit/06/07/09`). | `UpdatedReport/`, `archive/` | - | No link in `docs/` points to archived files except via the archive note | DEL-07 | 08 §6.7 |
+| B0.6 | **Repository hygiene** per [`../audit/06_repo_cleanup_plan.md`](../audit/06_repo_cleanup_plan.md): gitignore `report_dump/mission_*`, `data/telemetry/live_sorties/*.csv`, `scratch/`, root videos; move stray files to an attic. | `.gitignore` | - | `git status` is clean after a demo run | - | 08 §5.K |
+| B0.7 | **CI.** GitHub Actions on Windows and Ubuntu: `pytest`, ruff, and a small evaluation smoke run. | `.github/workflows/ci.yml` | - | Green on both | DEL-01 | 08 §6.2 |
 | B0.8 | **Evidence skeleton.** `experiments/run_all.py` runs registered experiments and writes `docs/evaluation/<id>.json` + `.md` (INTERFACES §12). Port the existing harness report into it. | `experiments/`, `docs/evaluation/` | B0.7 | `python experiments/run_all.py` regenerates `detection_report.*` byte-identically except for timestamps | DEL-06 | D21 |
 
-## E1 — One pipeline (the structural fix)
+## E1 - One pipeline (the structural fix)
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
-| B1.1 | ✅ **DONE** (2026-09-24). `Frame` + `TruthRecord` (+ `frame_from_plant`/`truth_from_plant`); forbidden-field rejection; truth-leak scan extended to `backend/sources/`. The temporary `EnginePhysicalState` adapter is **not** built — the live service does not consume `Frame` until B1.3/B1.4. | `backend/core/frame.py`, `tests/test_frame_and_plant_source.py` | B0.1 | 9 new tests; 161/161 total | DTC-06 | INTERFACES §1–2 |
+| B1.1 | ✅ **DONE** (2026-09-24). `Frame` + `TruthRecord` (+ `frame_from_plant`/`truth_from_plant`); forbidden-field rejection; truth-leak scan extended to `backend/sources/`. The temporary `EnginePhysicalState` adapter is **not** built - the live service does not consume `Frame` until B1.3/B1.4. | `backend/core/frame.py`, `tests/test_frame_and_plant_source.py` | B0.1 | 9 new tests; 161/161 total | DTC-06 | INTERFACES §1–2 |
 | B1.2 | 🟡 **PARTIAL** (2026-09-24). `PlantSource` done (current independent plant → `(Frame, TruthRecord)`; S01 WIRE side). **Still to do:** `ReplaySource` (Parquet/CSV/ACES/.tlog), `MavlinkSource` (wrap `mavlink_efi.py`), `CanSource` (python-can + cantools), and retiring `TelemetryStreamer` → `LegacySource`. | `backend/sources/plant_source.py` (done); rest new | B1.1 | Each source yields valid Frames; ACES replays at 1× and at max speed | OPT-01, DTC-06, SIM-03 | D05 |
 | B1.3 | **OSA-CBM stage executor**: stages register layer + cadence (per-frame, per-cycle, periodic); the executor runs a DAG at the declared rates. Existing stages are wrapped. | `backend/osacbm.py`, new `backend/core/pipeline.py` | B1.1 | The layering-violation check (exists) passes on the executed graph; stage timings logged | DTC-05, SYS-03 | D06 |
 | B1.4 | **Service and harness share the pipeline.** `engine_service.py` hosts `Pipeline`; `evaluation/harness.py` drives the same object. | `backend/server/engine_service.py`, `backend/evaluation/harness.py` | B1.2, B1.3 | **Bit-exact replay test**: the same recorded run gives identical diagnostics through service and harness | DEL-01 | 08 §3.1 |
@@ -46,7 +46,7 @@ Next user-visible slices, in order: (1) bounded residual/trend history plus cali
 | B1.6 | **Crank chain live** at per-cycle cadence (`crank_signal()` → `CrankDiagnostics`) → CycleHealthVector v0 (per-cylinder work, order spectrum) | `backend/plant/virtual_engine.py`, `backend/ml/crank_diagnostics.py` | B1.3, B1.5 | Live service shows per-cylinder ratios; the misfire and injector-coking scenarios are detected through the live path | FDP-02/03/07 | D07 |
 | B1.7 | **Monte Carlo campaign runner**: seeds × scenarios × environments × onset/severity/rate; parallel; outputs ROC, detection probability, lead-time distribution, false alarms per flight hour with 95 % upper bound | new `backend/evaluation/campaign.py`, `experiments/E00_sim_campaign.py` | B1.4, B1.5, B0.8 | ≥ 30 runs per mode and ≥ 300 nominal hours in the report; runtime < 2 h on a laptop | CAP-03/04, DEL-06 | 08 §6.5–6.6 |
 
-## E2 — Waveform-grade simulation and emulators (software stand-ins for hardware)
+## E2 - Waveform-grade simulation and emulators (software stand-ins for hardware)
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
@@ -58,7 +58,7 @@ Next user-visible slices, in order: (1) bounded residual/trend history plus cali
 | B2.6 | **FADEC emulator**: cylinder-balancing and drift-adaptation loops (masking faults from EGT); J1939 broadcast per **our DBC**; UDS (0x19 DTCs, 0x31 routines: cut-out, rail step, SOI sweep); XCP variable read | new `backend/fadec_emulator/`, `configs/can/anumaan_fadec.dbc` | B2.1, B1.2 | On `vcan0` (or python-can virtual bus on Windows): cantools decodes all signals; an injected injector fault raises its trim while EGT stays within noise (**masking reproduced**); UDS cut-out routine executes | OPT-01/02, TEX-05 | 11 §4, D09 |
 | B2.7 | **Link emulator + MAVLink 2** (bandwidth 1–20 kbit/s, latency, loss, jamming windows) with signing; `ANUMAAN_HEALTH` dialect | new `backend/link/`, `configs/mavlink/anumaan.xml` | B1.2 | Health frames arrive within budget; forged/replayed frames rejected; link loss → store-and-forward drain in priority order | INN-07, OPT-03 | 11 §3.3, §3.6 |
 
-## E3 — Signal intelligence core (per-cycle DSP)
+## E3 - Signal intelligence core (per-cycle DSP)
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
@@ -73,7 +73,7 @@ Next user-visible slices, in order: (1) bounded residual/trend history plus cali
 | B3.9 | **Transient identification** on throttle steps (turbo τ, overshoot, thermal τ, rail recovery) | new `backend/dsp/transients.py` | B1.6 | Identified turbo τ tracks an injected bearing-drag fault | SIM-08 | 10 §2.3 |
 | B3.10 | **CycleHealthVector v1** assembly + bit-exact test vectors (reference NumPy implementation) | new `backend/dsp/chv.py`, `tests/vectors/` | B3.1–B3.9 | Schema per INTERFACES §4; vectors frozen; ≈ 33 CHV/s at 4,000 rpm within the edge budget | DTC-02 | 09 §4.7 |
 
-## E4 — The twin: estimator hierarchy
+## E4 - The twin: estimator hierarchy
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
@@ -84,7 +84,7 @@ Next user-visible slices, in order: (1) bounded residual/trend history plus cali
 | B4.5 | **Hierarchical fleet priors** (per-tail from the fleet distribution) | `backend/twin/priors.py` | B4.2 | A new tail's θ̂ converges faster with priors than without (measured) | SYS-09 | 09 §5.5 |
 | B4.6 | Grey-box learned residual terms (bounded, trained only on confirmed-nominal data, frozen) | `backend/twin/model.py` | B4.1, B7.5 (ACES) | Innovation whiteness on ACES improves over physics-only | INN-04 | 09 §5.4 |
 
-## E5 — Detection and diagnosis
+## E5 - Detection and diagnosis
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
@@ -95,7 +95,7 @@ Next user-visible slices, in order: (1) bounded residual/trend history plus cali
 | B5.5 | **Explanations by audience** + explanation metrics (faithfulness, stability, **explanation-to-cylinder agreement**) | `backend/diagnose/explain.py` | B5.3 | The metrics are computed in the campaign report | INN-06, VIS-02…04 | 11 §3.5 |
 | B5.6 | Sensor-vs-engine and integrity gate live (reuse `twin/integrity.py`, residual shielding) | `backend/detect/integrity.py` | B5.1 | The sensor-drift scenario is classified SENSOR_FAULT; a spoofed MAP value is rejected | FDP-06, INN-07 | 07 Part IX |
 
-## E6 — Prognostics and decision
+## E6 - Prognostics and decision
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
@@ -103,7 +103,7 @@ Next user-visible slices, in order: (1) bounded residual/trend history plus cali
 | B6.2 | **Mission reliability** from θ̂ and damage, with an electrical-power term; risk-based Go/No-Go; prescriptive derate; in-flight contingency | `backend/mission/` | B6.1, B3.7 | Decision ladder reproduced with estimated (not placeholder) inputs; limiting component named | SIM-02, AIM-07 | 09 §7.2 |
 | B6.3 | **ISA-18.2 alarm management**: rationalisation table, priorities, shelving, flood suppression | new `backend/alarms/` | B5.3 | Alarm rate per hour on nominal campaigns ≤ target; every alarm has cause/consequence/action | VIS-06 | 07 Part III.5 |
 
-## E7 — Datasets, experiments and the learning system
+## E7 - Datasets, experiments and the learning system
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
@@ -115,26 +115,26 @@ Next user-visible slices, in order: (1) bounded residual/trend history plus cali
 | B7.6 | **Self-supervised engine-cycle encoder** (masked angle-frequency patches; cylinder-equivariance; temporal consistency); distillation → INT8 edge student; **shadow mode** | `backend/learn/` | B3.10 | Embedding improves novelty AUROC over raw features (measured); student within stated loss of the teacher | AIM-01, INN-02 | 09 §8.2 |
 | B7.7 | **Federation service** (Flower): hierarchical silos, five shared objects, robust aggregation + personalisation, **canary gate**, secure aggregation, DP option, async rounds, federated conformal | `backend/federation/` | B7.1 | E04 and E14 run end to end; the gate rejects a failure-masking update | INN-05, SYS-09 | D15 |
 
-## E8 — Edge runtime
+## E8 - Edge runtime
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
 | B8.1 | `edge_node` process under OS caps (container: 1 CPU, 512 MB); mixed-criticality scheduler; cascade tiers 0–2; ONNX INT8 inference; value-of-information telemetry; store-and-forward; ARM64 build + tests | new `edge/` package + `docker/edge.Dockerfile` | B1.3, B3.10, B2.7 | Tier 0–1 deadline misses = 0 per flight hour under load; graceful shedding demonstrated; ARM64 test pass; bytes per hour within link budget | OPT-03, INN-02/03, TEX-04 | 11 §3.3 |
 
-## E9 — Security
+## E9 - Security
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
 | B9.1 | Pluggable crypto module (AES-256-GCM default; PQC hybrid ML-KEM/ML-DSA option); key management; **hash-chained, Merkle-sealed flight logs**; mTLS + RBAC + audit; **CAN IDS** (timing/ID/payload) combined with physics integrity; SBOM generation | new `backend/security/`, CI step for SBOM | B2.7, B5.6 | Tampered log detected; forged/replayed frames rejected; CAN IDS results on ROAD/SynCAN (E12) with point-wise and point-adjusted F1 | INN-07 | 11 §3.6 |
 
-## E10 — Maintenance and fleet
+## E10 - Maintenance and fleet
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
 | B10.1 | Task library from FMECA; work packages; **CP-SAT scheduler** (OR-Tools); spares forecast from RUL distributions; outcome capture → BN counts; no-fault-found KPI; tail-to-mission assignment | `backend/maintenance/` (extend `reports/`, `graph/`) | B5.3, B6.1 | Work packages carry expected finding + confirm test + evidence | AIM-03/07, INN-08 | 11 §3.7 |
 | B10.2 | **Fleet discrete-event simulation**: 12 tails × 3 bases × 1 year; policies: fixed-interval / reactive / ANUMAAN | `experiments/E15_fleet_des.py` | B10.1, B1.7 | Availability, aborts, unscheduled removals, NFF and spares cost compared with CIs | SYS-09, INN-08 | 11 §3.7 |
 
-## E11 — HMI, evidence and documents
+## E11 - HMI, evidence and documents
 
 | ID | Task | Files | Deps | Acceptance | PS | Design |
 |---|---|---|---|---|---|---|
@@ -159,7 +159,7 @@ Next user-visible slices, in order: (1) bounded residual/trend history plus cali
 | V9 | What-if mission sandbox per engine (loiter hours, altitude, OAT, payload, fuel) -> thermal margins and mission reliability | `frontend/`, `backend/mission/` | B6.2, R3 | Sliders update reliability with an interval | SIM-02/06 | competitor breakdown |
 | V10 | Interactive component inspector (click mesh -> sensor, value, health, spec, action) using the asset manifests | `apps/`, `frontend/` | U1, R5 | Works for every profile that has a manifest | VIS-05 | competitor breakdown |
 
-## E12 — Engine universality (decision D27; evidence in [`UNIVERSALITY_AUDIT.md`](UNIVERSALITY_AUDIT.md))
+## E12 - Engine universality (decision D27; evidence in [`UNIVERSALITY_AUDIT.md`](UNIVERSALITY_AUDIT.md))
 
 Runs alongside E1-E6; U2 and U3 are best done *as part of* B1.x/B4.x/B5.x rather than after. The ratchet test (`tests/test_engine_agnostic_ratchet.py`, baseline 286 cylinder-index / 78 brand / 37 model literals) is the progress meter: each item should lower it.
 

@@ -9,12 +9,12 @@
 This document provides a comprehensive, engineering-grade competitive analysis of all competing teams and submissions under DRDO Problem Statement **SIH26054**, analyzing their live codebases, demo videos, visual UI designs, 3D CAD/WebGL pipelines, backend telemetry transports, and AI diagnostic algorithms.
 
 ### Analyzed Target Submissions
-1. **DRONANETRA (AlgoX.6 / Jyotirmoy-006)** — `https://youtu.be/KxE6J0IZOdk` (*Top Rival / Direct Competitor*)
-2. **Vikram Sharma (vikram-sharma-96 / UAV-Engine-Digital-Twin)** — `https://youtu.be/NHvcTRt15CY`
-3. **Team Aetheris_GAT — Aeronex** — `https://youtu.be/oXN3gUaqNHA`
-4. **Team Nirvanaa — Avekshak** — `https://youtu.be/u1bJrs-CLG8`
-5. **Team InnovativeX** — `https://youtu.be/F1uMvmKkdms`
-6. **ASTRA 5 (Bala Sabarish)** — `https://youtu.be/9R8kKCKVMqQ`
+1. **DRONANETRA (AlgoX.6 / Jyotirmoy-006)** - `https://youtu.be/KxE6J0IZOdk` (*Top Rival / Direct Competitor*)
+2. **Vikram Sharma (vikram-sharma-96 / UAV-Engine-Digital-Twin)** - `https://youtu.be/NHvcTRt15CY`
+3. **Team Aetheris_GAT - Aeronex** - `https://youtu.be/oXN3gUaqNHA`
+4. **Team Nirvanaa - Avekshak** - `https://youtu.be/u1bJrs-CLG8`
+5. **Team InnovativeX** - `https://youtu.be/F1uMvmKkdms`
+6. **ASTRA 5 (Bala Sabarish)** - `https://youtu.be/9R8kKCKVMqQ`
 7. **Cross-Fleet Benchmarks** (`AeroTwin-X`, `TwinGuard Aero`, `PRAHARI`, `AERIS-TWIN`, `GARUDA-Twin`)
 
 ---
@@ -30,7 +30,7 @@ This document provides a comprehensive, engineering-grade competitive analysis o
 
 #### A. Frontend Architecture & Tech Stack
 - **Framework:** React 18 + Vite SPA, Lucide React icons, Canvas & SVG dials.
-- **Design Language:** Industrial military skeuomorphism — brushed aluminum / CNC-machined titanium faceplates, recessed socket screws at panel corners, mechanical rolling-wheel odometer displays, illuminated aviation rocker switches, and phosphor CRT green accents.
+- **Design Language:** Industrial military skeuomorphism - brushed aluminum / CNC-machined titanium faceplates, recessed socket screws at panel corners, mechanical rolling-wheel odometer displays, illuminated aviation rocker switches, and phosphor CRT green accents.
 - **Key Views:**
   1. **Dashboard (`/dashboard`):** Real-time engine efficiency (Brake Power 62.4 kW, BSFC 228.6 g/kWh, $\eta_{th}=36.2\%$, $\eta_v=89.7\%$), side-by-side Conventional Threshold vs Temporal AI Mission Predictor (USP Core), 6 Sub-system Health cards (Fuel, Ignition, Electrical, Cooling, Lubrication, Mechanical).
   2. **Digital Twin 3D Viewport (`/digital-twin`):** Three.js WebGL canvas displaying a custom procedural 4-cylinder inline aero engine with 3/4 ISO, Front, Rear, Left, Right, Top, and Sump views.
@@ -92,7 +92,7 @@ This document provides a comprehensive, engineering-grade competitive analysis o
 
 ---
 
-### Competitor 3: Team Aetheris_GAT — Aeronex
+### Competitor 3: Team Aetheris_GAT - Aeronex
 > **Demo URL:** `https://youtu.be/oXN3gUaqNHA`  
 > **Extracted Visuals:** `competitors/COMPETITOR_ANALYSIS/screenshots/aeronex_oXN3gUaqNHA_f*.jpg`
 
@@ -111,7 +111,7 @@ This document provides a comprehensive, engineering-grade competitive analysis o
 
 ---
 
-### Competitor 4: Team Nirvanaa — Avekshak
+### Competitor 4: Team Nirvanaa - Avekshak
 > **Demo URL:** `https://youtu.be/u1bJrs-CLG8`  
 > **Repository Location:** `competitors/nirvanaa-sih/avekshak/` (Cloned & Preserved)  
 > **Extracted Visuals:** `competitors/COMPETITOR_ANALYSIS/screenshots/nirvanaa_u1bJrs-CLG8_f*.jpg`
@@ -201,7 +201,7 @@ When migrating high-end 3D CAD assets from Blender 5.2 (which runs Cycles/EEVEE 
   └───────────────────────┘                     └───────────────────────┘                     └───────────────────────┘
 ```
 
-1. **Tier 1: Standalone Native Hardware-Accelerated GCS (Zero Loss — Recommended for Defense Finals)**
+1. **Tier 1: Standalone Native Hardware-Accelerated GCS (Zero Loss - Recommended for Defense Finals)**
    - **Mechanism:** Run our native Pygame / OpenGL runtime (`run_app.py pygame` or `launch_standalone_app.bat`).
    - **Advantage:** Bypasses browser sandboxes entirely. Direct access to NVIDIA/AMD dedicated GPU hardware contexts. Renders the full 109-mesh Rotax/VRDE model with native anti-aliasing (8x MSAA), 60–120 FPS lock, and instantaneous response to telemetry without browser garbage collection hitches.
 2. **Tier 2: WebGL High-Fidelity PBR Web Dashboard (`launch_web_dashboard.bat`)**
@@ -234,7 +234,7 @@ The user highlighted: *"Also a gap is SocketCAN & MAVLink Integration: Demonstra
 
 ---
 
-### Gap 3: Indian MALE UAV Propulsion Reality — VRDE-Jayem 2.2L Turbocharged Aero-Diesel on Jet-A1
+### Gap 3: Indian MALE UAV Propulsion Reality - VRDE-Jayem 2.2L Turbocharged Aero-Diesel on Jet-A1
 The user stated: *"Real Indian MALE UAVs (TAPAS-BH-201 / Rustom-II) use the VRDE-Jayem 2.2L Turbocharged Aero-Diesel running on Jet-A1, not a gasoline engine. Currently, we model the naturally aspirated gasoline Rotax 912 iS (100 HP), which loses power naturally at altitude because it has no turbocharger."*
 
 #### Thermodynamic & Defense Engineering Analysis

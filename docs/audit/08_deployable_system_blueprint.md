@@ -1,4 +1,4 @@
-# 08 — The Deployable Version: Target System, Honest Audit, Execution Plan
+# 08 - The Deployable Version: Target System, Honest Audit, Execution Plan
 
 *Fourth audit pass, 23 September 2026. Docs 01–07 asked what the PS wants, what competitors do, and what nobody else is working on. This one asks a harder question: **what would a system look like that DRDO could actually pick up, and how far is this repository from it?***
 
@@ -156,7 +156,7 @@ Saying this plainly, in the deployment roadmap, is itself a credibility signal.
   - **Prognosis** = θ̂'s trajectory propagated forward by Monte Carlo, cross-checked against physics-of-failure damage accumulation (F38 dual path).
   - **Per-tail calibration** = the converged θ̂ from acceptance and early flights, stored per engine serial number. That is what makes it a twin *of this engine*.
   - **Twin validity** = NIS and whiteness tests on the estimator's innovations. [`twin/validity.py`](../../backend/twin/validity.py) was designed for exactly this and just needs an estimator to monitor.
-- **Diagnostic reasoning.** FMECA → signature matrix → **a diagnostic Bayesian network**. Its evidence comes from parameter changes, per-cylinder crank features, novelty, classifier posteriors, and oil lab results. Its output is ranked hypotheses with probabilities and **explicit ambiguity groups**, for example: *"needle stick in cylinder 2 or combustion loss in cylinder 2 — not separable with current sensors; a rail-pressure trace would separate them."* That sentence is what a propulsion engineer trusts.
+- **Diagnostic reasoning.** FMECA → signature matrix → **a diagnostic Bayesian network**. Its evidence comes from parameter changes, per-cylinder crank features, novelty, classifier posteriors, and oil lab results. Its output is ranked hypotheses with probabilities and **explicit ambiguity groups**, for example: *"needle stick in cylinder 2 or combustion loss in cylinder 2 - not separable with current sensors; a rail-pressure trace would separate them."* That sentence is what a propulsion engineer trusts.
 - **Decision.** Mission reliability computed from live θ̂ and damage state; prescriptive derating; ISA-18.2 alarm management; typed advisories.
 - **Explanation.** A physics causal chain plus case retrieval with citations. The LLM is optional, grounded in retrieval, and **never in the decision path**.
 
@@ -182,12 +182,12 @@ The same software runs on VRDE's dynamometer, which adds in-cylinder pressure (g
 | **Random Forest / LightGBM** on engineered residuals | 14–40 tabular features | Accurate on tabular data, mature, TreeSHAP available | Closed-set (a retrain to add a class); no cheap federated learning; **learns our generator** | Keep as the closed-set baseline | GCS |
 | **FlyHash + Fly Bloom Filter** (novelty) | **High-dimensional input: order spectrum, hundreds of bins** | One pass, no labels, µs-scale, memory is a bit array, time-decay built in, explanation is "which bins" | A fixed random projection can't learn; weak on 14 dimensions | **Edge novelty layer, fed the spectrum** | Edge |
 | **FlyNN** (FlyHash + one Fly Bloom Filter per class) | Same | **Adds a fault class from a few examples without retraining**; federated by OR-merging bit arrays; can be differentially private; matches kNN accuracy across 70 OpenML datasets | kNN-level accuracy, which RF often beats on tabular data | **The real head-to-head against the RF.** Likely wins on open-set and fleet learning, not on closed-set accuracy. | GCS + fleet |
-| BioHash (learned sparse code) | High-dimensional | Learns the projection | More complex | Stretch goal | — |
+| BioHash (learned sparse code) | High-dimensional | Learns the projection | More complex | Stretch goal | - |
 | Small 1D-CNN on spectrum or angular waveform | Raw, high-dimensional | Strong with enough data | Needs labelled data we don't have | Benchmark contender | GCS |
 | Zero-shot time-series foundation model (Chronos / TimesFM / Moirai) | Time series | Never saw our simulator, so it works as a **control** | Heavy | Control experiment only | GCS |
-| **Jev** (TypeSafe) | Typed decisions over a state | Fast, typed, calibrated | Closed, hosted US API | **Disqualified** | — |
+| **Jev** (TypeSafe) | Typed decisions over a state | Fast, typed, calibrated | Closed, hosted US API | **Disqualified** | - |
 | OpenJev-class (self-hosted) | Typed decisions | Runs on-premises | Weeks old, unaudited, never validated for engineering use | Optional ranking of advisory actions, or distil it (§4.4) | GCS |
-| Spiking connectome simulation (maleCNS / FlyWire) | Sensorimotor control | Great demo | No fit to PHM; Model Kombat's own rewired control showed the competence came from the readout and curriculum | Visualisation at most | — |
+| Spiking connectome simulation (maleCNS / FlyWire) | Sensorimotor control | Great demo | No fit to PHM; Model Kombat's own rewired control showed the competence came from the readout and curriculum | Visualisation at most | - |
 
 ### 4.2 What would make "the fly beats the RF" true, and how to test it
 
@@ -255,7 +255,7 @@ A typed-decision model (OpenJev-class, on-premises) can be justified in one role
 | ACES real flight data | 🟠 | Loads correctly, but the EGT binding reads 170 °C ([`IMPLEMENTATION_LOG`](../IMPLEMENTATION_LOG.md), session 4). No sim-to-real number exists yet. |
 | Real engine waveforms | ❌ | None |
 | Public proxy benchmarks | ❌ | [`Datasets/`](../../Datasets/README.md) holds only READMEs; `data/telemetry/source2_nasa_benchmarks/` holds one C-MAPSS training file |
-| Labelled seeded-fault data from any real engine | ❌ | — |
+| Labelled seeded-fault data from any real engine | ❌ | - |
 
 ### C. Twin core and physics
 
@@ -287,8 +287,8 @@ A typed-decision model (OpenJev-class, on-premises) can be justified in one role
 |---|---|---|
 | Live RUL | 🟠 | [`rul_estimator.py`](../../backend/ml/rul_estimator.py): hardcoded lifetimes (450 h, 600 h…) × stress multipliers. It is not a prognostic. |
 | Damage accumulation, conformal prediction, PHM metrics | 🟡 | Built, unconnected to each other, never run on an actual RUL trajectory |
-| Dual-path RUL (F38) | ❌ | — |
-| Any run-to-failure validation, even C-MAPSS as a method check | ❌ | — |
+| Dual-path RUL (F38) | ❌ | - |
+| Any run-to-failure validation, even C-MAPSS as a method check | ❌ | - |
 
 ### F. Evaluation
 
@@ -299,7 +299,7 @@ A typed-decision model (OpenJev-class, on-premises) can be justified in one role
 | "0 false alarms per hour" | 🟠 | Over 3 nominal hours. By the rule of three, the 95 % upper bound is **1.0 per hour**, which cannot be told apart from a bad detector. |
 | **What the harness measures** | ⚠️ | It evaluates `ResidualDetector` + `CrankDiagnostics`, **not** the live `DetectionPipeline`. **The system being demonstrated is not the system being measured.** |
 | Point-adjust inflation instrument (F62) | ✅ | Good, and rare in the field |
-| ROC curves, Monte Carlo campaigns, confidence intervals, ablations, null models, blind fault injection | ❌ | — |
+| ROC curves, Monte Carlo campaigns, confidence intervals, ablations, null models, blind fault injection | ❌ | - |
 
 ### G. Interfaces
 
@@ -307,7 +307,7 @@ A typed-decision model (OpenJev-class, on-premises) can be justified in one role
 |---|---|---|
 | MAVLink `EFI_STATUS` | 🟡 | Decoded from a message built in-process; never run against SITL or hardware |
 | SocketCAN / J1939 | 🟡 | [`socketcan_bridge.py`](../../backend/telemetry/socketcan_bridge.py) is used only by one script; `python-can` isn't in `requirements.txt` |
-| DBC, vcan end-to-end, SITL, ICD | ❌ | — |
+| DBC, vcan end-to-end, SITL, ICD | ❌ | - |
 
 ### H. Edge, I. Security, J. HMI, K. Engineering
 
@@ -318,7 +318,7 @@ A typed-decision model (OpenJev-class, on-premises) can be justified in one role
 | Security | 🟡 / ❌ | Physics integrity built but not wired; no MAVLink signing, threat-model document, or model signing |
 | HMI | 🟠 | Fifteen React components, a Blender twin, a desktop GCS, a site and a voice copilot: a lot of presentation surface. No ISA-18.2 alarm management, and no uncertainty shown anywhere. **The 3D model is a visualisation, not the twin.** |
 | Tests | ✅ | 129 pass, but most new modules are tested only in isolation |
-| CI, typed ICDs, one command to regenerate every number | ❌ | — |
+| CI, typed ICDs, one command to regenerate every number | ❌ | - |
 | Documentation | ✅ / ⚠️ | [`IMPLEMENTATION_LOG.md`](../IMPLEMENTATION_LOG.md), `docs/study/` and `docs/audit/` are genuinely good. [`UpdatedReport/`](../../UpdatedReport/) 00–30 contain known-false file paths and remain the most "presentable" documents; Report 31 contains the wrong VRDE correction (§0). |
 | Repository hygiene | 🟠 | `report_dump/mission_001…067`, 15 untracked live-sortie CSVs, a WhatsApp video at the root, `scratch/`, and 1.3 GB of ACES tarballs (including `.opdownload` partials) next to 1.9 GB of extracted data |
 
@@ -345,7 +345,7 @@ A typed-decision model (OpenJev-class, on-premises) can be justified in one role
 3. **The pipeline as typed OSA-CBM stages** (DA → DM → SD → HA → PA → AG), using the [`osacbm.py`](../../backend/osacbm.py) registry as the *execution graph*. Each stage declares its cadence: crank per engine cycle, thermal at 1–10 Hz, prognostics at about 0.05 Hz.
 4. **Separate processes:** `edge_node` (DA/DM/light SD, deterministic, minimal dependencies) → a message bus (MAVLink over UDP, or ZeroMQ) → `twin_server` (SD/HA/PA/AG) → `ui`. The LLM and voice become an optional separate service.
 5. **`EvaluationHarness` drives the same pipeline object the service runs.** A bit-exact replay test proves it.
-6. **Engine config consumed everywhere.** Add `vrde_2p2_crdi.json`, with every unknown parameter marked `"source": "UNKNOWN — to be supplied by VRDE"`. That is honest, and it shows DRDO exactly what we would need from them.
+6. **Engine config consumed everywhere.** Add `vrde_2p2_crdi.json`, with every unknown parameter marked `"source": "UNKNOWN - to be supplied by VRDE"`. That is honest, and it shows DRDO exactly what we would need from them.
 7. **A model registry.** Versioned, hashed, signed artefacts, each with a manifest of the data it was trained on.
 8. **CI:** tests, a small evaluation smoke run, and a linter.
 
@@ -370,7 +370,7 @@ A typed-decision model (OpenJev-class, on-premises) can be justified in one role
 | Public proxies (CWRU, Paderborn, C-MAPSS, 3500-DEFault) | That the methods work on someone else's real data | Anything about this machine class |
 | **ACES, fixed** | Thermal-model sim-to-real error on a real Rotax 914. **The false-alarm rate on tens of real healthy flight hours:** every flight completed safely, so every alarm raised on it is a false alarm. | Fault detection (there are no faults) |
 | **Lab engine rig** | **Real combustion waveforms with seeded faults; per-cylinder attribution on metal** | Altitude and flight effects |
-| VRDE test cell | The real thing | — (this is the roadmap) |
+| VRDE test cell | The real thing | - (this is the roadmap) |
 
 **The lab rig** is the single highest-value step from "portfolio" to "technically serious." Many Indian mechanical-engineering departments have a computerised single-cylinder CI engine test setup. These are commonly fitted with a crank-angle encoder and a piezoelectric in-cylinder pressure sensor, and it is the same combustion class as the VRDE engine. Add an IEPE accelerometer and a DAQ. Seed faults you can produce safely:
 
@@ -447,12 +447,12 @@ Assuming 3–4 people. If the timeline is shorter, **the order is still right**.
 
 | Phase | Work | Exit gate (measurable) | Rough effort |
 |---|---|---|---|
-| **0 — Truth** | Fix the FlyHash label leak; fix ACES bindings; correct Report 31; archive `UpdatedReport/`; clean the repository; CI; one evaluation command that emits JSON | A test proves no detector can reach a ground-truth field; ACES EGT reads plausibly; CI is green | ~1 week |
-| **1 — One pipeline** | Frame schema, source adapters, OSA-CBM stage graph; the harness runs the live pipeline; the plant is the default source; the crank chain runs live at per-cycle cadence; the Monte Carlo runner | Bit-exact replay test passes (service ≡ harness); a Monte Carlo report with CIs over ≥ 30 runs per scenario and ≥ 300 nominal hours | 2–3 weeks |
-| **2 — Real waveform + ML bake-off** | Order-spectrum features; FlyHash/FBF on the spectrum; FlyNN; the bake-off (§4.2); proxy datasets; **lab-rig capture** | The bake-off table with CIs is published, winner or negative result; at least one real-engine recording has gone through the crank chain | ~3 weeks (overlaps) |
-| **3 — The real twin** | UKF thermal parameter estimation; GLR detection; Bayesian-network isolation; dual RUL; conformal intervals; validity monitor live; VRDE config | Estimated cooling effectiveness tracks the plant's true degradation within its CI; RUL passes α-λ; the **ACES false-alarm number exists** | 3–4 weeks |
-| **4 — Interfaces + edge** | DBC + vcan; SITL EFI end to end; the process split; the edge port; message signing; integrity checks live | SITL → edge → link → twin → UI runs; latency and power measured on the target board | 2–3 weeks |
-| **5 — Operator + evidence pack** | ISA-18.2 alarm table; UI shows uncertainty and ambiguity groups; generated V&V report; certification position; roadmap to the VRDE test cell | Someone outside the team runs one command and gets the evidence report | ~2 weeks |
+| **0 - Truth** | Fix the FlyHash label leak; fix ACES bindings; correct Report 31; archive `UpdatedReport/`; clean the repository; CI; one evaluation command that emits JSON | A test proves no detector can reach a ground-truth field; ACES EGT reads plausibly; CI is green | ~1 week |
+| **1 - One pipeline** | Frame schema, source adapters, OSA-CBM stage graph; the harness runs the live pipeline; the plant is the default source; the crank chain runs live at per-cycle cadence; the Monte Carlo runner | Bit-exact replay test passes (service ≡ harness); a Monte Carlo report with CIs over ≥ 30 runs per scenario and ≥ 300 nominal hours | 2–3 weeks |
+| **2 - Real waveform + ML bake-off** | Order-spectrum features; FlyHash/FBF on the spectrum; FlyNN; the bake-off (§4.2); proxy datasets; **lab-rig capture** | The bake-off table with CIs is published, winner or negative result; at least one real-engine recording has gone through the crank chain | ~3 weeks (overlaps) |
+| **3 - The real twin** | UKF thermal parameter estimation; GLR detection; Bayesian-network isolation; dual RUL; conformal intervals; validity monitor live; VRDE config | Estimated cooling effectiveness tracks the plant's true degradation within its CI; RUL passes α-λ; the **ACES false-alarm number exists** | 3–4 weeks |
+| **4 - Interfaces + edge** | DBC + vcan; SITL EFI end to end; the process split; the edge port; message signing; integrity checks live | SITL → edge → link → twin → UI runs; latency and power measured on the target board | 2–3 weeks |
+| **5 - Operator + evidence pack** | ISA-18.2 alarm table; UI shows uncertainty and ambiguity groups; generated V&V report; certification position; roadmap to the VRDE test cell | Someone outside the team runs one command and gets the evidence report | ~2 weeks |
 
 **What to cut first if time runs short:** further Blender work, voice, LLM features, the F19–F30 extras, and fleet-UI polish.
 

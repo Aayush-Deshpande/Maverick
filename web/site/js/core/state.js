@@ -1,5 +1,5 @@
 /**
- * PROJECT ANUMAAN — CENTRAL REACTIVE STATE STORE
+ * PROJECT ANUMAAN - CENTRAL REACTIVE STATE STORE
  * Inspired by Zustand/Redux architecture in clean Vanilla JavaScript
  */
 

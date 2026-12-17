@@ -1,8 +1,8 @@
-# Environmental — atmosphere and operating conditions
+# Environmental - atmosphere and operating conditions
 
 Reference data for the environment model that feeds the physics twin.
 
-Without altitude and temperature, the residual approach cannot work — the same CHT is normal at sea level and alarming at 25,000 ft. See [Part II §2.9](../../ANUMAAN/docs/study/02_engine_sensors.md).
+Without altitude and temperature, the residual approach cannot work - the same CHT is normal at sea level and alarming at 25,000 ft. See [Part II §2.9](../../ANUMAAN/docs/study/02_engine_sensors.md).
 
 ---
 
@@ -32,7 +32,7 @@ Sea-level reference: 288.15 K (15 °C), 101,325 Pa, 1.225 kg/m³. Lapse rate 6.5
 | 25,000 ft | −34.5 °C | 37.6 kPa | 0.549 | 0.448 |
 | 30,000 ft | −44.4 °C | 30.1 kPa | 0.458 | 0.374 |
 
-**Read the last column as the engine's problem.** At 25,000 ft a naturally-aspirated engine has ~45% of sea-level air density — which means roughly 45% of the power *and* roughly 45% of the cooling mass flow. Both fall together, which is why altitude behaviour is not intuitive and must be modelled rather than guessed.
+**Read the last column as the engine's problem.** At 25,000 ft a naturally-aspirated engine has ~45% of sea-level air density - which means roughly 45% of the power *and* roughly 45% of the cooling mass flow. Both fall together, which is why altitude behaviour is not intuitive and must be modelled rather than guessed.
 
 ---
 
@@ -44,7 +44,7 @@ The single number combining pressure altitude and temperature into the altitude 
 DA ≈ pressure_altitude + 120 × (OAT − ISA_temp_at_that_altitude)      [ft, °C]
 ```
 
-**Worked example — a hot day at a high field:**
+**Worked example - a hot day at a high field:**
 
 ```
 Field elevation:   10,000 ft
@@ -65,12 +65,12 @@ The engine performs as if it were 3,580 ft higher than it is. For Indian operati
 
 | Preset | Altitude | ISA deviation | OAT | Character |
 |---|---|---|---|---|
-| `LADAKH_HIGH_COLD` | 25,000 ft | −15 °C | ≈ −49 °C | High and very cold — **large cooling margin** |
-| `THAR_HOT` | 15,000 ft | +25 °C | ≈ +10 °C | Hot — **small thermal margin** |
+| `LADAKH_HIGH_COLD` | 25,000 ft | −15 °C | ≈ −49 °C | High and very cold - **large cooling margin** |
+| `THAR_HOT` | 15,000 ft | +25 °C | ≈ +10 °C | Hot - **small thermal margin** |
 | `COASTAL_STANDARD` | 10,000 ft | 0 °C | ≈ −5 °C | Reference condition |
 | `MONSOON_HUMID` | 12,000 ft | +10 °C, high humidity | ≈ +1 °C | Reduced charge density |
 
-**The Ladakh/Thar pair is the key demonstration.** The *same* degradation under these two environments should produce *different* go/no-go verdicts — which proves the simulation is physics-driven rather than scripted. See [Part XI §11.4](../../ANUMAAN/docs/study/11_mission_simulation.md).
+**The Ladakh/Thar pair is the key demonstration.** The *same* degradation under these two environments should produce *different* go/no-go verdicts - which proves the simulation is physics-driven rather than scripted. See [Part XI §11.4](../../ANUMAAN/docs/study/11_mission_simulation.md).
 
 ---
 
@@ -96,7 +96,7 @@ Heat rejection is proportional to the temperature difference. In hot conditions 
 | **Density altitude** | Combined effect | ✅ Derived |
 | Humidity | Slightly reduces charge density; affects detonation margin | 🔶 Secondary |
 | Airspeed | Cooling airflow through radiator/baffles | ✅ Primary |
-| Icing conditions | Induction icing — a genuine piston-engine hazard | 🔶 Flag only |
+| Icing conditions | Induction icing - a genuine piston-engine hazard | 🔶 Flag only |
 | Wind | Indirect, via power required | ❌ Not modelled |
 
 ---
@@ -105,8 +105,8 @@ Heat rejection is proportional to the temperature difference. In hot conditions 
 
 | Source | Use |
 |---|---|
-| ISA standard (ICAO/ISO 2533) | The atmosphere model — implemented directly, no download needed |
+| ISA standard (ICAO/ISO 2533) | The atmosphere model - implemented directly, no download needed |
 | IMD (India Meteorological Department) | Real temperature profiles for Indian theatres, if wanted for realism |
-| ERA5 reanalysis (ECMWF/Copernicus) | Historical upper-air data — likely overkill for our purposes |
+| ERA5 reanalysis (ECMWF/Copernicus) | Historical upper-air data - likely overkill for our purposes |
 
 ⬜ For the prototype, the ISA model plus configurable deviations is sufficient and fully self-contained. Real meteorological data adds realism but not capability.

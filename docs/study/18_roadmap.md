@@ -1,4 +1,4 @@
-# Part XVIII — Implementation Roadmap
+# Part XVIII - Implementation Roadmap
 
 *Ten phases, each with a deliverable, a dataset, a model, a metric, and a clear definition of done.*
 
@@ -12,7 +12,7 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 
 ---
 
-## Phase 1 — Telemetry pipeline
+## Phase 1 - Telemetry pipeline
 
 | | |
 |---|---|
@@ -25,17 +25,17 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 | **Simulated** | Everything |
 | **Done when** | You can plot a live 20 Hz channel in a browser, then induce 20% packet loss and see gaps marked rather than interpolated silently |
 
-🔶 This phase is unglamorous and is the foundation of everything. Do not shortcut the impairment simulator — it is what forces the rest of the system to be honest.
+🔶 This phase is unglamorous and is the foundation of everything. Do not shortcut the impairment simulator - it is what forces the rest of the system to be honest.
 
 ---
 
-## Phase 2 — Engine health monitoring
+## Phase 2 - Engine health monitoring
 
 | | |
 |---|---|
 | **Build** | Full physics model (all cylinders, oil, fuel), residual computation, per-subsystem health indices, trend computation, basic dashboard |
 | **Dataset** | Ours, healthy, all flight phases and environments |
-| **Model** | Physics only — no ML yet |
+| **Model** | Physics only - no ML yet |
 | **Output** | Live health indices with residuals near zero across the whole envelope |
 | **Metric** | **Healthy residual mean ≈ 0 and variance bounded in every regime** |
 | **Needs** | SciPy, Rotax public operating data |
@@ -45,14 +45,14 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 
 ---
 
-## Phase 3 — Vibration analytics
+## Phase 3 - Vibration analytics
 
 | | |
 |---|---|
 | **Build** | Vibration synthesis, high-rate channel, windowing + FFT, order tracking with tach sync, envelope analysis, time-domain statistics, feature vector |
 | **Dataset** | Ours + ✅ CWRU and Paderborn for method validation |
 | **Model** | Signal processing only |
-| **Output** | ~40 features/s from a kHz waveform — the 4,000× reduction |
+| **Output** | ~40 features/s from a kHz waveform - the 4,000× reduction |
 | **Metric** | Correct order lines at known RPM; **envelope analysis detects an injected bearing fault**; validated on ✅ CWRU |
 | **Needs** | NumPy/SciPy; CWRU and Paderborn downloads |
 | **Done when** | An injected bearing fault appears as a clear BPFO line in the envelope spectrum, and the same pipeline reproduces a sensible result on real CWRU data |
@@ -61,7 +61,7 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 
 ---
 
-## Phase 4 — Anomaly detection
+## Phase 4 - Anomaly detection
 
 | | |
 |---|---|
@@ -73,11 +73,11 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 | **Needs** | scikit-learn, PyTorch |
 | **Done when** | <1 false alarm per 10 flight hours on healthy data, while detecting all eight injected faults |
 
-**Report false alarms per flight hour, not per sample** ([Part VII §7.7](07_anomaly_detection.md)). A 0.1% per-sample rate at 20 Hz is 72 alarms/hour — which is why the per-sample number is misleading and the per-hour number is the one that decides usability.
+**Report false alarms per flight hour, not per sample** ([Part VII §7.7](07_anomaly_detection.md)). A 0.1% per-sample rate at 20 Hz is 72 alarms/hour - which is why the per-sample number is misleading and the per-hour number is the one that decides usability.
 
 ---
 
-## Phase 5 — Fault classification
+## Phase 5 - Fault classification
 
 | | |
 |---|---|
@@ -93,7 +93,7 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 
 ---
 
-## Phase 6 — RUL prediction
+## Phase 6 - RUL prediction
 
 | | |
 |---|---|
@@ -109,7 +109,7 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 
 ---
 
-## Phase 7 — Digital twin integration
+## Phase 7 - Digital twin integration
 
 | | |
 |---|---|
@@ -117,12 +117,12 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 | **Dataset** | All previous |
 | **Model** | Integration of Phases 2–6 |
 | **Output** | One authoritative state object driving everything |
-| **Metric** | **The deletion test** — remove the dashboard and detection still works; graceful degradation under link loss |
+| **Metric** | **The deletion test** - remove the dashboard and detection still works; graceful degradation under link loss |
 | **Done when** | Cutting the link shows STALE with widening uncertainty (never a frozen value), and disabling the 3D view changes nothing functional |
 
 ---
 
-## Phase 8 — Mission simulation and replay
+## Phase 8 - Mission simulation and replay
 
 | | |
 |---|---|
@@ -137,7 +137,7 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 
 ---
 
-## Phase 9 — Edge deployment
+## Phase 9 - Edge deployment
 
 | | |
 |---|---|
@@ -151,7 +151,7 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 
 ---
 
-## Phase 10 — Integrated demonstration
+## Phase 10 - Integrated demonstration
 
 | | |
 |---|---|
@@ -160,7 +160,7 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 | **Model** | Everything integrated |
 | **Output** | The complete demonstration in [Part XXI](21_end_to_end_scenario.md) |
 | **Metric** | ✅ Every PS requirement visibly demonstrated, per the team's own judge-expectation table |
-| **Done when** | The full narrative — normal → degradation → detection → diagnosis → prediction → advisory → replay — runs unassisted |
+| **Done when** | The full narrative - normal → degradation → detection → diagnosis → prediction → advisory → replay - runs unassisted |
 
 ---
 
@@ -194,15 +194,15 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
    P10 Integrated demo
 ```
 
-🔶 Phases 3 and 4 can run in parallel. Phases 8 and 9 can run in parallel. Everything else is sequential, and **Phase 2 gates everything** — its residual-quality metric is the one that determines whether later phases are building on sand.
+🔶 Phases 3 and 4 can run in parallel. Phases 8 and 9 can run in parallel. Everything else is sequential, and **Phase 2 gates everything** - its residual-quality metric is the one that determines whether later phases are building on sand.
 
 ---
 
 ## 18.3 Priority under time pressure
 
-⬜ If time runs short, this is the order in which to sacrifice things — derived from ✅ the team's own mandatory/optional table.
+⬜ If time runs short, this is the order in which to sacrifice things - derived from ✅ the team's own mandatory/optional table.
 
-**Must have — cannot present without these:**
+**Must have - cannot present without these:**
 
 | Item | PS requirement |
 |---|---|
@@ -215,7 +215,7 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 | Mission simulation (P8) | "Simulating engine behavior under different conditions" ✅ |
 | Replay (P8) | "Replay of historical mission data" ✅ |
 
-**Strongly differentiating — build if at all possible:**
+**Strongly differentiating - build if at all possible:**
 
 | Item | Why |
 |---|---|
@@ -240,16 +240,16 @@ Each phase must produce something **demonstrable on its own**. No phase may depe
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Physics model inaccurate → biased residuals | **High** — poisons everything downstream | Phase 2 gate; calibrate on healthy data; monitor residual bias |
-| Synthetic data too easy → inflated metrics | **High** — credibility collapse under questioning | Unseen parameters in test; ✅ cross-validate on public benchmarks |
+| Physics model inaccurate → biased residuals | **High** - poisons everything downstream | Phase 2 gate; calibrate on healthy data; monitor residual bias |
+| Synthetic data too easy → inflated metrics | **High** - credibility collapse under questioning | Unseen parameters in test; ✅ cross-validate on public benchmarks |
 | Vibration synthesis unrealistic | Medium | ✅ Validate the pipeline on CWRU/Paderborn |
 | Over-investment in 3D | Medium | Hard time-box; PS requirements first |
 | Database/infra time sink | Medium | ⬜ Fall back to SQLite + Parquet |
-| Claiming accuracy we cannot support | **High** — a domain judge will find it | Evidence labels throughout; state limitations first |
+| Claiming accuracy we cannot support | **High** - a domain judge will find it | Evidence labels throughout; state limitations first |
 | Scope creep into autonomy/control | Medium | ⬜ We are STANAG LOI-2: advisory only |
 
-🔶 The last-but-one deserves emphasis. The failure mode that would most damage this project in front of a DRDO evaluator is not an unimpressive number — it is an impressive number that cannot be defended. Every metric we present should come with the split, the dataset, and the caveat already stated.
+🔶 The last-but-one deserves emphasis. The failure mode that would most damage this project in front of a DRDO evaluator is not an unimpressive number - it is an impressive number that cannot be defended. Every metric we present should come with the split, the dataset, and the caveat already stated.
 
 ---
 
-**Next:** [Part XIX — Evaluation](19_evaluation.md)
+**Next:** [Part XIX - Evaluation](19_evaluation.md)

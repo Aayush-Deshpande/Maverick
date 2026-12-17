@@ -12,7 +12,7 @@ The PS is the outcome target, not proof that each capability is implemented. Sta
 
 The backend currently exposes two genuinely distinct service paths. Treat them as separate until a deliberate migration joins them.
 
-### A. Modern multi-engine health runtime — default React operator view
+### A. Modern multi-engine health runtime - default React operator view
 
 `backend/server/main.py` mounts `backend/server/engine_api.py`. The new router lazily constructs `RuntimeHub`; its background boot calibrates one `EngineRuntime` for every config under `configs/engines/`, selects the initial engine, then starts the hub at 20 wall-clock ticks/second. Each ready runtime owns its own `PlantSource`, levers, sensor levers, frame buffer, residual detector and optional reservoir. Each tick advances **one simulated second**, so the clock is accelerated roughly 20× relative to wall time.
 
@@ -38,7 +38,7 @@ API details: `GET /api/engines` lists engine profiles/readiness/valid faults; `G
 - Tier-0 is anomaly detection; the modern payload does not provide RUL, mission reliability, causal diagnosis, an evidence-calibrated health index, or maintenance work orders. Do not synthesize these in the frontend.
 - The current React console consumes this API by default and embeds the 3D three.js application in its **3D twin** view. Rotax 912 uses the legacy route; other engines use modern runtime endpoints. The iframe is a separate application/stream despite living inside the console, so keep this distinction visible when debugging discrepancies.
 
-### B. Legacy Rotax ground-control stack — retained compatibility workspace
+### B. Legacy Rotax ground-control stack - retained compatibility workspace
 
 `backend/server/main.py` also starts `EngineStateService` during FastAPI lifespan. That path uses the singleton legacy state, `TelemetryStreamer`, the legacy detection/RUL/agent services, `/api/state`, `/api/control`, and `/ws/telemetry` (also used by legacy React screens and older Blender clients). Its synthetic telemetry and heuristics have different state, fault identifiers, outputs, and assumptions from the modern runtime. The “Legacy GCS” switch keeps existing React role views intact while the modern operator console becomes the default.
 

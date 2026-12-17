@@ -1,4 +1,4 @@
-# CASC_CH4 — Master Visual Reference Catalog
+# CASC_CH4 - Master Visual Reference Catalog
 
 **Target Variant:** CASC CH-4B / CH-4C Heavy Fuel Variant (Pusher MALE UCAV)
 

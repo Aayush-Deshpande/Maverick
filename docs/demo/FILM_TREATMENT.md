@@ -1,4 +1,4 @@
-# ANUMAAN — the film
+# ANUMAAN - the film
 
 A director's treatment. Running time about 2 min 45 s. One aircraft, one flight, one fault, told so that the
 story *is* the pitch: the problem is felt before it is explained, the solution is revealed by the camera
@@ -20,12 +20,12 @@ rather than by captions, and every technical claim on screen is computed or is t
 
 ---
 
-## COLD OPEN — "One engine" (0:00 – 0:14)
+## COLD OPEN - "One engine" (0:00 – 0:14)
 
 **Sound first.** Black. A single four-cylinder firing rhythm fades in, close and dry, like a heartbeat heard through
 a stethoscope. Under it, wind.
 
-**Shot 1 — the hub.** Extreme close-up of the propeller hub, blades a blur, dusk light catching the spinner. The
+**Shot 1 - the hub.** Extreme close-up of the propeller hub, blades a blur, dusk light catching the spinner. The
 camera begins a slow, unbroken pull-back: spinner → pusher engine cowling → the whole airframe → the valley → the
 range. Twelve seconds, never cutting, the aircraft shrinking to a speck against the Karakoram.
 
@@ -34,103 +34,103 @@ range. Twelve seconds, never cutting, the aircraft shrinking to a speck against 
 
 *Purpose:* the stakes in one shot. Everything that follows hangs on that single rotating part.
 
-## MOVEMENT I — The problem (0:14 – 0:40)
+## MOVEMENT I - The problem (0:14 – 0:40)
 
-**Shot 2 — chase.** The camera settles behind and above the aircraft as it threads the valley. The sortie clock
+**Shot 2 - chase.** The camera settles behind and above the aircraft as it threads the valley. The sortie clock
 runs in the letterbox.
 
-**Shot 3 — the old way.** A classic round oil-pressure gauge fades in over the frame, needle steady in the green.
+**Shot 3 - the old way.** A classic round oil-pressure gauge fades in over the frame, needle steady in the green.
 Copy: **A redline speaks last.**
 
-**Shot 4 — flash-forward (cut, silence).** Two seconds, desaturated: the same aircraft, propeller stopped, gliding
+**Shot 4 - flash-forward (cut, silence).** Two seconds, desaturated: the same aircraft, propeller stopped, gliding
 over a ridge with nothing below but rock. No music, only wind. Copy: `What a late warning looks like.`
 
-**Shot 5 — back (cut, sound returns).** The chase resumes as if nothing happened. The needle is still in the green.
+**Shot 5 - back (cut, sound returns).** The chase resumes as if nothing happened. The needle is still in the green.
 
 *Purpose:* the problem is shown, not stated: a gauge that is still green is not the same thing as an engine that is
 well, and by the time it is not green the airframe is already committed.
 
-## MOVEMENT II — The twin (0:40 – 1:08)
+## MOVEMENT II - The twin (0:40 – 1:08)
 
-**Shot 6 — the second engine.** A cyan shell of the aircraft slides in from the right and locks onto the real one.
+**Shot 6 - the second engine.** A cyan shell of the aircraft slides in from the right and locks onto the real one.
 Copy: **A second engine flies alongside, in software.** `Physics model · this tail · this altitude, throttle, outside air`
 
-**Shot 7 — the approach (the user's example, built out).** The camera leaves the chase and travels along the fuselage
+**Shot 7 - the approach (the user's example, built out).** The camera leaves the chase and travels along the fuselage
 toward the tail. As it nears the nacelle, the cowling's panel lines trace in cyan, the skin turns to X-ray, and the
 engine silhouette appears inside the airframe. The camera does not stop: it passes through the cowling.
 
-**Shot 8 — the reveal (black stage).** We arrive in the engine bay: the full Rotax 912 iS CAD in darkness, lit from one
+**Shot 8 - the reveal (black stage).** We arrive in the engine bay: the full Rotax 912 iS CAD in darkness, lit from one
 side. A slow orbit. Subsystems ignite one at a time, each with its name: oil, fuel, ignition, cooling, exhaust,
 gearbox, dual-lane ECU. Copy: `109 named components · the same parts as the Blender assembly`
 
-**Shot 9 — the senses.** Points of light appear where the engine is measured: cylinder heads, exhaust, oil, fuel,
+**Shot 9 - the senses.** Points of light appear where the engine is measured: cylinder heads, exhaust, oil, fuel,
 manifold, crank. Thin lines leave each one and gather into a single bundle that runs out of frame. Copy:
 `13 channels · 20 times a second`
 
 *Purpose:* the twin is not a dashboard; it is this engine, part by part, and it knows where every number comes from.
 
-## MOVEMENT III — The signal (1:08 – 1:50)
+## MOVEMENT III - The signal (1:08 – 1:50)
 
-**Shot 10 — it begins.** The oil system pulses amber, faintly. Nothing on any gauge has moved. A low string cluster
+**Shot 10 - it begins.** The oil system pulses amber, faintly. Nothing on any gauge has moved. A low string cluster
 enters under the organ. Copy: **Oil pressure slips. Nothing is red yet.**
 
-**Shot 11 — follow the data (match move).** The camera dives into the bundle of sensor lines and rides one frame of
+**Shot 11 - follow the data (match move).** The camera dives into the bundle of sensor lines and rides one frame of
 telemetry out of the engine. The bay dissolves into the pipeline: twelve stations in the dark, the frame passing
 through each and leaving its value behind (ingest, sensor sanity, physics twin, calibration, scorers, gate,
 reservoir, diagnosis, prognosis, mission, seal). Copy: `One frame. Twelve stages. Every 50 ms.`
 
-**Shot 12 — inside the scorer (push-in).** The camera pushes into station 6. It opens into the detector: 13 features
+**Shot 12 - inside the scorer (push-in).** The camera pushes into station 6. It opens into the detector: 13 features
 fan out into 260 sparse units; the 13 that fire light up, each wired to its six inputs. Three scorers against their
 calibrated thresholds. The persistence gate fills, one frame at a time: one… two… three of five.
 
-**Shot 13 — silence (cut to ground).** All sound stops. Cut to the ground station at Leh: the real console recording,
+**Shot 13 - silence (cut to ground).** All sound stops. Cut to the ground station at Leh: the real console recording,
 the detector card turning to **Fault confirmed**. One alert tone. Hold.
 
-**Shot 14 — the hit (cut back).** Low brass and the full organ chord as we return to the aircraft, now boxed in rose.
+**Shot 14 - the hit (cut back).** Low brass and the full organ chord as we return to the aircraft, now boxed in rose.
 Copy: `Confirmed 33 s after onset · oil pressure still 3.8 bar · the limit is 0.8`
 
 *Purpose:* early is the product. The audience has watched the system act while the gauge was still green.
 
-## MOVEMENT IV — The decision (1:50 – 2:30)
+## MOVEMENT IV - The decision (1:50 – 2:30)
 
-**Shot 15 — memory.** Brief: the reservoir's state path drawn over the aircraft, the moment it bent toward
+**Shot 15 - memory.** Brief: the reservoir's state path drawn over the aircraft, the moment it bent toward
 "oil pressure loss" ringed. Copy: **It reads the path, not the snapshot.**
 
-**Shot 16 — the options (overlay on the flight, not a panel).** Three options appear in the letterbox, one at a time,
+**Shot 16 - the options (overlay on the flight, not a panel).** Three options appear in the letterbox, one at a time,
 in the system's own words (backend/mission/prescriptive.py):
-`Continue as planned — 18 h reliability 41 %`
-`Derate to 85 % — damage rate −40 %, still not achievable`
-`Divert — assessing reach…`
+`Continue as planned - 18 h reliability 41 %`
+`Derate to 85 % - damage rate −40 %, still not achievable`
+`Divert - assessing reach…`
 
-**Shot 17 — the assessment (crane up).** The camera rises until the terrain becomes a map. A glide footprint sweeps
+**Shot 17 - the assessment (crane up).** The camera rises until the terrain becomes a map. A glide footprint sweeps
 out from the aircraft like a radar return. Lines reach to each airfield in turn; each resolves: Kargil `6,190 ft
 short`, Leh `1,770 ft short`, Thoise `in reach · +1,600 ft`.
 
-**Shot 18 — the human.** Radio, the only voice-like line in the film: `ANUMAAN: recommend divert Thoise.` A beat.
+**Shot 18 - the human.** Radio, the only voice-like line in the film: `ANUMAAN: recommend divert Thoise.` A beat.
 `Leh: Copy. Diverting.` Copy: **ANUMAAN advises. The crew decides.**
 
-**Shot 19 — the turn.** From the high map view, a new flight path draws itself from the aircraft to Thoise. The
+**Shot 19 - the turn.** From the high map view, a new flight path draws itself from the aircraft to Thoise. The
 camera descends to a three-quarter chase as the aircraft banks into a calculated 25° turn, leaves the valley it
 was following and settles onto the new heading. Power comes back (the engine note drops: derated).
 
-**Shot 20 — the approach and landing.** One continuous shot: final approach down the glide slope, flare, main
+**Shot 20 - the approach and landing.** One continuous shot: final approach down the glide slope, flare, main
 wheels, suspension, nose wheel, roll-out. The camera stops beside the runway as the aircraft rolls past and slows.
 The organ resolves to F major as the wheels touch.
 
 *Purpose:* detection becomes a decision, the decision belongs to a human, and the aircraft comes home.
 
-## MOVEMENT V — Beyond this flight (2:30 – 2:45)
+## MOVEMENT V - Beyond this flight (2:30 – 2:45)
 
-**Shot 21 — the question.** On the runway at dusk, the camera rises. Copy: **And if it had been something no one had
+**Shot 21 - the question.** On the runway at dusk, the camera rises. Copy: **And if it had been something no one had
 ever seen?**
 
-**Shot 22 — the open world (brief).** The closed-set forest names a known fault and is wrong; the one-class tier,
+**Shot 22 - the open world (brief).** The closed-set forest names a known fault and is wrong; the one-class tier,
 trained on normal flight only, says *abnormal*. Copy: `A forest can only name what it was taught.`
 
-**Shot 23 — the fleet.** Three aircraft at three bases on the map, each with its own 260-number memory; they merge.
+**Shot 23 - the fleet.** Three aircraft at three bases on the map, each with its own 260-number memory; they merge.
 Copy: `Every flight makes the fleet sharper. No telemetry leaves the aircraft.`
 
-## END — Title (2:45)
+## END - Title (2:45)
 
 Hard cut to black. **ANUMAAN** · अनुमान · inference. Beneath it, the evidence (E20, simulation), the prototype
 boundary in one line, and three actions: run the demo, open the 3D twin, open the console.
@@ -173,7 +173,7 @@ boundary in one line, and three actions: run the demo, open the 3D twin, open th
 
 ---
 
-## Revision 2 — pitch the idea, not the build status
+## Revision 2 - pitch the idea, not the build status
 
 The film now argues the architecture in `docs/study/22_final_recommendation.md`, `docs/audit/03_the_actual_solution.md`
 and `docs/audit/08_deployable_system_blueprint.md`: *the digital twin that listens to the engine*.

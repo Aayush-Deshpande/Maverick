@@ -93,7 +93,7 @@ What has been researched for this project, in which direction, **how deep**, fro
 | IMTAR specifics for advisory health-monitoring software | Certification path detail | Ask CEMILAC; the DO-178C low-DAL framing meanwhile |
 | Cost figures (airframe, sorties, maintenance) | Impact model | Parametrised ranges (10 §2.9) |
 | Real CI engine waveforms with in-cylinder pressure | Virtual pressure sensor calibration | Lab rig (roadmap) or VRDE test cell |
-| **ACES `m_units` scale for EGT/CHT/engine-temp channels (°C vs °F vs raw)** | Blocks any sim-to-real EGT bias number (E01); binding itself is now fixed and confirmed (B0.3) | Obtain the ACES documentation PDF from NASA GHRC DAAC (`ghrc.nsstc.nasa.gov` was unreachable from this environment — TCP timeout, not auth, per session 1); until then report relative comparisons only |
+| **ACES `m_units` scale for EGT/CHT/engine-temp channels (°C vs °F vs raw)** | Blocks any sim-to-real EGT bias number (E01); binding itself is now fixed and confirmed (B0.3) | Obtain the ACES documentation PDF from NASA GHRC DAAC (`ghrc.nsstc.nasa.gov` was unreachable from this environment - TCP timeout, not auth, per session 1); until then report relative comparisons only |
 | XJTU-SY bearing data | Optional | Google Drive / Baidu manual download |
 | MIMII, ROAD, marine diesel downloads | Blocked by Zenodo rate filtering | Single-connection retry |
 | Archer-NG engine | Config slot | Wait for public information |
@@ -107,7 +107,7 @@ What has been researched for this project, in which direction, **how deep**, fro
 | "Switch to the AE300 as the primary engine" | VRDE CRDi is the DRDO target; 914 for ACES; 915 iS for Heron Mk II; AE300 is a public proxy | D01 |
 | "VRDE 2.2 L figures are unsourced" (UpdatedReport 31 §2.2) | 2.2 L, inline-4, turbo CRDi, FADEC, 180 hp at 11,000 ft, 32,000 ft are public; other numbers are not | D01 |
 | `vrde_jayem_2_2l.json` "specification" | Mostly assumed values; needs per-field provenance | B0.4 ✅ |
-| "ENGINE_THERMO_2 (1035°C) is the more likely true EGT" (session 4, 2026-09-23) | Right instinct, wrong specific fix: the real cause is a name-matrix start-of-string binding bug, not a wrong channel choice — fixed, EGT_1/2/3/4 and CHT now bind correctly (independently corroborated against a competitor's ACES decode); the *scale* (°C vs °F) is still unconfirmed | B0.3 ✅; IMPL_LOG S5 |
+| "ENGINE_THERMO_2 (1035°C) is the more likely true EGT" (session 4, 2026-09-23) | Right instinct, wrong specific fix: the real cause is a name-matrix start-of-string binding bug, not a wrong channel choice - fixed, EGT_1/2/3/4 and CHT now bind correctly (independently corroborated against a competitor's ACES decode); the *scale* (°C vs °F) is still unconfirmed | B0.3 ✅; IMPL_LOG S5 |
 | Vibration at 2–10 kHz | 51.2 kHz (20 kHz band) | D08 |
 | "No VRDE config exists" (08 §5.C, 10 §2.8) | It exists; its provenance is the problem | This ledger; B0.4 |
 | Heron uses the Rotax 914 | Heron Mk I does; **Heron Mk II uses the 915 iS** | 10 §2.8 |

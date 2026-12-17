@@ -1,4 +1,4 @@
-# Austro Engine AE330 & AE300 — Master Reference Dataset
+# Austro Engine AE330 & AE300 - Master Reference Dataset
 
 ## 3D Blender Production Reference Catalog
 

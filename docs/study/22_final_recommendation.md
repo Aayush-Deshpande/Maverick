@@ -1,4 +1,4 @@
-# Part XXII — Final Recommended Architecture
+# Part XXII - Final Recommended Architecture
 
 *If you were starting this project today, exactly what to build.*
 
@@ -9,11 +9,11 @@
 | Component | Decision |
 |---|---|
 | **Data source** | ⬜ Physics-based synthetic generator → `vcan0` (SocketCAN). Real CAN is a one-line swap |
-| **Reference engine** | ⬜ Rotax 912 iS class — documented publicly, 🔒 CAN mapping is not |
+| **Reference engine** | ⬜ Rotax 912 iS class - documented publicly, 🔒 CAN mapping is not |
 | **Onboard bus** | ✅ CAN / CANaerospace at 500 kbit/s, ⬜ our own documented DBC |
 | **Vibration** | ⬜ Dedicated channel, 10 kHz, hardware anti-alias filter, tach-synchronised |
 | **Telemetry** | ✅ MAVLink-style framing over UDP, ⬜ ~25 kbit/s budget, ✅ ~1.2 s latency, lossy |
-| **Standards posture** | ✅ STANAG 4586 **LOI 2** — telemetry consumer, never a controller |
+| **Standards posture** | ✅ STANAG 4586 **LOI 2** - telemetry consumer, never a controller |
 | **Edge** | ⬜ Pi-class. Features + residuals + lightweight anomaly + logging. Survives link loss |
 | **Physics** | ⬜ Our thermodynamic model, NumPy/SciPy, pure function |
 | **Preprocessing** | Validity gate → residuals → order tracking → envelope → features |
@@ -96,9 +96,9 @@
 
 | Item | Specification |
 |---|---|
-| Scalar channels | ~30 at 20 Hz — 8 PS groups plus flight context |
+| Scalar channels | ~30 at 20 Hz - 8 PS groups plus flight context |
 | Vibration | 1 accelerometer, 10 kHz, ±50 g, anti-alias filtered, tach-synchronised |
-| Crank/tach | Required for order tracking — ✅ must be acquired synchronously |
+| Crank/tach | Required for order tracking - ✅ must be acquired synchronously |
 | Redundancy | ✅ Dual ECU lane where available, for divergence-based sensor validation |
 
 ### Data formats
@@ -106,7 +106,7 @@
 | Interface | Format |
 |---|---|
 | Onboard bus | ✅ CAN 2.0A/B, ⬜ our DBC, 500 kbit/s |
-| Internal canonical | `TelemetryRecord` — onboard timestamp, values, validity, source, sequence |
+| Internal canonical | `TelemetryRecord` - onboard timestamp, values, validity, source, sequence |
 | Downlink | ✅ MAVLink-style: magic, length, flags, seq, sysid, compid, msgid, payload, CRC |
 | Hot storage | TimescaleDB hypertables |
 | Cold storage | Parquet, columnar |
@@ -165,10 +165,10 @@ This table is the one to have ready when questioned.
 
 - SocketCAN kernel interface and the CAN toolchain
 - MAVLink framing, sequence numbers, CRC
-- All algorithms — DSP, statistical, ML
+- All algorithms - DSP, statistical, ML
 - Public benchmark datasets and their published results
 - The dashboard, 3D rendering, replay software
-- The bandwidth arithmetic — ✅ ~160 kbit/s raw vs ✅ ~122 kbit/s link
+- The bandwidth arithmetic - ✅ ~160 kbit/s raw vs ✅ ~122 kbit/s link
 - Standards facts: ✅ STANAG 4586 LOI definitions, CAN frame structure, Ku-band allocations
 
 ### ⬜ Simulated
@@ -201,8 +201,8 @@ This table is the one to have ready when questioned.
 
 ### 🔒 Proprietary or unknown
 
-- **Rotax CAN ID-to-signal mapping** — 🔒 not public; community requests go unanswered
-- **DRDO datalink specifics** — waveform, frequencies, encryption, message set
+- **Rotax CAN ID-to-signal mapping** - 🔒 not public; community requests go unanswered
+- **DRDO datalink specifics** - waveform, frequencies, encryption, message set
 - **TAPAS onboard bus architecture**
 - **Any real engine run-to-failure data**
 - Detailed manufacturer performance maps
@@ -215,13 +215,13 @@ This table is the one to have ready when questioned.
 
 ⬜ If you have one week:
 
-1. **Days 1–2:** Phase 1 — generator → vcan0 → UDP link with impairments → GCS → plot. Include the impairment simulator from the start.
-2. **Days 3–4:** Phase 2 — physics model and residuals. **Gate: healthy residuals ≈ 0 in every regime.**
-3. **Day 5:** Phase 4 — EWMA + Mahalanobis anomaly detection on residuals. Measure false alarms per hour.
-4. **Day 6:** Phase 5 — inject 3–4 faults, Random Forest classification, evidence trail.
+1. **Days 1–2:** Phase 1 - generator → vcan0 → UDP link with impairments → GCS → plot. Include the impairment simulator from the start.
+2. **Days 3–4:** Phase 2 - physics model and residuals. **Gate: healthy residuals ≈ 0 in every regime.**
+3. **Day 5:** Phase 4 - EWMA + Mahalanobis anomaly detection on residuals. Measure false alarms per hour.
+4. **Day 6:** Phase 5 - inject 3–4 faults, Random Forest classification, evidence trail.
 5. **Day 7:** Dashboard showing live health, residuals, alerts, and the link-loss degradation behaviour.
 
-That is a coherent, honest, demonstrable system. Vibration (Phase 3), RUL (Phase 6) and mission simulation (Phase 8) extend it — and vibration is the highest-value extension, because ✅ three of the eight PS faults depend on it and most teams will not attempt it.
+That is a coherent, honest, demonstrable system. Vibration (Phase 3), RUL (Phase 6) and mission simulation (Phase 8) extend it - and vibration is the highest-value extension, because ✅ three of the eight PS faults depend on it and most teams will not attempt it.
 
 ---
 
@@ -229,7 +229,7 @@ That is a coherent, honest, demonstrable system. Vibration (Phase 3), RUL (Phase
 
 1. **The bandwidth argument is arithmetic, not opinion.** ✅ One accelerometer exceeds the whole link. Everything about the edge architecture follows from that, and it can be verified on a whiteboard.
 
-2. **Physics residuals make detection regime-independent.** The system works the same at sea level and at 25,000 ft because the expectation already accounts for both — ✅ which is what "physics-informed" actually means.
+2. **Physics residuals make detection regime-independent.** The system works the same at sea level and at 25,000 ft because the expectation already accounts for both - ✅ which is what "physics-informed" actually means.
 
 3. **It keeps working when jammed.** Demonstrable by unplugging a cable. ✅ A ground-only architecture cannot do this, and this is a defence application.
 
@@ -241,8 +241,8 @@ That is a coherent, honest, demonstrable system. Vibration (Phase 3), RUL (Phase
 
 ## 22.9 The closing position
 
-> "We built a bandwidth-driven PHM architecture for aero piston engines. High-rate vibration is analysed onboard because it physically cannot be downlinked — one accelerometer exceeds the entire control link. A thermodynamic model turns raw telemetry into regime-independent residuals, so the same detector works at sea level and at 25,000 ft. The system keeps monitoring when the link is jammed. The algorithms are established ones, applied under constraints and to a machine class where we did not find prior published work. We validate methods on public benchmarks and integration on physics-based simulation, and we label every claim as verified, inferred, or assumed — because no public run-to-failure dataset exists for this engine class, and pretending otherwise would not survive the first serious question."
+> "We built a bandwidth-driven PHM architecture for aero piston engines. High-rate vibration is analysed onboard because it physically cannot be downlinked - one accelerometer exceeds the entire control link. A thermodynamic model turns raw telemetry into regime-independent residuals, so the same detector works at sea level and at 25,000 ft. The system keeps monitoring when the link is jammed. The algorithms are established ones, applied under constraints and to a machine class where we did not find prior published work. We validate methods on public benchmarks and integration on physics-based simulation, and we label every claim as verified, inferred, or assumed - because no public run-to-failure dataset exists for this engine class, and pretending otherwise would not survive the first serious question."
 
 ---
 
-**Next:** [Part XXIII — Glossary](23_glossary.md)
+**Next:** [Part XXIII - Glossary](23_glossary.md)

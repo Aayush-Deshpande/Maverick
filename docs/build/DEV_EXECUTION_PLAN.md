@@ -1,4 +1,4 @@
-# Development Execution Plan — How the Build Will Be Run
+# Development Execution Plan - How the Build Will Be Run
 
 *24 Sep 2026. Written for any engineer or LLM continuing the work. Companion to `BACKLOG.md` (what), `DECISIONS.md` (why), `VERIFICATION_CHECKLIST.md` (how to check). This file is the **how we operate** document. Every operation touching the working directory is listed with a risk level; nothing marked "ask" is done without the owner's yes.*
 
@@ -12,7 +12,7 @@
 | O4 | **Archive tier**: harvesters, TB3/PD170 pipeline, legacy CSVs with foreign paths → `archive/` | reversible | low | `git mv` |
 | O5 | **Free ~9 GB** (`vendor/Qwen3-4B`, duplicate NASA tarballs) | disk + clone size | medium | **ask** (deletes data); hash-check duplicates first |
 | O6 | **LFS reality check**: 39 pointer stubs. `git lfs pull` if the remote has them, else strip references | build scripts silently broken | medium | **ask** (network, size) |
-| O7 | **Never delete** the 15 orphan libraries (4,235 lines) before B0.9 + wiring | they are the designed replacements | — | policy |
+| O7 | **Never delete** the 15 orphan libraries (4,235 lines) before B0.9 + wiring | they are the designed replacements | - | policy |
 | O8 | **Regenerate, don't hand-edit**, `docs/evaluation/*.json` (E17, E19, reachability) | reproducibility | none | scripts are the source |
 | O9 | Retry blocked datasets (`Datasets/download_all.py --only marine,road --connections 1`) in background | Zenodo throttling | low | one connection only |
 | O10 | Re-run `scripts/tools/audit_reachability.py --json` after each milestone | progress meter (orphan lines → 0) | none | |
@@ -59,7 +59,7 @@ Order rule: **wire one honest end-to-end path (plant → Frame → detect → fl
 - Engine-agnostic ratchet: literal counts may only fall.
 - Provenance: every numeric config field labelled PUBLIC/MANUAL/ASSUMED/PLACEHOLDER; never quote ASSUMED numbers as fact.
 - Evidence class on every number: SIMULATION / PUBLIC_PROXY / REAL_FLIGHT. Simulation accuracy is never presented as field performance.
-- No claim without a null control (shuffled, random, or baseline) — the E19 pattern.
+- No claim without a null control (shuffled, random, or baseline) - the E19 pattern.
 - Sklearn is never called one row at a time on the live path (11.5 ms/row trap).
 - Third-party code needs a present, permissive licence (D35); TabPFN 2.5+ and Moirai are research-only.
 - No LLM in a detection path; the LLM provider defaults to `none`.

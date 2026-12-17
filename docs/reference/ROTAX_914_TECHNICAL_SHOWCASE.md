@@ -1,4 +1,4 @@
-# ROTAX 914 F Turbo — Engineering Digital Twin Showcase
+# ROTAX 914 F Turbo - Engineering Digital Twin Showcase
 
 **Project:** ANUMAAN Aero-Propulsion Health Monitoring Platform (DRDO SIH PS-26054)  
 **Target Engine:** Rotax 914 F Turbocharged 4-Stroke Aero-Engine (115 HP)  
@@ -74,4 +74,4 @@
 - **Master Animation Frames:** `assets/renders/engines/rotax_914/cinematic_showcase/`
 
 ---
-*ANUMAAN Digital Twin Core Team — Aero-Propulsion Engineering Division.*
+*ANUMAAN Digital Twin Core Team - Aero-Propulsion Engineering Division.*

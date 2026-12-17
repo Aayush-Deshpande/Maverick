@@ -25,28 +25,28 @@ jsonschema>=4.23  # config validation (configs/schema/*.schema.json, card M0-01/
 python-dotenv>=1.0.0
 httpx>=0.24.0
 
-# Manual/document ingestion for the RAG copilot's knowledge store (data/documents/) — OPTIONAL.
+# Manual/document ingestion for the RAG copilot's knowledge store (data/documents/) - OPTIONAL.
 # Every manual currently shipped in data/documents/ has a plain-text/.md counterpart, which
 # LocalKnowledgeStore always prefers and needs none of this to load. These are only exercised
-# as a fallback if a manual is ever added as .pdf/.docx/.pptx with no .md/.txt version — without
+# as a fallback if a manual is ever added as .pdf/.docx/.pptx with no .md/.txt version - without
 # them, backend/knowledge/loaders/*.py silently returns zero chunks for that one file (caught
 # ImportError, no exception raised) rather than failing loudly, so keep them installed.
 pypdf>=4.0.0            # backend/knowledge/loaders/pdf_loader.py primary PDF extractor
 pdfplumber>=0.11.0      # pdf_loader.py fallback if pypdf yields no extractable text
-python-docx>=1.1.0      # backend/knowledge/loaders/office_loader.py — .docx
-python-pptx>=0.6.23     # office_loader.py — .pptx
-flashrank>=0.2.5        # backend/knowledge/retrieval/reranker.py — secondary reranker tier (primary is
+python-docx>=1.1.0      # backend/knowledge/loaders/office_loader.py - .docx
+python-pptx>=0.6.23     # office_loader.py - .pptx
+flashrank>=0.2.5        # backend/knowledge/retrieval/reranker.py - secondary reranker tier (primary is
                          # sentence-transformers semantic embedding; falls back further to keyword overlap
                          # if neither is installed)
 
-# Local AI Reasoning Layer (pluggable RAG copilot) — OPTIONAL, DISABLED BY DEFAULT.
+# Local AI Reasoning Layer (pluggable RAG copilot) - OPTIONAL, DISABLED BY DEFAULT.
 # The deterministic engine, standalone app, and dashboard all work with none of this installed;
 # the AI diagnosis panel just reports "unavailable" instead, using its deterministic
 # templated fallback (see backend/agent/copilot.py).
 #
-# The LLM itself is served by Ollama (https://ollama.com), NOT a pip package — install it
+# The LLM itself is served by Ollama (https://ollama.com), NOT a pip package - install it
 # separately, set ANUMAAN_LLM_PROVIDER, and pull the matching model once. The default is
-# ANUMAAN_LLM_PROVIDER=none (no model pulled, no Ollama contact at all — see
+# ANUMAAN_LLM_PROVIDER=none (no model pulled, no Ollama contact at all - see
 # backend/agent/llm_engine.py and docs/build/DECISIONS.md D14 for why a Chinese-origin
 # model is never the default in a DRDO-facing build):
 #   ANUMAAN_LLM_PROVIDER=sarvam       &&  ollama pull sarvam-30b     # Indian, Apache-2.0
@@ -63,11 +63,11 @@ sentence-transformers>=5.2.0
 # software (verifies against the OS trust store instead of certifi's bundle). Harmless elsewhere.
 truststore>=0.9.0
 
-# Voice Interface (STT/TTS for the conversational Mission Copilot) — OPTIONAL, offline.
+# Voice Interface (STT/TTS for the conversational Mission Copilot) - OPTIONAL, offline.
 # Uses the models already vendored in Voice/ (ggml-tiny.en.bin, Kokoro-82M). Like the Qwen3-4B
 # block above, the rest of the app works with none of this installed; the voice endpoints just
 # report "unavailable" and the text-based AI copilot chat keeps working normally.
-pywhispercpp>=1.3.0    # whisper.cpp Python bindings — loads Voice/ggml-tiny.en.bin directly, CPU-only
+pywhispercpp>=1.3.0    # whisper.cpp Python bindings - loads Voice/ggml-tiny.en.bin directly, CPU-only
 kokoro>=0.9.2           # Kokoro-82M StyleTTS2 inference package, loads Voice/Kokoro-82M/ locally
 soundfile>=0.12.1       # WAV encoding for synthesized speech
 imageio-ffmpeg>=0.5.1   # bundles a static ffmpeg binary to decode/resample browser audio uploads

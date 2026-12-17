@@ -1,4 +1,4 @@
-# TEI-PD170 Turbodiesel Aviation Engine — 360° Visual Reference & Blueprint Dataset
+# TEI-PD170 Turbodiesel Aviation Engine - 360° Visual Reference & Blueprint Dataset
 
 This dataset provides the definitive 360-degree multi-angle visual reference and orthographic blueprint suite for the **TEI-PD170** 2.1-liter turbodiesel aircraft engine (powering the Bayraktar TB3, TAI Anka-S, and TAI Aksungur MALE UAVs). It establishes the visual benchmark and structural ground truth for 3D modeling, high-fidelity rendering, and fault highlight animations.
 

@@ -1,4 +1,4 @@
-# Part XXIV — Combustion Cycle and Crank Dynamics
+# Part XXIV - Combustion Cycle and Crank Dynamics
 
 *The physics layer beneath [Part XVII](17_simulation_design.md). Implementation-grade: every equation here is meant to be typed into code.*
 
@@ -6,19 +6,19 @@
 
 ## 24.1 Why this part exists
 
-[Part XVII §17.5](17_simulation_design.md) synthesises vibration as a **sum of prescribed order components** — sines at orders 0.5, 1, 2, 4, plus gear mesh and bearing impulses. That is good enough to exercise an envelope-analysis pipeline, and it was the right call at that stage.
+[Part XVII §17.5](17_simulation_design.md) synthesises vibration as a **sum of prescribed order components** - sines at orders 0.5, 1, 2, 4, plus gear mesh and bearing impulses. That is good enough to exercise an envelope-analysis pipeline, and it was the right call at that stage.
 
 But it has a structural limit: **it never computes crankshaft angular velocity.** `combustion_impulses(t, f_shaft, n_cyl, misfire_cyl)` prescribes an impulse train and deletes one impulse for a misfire. The misfire signature is *asserted*, not *derived*.
 
 🔶 Consequence: a detector trained against it learns "an impulse is missing from a synthetic impulse train," which is circular. And there is no `ω(θ)` signal at all, so the per-cylinder torque-deficit method ([Part XXV](25_misfire_and_combustion_diagnostics.md)) has nothing to run on.
 
-⬜ **This part supplies the missing layer:** cylinder pressure → torque → crank dynamics → **ω(θ)**. With it, a misfire is "no heat release in cylinder 3 this cycle" and every downstream signature — angular velocity dip, order-0.5 growth, EGT drop — *emerges from the physics* rather than being painted on.
+⬜ **This part supplies the missing layer:** cylinder pressure → torque → crank dynamics → **ω(θ)**. With it, a misfire is "no heat release in cylinder 3 this cycle" and every downstream signature - angular velocity dip, order-0.5 growth, EGT drop - *emerges from the physics* rather than being painted on.
 
 ---
 
 ## 24.2 Reference engine parameters
 
-✅ **VERIFIED** — public manufacturer and type-certificate data. ⬜ Estimated values are marked.
+✅ **VERIFIED** - public manufacturer and type-certificate data. ⬜ Estimated values are marked.
 
 | Parameter | Rotax 912 iS | Rotax 914 | Source |
 |---|---|---|---|
@@ -38,7 +38,7 @@ But it has a structural limit: **it never computes crankshaft angular velocity.*
 | Connecting rod length `l` | 110 mm | 🔶 λ = r/l ≈ 0.277, typical for this class |
 | Reciprocating mass per cylinder | 0.45 kg | 🔶 piston + rings + pin + small end |
 | Crank+flywheel inertia `J` | 0.08 kg·m² | 🔶 tune so idle speed fluctuation is realistic |
-| Wiebe efficiency factor `a` | 5.0 | ✅ standard — gives 99.3% burn completion |
+| Wiebe efficiency factor `a` | 5.0 | ✅ standard - gives 99.3% burn completion |
 | Wiebe shape factor `m` | 2.0 | ✅ typical for spark ignition |
 | Burn duration `Δθ` | 60° CA | 🔶 40–70° typical SI |
 | Combustion start `θ₀` | −15° ATDC | 🔶 varies with timing map |
@@ -95,7 +95,7 @@ Piston acceleration:
     dQ/dθ = Q_total · dx_b/dθ ,    Q_total = m_fuel,cycle · LHV · η_comb
 ```
 
-⬜ **This is the single injection point for combustion faults** — and it is what makes the whole approach honest:
+⬜ **This is the single injection point for combustion faults** - and it is what makes the whole approach honest:
 
 | Fault | Wiebe modification |
 |---|---|
@@ -105,11 +105,11 @@ Piston acceleration:
 | **Combustion instability** | `θ₀`, `Δθ`, `Q_total` given cycle-to-cycle random jitter |
 | **Detonation** | `Δθ` collapsed + pressure spike superimposed |
 
-🔶 Every downstream observable — the ω(θ) dip, order-0.5 energy, EGT deficit on that cylinder, vibration change — then *follows from physics*. This is [Part XVII §17.1](17_simulation_design.md)'s rule ("faults modify physical parameters, never output signals") applied one layer deeper than Part XVII currently applies it.
+🔶 Every downstream observable - the ω(θ) dip, order-0.5 energy, EGT deficit on that cylinder, vibration change - then *follows from physics*. This is [Part XVII §17.1](17_simulation_design.md)'s rule ("faults modify physical parameters, never output signals") applied one layer deeper than Part XVII currently applies it.
 
 ---
 
-## 24.5 Cylinder pressure — single-zone first law
+## 24.5 Cylinder pressure - single-zone first law
 
 ```
     dp/dθ = (γ−1)/V(θ) · dQ/dθ  −  γ·p/V(θ) · dV/dθ
@@ -123,7 +123,7 @@ Piston acceleration:
 - Combustion/expansion (around TDC): the equation above
 - Exhaust (540–720°): `p ≈ p_exhaust`
 
-⚠️ **Turbocharged 914:** intake pressure is boost, not ambient. Our existing thermo model already computes MAP — feed it in rather than recomputing.
+⚠️ **Turbocharged 914:** intake pressure is boost, not ambient. Our existing thermo model already computes MAP - feed it in rather than recomputing.
 
 **Validation targets** (🔶 if the model does not produce these, it is wrong):
 - Peak pressure ~45–60 bar at full load, occurring **10–15° ATDC**
@@ -134,13 +134,13 @@ Piston acceleration:
 
 ## 24.6 Torque
 
-**Gas torque** — pressure force through the slider-crank:
+**Gas torque** - pressure force through the slider-crank:
 ```
     F_gas(θ) = (p(θ) − p_crankcase) · A_p
     T_gas(θ) = F_gas(θ) · dx/dθ
 ```
 
-**Inertial torque** — reciprocating mass being accelerated:
+**Inertial torque** - reciprocating mass being accelerated:
 ```
     T_inert(θ) = − m_recip · ω² · (d²x/dθ²) · (dx/dθ)
 ```
@@ -153,11 +153,11 @@ Piston acceleration:
     φ = {cyl1: 0°, cyl4: 180°, cyl2: 360°, cyl3: 540°}
 ```
 
-🔶 **Boxer note:** in a horizontally-opposed engine, opposing pistons largely cancel *primary* reciprocating forces — which is why a boxer is smooth. The **torque** contributions do not cancel; they are what we measure. Keep the distinction clear.
+🔶 **Boxer note:** in a horizontally-opposed engine, opposing pistons largely cancel *primary* reciprocating forces - which is why a boxer is smooth. The **torque** contributions do not cancel; they are what we measure. Keep the distinction clear.
 
 ---
 
-## 24.7 Crank dynamics — producing ω(θ)
+## 24.7 Crank dynamics - producing ω(θ)
 
 **The equation that generates our key signal:**
 ```
@@ -167,7 +167,7 @@ Piston acceleration:
 
 `T_load` = propeller load ≈ `k·ω²` through the 2.43:1 reduction, plus accessory drag.
 
-Integrate (RK4 or fine-step Euler) over crank angle. **Output: `ω(θ)` — instantaneous crankshaft angular velocity.**
+Integrate (RK4 or fine-step Euler) over crank angle. **Output: `ω(θ)` - instantaneous crankshaft angular velocity.**
 
 ### What healthy ω(θ) looks like
 
@@ -175,9 +175,9 @@ Integrate (RK4 or fine-step Euler) over crank angle. **Output: `ω(θ)` — inst
 - Peak-to-peak fluctuation **~2–5% of mean ω** at cruise (🔶 depends on `J`; tune to match)
 - Dominant frequency content at **order 2** (4 firings per 2 revolutions = 2 per revolution)
 
-### What a misfire does — the whole point
+### What a misfire does - the whole point
 
-A dead cylinder contributes **no gas torque** during its power stroke. ω decelerates through that 180° window instead of accelerating. The deficit appears **in that cylinder's own angular window**, which makes it *directly attributable* — no classifier needed.
+A dead cylinder contributes **no gas torque** during its power stroke. ω decelerates through that 180° window instead of accelerating. The deficit appears **in that cylinder's own angular window**, which makes it *directly attributable* - no classifier needed.
 
 ✅ This is the established basis of production misfire detection ([SAE 960039](https://saemobilus.sae.org/papers/overview-misfiring-cylinder-engine-diagnostic-techniques-based-crankshaft-angular-velocity-measurements-960039), [2024 crank-angular-velocity study](https://journals.sagepub.com/doi/10.1177/14680874241261419)). Algorithms in [Part XXV](25_misfire_and_combustion_diagnostics.md).
 
@@ -203,10 +203,10 @@ Practical approach at our fidelity: treat each combustion event as an impulse wh
 |---|---|---|
 | Cycle integration | 0.5–1.0° CA | Resolves peak pressure phasing |
 | `ω(θ)` output | ≥ 1° CA | 🔶 at 5,000 RPM, 1° ≈ 33 µs ⇒ ~30 kHz equivalent |
-| Tach/encoder model | 60–2 teeth typical | ⚠️ Real crank sensors give discrete edges, **not** continuous ω. Model the quantisation — our detector must survive it |
+| Tach/encoder model | 60–2 teeth typical | ⚠️ Real crank sensors give discrete edges, **not** continuous ω. Model the quantisation - our detector must survive it |
 | Accelerometer | 2–10 kHz | ✅ matches [Part VI §6.2](06_vibration_analysis.md) requirement |
 
-⚠️ **Model the tach wheel honestly.** A 36-tooth wheel gives 10° resolution, which is *coarse* relative to a 180° power stroke — workable, but it sets the real detection limit. Assuming continuous ω would flatter our results and would not transfer to hardware.
+⚠️ **Model the tach wheel honestly.** A 36-tooth wheel gives 10° resolution, which is *coarse* relative to a 180° power stroke - workable, but it sets the real detection limit. Assuming continuous ω would flatter our results and would not transfer to hardware.
 
 **Cost:** 720 steps/cycle × ~42 cycles/s at 5,000 RPM ≈ 30 k evaluations/s. Trivially vectorisable in NumPy; precompute kinematics once since `x(θ)`, `dx/dθ`, `V(θ)` are θ-only.
 
@@ -239,8 +239,8 @@ Practical approach at our fidelity: treat each combustion event as an impulse wh
 - **No gas dynamics.** Intake/exhaust tuning, wave action and valve-overlap scavenging are ignored; MAP is imposed rather than computed.
 - **Wiebe parameters are assumed, not fitted.** ✅ `a=5, m=2` are standard, but real Rotax burn duration varies with load, speed and mixture. Sensitivity-test `Δθ` and report the range.
 - **Torsional crank compliance ignored.** We treat the crank as rigid with lumped inertia `J`. Real cranks have torsional modes; at a 2.43:1 geared prop there is a real drivetrain resonance we do not model.
-- **The result is still synthetic.** ⬜ Validate against **NASA ACES** real Rotax 914 telemetry ([dataset](https://data.nasa.gov/dataset/aces-aircraft-and-mechanical-data-v1)) — see [Part XIV](14_datasets.md) and the [audit addendum](../audit/05_expanded_survey.md).
+- **The result is still synthetic.** ⬜ Validate against **NASA ACES** real Rotax 914 telemetry ([dataset](https://data.nasa.gov/dataset/aces-aircraft-and-mechanical-data-v1)) - see [Part XIV](14_datasets.md) and the [audit addendum](../audit/05_expanded_survey.md).
 
 ---
 
-*Next: [Part XXV — Misfire and Combustion Diagnostics](25_misfire_and_combustion_diagnostics.md), which consumes `ω(θ)` from this part.*
+*Next: [Part XXV - Misfire and Combustion Diagnostics](25_misfire_and_combustion_diagnostics.md), which consumes `ω(θ)` from this part.*

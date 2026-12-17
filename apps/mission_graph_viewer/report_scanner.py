@@ -1,15 +1,15 @@
 """
-report_dump/ discovery — DRDO / iDEX PS-26054
+report_dump/ discovery - DRDO / iDEX PS-26054
 
 The viewer's only contract with the simulation: scan report_dump/, find whatever
 missions and report categories happen to exist on disk, and describe them. Nothing
-is hard-coded — add a new category folder to a mission and a node appears for it on
+is hard-coded - add a new category folder to a mission and a node appears for it on
 the next scan; omit one and no node is drawn.
 
 Startup cost is one small mission.json read per mission. Report bodies are never
 touched here; they are lazy-loaded by load_report() when a node is actually clicked.
 
-Stdlib only — runs inside Blender's bundled Python.
+Stdlib only - runs inside Blender's bundled Python.
 """
 
 import csv
@@ -19,7 +19,7 @@ import os
 from typing import Any, Dict, List, Optional
 
 # Display names + accent colours (r, g, b) for the categories the simulators emit.
-# Unknown folders still render — they just fall back to a title-cased name and the
+# Unknown folders still render - they just fall back to a title-cased name and the
 # neutral accent, which is what keeps this viewer future-proof.
 CATEGORY_STYLE: Dict[str, Dict[str, Any]] = {
     "readings":        {"label": "Sensor Readings",   "color": (0.20, 0.80, 1.00)},
@@ -58,7 +58,7 @@ def category_style(name: str) -> Dict[str, Any]:
 
 
 class ReportNode:
-    """One report file — a leaf node in the graph, opened in the viewer on click."""
+    """One report file - a leaf node in the graph, opened in the viewer on click."""
 
     __slots__ = ("category", "label", "color", "path", "filename", "size_bytes")
 
@@ -163,7 +163,7 @@ def _scan_reports(mission_dir: str) -> List[ReportNode]:
 
 def load_report(path: str) -> Dict[str, Any]:
     """
-    Read one report file. Called only when its node is clicked — nothing here runs
+    Read one report file. Called only when its node is clicked - nothing here runs
     at scan time, so startup stays independent of how much telemetry is on disk.
 
     Returns {"kind": "json"|"csv"|"text"|"error", "data"|"rows"|"text": ...}.

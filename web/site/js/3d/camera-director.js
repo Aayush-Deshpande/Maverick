@@ -1,5 +1,5 @@
 /**
- * PROJECT ANUMAAN — BLENDER CAMERA DIRECTOR & OPTICS CONTROLLER
+ * PROJECT ANUMAAN - BLENDER CAMERA DIRECTOR & OPTICS CONTROLLER
  * Faithful recreation of DCC/Blender camera rigs, presets, lens optics, and smooth transitions
  */
 

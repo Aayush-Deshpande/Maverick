@@ -1,4 +1,4 @@
-# Part XV — System Architecture
+# Part XV - System Architecture
 
 *The layered design we should actually build.*
 
@@ -24,40 +24,40 @@ Seven principles, each traceable to something established earlier in this course
 
 ```
 ╔══════════════════════════════════════════════════════════════════════════╗
-║ LAYER 8 — GCS / PRESENTATION                                             ║
+║ LAYER 8 - GCS / PRESENTATION                                             ║
 ║  Dashboard · 3D view · alerts · advisory · replay UI · reports           ║
 ║  Consumes twin state. Contains ZERO detection logic                      ║
 ╚════════════════════════════════════╤═════════════════════════════════════╝
 ╔════════════════════════════════════╧═════════════════════════════════════╗
-║ LAYER 7 — MISSION SIMULATION                                             ║
+║ LAYER 7 - MISSION SIMULATION                                             ║
 ║  What-if trajectories · go/no-go · replay engine                         ║
 ║  Uses the SAME physics model as Layer 5                                  ║
 ╚════════════════════════════════════╤═════════════════════════════════════╝
 ╔════════════════════════════════════╧═════════════════════════════════════╗
-║ LAYER 6 — PHM / ANALYTICS                                                ║
+║ LAYER 6 - PHM / ANALYTICS                                                ║
 ║  Anomaly ensemble · fault classifier · health indices · RUL + interval   ║
 ║  Operates on RESIDUALS, not raw values                                   ║
 ╚════════════════════════════════════╤═════════════════════════════════════╝
 ╔════════════════════════════════════╧═════════════════════════════════════╗
-║ LAYER 5 — DIGITAL TWIN CORE                                              ║
+║ LAYER 5 - DIGITAL TWIN CORE                                              ║
 ║  Physics model · residuals · state estimator · degradation history       ║
 ║  ★ THE AUTHORITATIVE STATE OBJECT ★                                      ║
 ╚════════════════════════════════════╤═════════════════════════════════════╝
 ╔════════════════════════════════════╧═════════════════════════════════════╗
-║ LAYER 4 — DATA / INGESTION                                               ║
+║ LAYER 4 - DATA / INGESTION                                               ║
 ║  Adapters · validation · time alignment · gap marking · storage          ║
 ╚════════════════════════════════════╤═════════════════════════════════════╝
 ╔════════════════════════════════════╧═════════════════════════════════════╗
-║ LAYER 3 — COMMUNICATION (simulated link)                                 ║
+║ LAYER 3 - COMMUNICATION (simulated link)                                 ║
 ║  Framing · sequence numbers · configurable latency, loss, bandwidth      ║
 ╚════════════════════════════════════╤═════════════════════════════════════╝
 ╔════════════════════════════════════╧═════════════════════════════════════╗
-║ LAYER 2 — EDGE AI                                                        ║
+║ LAYER 2 - EDGE AI                                                        ║
 ║  Vibration features · residuals · lightweight anomaly · events · log     ║
 ║  MUST RUN WITH LAYER 3 DEAD                                              ║
 ╚════════════════════════════════════╤═════════════════════════════════════╝
 ╔════════════════════════════════════╧═════════════════════════════════════╗
-║ LAYER 1 — DATA SOURCE                                                    ║
+║ LAYER 1 - DATA SOURCE                                                    ║
 ║  ⬜ Synthetic generator  │  🔶 CAN replay  │  ❌ Real engine (roadmap)    ║
 ║  All behind ONE interface                                                ║
 ╚══════════════════════════════════════════════════════════════════════════╝
@@ -65,7 +65,7 @@ Seven principles, each traceable to something established earlier in this course
 
 ---
 
-## 15.3 Layer 1 — Data source
+## 15.3 Layer 1 - Data source
 
 ⬜ Three interchangeable implementations behind one interface:
 
@@ -79,13 +79,13 @@ class TelemetrySource(Protocol):
 |---|---|---|
 | `SyntheticSource` | ⬜ We build it | Physics-based generation with fault injection ([Part XVII](17_simulation_design.md)) |
 | `CANReplaySource` | ⬜ We build it | Replay a recorded CAN log through `vcan0` |
-| `LiveCANSource` | 🔶 Roadmap | Real SocketCAN interface — a one-line change |
+| `LiveCANSource` | 🔶 Roadmap | Real SocketCAN interface - a one-line change |
 
 **Why `describe()` matters:** every output the system produces should be traceable to whether it came from simulation or real hardware. Making that explicit in the interface stops it from being quietly forgotten in a demo.
 
 ---
 
-## 15.4 Layer 2 — Edge AI
+## 15.4 Layer 2 - Edge AI
 
 ⬜ Runs as a separate process from the GCS, with **no dependency on the link**.
 
@@ -123,9 +123,9 @@ class TelemetrySource(Protocol):
 
 ---
 
-## 15.5 Layer 3 — Communication
+## 15.5 Layer 3 - Communication
 
-⬜ A deliberately *imperfect* simulated link. This is not a shortcut — a perfect link would let us build a system that fails in the field.
+⬜ A deliberately *imperfect* simulated link. This is not a shortcut - a perfect link would let us build a system that fails in the field.
 
 ```python
 @dataclass
@@ -139,11 +139,11 @@ class LinkProfile:
 
 ⬜ Presets: `LOS_GOOD`, `SATCOM_NOMINAL`, `SATCOM_DEGRADED`, `JAMMED`.
 
-🔶 Being able to switch to `JAMMED` live in a demo — and show the GCS correctly degrade while the edge keeps working — is one of the most convincing things the system can do, because it demonstrates the architecture rather than describing it.
+🔶 Being able to switch to `JAMMED` live in a demo - and show the GCS correctly degrade while the edge keeps working - is one of the most convincing things the system can do, because it demonstrates the architecture rather than describing it.
 
 ---
 
-## 15.6 Layer 4 — Data and ingestion
+## 15.6 Layer 4 - Data and ingestion
 
 ```
 Frames ──▶ [Protocol adapter] ──▶ [Schema validation] ──▶ [Time align]
@@ -158,12 +158,12 @@ Frames ──▶ [Protocol adapter] ──▶ [Schema validation] ──▶ [Tim
                                           [Hot store: TSDB]       [Cold: Parquet]
 ```
 
-⬜ **The canonical internal schema** — every adapter produces this, nothing downstream sees a wire format:
+⬜ **The canonical internal schema** - every adapter produces this, nothing downstream sees a wire format:
 
 ```python
 @dataclass(frozen=True)
 class TelemetryRecord:
-    t_onboard: float              # acquisition time — order by THIS
+    t_onboard: float              # acquisition time - order by THIS
     t_received: float             # arrival time
     values: dict[str, float]      # engineering units
     validity: dict[str, bool]     # per-channel
@@ -173,7 +173,7 @@ class TelemetryRecord:
 
 ---
 
-## 15.7 Layer 5 — Digital twin core
+## 15.7 Layer 5 - Digital twin core
 
 The authoritative state object, as specified in [Part X §10.6](10_digital_twin.md).
 
@@ -191,7 +191,7 @@ class TwinState:
     degradation: DegradationHistory
 ```
 
-**`staleness_s` is deliberately part of the state**, not a UI concern. Every consumer — dashboard, classifier, RUL — must be able to ask how current the data is and behave accordingly. This is principle 5 made structural rather than decorative.
+**`staleness_s` is deliberately part of the state**, not a UI concern. Every consumer - dashboard, classifier, RUL - must be able to ask how current the data is and behave accordingly. This is principle 5 made structural rather than decorative.
 
 ⬜ The physics model is a **pure function**, so Layer 7 can call it on hypothetical inputs:
 
@@ -204,7 +204,7 @@ No hidden state, no live-data dependency. This one constraint is what makes miss
 
 ---
 
-## 15.8 Layer 6 — PHM analytics
+## 15.8 Layer 6 - PHM analytics
 
 ```
 TwinState (residuals, features, health)
@@ -225,17 +225,17 @@ TwinState (residuals, features, health)
     └──▶ [RUL] ──▶ hours + confidence interval + trend line
 ```
 
-⬜ Every output carries its **evidence trail** — the residuals and features that drove it — so the dashboard can always answer "why?" without a separate explainability system ([Part VIII §8.8](08_fault_diagnosis.md)).
+⬜ Every output carries its **evidence trail** - the residuals and features that drove it - so the dashboard can always answer "why?" without a separate explainability system ([Part VIII §8.8](08_fault_diagnosis.md)).
 
 ---
 
 ## 15.9 Layers 7 and 8
 
-**Layer 7 — Mission simulation and replay.** Calls the same pure physics function on hypothetical inputs ([Part XI](11_mission_simulation.md)). Replay re-feeds stored telemetry through Layers 4–6 deterministically.
+**Layer 7 - Mission simulation and replay.** Calls the same pure physics function on hypothetical inputs ([Part XI](11_mission_simulation.md)). Replay re-feeds stored telemetry through Layers 4–6 deterministically.
 
-**Layer 8 — Presentation.** Dashboard, 3D view, alerts, advisory, reports. ✅ The PS requires a visualisation dashboard showing health status, fault alerts, efficiency trends, maintenance advisory and mission-wise reports.
+**Layer 8 - Presentation.** Dashboard, 3D view, alerts, advisory, reports. ✅ The PS requires a visualisation dashboard showing health status, fault alerts, efficiency trends, maintenance advisory and mission-wise reports.
 
-**The deletion test:** remove Layer 8 entirely and the system must still detect, classify, and predict — observable through logs and an API. If it cannot, logic has leaked into the presentation layer, which is a structural bug ([Part X §10.9](10_digital_twin.md)).
+**The deletion test:** remove Layer 8 entirely and the system must still detect, classify, and predict - observable through logs and an API. If it cannot, logic has leaked into the presentation layer, which is a structural bug ([Part X §10.9](10_digital_twin.md)).
 
 ---
 
@@ -263,7 +263,7 @@ TwinState (residuals, features, health)
                                                       └──────────────────────┘
 ```
 
-🔶 Running the edge as a genuinely separate process — ideally on a separate machine or a Raspberry Pi — is worth the small extra effort. It makes the link-loss demonstration real rather than simulated-within-one-process, and it forces the interfaces to be honest.
+🔶 Running the edge as a genuinely separate process - ideally on a separate machine or a Raspberry Pi - is worth the small extra effort. It makes the link-loss demonstration real rather than simulated-within-one-process, and it forces the interfaces to be honest.
 
 ---
 
@@ -271,7 +271,7 @@ TwinState (residuals, features, health)
 
 | Component | Status |
 |---|---|
-| CAN decode via SocketCAN | ✅ **Real** — genuine kernel interface, `vcan0` |
+| CAN decode via SocketCAN | ✅ **Real** - genuine kernel interface, `vcan0` |
 | CAN frame content | ⬜ **Our own** DBC, documented as ours. 🔒 Rotax mapping is proprietary |
 | Engine physics model | ⬜ **Approximate**, from public Rotax data |
 | Telemetry framing | ✅ Real MAVLink-style framing over UDP |
@@ -281,8 +281,8 @@ TwinState (residuals, features, health)
 | Accuracy numbers | ⬜ On synthetic data + ✅ public benchmarks. **Never claimed for a real engine** |
 | RUL method | ✅ Real method, ⬜ validated on simulation + ✅ C-MAPSS |
 | Dashboard, 3D, replay | ✅ Real software |
-| DRDO datalink specifics | 🔒 **Unknown** — never asserted |
+| DRDO datalink specifics | 🔒 **Unknown** - never asserted |
 
 ---
 
-**Next:** [Part XVI — Technology Stack](16_tech_stack.md)
+**Next:** [Part XVI - Technology Stack](16_tech_stack.md)

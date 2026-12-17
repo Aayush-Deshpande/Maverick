@@ -52,7 +52,7 @@ The current code no longer matches the older statement that the modern runtime h
 
 P0 means correct before presenting the corresponding output as trustworthy. P1 means important for a coherent, reliable demonstrator. P2 means product/maintenance improvements. These priorities concern the software demonstrator, not a claim that this is deployed flight-control equipment.
 
-### F01 — P0: two producers write incompatible snapshots into the legacy service
+### F01 - P0: two producers write incompatible snapshots into the legacy service
 
 **Observed:** Tactical GCS showed GO for an 18-hour sortie with conservative RUL 0.0 h, median RUL 0.9 h, mission reliability 0.00%, and a 10% health index. Other observations switched the health index to 100%. No scenario was injected during this review.
 
@@ -62,7 +62,7 @@ P0 means correct before presenting the corresponding output as trustworthy. P1 m
 
 Evidence: `backend/runtime/hub.py:51`, `backend/server/engine_service.py:249`, `backend/server/engine_service.py:704`, especially lines 761–807. The in-memory `mixed_contract` probe reproduces GO with 0 h conservative RUL.
 
-### F02 — P0: detector scores are being passed off as channel residuals and percentages
+### F02 - P0: detector scores are being passed off as channel residuals and percentages
 
 **Observed:** an anomaly score of 312.7% appeared beside a formula calculation of 0.0%; every actual/expected row could show identical values and zero residual.
 
@@ -72,7 +72,7 @@ Evidence: `backend/runtime/hub.py:51`, `backend/server/engine_service.py:249`, `
 
 Evidence: `backend/server/engine_service.py:761`, `frontend/src/components/ReadingsPanel.tsx:91`, `ReadingsPanel.tsx:177`.
 
-### F03 — P0: legitimate zero values become nominal invented measurements
+### F03 - P0: legitimate zero values become nominal invented measurements
 
 **Reproduced locally:** a frame containing altitude 0 ft, OAT 0°C, oil pressure 0 bar, fuel flow 0, MAP 0, and bus voltage 0 emerged from the bridge as **20,000 ft, -20°C, 3.8 bar, 18 fuel-flow units, 90 kPa, and 14.1 V**.
 
@@ -82,7 +82,7 @@ Evidence: `backend/server/engine_service.py:761`, `frontend/src/components/Readi
 
 Evidence: `backend/server/engine_service.py:730`, `engine_service.py:740`, `backend/runtime/engine_runtime.py:339`; `probe-results.json` contains the actual reproduction.
 
-### F04 — P0: runtime diagnosis reads hidden simulator information
+### F04 - P0: runtime diagnosis reads hidden simulator information
 
 **Reproduced locally:** with identical observed Frame and fixed detector evidence, changing only hidden truth from MISFIRE to COOLING_DEGRADATION changed the directive from ignition misfire to cylinder overheat. Both were assigned **0.98 confidence**.
 
@@ -94,7 +94,7 @@ The existing truth-leak test passes because it scans selected packages and a few
 
 Evidence: `backend/runtime/engine_runtime.py:426`, `engine_runtime.py:484`, `engine_runtime.py:518`, `tests/test_no_truth_leak.py:36`; reproducible script supplied.
 
-### F05 — P0: maintenance invents life estimates and calls them guaranteed
+### F05 - P0: maintenance invents life estimates and calls them guaranteed
 
 **Observed:** all six maintenance components showed 500/650/800 h with “Guaranteed Coverage: 90%,” despite the operator page showing a near-zero limiting RUL.
 
@@ -104,7 +104,7 @@ Evidence: `backend/runtime/engine_runtime.py:426`, `engine_runtime.py:484`, `eng
 
 Evidence: `frontend/src/components/MaintenanceDashboardPanel.tsx:196`, lines 204–206; `backend/server/engine_service.py:807`.
 
-### F06 — P1: runtime RUL is a heuristic with artificial calibration data
+### F06 - P1: runtime RUL is a heuristic with artificial calibration data
 
 `EngineRuntime.__init__()` calibrates its conformal object using 25 invented points and sine-wave perturbations. Its RUL point is a fixed 18-hour expression of accumulated damage, using cylinder 1's temperature; that damage is spread across cylinder heads for reliability. The interval code can be mathematically useful while the chosen calibration data provide no operational coverage evidence.
 
@@ -114,7 +114,7 @@ The separate `backend/prognose/rul.py` also calls an analytic fixed-percentage m
 
 Evidence: `backend/runtime/engine_runtime.py:147`, lines 407–416; `backend/prognose/rul.py:73`.
 
-### F07 — P1: scientific stages use inconsistent time steps
+### F07 - P1: scientific stages use inconsistent time steps
 
 Each runtime tick advances one simulated second. The hub aims for 20 ticks per wall-clock second, while idle engines are advanced only every fifth hub tick. The UKF is invoked every fifth runtime tick but predicts using `dt=1`, so its prediction advances one second after five seconds of observations. Sensor histories also retain assumptions from the legacy 20 Hz path.
 
@@ -122,7 +122,7 @@ Each runtime tick advances one simulated second. The hub aims for 20 ticks per w
 
 Evidence: `backend/runtime/engine_runtime.py:40`, lines 338–341; `backend/runtime/hub.py:40`, `hub.py:64`.
 
-### F08 — P1: vibration data are generated separately from the faulted plant, with unit mismatches
+### F08 - P1: vibration data are generated separately from the faulted plant, with unit mismatches
 
 The live order tracker is called with RPM and throttle, without raw measured acceleration or the plant's bearing/gear fault state. It synthesizes another waveform. `OrderSpectrumReport` names amplitudes in g, but legacy display fields label them mm/s. The bridge adds every order, including `total_rms`, to form “gearbox RMS,” which is not a valid RMS aggregation and double-counts the overall quantity. Gear-mesh frequency formulas also differ between producer and UI.
 
@@ -130,7 +130,7 @@ The live order tracker is called with RPM and throttle, without raw measured acc
 
 Evidence: `backend/runtime/engine_runtime.py:332`, `backend/dsp/order_tracker.py:26`, `backend/server/engine_service.py:736`, `frontend/src/components/PropulsionEngineerPanel.tsx:45`.
 
-### F09 — P1: sensor quarantine can use command knowledge or suppress real behavior
+### F09 - P1: sensor quarantine can use command knowledge or suppress real behavior
 
 `set_sensor_fault()` quarantines the named channel before observing its response. That makes a sensor-fault demonstration partly command-driven. The shared validator is hardcoded to four cylinders and includes low-noise/frozen-channel and shift rules from a different cadence. MAP and oil pressure were quarantined during the live visit, while nominal-state messaging remained confident.
 
@@ -138,7 +138,7 @@ Evidence: `backend/runtime/engine_runtime.py:332`, `backend/dsp/order_tracker.py
 
 Evidence: `backend/runtime/engine_runtime.py:288`, `backend/physics/sensor_validator.py:110`.
 
-### F10 — P1: several engineering readouts are constants or mislabeled quantities
+### F10 - P1: several engineering readouts are constants or mislabeled quantities
 
 The legacy bridge hardcodes injection/ignition timing, pulse width, AFR, thermal efficiency, BSFC, lane, battery current, and rail pressure. Its fuel flow is copied from a kg/h Frame into a schema/UI labeled L/h. The propulsion page presents these as live engineering values. The header also says “Ladakh FL200 (-22°C)” while the same screen reports 9,000 ft and +10°C. A virtual TIT is shown for the naturally aspirated profile.
 
@@ -146,7 +146,7 @@ The legacy bridge hardcodes injection/ignition timing, pulse width, AFR, thermal
 
 Evidence: `backend/core/frame.py:81`, `backend/server/engine_service.py:748`, `backend/server/schemas.py:37`, `frontend/src/components/Header.tsx:81`.
 
-### F11 — P1: live connection status does not establish freshness or rate
+### F11 - P1: live connection status does not establish freshness or rate
 
 The modern hook marks the connection live on WebSocket open and retains the last frame. There is no frame-age timeout or heartbeat-based stale state. Poll fallback is 1 Hz but still receives the “LIVE · 20 Hz SYNCHRONOUS” label. A pending HTTP response can also commit after selection changes because the post-await success path does not recheck the active engine/generation. Fleet data have no independent freshness indicator. The legacy “latency” field sometimes measures message spacing, not network RTT.
 
@@ -154,7 +154,7 @@ The modern hook marks the connection live on WebSocket open and retains the last
 
 Evidence: `frontend/src/hooks/useEngineRuntime.ts:87`, lines 97–110; `frontend/src/hooks/useTelemetrySocket.ts:190`.
 
-### F12 — P1: scenario controls and engine selection are not shared across views
+### F12 - P1: scenario controls and engine selection are not shared across views
 
 **Observed:** modern controls initialized to 70% / 12,000 ft, while the engine reported 60% / 9,000 ft. They remain frontend local drafts, and each slider release submits all three values, potentially changing untouched fields. The console initializes its own Rotax 912 selection; the iframe also defaults to Rotax 912 because App does not pass its selected engine. Landing selection is another independent local state.
 
@@ -162,7 +162,7 @@ Evidence: `frontend/src/hooks/useEngineRuntime.ts:87`, lines 97–110; `frontend
 
 Evidence: `frontend/src/components/EngineRuntimeConsole.tsx:16`, `frontend/src/hooks/useEngineRuntime.ts:41`, `frontend/src/App.tsx:178`, `apps/threejs_twin/index.html:2715`.
 
-### F13 — P1: heavy and duplicated 3D assets hurt the first useful experience
+### F13 - P1: heavy and duplicated 3D assets hurt the first useful experience
 
 **Observed:** initial landing grid was empty; it later rendered. Secondary models loaded and rendered, but their previous model's mesh statistics remained visible while loading. The twin visit showed “1%” loading while telemetry was already arriving.
 
@@ -172,7 +172,7 @@ Evidence: `frontend/src/components/EngineRuntimeConsole.tsx:16`, `frontend/src/h
 
 Evidence: `frontend/src/components/landing/LandingHero3D.tsx:316`, `LandingHero3D.tsx:400`, `apps/threejs_twin/index.html:1338`, `index.html:2802`; local GLB headers/metadata inspected.
 
-### F14 — P1: diagnosis explanations and AI readiness are confident templates
+### F14 - P1: diagnosis explanations and AI readiness are confident templates
 
 **Observed:** “NOMINAL_FLIGHT (99% confidence)” was accompanied by claims of all 27 channels within FAA/EASA certified limits, zero fleet sensor drift, and a 100% subsystem index, while other panels reported quarantined channels and 10% health. “RAG index ready” is displayed without checking RAG availability in this component. Voice reported STT ERROR, TTS ERROR, LLM DISABLED, and unavailable in hosted demo.
 
@@ -180,7 +180,7 @@ Evidence: `frontend/src/components/landing/LandingHero3D.tsx:316`, `LandingHero3
 
 Evidence: `frontend/src/components/DiagnosticCard.tsx:214`, `backend/agent/diagnostic_agent.py`, `frontend/src/components/VoiceCopilot.tsx:639`.
 
-### F15 — P1: public sessions share mutable simulator and maintenance state
+### F15 - P1: public sessions share mutable simulator and maintenance state
 
 `get_hub()` is a process singleton, `selected` is global, and fault/lever endpoints mutate shared runtimes. No authentication/authorization dependency is declared on those routes or maintenance signoff. The UI uses a typed inspector string as identity. One visitor can therefore affect another visitor's scenario or heavy-tier scheduling if the deployed backend uses these routes unchanged. The live maintenance queue showed 508 open orders; all are rendered and refreshed without pagination.
 
@@ -188,7 +188,7 @@ Evidence: `frontend/src/components/DiagnosticCard.tsx:214`, `backend/agent/diagn
 
 Evidence: `backend/server/engine_api.py:29`, `backend/runtime/hub.py:26`, `backend/server/main.py:359`, `frontend/src/components/MaintenanceDashboardPanel.tsx:47`.
 
-### F16 — P1: replay is present but cannot be demonstrated on the hosted page
+### F16 - P1: replay is present but cannot be demonstrated on the hosted page
 
 **Observed:** the sortie selector contained only the disabled placeholder. No replayable mission was available.
 
@@ -198,7 +198,7 @@ The legacy replay API reads `report_dump/mission_*/...` bundles, whereas the mod
 
 Evidence: `backend/telemetry/replay_engine.py:59`, `frontend/src/hooks/useMissionReplay.ts:116`, `backend/server/engine_api.py:95`.
 
-### F17 — P2: landing page communicates ideas better than proof or navigation
+### F17 - P2: landing page communicates ideas better than proof or navigation
 
 The editorial typography and consistent palette work. The explanation of residuals is approachable. However, the left navigation is a set of visually identical dashes until hover, primary CTAs lead to different backend paths, and the page spends significant space explaining absent claims. Evidence cards name E17/E19/E20 without opening the actual record, sample trace, methods, or result. Phrases about “materials reviewed” read like an audit note rather than a product explanation.
 
@@ -206,7 +206,7 @@ The editorial typography and consistent palette work. The explanation of residua
 
 All eight landing content sections were read. The comparison, observer, temporal-model schematic, diagnosis chain, evidence list, prototype flow, engineering maturity, and boundaries form a sensible sequence; they need a demonstrable example tying them together.
 
-### F18 — P2: model identity/specification/provenance is inconsistent
+### F18 - P2: model identity/specification/provenance is inconsistent
 
 **Observed:** “Predator-Class MALE UAV” in 3D changed to a different twin-boom aircraft render in Image mode. The source explicitly pairs `uav_predator.glb` with `sc_bayraktar_tb3.png`. The profile loader aliases AE300 to an AE330 asset manifest, but the landing presentation does not disclose the proxy. VRDE assumptions are not consistently differentiated from verified specifications. Static asset filenames are cached immutable for a year despite lacking content hashes/versioning.
 
@@ -214,7 +214,7 @@ All eight landing content sections were read. The comparison, observer, temporal
 
 Evidence: `frontend/src/components/landing/aeroLineup.ts:172`, `backend/core/profile.py:23`, `frontend/vercel.json:9`.
 
-### F19 — P2: research module names overstate their present implementation
+### F19 - P2: research module names overstate their present implementation
 
 These paths are mostly separate from the website, but they matter to the project's claimed technical depth:
 
@@ -227,7 +227,7 @@ These paths are mostly separate from the website, but they matter to the project
 
 **Improve:** rename/document the actual baselines, add explicit capability flags, and separate planned model integrations from measured implementations. Preserve useful statistical baselines. Validate directions, ambiguity, likelihoods, privacy assumptions, and evaluation metrics before making stronger claims.
 
-### F20 — P2: documentation and code organization obscure the current application
+### F20 - P2: documentation and code organization obscure the current application
 
 `README`, `MENTAL_MODEL`, `CURRENT_STATE`, historical audits, experiment artifacts, implementation logs, and source bodies disagree on what is live. Thirteen older landing TSX components and one stylesheet were not found in the import graph from `main.tsx` (the ambient `vite-env.d.ts` is naturally outside that graph). The static presentation, React landing, embedded viewer, and docs site maintain overlapping assets/profiles.
 

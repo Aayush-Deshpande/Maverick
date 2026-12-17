@@ -14,13 +14,13 @@ A platform is **done** only when every row applicable to its tier ([doc 02 §1](
 | Engine manifest (components, channels, limits, faults) | ✅ | ✅ | ✅ | ✅ |
 | Engine physics parameters, calibrated | ✅ | ✅ | ✅ | ✅ |
 | Platform manifest | ✅ | ✅ | ✅ | ✅ |
-| Engine `.blend`, fault-addressable meshes | ✅ | ✅ | top 3 faults | — |
-| Airframe `.blend` | ✅ 4K | ✅ 2K | ✅ simple | — |
-| Build script (reproducible) | ✅ | ✅ | ✅ | — |
-| Display modes: PBR / ghost / wireframe-clay | all 3 | PBR + ghost | PBR + ghost | — |
-| Driver-based mechanisms (doc 04 §1.3) | ✅ | ✅ | prop only | — |
+| Engine `.blend`, fault-addressable meshes | ✅ | ✅ | top 3 faults | - |
+| Airframe `.blend` | ✅ 4K | ✅ 2K | ✅ simple | - |
+| Build script (reproducible) | ✅ | ✅ | ✅ | - |
+| Display modes: PBR / ghost / wireframe-clay | all 3 | PBR + ghost | PBR + ghost | - |
+| Driver-based mechanisms (doc 04 §1.3) | ✅ | ✅ | prop only | - |
 | Simulated sorties: 1 nominal + 1 per demoed fault | ✅ | ✅ | nominal + 1 | nominal + 1 |
-| Acceptance render set (§3.4) | ✅ | ✅ | silhouette only | — |
+| Acceptance render set (§3.4) | ✅ | ✅ | silhouette only | - |
 | Validation report (`validate_asset.py` output) | ✅ | ✅ | ✅ | manifest-only |
 
 ---
@@ -192,8 +192,8 @@ Derived from [breakdown §17](../01_problem_statement_breakdown.md). Each must b
 | U4 | Build PD170 for the TB3, or re-label the TB3 airframe? | Phase 2 | Doc 01 §3.3 recommends building PD170 |
 | U5 | Every ❓ cell in the engine matrix (doc 04 §2.2) | Gate B per engine | Calibration targets |
 | U6 | Proposed diesel/turbo fault signatures (doc 04 §2.5) | Gate B | Currently engineering proposals, not literature-validated |
-| ~~U7~~ | ~~Blender version~~ **RESOLVED:** Blender 5.2.1 LTS at `E:\Blender\blender.exe`. `'BLENDER_EEVEE'` is valid in this version | — | — |
-| ~~U8~~ | ~~Baseline triangle counts~~ **RESOLVED:** TB3 14,530 (viewport), Rotax 912 iS 2,016,171. See audit §1 | — | — |
+| ~~U7~~ | ~~Blender version~~ **RESOLVED:** Blender 5.2.1 LTS at `E:\Blender\blender.exe`. `'BLENDER_EEVEE'` is valid in this version | - | - |
+| ~~U8~~ | ~~Baseline triangle counts~~ **RESOLVED:** TB3 14,530 (viewport), Rotax 912 iS 2,016,171. See audit §1 | - | - |
 | U9 | Landing-gear type (fixed/retractable) and tail geometry per platform | Rigging | Doc 04 §1.4 |
 | U10 | Contents of `914.rar` | Rotax 914 conversion estimate | May supersede loose parts |
 

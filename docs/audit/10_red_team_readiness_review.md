@@ -1,4 +1,4 @@
-# 10 — Red-Team Review: Is It Enough?
+# 10 - Red-Team Review: Is It Enough?
 
 *A hostile read of docs [07](07_unoccupied_axes_and_ground_up_plan.md), [08](08_deployable_system_blueprint.md) and [09](09_full_depth_architecture.md), measured against three things: every line of the problem statement, DRDO's actual situation, and what an SIH panel of DRDO scientists will score and ask. Written 23 September 2026. Web-verified facts carry sources at the end.*
 
@@ -57,7 +57,7 @@ Status: **Deep** (designed beyond the ask) · **Adequate** · **Shallow** (menti
 | Regulator field duty | **Controller effort** (principle 4): a regulator working harder to hold voltage is an early warning | Same principle as FADEC trims |
 | Starter current and voltage during every start | **Every start is a battery impedance test** (ΔV/ΔI at crank). Trend internal resistance, temperature-compensated. | "Free tests" (09 §4.1) |
 | Battery V/I/T in flight | Equivalent-circuit EKF for state of charge and state of health; capacity derating with cold soak at altitude | Same estimator family (09 §5) |
-| FADEC backup battery | Periodic self-test; age and temperature model | — |
+| FADEC backup battery | Periodic self-test; age and temperature model | - |
 
 **Outputs**
 
@@ -209,14 +209,14 @@ Both require an entity (a startup or MSME), which is a decision to make delibera
 ## Sources (checked 23 September 2026)
 
 - SIH format and criteria: [SIH official](https://sih.gov.in/) · [SIH 2026 guide (finale format, judging)](https://reskilll.com/blogs/smart-india-hackathon-2026-complete-guide-registration-themes-winning/) · [SIH evaluation guideline (2023)](https://www.scribd.com/document/712193023/Evaluation-Guideline-for-Smart-India-Hackathon-2023) · [SIH 2025 guidelines](https://www.slideshare.net/slideshow/smartindiahackathonfor-2025-guidelines-s/282732503)
-- FADEC electrical dependency: [PPRuNe — FADEC and battery](https://www.pprune.org/tech-log/310164-fadec-battery.html) · [General Aviation News — alternator off, total loss of engine power](https://generalaviationnews.com/2020/09/30/flying-with-alternator-switched-off-results-in-total-loss-of-engine-power/) · [AAIB report, DA42 NG G-HAKA](https://assets.publishing.service.gov.uk/media/60c229a68fa8f57cf12e6115/DA_42_NG_G-HAKA_07-21.pdf)
+- FADEC electrical dependency: [PPRuNe - FADEC and battery](https://www.pprune.org/tech-log/310164-fadec-battery.html) · [General Aviation News - alternator off, total loss of engine power](https://generalaviationnews.com/2020/09/30/flying-with-alternator-switched-off-results-in-total-loss-of-engine-power/) · [AAIB report, DA42 NG G-HAKA](https://assets.publishing.service.gov.uk/media/60c229a68fa8f57cf12e6115/DA_42_NG_G-HAKA_07-21.pdf)
 - Chinese components: [The Week, Jan 2025](https://www.theweek.in/news/defence/2025/01/29/no-chinese-parts-indian-army-signs-contract-to-secure-highly-advanced-reliable-indigenous-drones-from-ig-drones.html) · [Defense Mirror](https://defensemirror.com/news/38781) · [SSBCrack, Feb 2025](https://www.ssbcrack.com/2025/02/government-scraps-400-defence-drone-contracts-over-use-of-chinese-components.html) · [Inquirer](https://newsinfo.inquirer.net/1813810/india-bars-makers-of-military-drones-from-using-chinese-parts)
 - Indian models: [Sarvam AI](https://en.wikipedia.org/wiki/Sarvam_AI) · [Sarvam-105B](https://www.buildfastwithai.com/blogs/sarvam-105b-india-s-open-source-llm-for-22-indian-languages-2026) · [BharatGen Param2 (Digit)](https://www.digit.in/features/general/bharatgen-param-2-sarvamai-and-the-rise-of-indian-llm-models-so-far.html)
 - Indigenous processors: [VEGA AS2161 DHRUV64 (CNX)](https://www.cnx-software.com/2025/12/16/vega-as2161-dhruv64-a-1ghz-dual-core-64-bit-risc-v-microprocessor-designed-in-india/) · [C-DAC VEGA](https://vegaprocessors.in/) · [SHAKTI (Insights)](https://www.insightsonindia.com/2025/02/12/shakti-semi-conductor-chips/)
-- TAPAS engine history: [DRDO Rustom (Wikipedia)](https://en.wikipedia.org/wiki/DRDO_Rustom) · [Air Power Asia](https://airpowerasia.com/2022/09/20/tapas-rustom-ii-indias-high-end-miltary-drone/) · [T2COM — India's UAV development struggles](https://oe.t2com.army.mil/product/indias-uav-development-struggles-to-take-off/)
-- Heron Mk II: [Janes — IAF inducts Heron Mk II](https://www.janes.com/osint-insights/defence-news/air/indian-air-force-inducts-heron-mk-ii) · [IAI Heron (Wikipedia)](https://en.wikipedia.org/wiki/IAI_Heron) · [Indian Army inducts Heron Mk II](https://www.indiandefensenews.in/2022/09/indian-army-inducts-2-heron-mk-ii-uavs.html?m=1)
-- Archer-NG: [idrw](https://idrw.org/archer-ng-indias-advanced-male-uav-gears-up-for-maiden-flight/) · [SSBCrack — maiden flight](https://ssbcrackexams.com/drdos-archer-ng-uav-achieves-maiden-flight-advancing-indias-indigenous-drone-development/)
-- Funding: [iDEX](https://idex.gov.in/) · [DDP — iDEX](https://www.ddpmod.gov.in/offerings/schemes-and-services/idex) · [DRDO TDF](https://tdf.drdo.gov.in/)
+- TAPAS engine history: [DRDO Rustom (Wikipedia)](https://en.wikipedia.org/wiki/DRDO_Rustom) · [Air Power Asia](https://airpowerasia.com/2022/09/20/tapas-rustom-ii-indias-high-end-miltary-drone/) · [T2COM - India's UAV development struggles](https://oe.t2com.army.mil/product/indias-uav-development-struggles-to-take-off/)
+- Heron Mk II: [Janes - IAF inducts Heron Mk II](https://www.janes.com/osint-insights/defence-news/air/indian-air-force-inducts-heron-mk-ii) · [IAI Heron (Wikipedia)](https://en.wikipedia.org/wiki/IAI_Heron) · [Indian Army inducts Heron Mk II](https://www.indiandefensenews.in/2022/09/indian-army-inducts-2-heron-mk-ii-uavs.html?m=1)
+- Archer-NG: [idrw](https://idrw.org/archer-ng-indias-advanced-male-uav-gears-up-for-maiden-flight/) · [SSBCrack - maiden flight](https://ssbcrackexams.com/drdos-archer-ng-uav-achieves-maiden-flight-advancing-indias-indigenous-drone-development/)
+- Funding: [iDEX](https://idex.gov.in/) · [DDP - iDEX](https://www.ddpmod.gov.in/offerings/schemes-and-services/idex) · [DRDO TDF](https://tdf.drdo.gov.in/)
 - Competitor repositories confirmed by search today: [Mehak2513kaur](https://github.com/Mehak2513kaur/sih26054-digital-twin) · [Ash180905](https://github.com/Ash180905/AEROTWIN-AI) · [Dronanetra](https://github.com/Jyotirmoy-006/Dronanetra) · [atharv20s](https://github.com/atharv20s/sih-26) · [VIKASHL25](https://github.com/VIKASHL25/SIH-26) · [panditharshpandey1-gif/aerotwin-uav](https://github.com/panditharshpandey1-gif/aerotwin-uav) (not yet in `competitors/`)
 
 *Audit set: [`README.md`](README.md) · [`08`](08_deployable_system_blueprint.md) (integration) · [`09`](09_full_depth_architecture.md) (full depth) · this document (red team).*

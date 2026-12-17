@@ -1,10 +1,10 @@
-# Engine_PHM — Turbofan degradation datasets
+# Engine_PHM - Turbofan degradation datasets
 
 Proxy tier. **These are turbofans, not piston engines.** They validate RUL *methods*, not our engine.
 
 ---
 
-## NASA C-MAPSS — Turbofan Engine Degradation Simulation
+## NASA C-MAPSS - Turbofan Engine Degradation Simulation
 
 | Field | Value |
 |---|---|
@@ -13,7 +13,7 @@ Proxy tier. **These are turbofans, not piston engines.** They validate RUL *meth
 | **Direct download** | https://phm-datasets.s3.amazonaws.com/NASA/6.+Turbofan+Engine+Degradation+Simulation+Data+Set.zip |
 | **Type** | Simulated run-to-failure multivariate time series |
 | **Size** | ~12 MB zipped |
-| **Licence** | US Government work — verify current terms on the NASA page |
+| **Licence** | US Government work - verify current terms on the NASA page |
 | **Relevance** | ★★★★ method · ★ machine |
 
 ### Structure
@@ -50,7 +50,7 @@ Training data runs to failure. Test data is truncated before failure, with true 
 ```
 d = RUL_pred − RUL_true
 d < 0:  s = exp(−d/13) − 1      (early)
-d ≥ 0:  s = exp( d/10) − 1      (late — steeper)
+d ≥ 0:  s = exp( d/10) − 1      (late - steeper)
 ```
 
 ### What it is good for
@@ -63,7 +63,7 @@ d ≥ 0:  s = exp( d/10) − 1      (late — steeper)
 ### What it is not
 
 - ❌ **A turbofan, not a piston engine.** No reciprocating dynamics, no per-cylinder structure, no vibration channel
-- ❌ Simulated — lacks real sensor noise, dropouts, installation effects
+- ❌ Simulated - lacks real sensor noise, dropouts, installation effects
 - ❌ Turbofan-specific sensors that do not map onto CHT/EGT/oil
 
 ### Use for ANUMAAN

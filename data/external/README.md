@@ -1,10 +1,10 @@
-# Datasets — ANUMAAN / DRDO SIH PS-26054
+# Datasets - ANUMAAN / DRDO SIH PS-26054
 
 Catalogue of datasets for aero-piston-engine PHM on MALE UAVs.
 
 **No dataset files are stored in this repository.** Each folder holds a `README.md` with the source, licence, structure, and acquisition instructions. Download into the folder locally; `.gitignore` keeps the data out of version control.
 
-The reasoning behind these choices is in [Part XIV — Datasets](../ANUMAAN/docs/study/14_datasets.md) of the study course.
+The reasoning behind these choices is in [Part XIV - Datasets](../ANUMAAN/docs/study/14_datasets.md) of the study course.
 
 ---
 
@@ -28,15 +28,15 @@ We searched and did not find one. Such data would require destroying instrumente
 
 | Folder | Contents | Tier |
 |---|---|---|
-| [`Engine_PHM/`](Engine_PHM/README.md) | C-MAPSS, N-CMAPSS turbofan degradation | Proxy — RUL methods |
+| [`Engine_PHM/`](Engine_PHM/README.md) | C-MAPSS, N-CMAPSS turbofan degradation | Proxy - RUL methods |
 | [`Piston_Engine/`](Piston_Engine/README.md) | Real **marine diesel** engine with 5 induced faults (Zenodo); **3500-DEFault** diesel crank-torsional/pressure features; **IC-engine journal-bearing** vibration (Mendeley). Still no aero piston run-to-failure data anywhere | Engine-class proxy |
-| `Battery_Electrical/` | NASA Li-ion ageing (+ randomized usage) — for PS "battery / alternator health" | Proxy — battery SOH/RUL |
-| `Anomaly_Benchmarks/` | SKAB multivariate anomaly benchmark | Proxy — AD protocol |
+| `Battery_Electrical/` | NASA Li-ion ageing (+ randomized usage) - for PS "battery / alternator health" | Proxy - battery SOH/RUL |
+| `Anomaly_Benchmarks/` | SKAB multivariate anomaly benchmark | Proxy - AD protocol |
 | [`Aviation/`](Aviation/README.md) | Rotax manuals, EASA TCDS, public engine documentation | Reference |
-| [`Vibration/`](Vibration/README.md) | General vibration and machine-signal datasets | Proxy — DSP methods |
-| [`Bearing/`](Bearing/README.md) | CWRU, Paderborn, XJTU-SY, FEMTO, IMS, MFPT | Proxy — vibration classification and RUL |
+| [`Vibration/`](Vibration/README.md) | General vibration and machine-signal datasets | Proxy - DSP methods |
+| [`Bearing/`](Bearing/README.md) | CWRU, Paderborn, XJTU-SY, FEMTO, IMS, MFPT | Proxy - vibration classification and RUL |
 | [`RUL/`](RUL/README.md) | Index of run-to-failure sources across folders | Proxy |
-| [`UAV_Telemetry/`](UAV_Telemetry/README.md) | ALFA, UAV-SEAD | Proxy — UAV flight context |
+| [`UAV_Telemetry/`](UAV_Telemetry/README.md) | ALFA, UAV-SEAD | Proxy - UAV flight context |
 | [`CAN_ECU/`](CAN_ECU/README.md) | CAN/DBC tooling, our own DBC. Rotax mapping is proprietary | Reference |
 | [`Environmental/`](Environmental/README.md) | ISA atmosphere, Indian operating environments | Reference |
 | [`Synthetic/`](Synthetic/README.md) | Our generator's output and scenario library | Ours |
@@ -65,13 +65,13 @@ We searched and did not find one. Such data would require destroying instrumente
 
 ## Our data strategy
 
-**Phase A — Method development on public proxies.** Validate each component where established benchmarks exist: RUL on C-MAPSS, vibration classification on Paderborn, vibration RUL on XJTU-SY, multivariate anomaly on SKAB.
+**Phase A - Method development on public proxies.** Validate each component where established benchmarks exist: RUL on C-MAPSS, vibration classification on Paderborn, vibration RUL on XJTU-SY, multivariate anomaly on SKAB.
 
-**Phase B — Synthetic piston-engine data.** Build the physics-based generator covering all eight PS faults.
+**Phase B - Synthetic piston-engine data.** Build the physics-based generator covering all eight PS faults.
 
-**Phase C — Cross-validation.** Apply Phase-A-validated methods to Phase-B data. Report both sets of numbers, clearly distinguished. Never merge them into one headline figure.
+**Phase C - Cross-validation.** Apply Phase-A-validated methods to Phase-B data. Report both sets of numbers, clearly distinguished. Never merge them into one headline figure.
 
-**Phase D — Real data acquisition (roadmap).** An instrumented Rotax test-cell campaign with a high-rate vibration channel, seeded-fault runs, and ideally a run-to-failure programme. This belongs in the deployment roadmap the PS asks for as a deliverable.
+**Phase D - Real data acquisition (roadmap).** An instrumented Rotax test-cell campaign with a high-rate vibration channel, seeded-fault runs, and ideally a run-to-failure programme. This belongs in the deployment roadmap the PS asks for as a deliverable.
 
 ---
 

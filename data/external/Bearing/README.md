@@ -1,8 +1,8 @@
-# Bearing — vibration fault and run-to-failure datasets
+# Bearing - vibration fault and run-to-failure datasets
 
 Proxy tier. **These are bearing test rigs, not engines.** They validate signal processing and classification *methods*.
 
-⚠️ **Critical caveat before using any number from these.** A piston engine is cyclic and impulsive — combustion events, valve impacts, piston reversals — while these rigs run a shaft at near-constant speed. Published accuracies here do **not** transfer. See [Part VIII §8.4](../../ANUMAAN/docs/study/08_fault_diagnosis.md).
+⚠️ **Critical caveat before using any number from these.** A piston engine is cyclic and impulsive - combustion events, valve impacts, piston reversals - while these rigs run a shaft at near-constant speed. Published accuracies here do **not** transfer. See [Part VIII §8.4](../../ANUMAAN/docs/study/08_fault_diagnosis.md).
 
 ---
 
@@ -13,9 +13,9 @@ Proxy tier. **These are bearing test rigs, not engines.** They validate signal p
 | **Source** | Case Western Reserve University |
 | **URL** | https://engineering.case.edu/bearingdatacenter |
 | **Sampling** | 12 kHz (48 kHz for some drive-end records) |
-| **Faults** | Seeded inner race, outer race, ball — several defect diameters |
+| **Faults** | Seeded inner race, outer race, ball - several defect diameters |
 | **Labels** | Fault type, size, motor load |
-| **RUL** | ❌ No — condition snapshots, not trajectories |
+| **RUL** | ❌ No - condition snapshots, not trajectories |
 | **Format** | MATLAB `.mat` files |
 | **Licence** | Check the site before redistribution |
 | **Relevance** | ★★★ method · ★ machine |
@@ -35,9 +35,9 @@ Proxy tier. **These are bearing test rigs, not engines.** They validate signal p
 | **Contents** | Artificially induced **and naturally worn** bearings; motor current alongside vibration |
 | **Labels** | Fault type and severity |
 | **RUL** | ❌ No |
-| **Relevance** | ★★★★ method — **better than CWRU** |
+| **Relevance** | ★★★★ method - **better than CWRU** |
 
-**Why it is better:** it includes naturally-developed damage, not only machined defects. Published 1D-CNN accuracy drops to ~95.6% here from ~97.6% on CWRU — and that gap is itself a useful lesson about generalisation from seeded to natural faults.
+**Why it is better:** it includes naturally-developed damage, not only machined defects. Published 1D-CNN accuracy drops to ~95.6% here from ~97.6% on CWRU - and that gap is itself a useful lesson about generalisation from seeded to natural faults.
 
 **Use for ANUMAAN:** primary benchmark for vibration classification. Report Paderborn rather than CWRU as the headline proxy number, precisely because it is harder and more honest.
 
@@ -50,8 +50,8 @@ Proxy tier. **These are bearing test rigs, not engines.** They validate signal p
 | **Source** | Xi'an Jiaotong University / Changxing Sumyoung Technology |
 | **URL** | https://biaowang.tech/xjtu-sy-bearing-datasets/ |
 | **Sampling** | 25.6 kHz, 1.28 s recorded each minute |
-| **RUL** | ✅ **Yes — full run-to-failure** |
-| **Relevance** | ★★★★ — vibration **with** RUL |
+| **RUL** | ✅ **Yes - full run-to-failure** |
+| **Relevance** | ★★★★ - vibration **with** RUL |
 
 **Why this matters specifically to us:** C-MAPSS gives RUL without vibration; CWRU/Paderborn give vibration without RUL. XJTU-SY gives both, which is exactly what our vibration-based prognostic path needs to demonstrate.
 
@@ -61,13 +61,13 @@ Proxy tier. **These are bearing test rigs, not engines.** They validate signal p
 
 | Field | Value |
 |---|---|
-| **Source** | FEMTO-ST Institute, Besançon, France — PRONOSTIA platform |
+| **Source** | FEMTO-ST Institute, Besançon, France - PRONOSTIA platform |
 | **Sampling** | 25.6 kHz, 0.1 s every 10 s |
-| **RUL** | ✅ Yes — run-to-failure |
+| **RUL** | ✅ Yes - run-to-failure |
 | **Known for** | IEEE PHM 2012 Prognostic Challenge |
 | **Relevance** | ★★★★ vibration RUL |
 
-Note the duty cycle: 0.1 s sampled every 10 s. This is itself instructive — even a lab rig does not store continuous high-rate vibration, for the same storage reasons discussed in [Part XII §12.7](../../ANUMAAN/docs/study/12_data_pipeline.md).
+Note the duty cycle: 0.1 s sampled every 10 s. This is itself instructive - even a lab rig does not store continuous high-rate vibration, for the same storage reasons discussed in [Part XII §12.7](../../ANUMAAN/docs/study/12_data_pipeline.md).
 
 ---
 
@@ -80,7 +80,7 @@ Note the duty cycle: 0.1 s sampled every 10 s. This is itself instructive — ev
 | **Direct download** | https://phm-datasets.s3.amazonaws.com/NASA/4.+Bearings.zip |
 | **Contents** | Natural bearing defect history, run to failure |
 | **Licence** | https://www.usa.gov/government-works |
-| **Relevance** | ★★★★ — **naturally developed** defects |
+| **Relevance** | ★★★★ - **naturally developed** defects |
 
 Freely downloadable, permissive licence, natural degradation. A good first choice for development.
 
@@ -92,7 +92,7 @@ Machinery Failure Prevention Technology society bearing dataset. Smaller than th
 
 ---
 
-## Bearing defect frequencies — why these datasets teach the right thing
+## Bearing defect frequencies - why these datasets teach the right thing
 
 Rolling-element bearings generate characteristic frequencies that are **non-integer multiples of shaft speed**:
 
@@ -103,7 +103,7 @@ Rolling-element bearings generate characteristic frequencies that are **non-inte
 | BSF | Ball Spin Frequency | Rolling element |
 | FTF | Fundamental Train Frequency | Cage |
 
-Because they are non-integer, they do not coincide with shaft harmonics — which is what makes them separable from imbalance and combustion content. This same reasoning applies directly to our gearbox monitoring, which is why these proxies transfer at the *method* level even though the machine differs.
+Because they are non-integer, they do not coincide with shaft harmonics - which is what makes them separable from imbalance and combustion content. This same reasoning applies directly to our gearbox monitoring, which is why these proxies transfer at the *method* level even though the machine differs.
 
 See [Part VI §6.7–6.8](../../ANUMAAN/docs/study/06_vibration_analysis.md).
 
@@ -113,9 +113,9 @@ See [Part VI §6.7–6.8](../../ANUMAAN/docs/study/06_vibration_analysis.md).
 
 | Dataset | Our use |
 |---|---|
-| IMS | First development target — free, permissive, natural faults |
+| IMS | First development target - free, permissive, natural faults |
 | CWRU | Pipeline sanity check on real vibration |
-| **Paderborn** | **Primary classification benchmark** — hardest, most honest |
+| **Paderborn** | **Primary classification benchmark** - hardest, most honest |
 | XJTU-SY / FEMTO | Vibration-based RUL validation |
 
 **Splitting rule:** split by bearing unit or operating condition, never by window. Windows from one recording are near-duplicates.

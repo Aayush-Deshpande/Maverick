@@ -1,4 +1,4 @@
-# Part XVI — Technology Stack
+# Part XVI - Technology Stack
 
 *Each choice argued both ways, then decided.*
 
@@ -17,11 +17,11 @@ For each area: the candidates, the case for and against, and a decision with rea
 | **FastAPI** | Async, automatic OpenAPI docs, native WebSocket, Pydantic validation, excellent typing | Younger ecosystem than Flask/Django |
 | Flask | Simple, ubiquitous | Sync by default; WebSockets need extensions |
 | Django | Batteries included, admin UI | Heavyweight; ORM-centric, wrong shape for time series |
-| Node/Express | Great WebSocket story | Splits the language — our ML is Python |
+| Node/Express | Great WebSocket story | Splits the language - our ML is Python |
 
 ✅ **Decision: FastAPI.**
 
-Reasoning: we need WebSocket streaming to the dashboard, and Pydantic gives us schema validation at the ingestion boundary for free — which directly implements the canonical-schema principle from [Part XV §15.6](15_system_architecture.md). Staying in one language keeps the twin, the ML, and the API in the same process space.
+Reasoning: we need WebSocket streaming to the dashboard, and Pydantic gives us schema validation at the ingestion boundary for free - which directly implements the canonical-schema principle from [Part XV §15.6](15_system_architecture.md). Staying in one language keeps the twin, the ML, and the API in the same process space.
 
 ---
 
@@ -44,14 +44,14 @@ Reasoning: most of our models are classical ([Part VII](07_anomaly_detection.md)
 
 | Option | For | Against |
 |---|---|---|
-| **SciPy** | `signal` module has filters, Hilbert, STFT, windows; well tested | — |
+| **SciPy** | `signal` module has filters, Hilbert, STFT, windows; well tested | - |
 | NumPy | FFT, array maths, the foundation | Lower level |
 | librosa | Excellent spectrogram tooling | Audio-oriented; heavy dependency |
 | PyWavelets | Wavelet analysis | Only if we pursue wavelets |
 
 ✅ **Decision: NumPy + SciPy.**
 
-Reasoning: everything in [Part VI](06_vibration_analysis.md) — Hann windows, FFT, Hilbert envelope, Butterworth band-pass, resampling for order tracking — is directly available in SciPy. Angular resampling we write ourselves; it is interpolation onto an angle grid, perhaps twenty lines.
+Reasoning: everything in [Part VI](06_vibration_analysis.md) - Hann windows, FFT, Hilbert envelope, Butterworth band-pass, resampling for order tracking - is directly available in SciPy. Angular resampling we write ourselves; it is interpolation onto an angle grid, perhaps twenty lines.
 
 ---
 
@@ -59,14 +59,14 @@ Reasoning: everything in [Part VI](06_vibration_analysis.md) — Hann windows, F
 
 | Option | For | Against |
 |---|---|---|
-| **TimescaleDB** | PostgreSQL extension — full SQL plus hypertables, compression, continuous aggregates | Needs a Postgres instance |
+| **TimescaleDB** | PostgreSQL extension - full SQL plus hypertables, compression, continuous aggregates | Needs a Postgres instance |
 | InfluxDB | Purpose-built for time series | Separate query language; weaker relational joins |
 | **Parquet on disk** | Columnar, compressed, perfect for batch analytics; no server | Not for live queries |
 | SQLite | Zero setup | Poor for high-rate time series |
 
 ✅ **Decision: TimescaleDB for hot/warm, Parquet for cold.**
 
-Reasoning: this matches the three-tier design in [Part XII §12.7](12_data_pipeline.md). Hypertables handle 20 Hz writes comfortably, continuous aggregates give us pre-computed trends for the dashboard, and SQL lets us join telemetry against mission and maintenance metadata — which a pure TSDB makes awkward. Parquet for cold storage because training reads whole columns.
+Reasoning: this matches the three-tier design in [Part XII §12.7](12_data_pipeline.md). Hypertables handle 20 Hz writes comfortably, continuous aggregates give us pre-computed trends for the dashboard, and SQL lets us join telemetry against mission and maintenance metadata - which a pure TSDB makes awkward. Parquet for cold storage because training reads whole columns.
 
 🔶 **Pragmatic fallback:** if Postgres setup becomes a burden during the sprint, SQLite plus Parquet is adequate for a demo. Do not lose two days to database administration.
 
@@ -77,14 +77,14 @@ Reasoning: this matches the three-tier design in [Part XII §12.7](12_data_pipel
 | Option | For | Against |
 |---|---|---|
 | **WebSockets** | Native browser support; FastAPI built-in; low latency | Point-to-point |
-| **UDP** | ✅ Realistic for a radio link — genuinely lossy and unordered | No delivery guarantee (which is the point) |
+| **UDP** | ✅ Realistic for a radio link - genuinely lossy and unordered | No delivery guarantee (which is the point) |
 | MQTT | Designed for constrained/telemetry links; pub/sub | Needs a broker |
 | Redis pub/sub | Fast, simple, also useful as a cache | Another service |
 | Kafka | Durable, replayable, scales | ❌ Massive overkill here |
 
 ✅ **Decision: UDP for the simulated datalink, WebSockets for the GCS→UI path.**
 
-Reasoning: UDP is the honest choice for the radio link — it loses and reorders packets naturally, which is exactly the behaviour we need to design against ([Part XII §12.5](12_data_pipeline.md)). Using TCP there would hide the very failure mode the architecture exists to handle. WebSockets for the browser because it is direct and well supported.
+Reasoning: UDP is the honest choice for the radio link - it loses and reorders packets naturally, which is exactly the behaviour we need to design against ([Part XII §12.5](12_data_pipeline.md)). Using TCP there would hide the very failure mode the architecture exists to handle. WebSockets for the browser because it is direct and well supported.
 
 ❌ **Explicitly rejecting Kafka.** It is the right tool for durable multi-consumer event streams at scale. We have one producer, one consumer, and a deadline. Adding it would consume days and demonstrate nothing about PHM.
 
@@ -101,7 +101,7 @@ Reasoning: UDP is the honest choice for the radio link — it loses and reorders
 
 ✅ **Decision: our own model in NumPy, with `solve_ivp` for the thermal ODEs.**
 
-Reasoning: the model in [Part X §10.4](10_digital_twin.md) is a handful of equations. Writing it ourselves means we can explain every term — which matters both for the physics-informed AI claim and for a judge asking how it works. 🔶 A fixed-step Euler update at 20 Hz is likely sufficient for thermal states with time constants of tens of seconds; use `solve_ivp` if stability becomes an issue.
+Reasoning: the model in [Part X §10.4](10_digital_twin.md) is a handful of equations. Writing it ourselves means we can explain every term - which matters both for the physics-informed AI claim and for a judge asking how it works. 🔶 A fixed-step Euler update at 20 Hz is likely sufficient for thermal states with time constants of tens of seconds; use `solve_ivp` if stability becomes an issue.
 
 ---
 
@@ -109,13 +109,13 @@ Reasoning: the model in [Part X §10.4](10_digital_twin.md) is a handful of equa
 
 | Option | For | Against |
 |---|---|---|
-| **python-can** | ✅ SocketCAN interface, standard library for this | — |
-| **cantools** | DBC parsing and signal encode/decode | — |
+| **python-can** | ✅ SocketCAN interface, standard library for this | - |
+| **cantools** | DBC parsing and signal encode/decode | - |
 | can-utils | `candump`, `cansend` for debugging | CLI only |
 
 ✅ **Decision: python-can + cantools + can-utils, over `vcan0`.**
 
-Reasoning: this is the real toolchain. ✅ SocketCAN exposes CAN as a network interface, so our code is identical for virtual and real hardware ([Part III §3.2](03_ecu_can_acquisition.md)). ⬜ We write our own DBC and document it as ours — 🔒 never a fabricated Rotax mapping ([Part III §3.4](03_ecu_can_acquisition.md)).
+Reasoning: this is the real toolchain. ✅ SocketCAN exposes CAN as a network interface, so our code is identical for virtual and real hardware ([Part III §3.2](03_ecu_can_acquisition.md)). ⬜ We write our own DBC and document it as ours - 🔒 never a fabricated Rotax mapping ([Part III §3.4](03_ecu_can_acquisition.md)).
 
 ---
 
@@ -145,7 +145,7 @@ Reasoning: ✅ MAVLink's sequence numbers give us free packet-loss measurement, 
 
 ✅ **Decision: React + TypeScript**, with **Recharts or uPlot** for charts and **Three.js** for the 3D view.
 
-Reasoning: TypeScript catches schema mismatches between API and UI at compile time. 🔶 For 20 Hz streaming charts, uPlot is dramatically faster than most charting libraries — worth knowing before the dashboard stutters in a demo.
+Reasoning: TypeScript catches schema mismatches between API and UI at compile time. 🔶 For 20 Hz streaming charts, uPlot is dramatically faster than most charting libraries - worth knowing before the dashboard stutters in a demo.
 
 🔶 **Pragmatic note:** if frontend time is short, Streamlit gets a credible dashboard running in hours. The PS requires a dashboard, not a beautiful one, and ✅ the team's own breakdown warns against over-investing in visual polish before the required capabilities work.
 
@@ -175,7 +175,7 @@ Reasoning: the GCS is a web dashboard; the 3D view must live inside it. ⬜ Crit
 
 ✅ **Decision: Raspberry Pi class for the prototype.**
 
-Reasoning: honest sizing from [Part V §5.6](05_edge_ai.md) — our edge workload is a few FFTs and a sub-100 kB model per second, a few percent of one core. 🔶 Specifying a Jetson would be over-specification we could not justify if asked. The correct answer to "why not a Jetson?" is *"because our workload does not need one; we would move to it only if we pushed CNN inference onboard."* That answer demonstrates engineering judgment; the reverse does not.
+Reasoning: honest sizing from [Part V §5.6](05_edge_ai.md) - our edge workload is a few FFTs and a sub-100 kB model per second, a few percent of one core. 🔶 Specifying a Jetson would be over-specification we could not justify if asked. The correct answer to "why not a Jetson?" is *"because our workload does not need one; we would move to it only if we pushed CNN inference onboard."* That answer demonstrates engineering judgment; the reverse does not.
 
 ---
 
@@ -184,12 +184,12 @@ Reasoning: honest sizing from [Part V §5.6](05_edge_ai.md) — our edge workloa
 | Option | For | Against |
 |---|---|---|
 | **sentence-transformers + FAISS/Chroma** | Local, offline, small | Quality depends on the corpus |
-| Local LLM (Qwen/Llama class) | ✅ Fully offline — matches the air-gapped requirement | Memory and latency cost |
+| Local LLM (Qwen/Llama class) | ✅ Fully offline - matches the air-gapped requirement | Memory and latency cost |
 | Cloud LLM API | Best quality | ❌ Defeats air-gapped operation |
 
 ✅ **Decision: local embeddings + local vector store + a small local LLM.**
 
-Reasoning: ✅ the team's own architecture document already specifies 100% air-gapped local operation, which is the right call for a defence context. ❌ A cloud API would contradict it. 🔶 The corpus should be publicly available Rotax operator's manuals and general maintenance documentation — not fabricated "DRDO procedures".
+Reasoning: ✅ the team's own architecture document already specifies 100% air-gapped local operation, which is the right call for a defence context. ❌ A cloud API would contradict it. 🔶 The corpus should be publicly available Rotax operator's manuals and general maintenance documentation - not fabricated "DRDO procedures".
 
 **Scope discipline:** the RAG layer explains and advises. It must never *compute* a detection or an RUL. ✅ The team's own breakdown correctly identifies "a chatbot that talks about failures without actually computing anything" as a misinterpretation of the PS.
 
@@ -200,7 +200,7 @@ Reasoning: ✅ the team's own architecture document already specifies 100% air-g
 | Tool | Purpose |
 |---|---|
 | **pytest** | Unit and integration tests |
-| **hypothesis** | Property-based testing — excellent for signal processing invariants |
+| **hypothesis** | Property-based testing - excellent for signal processing invariants |
 | **pytest-benchmark** | Latency budgets ([Part XII §12.9](12_data_pipeline.md)) |
 
 🔶 Property-based testing deserves a mention because it fits signal processing unusually well: *"for any sine wave at frequency f below Nyquist, the FFT peak must be at f"* is a property that catches a whole class of indexing and scaling bugs that example-based tests miss.
@@ -210,8 +210,8 @@ Reasoning: ✅ the team's own architecture document already specifies 100% air-g
 2. Residuals are near zero for synthetic healthy data in every regime
 3. Each injected fault produces its expected signature
 4. The pipeline handles gaps, reordering and duplicates without crashing
-5. **Edge process survives link loss** — the architectural test from [Part XV §15.4](15_system_architecture.md)
-6. Replay is deterministic — same input, same twin state
+5. **Edge process survives link loss** - the architectural test from [Part XV §15.4](15_system_architecture.md)
+6. Replay is deterministic - same input, same twin state
 
 ---
 
@@ -233,12 +233,12 @@ Reasoning: ✅ the team's own architecture document already specifies 100% air-g
 ├──────────────────────────────────────────────────────────────┤
 │  Edge        Python on Pi-class · python-can · SocketCAN     │
 ├──────────────────────────────────────────────────────────────┤
-│  Source      Our generator · vcan0 · (live CAN — roadmap)    │
+│  Source      Our generator · vcan0 · (live CAN - roadmap)    │
 └──────────────────────────────────────────────────────────────┘
 ```
 
-🔶 Every element is either standard in its field or something we deliberately wrote ourselves for transparency. Nothing here is chosen to sound impressive, and that is intentional — the novelty in this project should live in the PHM, not the plumbing.
+🔶 Every element is either standard in its field or something we deliberately wrote ourselves for transparency. Nothing here is chosen to sound impressive, and that is intentional - the novelty in this project should live in the PHM, not the plumbing.
 
 ---
 
-**Next:** [Part XVII — Realistic Simulation Design](17_simulation_design.md)
+**Next:** [Part XVII - Realistic Simulation Design](17_simulation_design.md)

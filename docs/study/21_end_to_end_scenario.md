@@ -1,4 +1,4 @@
-# Part XXI — End-to-End Scenario
+# Part XXI - End-to-End Scenario
 
 *One complete mission, with the actual data at every stage.*
 
@@ -6,20 +6,20 @@
 
 ## 21.1 Setup
 
-⬜ **ILLUSTRATIVE** — a worked scenario showing what flows where. Values are plausible but synthetic.
+⬜ **ILLUSTRATIVE** - a worked scenario showing what flows where. Values are plausible but synthetic.
 
 | | |
 |---|---|
 | **Aircraft** | MALE UAV, single aero piston engine |
 | **Mission** | 18-hour ISR sortie, high-altitude loiter |
-| **Environment** | Ladakh sector — 22,000 ft loiter, OAT −32 °C |
+| **Environment** | Ladakh sector - 22,000 ft loiter, OAT −32 °C |
 | **Link** | Ku-band SATCOM BLOS, ✅ ~1.2 s latency, ~25 kbit/s allocation |
 | **Fault** | Progressive bearing degradation in the reduction gearbox, onset ~T+4:00 |
 | **Truth (unknown to the system)** | Failure would occur at ≈T+16:30 |
 
 ---
 
-## 21.2 T+0:00 — Pre-flight
+## 21.2 T+0:00 - Pre-flight
 
 **Operator action:** load mission profile, request go/no-go.
 
@@ -41,11 +41,11 @@ MISSION ASSESSMENT
   → GO
 ```
 
-**Data across the link:** none yet — this is ground-side, using stored state.
+**Data across the link:** none yet - this is ground-side, using stored state.
 
 ---
 
-## 21.3 T+0:00 → T+4:00 — Normal operation
+## 21.3 T+0:00 → T+4:00 - Normal operation
 
 **Onboard, every 50 ms:** CAN frames decoded, validity checked, residuals computed, vibration windowed and reduced to features, anomaly scored, everything logged.
 
@@ -86,7 +86,7 @@ MISSION ASSESSMENT
 
 ---
 
-## 21.4 T+4:12 — Onset
+## 21.4 T+4:12 - Onset
 
 The bearing begins to spall. Nothing visible in scalars yet.
 
@@ -95,16 +95,16 @@ The bearing begins to spall. Nothing visible in scalars yet.
 ```
 BPFO band energy:  0.03 g  →  0.06 g     (doubled, still tiny)
 Kurtosis:          3.09    →  3.61       (impulses appearing)
-RMS:               2.38 g  →  2.39 g     (unchanged — RMS is LATE)
+RMS:               2.38 g  →  2.39 g     (unchanged - RMS is LATE)
 ```
 
 ✅ This is exactly the behaviour [Part VI §6.9](06_vibration_analysis.md) predicts: kurtosis and envelope energy move early, RMS does not. A system watching only RMS sees nothing here.
 
-**Edge detector:** score rises 0.07 → 0.19. Below threshold (0.35). No event yet — correctly, because a single elevated window is not evidence.
+**Edge detector:** score rises 0.07 → 0.19. Below threshold (0.35). No event yet - correctly, because a single elevated window is not evidence.
 
 ---
 
-## 21.5 T+5:47 — Detection
+## 21.5 T+5:47 - Detection
 
 Persistence criterion satisfied: 20 consecutive windows above threshold ([Part VII §7.7](07_anomaly_detection.md)).
 
@@ -115,7 +115,7 @@ Persistence criterion satisfied: 20 consecutive windows above threshold ([Part V
  "driver":"vib.env.bpfo","sev":"ADVISORY"}
 ```
 
-**T+5:47 + 1.2 s — GCS receives it.** Classifier runs on the flagged window.
+**T+5:47 + 1.2 s - GCS receives it.** Classifier runs on the flagged window.
 
 ```
 FAULT CLASSIFICATION
@@ -137,55 +137,55 @@ REASONING
   classic early impulsive-defect signature.
 ```
 
-🔶 Note how much of the credibility comes from the *negative* evidence — what it is **not**. This is what makes the output trustworthy to an engineer, and it is why the cross-sensor and order-domain reasoning from Parts VI and VII matters more than the classifier's confidence number.
+🔶 Note how much of the credibility comes from the *negative* evidence - what it is **not**. This is what makes the output trustworthy to an engineer, and it is why the cross-sensor and order-domain reasoning from Parts VI and VII matters more than the classifier's confidence number.
 
 **Dashboard:** advisory-level amber. Mechanical health 96 → 91.
 
 ---
 
-## 21.6 T+6:30 — Operator requests detail
+## 21.6 T+6:30 - Operator requests detail
 
 Operator clicks "detail". ~50-byte request up; ~20 kB burst down ([Part XIII §13.6](13_edge_vs_ground_split.md)).
 
 ```
-DETAIL SNAPSHOT  (from the onboard log — data already existed)
+DETAIL SNAPSHOT  (from the onboard log - data already existed)
   Envelope spectrum, 0–500 Hz, 1 Hz resolution
   Order spectrum, 0–20 orders
   60 s of high-rate CHT/EGT around the event
 ```
 
-The envelope spectrum shows a clean line at BPFO with sidebands — textbook outer-race defect.
+The envelope spectrum shows a clean line at BPFO with sidebands - textbook outer-race defect.
 
 **Bandwidth spent: ~20 kB, once, on the one moment that mattered.** Streaming raw vibration for 6 hours would have cost ~430 GB and been impossible.
 
 ---
 
-## 21.7 T+7:00 → T+11:00 — Degradation tracked
+## 21.7 T+7:00 → T+11:00 - Degradation tracked
 
 | Time | BPFO (g) | Kurtosis | RMS (g) | Mech. health | RUL (h) | 80% CI |
 |---|---|---|---|---|---|---|
-| T+6:00 | 0.09 | 4.1 | 2.44 | 91 | — | insufficient trend |
+| T+6:00 | 0.09 | 4.1 | 2.44 | 91 | - | insufficient trend |
 | T+7:00 | 0.14 | 4.8 | 2.51 | 87 | 14.2 | [9.1, 24.0] |
 | T+9:00 | 0.26 | 5.9 | 2.68 | 78 | 11.1 | [8.8, 14.6] |
 | T+11:00 | 0.41 | 6.4 | 2.89 | 68 | 9.4 | [8.1, 11.0] |
 
 **Two things worth noticing:**
 
-**The interval narrows as the trend establishes** — [295, 390] at dispatch, then [9.1, 24.0], then [8.1, 11.0]. ✅ This is the *convergence* property from Saxena's metrics ([Part IX §9.8](09_rul_prognostics.md)), visible in operation.
+**The interval narrows as the trend establishes** - [295, 390] at dispatch, then [9.1, 24.0], then [8.1, 11.0]. ✅ This is the *convergence* property from Saxena's metrics ([Part IX §9.8](09_rul_prognostics.md)), visible in operation.
 
-**RMS finally moves** (2.38 → 2.89, +21%) — but four to five hours *after* the envelope and kurtosis flagged it. That gap is the value of proper vibration analysis, made concrete.
+**RMS finally moves** (2.38 → 2.89, +21%) - but four to five hours *after* the envelope and kurtosis flagged it. That gap is the value of proper vibration analysis, made concrete.
 
 ---
 
-## 21.8 T+11:15 — Link lost
+## 21.8 T+11:15 - Link lost
 
-SATCOM outage — terrain masking during a manoeuvre.
+SATCOM outage - terrain masking during a manoeuvre.
 
 ```
 GCS                                   EDGE
 ────────────────────────              ────────────────────────
 Heartbeat timeout at T+11:15          Link send fails → buffer
-Display: ⚠ STALE — T−00:23            Detection CONTINUES
+Display: ⚠ STALE - T−00:23            Detection CONTINUES
 Twin propagates on model,             Logging CONTINUES
   uncertainty widening                Local advisory raised
 RUL frozen, marked stale              Events queued
@@ -199,13 +199,13 @@ T+11:22  BPFO 0.47 g, kurtosis 6.7  → score 0.58  → CAUTION
 T+11:29  BPFO 0.52 g, kurtosis 6.9  → score 0.63  → CAUTION
 ```
 
-**T+11:31 — link restored.** Edge backfills the buffered events and a downsampled feature history. The GCS reconciles the timeline; the RUL model ingests the gap-filling data and updates.
+**T+11:31 - link restored.** Edge backfills the buffered events and a downsampled feature history. The GCS reconciles the timeline; the RUL model ingests the gap-filling data and updates.
 
-🔶 **This is the moment that justifies the entire edge architecture.** A ground-only system would have been blind for 16 minutes *and* would have no record of what happened in them. Here, nothing was lost — only delayed.
+🔶 **This is the moment that justifies the entire edge architecture.** A ground-only system would have been blind for 16 minutes *and* would have no record of what happened in them. Here, nothing was lost - only delayed.
 
 ---
 
-## 21.9 T+11:35 — The decision
+## 21.9 T+11:35 - The decision
 
 ```
 TWIN STATE
@@ -224,7 +224,7 @@ MISSION ASSESSMENT
   → GO-WITH-RESTRICTIONS
 
 ADVISORY
-  1. Reduce power to 4,600 RPM — lowers bearing load, extends RUL
+  1. Reduce power to 4,600 RPM - lowers bearing load, extends RUL
   2. Curtail sortie: return to base within 4 h (not the planned 6.4 h)
   3. Avoid high-power transients
   4. On landing: borescope the reduction gearbox; expect outer-race
@@ -239,13 +239,13 @@ CONFIDENCE
 
 **Three deliberate properties of this output:**
 
-- It plans against **7.4 h**, the lower bound — not 8.6 h ([Part XI §11.6](11_mission_simulation.md)).
+- It plans against **7.4 h**, the lower bound - not 8.6 h ([Part XI §11.6](11_mission_simulation.md)).
 - It offers **GO-WITH-RESTRICTIONS**, not a binary verdict. The mission continues, curtailed, rather than being abandoned.
-- It states **where confidence is lower** — the accelerating trend making linear extrapolation optimistic — instead of presenting one number as certainty.
+- It states **where confidence is lower** - the accelerating trend making linear extrapolation optimistic - instead of presenting one number as certainty.
 
 ---
 
-## 21.10 T+15:35 — Recovery
+## 21.10 T+15:35 - Recovery
 
 Aircraft lands 4 hours later at reduced power. Final mechanical health 58. Predicted failure was ≈T+16:30; the aircraft was on the ground an hour before.
 
@@ -297,14 +297,14 @@ Engineers load the flight and scrub to the flagged event.
 | Real-time parameter visualisation | §21.3 continuous telemetry |
 | Monitoring health indicators | §21.3, §21.7 health indices |
 | Detecting abnormal conditions | §21.5 detection at T+5:47 |
-| **Predicting failures before occurrence** | §21.10 — **10.7 h prognostic horizon** |
+| **Predicting failures before occurrence** | §21.10 - **10.7 h prognostic horizon** |
 | Degradation trends and RUL | §21.7 table with narrowing intervals |
 | Simulating under mission profiles | §21.2 and §21.9 go/no-go |
 | Post-flight analysis and replay | §21.11 |
 | Fault alerts | §21.5 |
-| Maintenance advisory | §21.9 — specific, actionable |
+| Maintenance advisory | §21.9 - specific, actionable |
 | Mission-wise reports | §21.10 |
-| ✅ Edge AI / lightweight onboard analytics | §21.8 — 16 minutes of autonomous operation |
+| ✅ Edge AI / lightweight onboard analytics | §21.8 - 16 minutes of autonomous operation |
 | ✅ Explainable AI | §21.5 evidence trail, including negative evidence |
 
 **The narrative in one line:** normal → degradation → detection → diagnosis → prediction → advisory → curtailed mission → safe recovery → confirmed by inspection → replay → retraining.
@@ -313,4 +313,4 @@ Engineers load the flight and scrub to the flagged event.
 
 ---
 
-**Next:** [Part XXII — Final Recommended Architecture](22_final_recommendation.md)
+**Next:** [Part XXII - Final Recommended Architecture](22_final_recommendation.md)

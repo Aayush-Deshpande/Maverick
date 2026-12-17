@@ -1,6 +1,6 @@
-# Part VII — Anomaly Detection
+# Part VII - Anomaly Detection
 
-*"Something is wrong" — without being told in advance what wrong looks like.*
+*"Something is wrong" - without being told in advance what wrong looks like.*
 
 ---
 
@@ -14,7 +14,7 @@ These are different problems. Conflating them is one of the most common design e
 | **Output** | A score, 0→1 | A label + confidence |
 | **Training data** | Healthy data only | Labelled examples of every fault |
 | **Learning type** | Unsupervised / one-class | Supervised, multi-class |
-| **Handles unknown faults** | ✅ Yes — anything unlike normal scores high | ❌ No — forced into a known class |
+| **Handles unknown faults** | ✅ Yes - anything unlike normal scores high | ❌ No - forced into a known class |
 | **Data availability** | Abundant (every healthy flight) | Scarce (faults are rare) |
 | **Where it belongs** | Edge and ground | Ground |
 
@@ -50,9 +50,9 @@ These are different problems. Conflating them is one of the most common design e
 | Detects | Shifts and drifts in a single monitored variable |
 | Input | One scalar (raw or residual) |
 | Assumes | Roughly stationary, roughly Gaussian in healthy state |
-| Cost | Trivial — O(1) per sample, a few bytes of state |
+| Cost | Trivial - O(1) per sample, a few bytes of state |
 | Advantages | Completely interpretable, no training, decades of industrial acceptance, trivially certifiable |
-| Disadvantages | Univariate — blind to correlation breakdown between variables |
+| Disadvantages | Univariate - blind to correlation breakdown between variables |
 | Edge | ✅ Ideal |
 | GCS | ✅ Useful as a baseline |
 
@@ -72,14 +72,14 @@ where `Σ` is the covariance matrix of healthy data.
 
 **The key insight.** Euclidean distance treats all directions equally. Mahalanobis asks: *given how these variables normally co-vary, how surprising is this combination?*
 
-Concrete example: on a healthy engine, CHT and EGT on the same cylinder rise and fall together. Suppose CHT is high and EGT is high — individually each may be within limits, and jointly it is *normal*. Now suppose CHT is high while EGT is **low**. Each may still be within its own limits, but the combination violates the normal correlation. Mahalanobis flags it; two independent control charts do not.
+Concrete example: on a healthy engine, CHT and EGT on the same cylinder rise and fall together. Suppose CHT is high and EGT is high - individually each may be within limits, and jointly it is *normal*. Now suppose CHT is high while EGT is **low**. Each may still be within its own limits, but the combination violates the normal correlation. Mahalanobis flags it; two independent control charts do not.
 
 | Property | Assessment |
 |---|---|
 | Detects | Breakdown of normal correlation structure between variables |
 | Input | A feature vector |
 | Assumes | Approximately multivariate Gaussian, stable covariance |
-| Cost | Very low — one matrix multiply; `Σ⁻¹` precomputed |
+| Cost | Very low - one matrix multiply; `Σ⁻¹` precomputed |
 | Advantages | Multivariate, principled, fast, one interpretable number, no iterative training |
 | Disadvantages | Gaussian assumption; covariance estimation needs enough data; breaks if regimes are mixed |
 | Edge | ✅ Excellent |
@@ -91,15 +91,15 @@ Concrete example: on a healthy engine, CHT and EGT on the same cylinder rise and
 
 **What it is.** Fit PCA on healthy data, keep the top `k` components, project a new sample down and back up, and measure reconstruction error (the "Q statistic" / SPE).
 
-**The intuition.** Healthy data lies on a low-dimensional manifold — the sensors are heavily correlated because they are all driven by a few underlying physical states. A sample that cannot be reconstructed from that manifold has left the healthy subspace.
+**The intuition.** Healthy data lies on a low-dimensional manifold - the sensors are heavily correlated because they are all driven by a few underlying physical states. A sample that cannot be reconstructed from that manifold has left the healthy subspace.
 
 | Property | Assessment |
 |---|---|
 | Detects | Departures from the healthy correlation manifold |
 | Input | Feature vector |
 | Assumes | Healthy behaviour is approximately linear/low-rank |
-| Cost | Very low — two matrix multiplies |
-| Advantages | **Contribution analysis tells you which sensor drove the error** — built-in explainability |
+| Cost | Very low - two matrix multiplies |
+| Advantages | **Contribution analysis tells you which sensor drove the error** - built-in explainability |
 | Disadvantages | Linear only; misses nonlinear relationships |
 | Edge | ✅ Excellent |
 | GCS | ✅ Good |
@@ -116,11 +116,11 @@ Concrete example: on a healthy engine, CHT and EGT on the same cylinder rise and
 |---|---|
 | Detects | Points in low-density regions of feature space |
 | Input | Feature vector |
-| Assumes | Anomalies are few and different — no distributional assumption |
+| Assumes | Anomalies are few and different - no distributional assumption |
 | Cost | Training moderate; inference cheap (tree traversal) |
 | Advantages | No Gaussian assumption, handles nonlinearity, robust, minimal tuning, good with mixed feature scales |
 | Disadvantages | Scores are not calibrated probabilities; less interpretable than PCA/Mahalanobis; struggles in very high dimensions |
-| Edge | 🔶 Feasible — inference is cheap, but the forest must be stored |
+| Edge | 🔶 Feasible - inference is cheap, but the forest must be stored |
 | GCS | ✅ Excellent |
 
 ✅ Isolation forests are explicitly named among standard anomaly-detection approaches in the PHM literature and in the team's own architecture doc.
@@ -134,10 +134,10 @@ Concrete example: on a healthy engine, CHT and EGT on the same cylinder rise and
 | Detects | Points outside the learned healthy boundary |
 | Input | Feature vector, **scaling-sensitive** |
 | Assumes | Healthy data forms a coherent region |
-| Cost | Training O(n²)–O(n³) — poor scaling; inference depends on support-vector count |
+| Cost | Training O(n²)–O(n³) - poor scaling; inference depends on support-vector count |
 | Advantages | Nonlinear via kernels, strong theory, effective on modest datasets |
 | Disadvantages | Sensitive to `ν` and `γ`; scales badly; needs careful normalisation; boundary not interpretable |
-| Edge | ❌ Generally not — inference cost depends on support vectors |
+| Edge | ❌ Generally not - inference cost depends on support vectors |
 | GCS | 🔶 Workable but usually outperformed in practice by Isolation Forest or an autoencoder |
 
 ⬜ **Honest assessment:** include it as a benchmark comparator, not as the primary detector. Its hyperparameter sensitivity is a real operational liability.
@@ -180,7 +180,7 @@ input (14–40 features) → encode → bottleneck (2–8) → decode → recons
 
 ---
 
-## 7.4 The regime problem — the mistake that sinks naive anomaly detection
+## 7.4 The regime problem - the mistake that sinks naive anomaly detection
 
 A UAV engine operates across takeoff, climb, cruise, loiter, descent, at altitudes from sea level to 30,000 ft, and ambient temperatures from +45 °C to −40 °C.
 
@@ -196,7 +196,7 @@ Three ways to handle it, in increasing order of quality:
 
 ⬜ **Our choice: physics residuals, with regime tagging as a secondary feature.**
 
-The reasoning matters. If the thermodynamic model already accounts for altitude and ambient temperature, then the residual should be near zero in *every* regime for a healthy engine. The anomaly detector then works on a signal that is intrinsically regime-independent, and needs far less data to characterise. This is what "physics-informed" ✅ (a PS-named innovation area) actually buys you in practice — it is not decoration, it is the thing that makes the statistics tractable.
+The reasoning matters. If the thermodynamic model already accounts for altitude and ambient temperature, then the residual should be near zero in *every* regime for a healthy engine. The anomaly detector then works on a signal that is intrinsically regime-independent, and needs far less data to characterise. This is what "physics-informed" ✅ (a PS-named innovation area) actually buys you in practice - it is not decoration, it is the thing that makes the statistics tractable.
 
 ---
 
@@ -209,12 +209,12 @@ The discriminators:
 | Test | Sensor fault | Real engine fault |
 |---|---|---|
 | **Rate of change** | Physically impossible (e.g. +30 °C in one 50 ms frame) | Follows heat-transfer physics (≲1–2 °C/s for a cylinder head) |
-| **Cross-sensor correlation** | Isolated — neighbours unaffected | Correlated — adjacent CHT, oil temp, EGT move consistently |
+| **Cross-sensor correlation** | Isolated - neighbours unaffected | Correlated - adjacent CHT, oil temp, EGT move consistently |
 | **Noise floor** | Perfectly flat (frozen ADC) or railed (open circuit) | Retains natural analog ripple (±0.2 °C typical) |
 | **Physics plausibility** | Violates energy balance | Consistent with a physical mechanism |
 | **Lane comparison** | Diverges between redundant lanes | Both lanes agree |
 
-🔶 The lane-comparison row is a real opportunity: ✅ the Rotax 912 iS has two ECU lanes, and interface hardware can read both. A growing divergence between lane A and lane B on the same nominal parameter is a strong, nearly unambiguous sensor-fault indicator — and, as a slowly-widening gap, it is also a clean degradation signal suitable for RUL ([Part IX](09_rul_prognostics.md)).
+🔶 The lane-comparison row is a real opportunity: ✅ the Rotax 912 iS has two ECU lanes, and interface hardware can read both. A growing divergence between lane A and lane B on the same nominal parameter is a strong, nearly unambiguous sensor-fault indicator - and, as a slowly-widening gap, it is also a clean degradation signal suitable for RUL ([Part IX](09_rul_prognostics.md)).
 
 ⬜ **Architectural placement: this check runs first, at the edge, before anything else.** A validated-sensor flag accompanies every value. Downstream models must never see a value that failed validation, because a single railed thermocouple will otherwise dominate every anomaly score in the system.
 
@@ -226,37 +226,37 @@ The discriminators:
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│ LAYER 0 — SENSOR VALIDITY (edge, always)                    │
+│ LAYER 0 - SENSOR VALIDITY (edge, always)                    │
 │   Range, rate-of-change, noise-floor, lane divergence       │
 │   → Output: per-sensor valid/invalid flag                   │
 └────────────────────────────┬────────────────────────────────┘
                              ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ LAYER 1 — PHYSICS RESIDUALS (edge)                          │
+│ LAYER 1 - PHYSICS RESIDUALS (edge)                          │
 │   residual = measured − thermodynamic_expected(alt,OAT,RPM) │
 │   → Output: regime-independent residual vector              │
 └────────────────────────────┬────────────────────────────────┘
                              ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ LAYER 2 — STATISTICAL (edge, cheap, always on)              │
+│ LAYER 2 - STATISTICAL (edge, cheap, always on)              │
 │   EWMA control charts + Mahalanobis on residuals            │
 │   → Survives link loss. Certifiable. The honest baseline    │
 └────────────────────────────┬────────────────────────────────┘
                              ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ LAYER 3 — LEARNED (edge for vibration, GCS for the rest)    │
+│ LAYER 3 - LEARNED (edge for vibration, GCS for the rest)    │
 │   Small autoencoder on residuals + vibration features       │
 │   → Catches nonlinear/multivariate patterns Layer 2 misses  │
 └────────────────────────────┬────────────────────────────────┘
                              ▼
 ┌─────────────────────────────────────────────────────────────┐
-│ LAYER 4 — FUSION (GCS)                                      │
+│ LAYER 4 - FUSION (GCS)                                      │
 │   Combine scores with sensor-validity context and flight    │
 │   phase into a single health index + severity               │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-**Why layered rather than one model.** Different layers fail differently. The statistical layer is transparent and always available. The learned layer is more sensitive but needs data and is harder to justify. Running both, and requiring agreement for high-severity alerts, reduces false alarms — which, as [Part XIX](19_evaluation.md) argues, is the metric that actually determines whether operators keep the system switched on.
+**Why layered rather than one model.** Different layers fail differently. The statistical layer is transparent and always available. The learned layer is more sensitive but needs data and is harder to justify. Running both, and requiring agreement for high-severity alerts, reduces false alarms - which, as [Part XIX](19_evaluation.md) argues, is the metric that actually determines whether operators keep the system switched on.
 
 ---
 
@@ -274,8 +274,8 @@ Threshold too high → missed faults → the aircraft is lost
 
 ⬜ Practical approach:
 
-1. Set the threshold from the **healthy-data false-alarm rate** you can tolerate — e.g. the 99.9th percentile of healthy scores, yielding roughly one false alarm per 1,000 windows.
-2. **Convert to alarms per flight hour**, which is the number an operator actually cares about. At 20 Hz, 0.1% of windows is ~72 alarms per hour — obviously unusable. This calculation is sobering and necessary.
+1. Set the threshold from the **healthy-data false-alarm rate** you can tolerate - e.g. the 99.9th percentile of healthy scores, yielding roughly one false alarm per 1,000 windows.
+2. **Convert to alarms per flight hour**, which is the number an operator actually cares about. At 20 Hz, 0.1% of windows is ~72 alarms per hour - obviously unusable. This calculation is sobering and necessary.
 3. Require **persistence**: N consecutive windows above threshold before alarming. This trades a little detection latency for an enormous reduction in false alarms, and is standard practice.
 4. Use **severity tiers** (advisory / caution / warning) rather than a single binary alarm.
 
@@ -283,4 +283,4 @@ Threshold too high → missed faults → the aircraft is lost
 
 ---
 
-**Next:** [Part VIII — Fault Diagnosis and Classification](08_fault_diagnosis.md)
+**Next:** [Part VIII - Fault Diagnosis and Classification](08_fault_diagnosis.md)

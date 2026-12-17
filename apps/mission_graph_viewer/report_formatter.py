@@ -1,5 +1,5 @@
 """
-Report content -> renderable lines — DRDO / iDEX PS-26054
+Report content -> renderable lines - DRDO / iDEX PS-26054
 
 The viewer never re-derives report data; it only formats whatever the simulation
 already wrote. This module turns a loaded JSON / CSV / Markdown report into a flat
@@ -43,7 +43,7 @@ def format_report(loaded: Dict[str, Any], title: str, path: str) -> List[Line]:
 
     if loaded.get("truncated"):
         lines.append(("blank", "", "", 0))
-        lines.append(("text", "— report truncated for display; full file on disk —", "", 0))
+        lines.append(("text", "- report truncated for display; full file on disk -", "", 0))
     return lines
 
 
@@ -223,7 +223,7 @@ def _humanise(key: str) -> str:
 
 def _scalar(value: Any) -> str:
     if value is None:
-        return "—"
+        return "-"
     if isinstance(value, bool):
         return "YES" if value else "NO"
     if isinstance(value, float):

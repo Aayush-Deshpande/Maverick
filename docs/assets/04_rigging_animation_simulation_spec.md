@@ -49,11 +49,11 @@ Three problems follow directly from the keyframed-control-empty approach:
 |---|---|---|---|---|
 | Bayraktar TB3 | Pusher | 1 | Retractable (modelled) | **Folding wings** (carrier ops, modelled) |
 | TAPAS BH-201 | ❓ Tractor, wing-mounted | ❓ **Believed 2** | ❓ | ❓ |
-| Bayraktar TB2 | Pusher | 1 | ❓ | — |
+| Bayraktar TB2 | Pusher | 1 | ❓ | - |
 | MQ-1 Predator | Pusher | 1 | ❓ | Ventral fin |
 | IAI Heron Mk II | Pusher | 1 | ❓ | Twin tail booms |
-| TAI ANKA | Pusher | 1 | ❓ | — |
-| CASC CH-4 | Pusher | 1 | ❓ | — |
+| TAI ANKA | Pusher | 1 | ❓ | - |
+| CASC CH-4 | Pusher | 1 | ❓ | - |
 
 > ⚠️ **If TAPAS BH-201 is twin-engine, it contradicts the central narrative of the existing docs** ("MALE UAVs rely on a single engine... if it fails the aircraft is lost", `docs/guide/01_problem_statement_and_analysis.md`), which currently names TAPAS as a target platform. It also means the TAPAS twin needs *two* engine instances, per-engine telemetry streams, and asymmetric-thrust fault scenarios. Resolve this before any TAPAS modelling. See [doc 05 §4](05_deliverables_validation_acceptance.md).
 

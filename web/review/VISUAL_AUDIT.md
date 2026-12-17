@@ -1,4 +1,4 @@
-# ANUMAAN — visual and 3D presentation audit
+# ANUMAAN - visual and 3D presentation audit
 
 Reviewed 4 November 2026. Scope follows the user's clarification: **models, graphics, visual design, animation, lighting, framing and presentation**, rather than a functionality audit. No application code, model, material, image or deployed website was changed.
 
@@ -27,7 +27,7 @@ The airframe mismatch is confirmed by `frontend/src/components/landing/aeroLineu
 
 ## Viewer and presentation modules
 
-### Landing 3D viewer — High
+### Landing 3D viewer - High
 
 **Observed:** the floor grid is one of the highest-contrast elements in the hero. It crosses under small labels and can occupy more visual area than the aircraft. The 914/Austro appear much brighter than the 915. The tall Austro model competes with the top controls. Mesh/triangle metadata persists from the previous selection during loading.
 
@@ -35,7 +35,7 @@ The airframe mismatch is confirmed by `frontend/src/components/landing/aeroLineu
 
 Source: `LandingHero3D.tsx:129` normalizes engines to a common visual span; `:302` creates the grid; `aeroLineup.ts` gives all five engines the same camera distance/elevation/angle. Actual live controls differ somewhat from this checkout, so implementation changes must first identify the deployed version.
 
-### Materials, lighting and asset consistency — High
+### Materials, lighting and asset consistency - High
 
 **Observed:** materials do not have a common level of realism across the collection. The stored studio images also use different backgrounds and lighting: the 912 beauty image uses a dark blue studio, while other images have different framing/backdrop treatment. These inconsistencies remain even before considering the live viewer.
 
@@ -45,7 +45,7 @@ Source: `LandingHero3D.tsx:129` normalizes engines to a common visual span; `:30
 
 Source: `frontend/public/models/*.glb`, `frontend/public/images/lineup/*`, `LandingHero3D.tsx:145`, `docs_site/src/components/ModelViewerModal.tsx:52`. Local metadata is recorded in `model-visual-metadata.json`. The 914/915 assets contain no image textures; that does not inherently make them bad, but it helps explain why geometry and procedural material choices carry their appearance. No Blender topology/UV or dimensional certification is claimed.
 
-### Camera, rotation and animation — High
+### Camera, rotation and animation - High
 
 **Observed:** auto-rotation moves through weaker rear/side views as well as the good views. Selecting a different landing model turns rotation back on. Exploding the embedded twin can move a substantial portion of the assembly outside the currently visible camera composition.
 
@@ -53,7 +53,7 @@ Source: `frontend/public/models/*.glb`, `frontend/public/images/lineup/*`, `Land
 
 All six inspected GLBs contain zero embedded animation clips. The website can still animate objects in code, but camera orbit by itself does not explain engine motion. A later optional cutaway could illustrate one piston/crank cycle or a labelled fuel/air path. This is a suggested explanatory visual, not a claim that the present assets contain animated internals.
 
-### Embedded technical twin — High
+### Embedded technical twin - High
 
 **Works visually:** the Rotax 912 eventually loaded, displayed a detailed engine, and supported exploded and thermal views. It must not be described as permanently broken because the initial download was slow.
 
@@ -63,7 +63,7 @@ All six inspected GLBs contain zero embedded animation clips. The website can st
 
 Source: `apps/threejs_twin/index.html:1620`, `:1672`, `:1693`. The current thermal palette is chosen from mesh names in `getThermalConfig`, not a per-surface temperature field. Visually label it as a schematic thermal view unless a measured or calculated field actually drives it.
 
-### Documentation 3D modal — High
+### Documentation 3D modal - High
 
 **Confirmed defect:** the 912 rendered correctly, but clicking Light Studio to change to Dark Studio removed the engine and left the grid while the old mesh statistics remained. The scene initialization depends on `darkStudio`, while the model-loading effect does not. The render loop also closes over the initial `autoRotate` value; the Pause control needs explicit visual verification after repair.
 
@@ -71,7 +71,7 @@ Source: `apps/threejs_twin/index.html:1620`, `:1672`, `:1693`. The current therm
 
 Source: `docs_site/src/components/ModelViewerModal.tsx:120`, `:142`, `:231`.
 
-### Landing layout, type and navigation — Medium
+### Landing layout, type and navigation - Medium
 
 **Keep:** the paper/ink/rust palette, large editorial headings, thin separators and restrained footer. The hero has a distinct personality and does not need a wholesale aesthetic replacement.
 
@@ -81,7 +81,7 @@ Source: `docs_site/src/components/ModelViewerModal.tsx:120`, `:142`, `:231`.
 
 Source: `landing-editorial.css:20`, `:176`, `:250`, `:278`; `LandingPage.tsx`.
 
-### Explanatory graphics — High
+### Explanatory graphics - High
 
 **Observed:** the threshold comparison is a line and point; the reference comparison is a line with a short sloped segment. The temporal-inference graphic is parallel flat strokes feeding a FlyBrain box. Diagnosis is mainly four text steps. The layout allocates more attention to the headings than to these graphics.
 
@@ -89,7 +89,7 @@ Source: `landing-editorial.css:20`, `:176`, `:250`, `:278`; `LandingPage.tsx`.
 
 Source: `LandingPage.tsx:93`, `:150`; `landing-editorial.css:304`, `:345`.
 
-### Runtime and Tactical GCS visual design — Medium
+### Runtime and Tactical GCS visual design - Medium
 
 **Observed:** the runtime has a reasonable top-level hierarchy, but many panels use the same pale fill, thin border and small monospace text. The fleet selection is subtle. The channel grid places many dissimilar measurements in visually equivalent tiles. Tactical GCS adds several stacked navigation/header rows and dense tables, making it visually busier than the landing page.
 
@@ -97,7 +97,7 @@ Source: `LandingPage.tsx:93`, `:150`; `landing-editorial.css:304`, `:345`.
 
 Source: `frontend/src/App.tsx`, `EngineRuntimeConsole.tsx`, `ReadingsPanel.tsx`, `PropulsionEngineerPanel.tsx`, `MaintenanceDashboardPanel.tsx`, `DiagnosticCard.tsx`, `frontend/src/index.css`.
 
-### Documentation graphics and brand continuity — Medium
+### Documentation graphics and brand continuity - Medium
 
 **Observed:** the docs have a different AN square mark, black/stone palette and dense three-column article layout. The System Architecture article contains a diagram error. The RUL article shows a filename as its title and visibly starts its body with `w#`.
 

@@ -1,4 +1,4 @@
-# ANUMAAN — 3D Asset Build & Rendering Guide
+# ANUMAAN - 3D Asset Build & Rendering Guide
 
 **You are an autonomous build agent.** Your job is to produce twin-ready, photorealistic Blender models of every MALE UAV and engine listed in §5, inside `ANUMAAN/`, at the quality and functional standard set by two existing baseline files. You will build them with reproducible Python scripts, validate them automatically, render acceptance images, compare those renders against real reference imagery, and iterate until they pass.
 
@@ -684,7 +684,7 @@ Realism comes from **surface response and imperfection**, not polygon count. The
 | Roughness variation | Noise-broken roughness per panel (±0.05) | Reflections break up realistically |
 | Composite vs metal | Composite skin non-metallic; metal parts metallic with fine anisotropic scratches where references show | Correct material response |
 | Glass / optics | Transmission with a thin-film tint for sensor windows; separate glass and gimbal materials | Turret reads as optical |
-| Tyres | Rubber with sidewall text/tread in the normal map, dust on the lower half | — |
+| Tyres | Rubber with sidewall text/tread in the normal map, dust on the lower half | - |
 
 ### 12.2 Engine
 
@@ -950,7 +950,7 @@ Last updated: <ISO datetime> · Current step: <asset_id> §<section>
 
 | # | Asset | Gate A refs | Manifest | Build | Validate (C1–C23) | Renders | Realism review | Status | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| 0 | Phase 0 setup | — | — | — | — | — | — | TODO | |
+| 0 | Phase 0 setup | - | - | - | - | - | - | TODO | |
 | 1 | tei_pd170 | TODO | TODO | TODO | TODO | TODO | TODO | TODO | |
 
 ## Log

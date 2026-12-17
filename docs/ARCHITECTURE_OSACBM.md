@@ -1,12 +1,12 @@
-# ANUMAAN architecture — ISO 13374 / MIMOSA OSA-CBM mapping
+# ANUMAAN architecture - ISO 13374 / MIMOSA OSA-CBM mapping
 
-The problem statement's structure — ingestion, processing, abnormal-condition
-detection, health indices, RUL and degradation, maintenance advisory — is an
+The problem statement's structure - ingestion, processing, abnormal-condition
+detection, health indices, RUL and degradation, maintenance advisory - is an
 unlabelled restatement of ISO 13374. This document maps every module onto the
 standard's six functional blocks, and is generated from
 `backend/osacbm.py` so it cannot drift from the code.
 
-## DA — Data Acquisition
+## DA - Data Acquisition
 
 *Access installed sensors and collect data*
 
@@ -14,12 +14,12 @@ standard's six functional blocks, and is generated from
 
 | Module | Purpose | Reads | Status |
 |---|---|---|---|
-| `backend.telemetry.mavlink_efi` | Ingest MAVLink EFI_STATUS (#225) from autopilot, SITL or recorded tlog | — | implemented |
-| `backend.telemetry.can_streamer` | Engine frame generation and transport (to be split into a separate plant, G01) | — | implemented |
-| `backend.telemetry.aces_loader` | Real Rotax 914 flight telemetry from NASA ACES for physics validation | — | implemented |
-| `backend.telemetry.replay_engine` | Historical mission replay through the live ingestion path | — | implemented |
+| `backend.telemetry.mavlink_efi` | Ingest MAVLink EFI_STATUS (#225) from autopilot, SITL or recorded tlog | - | implemented |
+| `backend.telemetry.can_streamer` | Engine frame generation and transport (to be split into a separate plant, G01) | - | implemented |
+| `backend.telemetry.aces_loader` | Real Rotax 914 flight telemetry from NASA ACES for physics validation | - | implemented |
+| `backend.telemetry.replay_engine` | Historical mission replay through the live ingestion path | - | implemented |
 
-## DM — Data Manipulation
+## DM - Data Manipulation
 
 *Single and multi-channel signal transforms and feature extraction*
 
@@ -34,7 +34,7 @@ standard's six functional blocks, and is generated from
 | `backend.physics.injector_faults` | Per-cylinder injector condition and torque contribution | DA | implemented |
 | `backend.ml.spectral_analyser` | Vibration spectral features (dormant until the kHz channel exists, F04) | DA | **pending** |
 
-## SD — State Detection
+## SD - State Detection
 
 *Compare features against expected values or limits; produce condition indicators*
 
@@ -47,7 +47,7 @@ standard's six functional blocks, and is generated from
 | `backend.evaluation.threshold_baseline` | Conventional limit monitor, retained as the measured baseline | DM | implemented |
 | `backend.ml.anomaly_detector` | Unsupervised residual anomaly scoring | DM | implemented |
 
-## HA — Health Assessment
+## HA - Health Assessment
 
 *Assess current health of the monitored item and diagnose faults*
 
@@ -61,7 +61,7 @@ standard's six functional blocks, and is generated from
 | `backend.twin.validity` | Twin self-assessment; model drift vs engine fault vs sensor fault | SD, DM | implemented |
 | `backend.reliability.isolability` | Which fault modes are physically distinguishable with the fitted sensors | SD | implemented |
 
-## PA — Prognostic Assessment
+## PA - Prognostic Assessment
 
 *Project health forward: remaining useful life and future risk*
 
@@ -76,7 +76,7 @@ standard's six functional blocks, and is generated from
 | `backend.physics.exposure` | Environmental exposure accumulation and wear acceleration factors | HA | implemented |
 | `backend.mission.reliability` | Mission completion probability with limiting-component attribution | PA, HA | implemented |
 
-## AG — Advisory Generation
+## AG - Advisory Generation
 
 *Generate recommended actions for operators and maintainers*
 

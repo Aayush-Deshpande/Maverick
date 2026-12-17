@@ -1,4 +1,4 @@
-# TAPAS_BH201_RustomII — Master Visual Reference Catalog
+# TAPAS_BH201_RustomII - Master Visual Reference Catalog
 
 **Target Variant:** DRDO TAPAS-BH-201 (Rustom-II Twin-Engine MALE UAV)
 

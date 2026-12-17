@@ -1,5 +1,5 @@
 """
-MISSION KNOWLEDGE GRAPH — 3D POST-MISSION ANALYTICS EXPLORER
+MISSION KNOWLEDGE GRAPH - 3D POST-MISSION ANALYTICS EXPLORER
 DRDO / iDEX Problem Statement ID: 26054
 
 A native Blender application that renders every simulated mission in report_dump/ as
@@ -22,7 +22,7 @@ Controls
   [LMB drag]      Orbit the graph
   [LMB click]     Open a mission node / open a report
   [Wheel]         Zoom (over the graph) · Scroll (over an open report)
-  [ESC]           Back one level — report, then mission, then exit
+  [ESC]           Back one level - report, then mission, then exit
   [R]             Re-scan report_dump/
   [F]             Reframe the camera
 """
@@ -56,7 +56,7 @@ GLOBE_RADIUS = 13.0          # world radius the mission nodes sit on
 GLOBE_CAM_DIST = 42.0        # camera distance in globe mode
 MISSION_CAM_DIST = 9.2       # camera distance once a mission is opened
 REPORT_RING_RADIUS = 3.4     # radius of the child-report shell around a mission
-DUST_COUNT = 1500            # ambient shell particles — pure atmosphere, never picked
+DUST_COUNT = 1500            # ambient shell particles - pure atmosphere, never picked
 NEIGHBOUR_LINKS = 2          # inter-mission web edges per node
 
 CAM_SMOOTH = 11.0            # exponential camera follow rate (higher = snappier)
@@ -124,7 +124,7 @@ class MissionGraph:
     """
     The scanned report_dump/ turned into positioned nodes and edges.
 
-    Rebuilt wholesale on every scan — it is a few hundred numpy rows, so there is no
+    Rebuilt wholesale on every scan - it is a few hundred numpy rows, so there is no
     incremental-update machinery to get wrong.
     """
 
@@ -170,7 +170,7 @@ class MissionGraph:
         self._build_dust(radius)
 
     def _build_dust(self, radius):
-        """Static ambient shell — deterministic, so the field never flickers or reshuffles."""
+        """Static ambient shell - deterministic, so the field never flickers or reshuffles."""
         rng = np.random.default_rng(26054)
         directions = rng.normal(size=(DUST_COUNT, 3))
         directions /= np.linalg.norm(directions, axis=1, keepdims=True)
@@ -179,7 +179,7 @@ class MissionGraph:
         self.dust_alpha = rng.uniform(0.10, 0.55, size=DUST_COUNT)
 
     def build_report_nodes(self, mission_node):
-        """Child nodes for one mission — one per report file actually on disk."""
+        """Child nodes for one mission - one per report file actually on disk."""
         mission = mission_node.mission
         reports = mission.reports
         offsets = _fibonacci_sphere(len(reports)) * REPORT_RING_RADIUS
@@ -200,7 +200,7 @@ class MissionGraph:
 
 
 def _fibonacci_sphere(n):
-    """Evenly distributed unit-sphere points — the layout behind the globe."""
+    """Evenly distributed unit-sphere points - the layout behind the globe."""
     if n <= 0:
         return np.zeros((0, 3))
     if n == 1:
@@ -320,7 +320,7 @@ def _ease_out(t):
 # 4. IMMEDIATE-MODE GPU PAINTER
 # ─────────────────────────────────────────────────────────────────────────────
 class Painter:
-    """Thin wrapper over the builtin GPU shaders — every draw call in the app goes through here."""
+    """Thin wrapper over the builtin GPU shaders - every draw call in the app goes through here."""
 
     def __init__(self):
         self._uniform = None
@@ -420,7 +420,7 @@ class ReportViewer:
     """
     Holds one opened report. Content is read from disk at open time only, wrapped
     once for the current panel width, and then drawn as a virtualised window over
-    the wrapped lines — so an 18-hour telemetry debrief scrolls as cheaply as a
+    the wrapped lines - so an 18-hour telemetry debrief scrolls as cheaply as a
     three-line summary.
     """
 
@@ -566,7 +566,7 @@ class ExplorerState:
         self.want_panel = 0.0
         self.graph.rescan()
         self.camera.reset()
-        self.flash(f"Rescanned — {len(self.graph.missions)} mission"
+        self.flash(f"Rescanned - {len(self.graph.missions)} mission"
                    f"{'s' if len(self.graph.missions) != 1 else ''} found")
 
     def flash(self, message, seconds=2.6):
@@ -809,7 +809,7 @@ class Renderer:
 
         # Empty / error states
         if not missions:
-            message = ("report_dump/ is empty — run a mission to generate reports"
+            message = ("report_dump/ is empty - run a mission to generate reports"
                        if state.graph.scan_error is None else state.graph.scan_error)
             painter.text(message,
                          width * 0.5 - painter.text_width(message, 16) * 0.5,
@@ -836,7 +836,7 @@ class Renderer:
         if node.kind == "mission":
             manifest = node.mission.manifest
             lines.append(f"{len(node.mission.reports)} reports  ·  health "
-                         f"{manifest.get('health_index_end', '—')}  ·  {node.mission.severity}")
+                         f"{manifest.get('health_index_end', '-')}  ·  {node.mission.severity}")
         width_px = max(painter.text_width(line, 13) for line in lines) + 26
         height_px = 16 * len(lines) + 18
 
@@ -952,7 +952,7 @@ def _draw_callback(context):
     except Exception:
         # A draw handler that raises is removed by Blender and takes the whole viewport
         # down with it, so a dropped frame is always the better failure. Reported once
-        # and once only — a per-frame traceback at 143 FPS would bury the console.
+        # and once only - a per-frame traceback at 143 FPS would bury the console.
         if not _draw_failed:
             _draw_failed = True
             import traceback
@@ -1073,7 +1073,7 @@ def _redraw(context):
 
 
 def _quit():
-    """Close Blender itself — this app owns the whole window, so ESC at the top level exits."""
+    """Close Blender itself - this app owns the whole window, so ESC at the top level exits."""
     try:
         bpy.ops.wm.quit_blender()
     except Exception:
@@ -1084,7 +1084,7 @@ def _quit():
 # 9. LAUNCH
 # ─────────────────────────────────────────────────────────────────────────────
 def configure_viewport():
-    """Strip the viewport to a bare black canvas — everything visible is drawn by us."""
+    """Strip the viewport to a bare black canvas - everything visible is drawn by us."""
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj, do_unlink=True)
 
@@ -1145,7 +1145,7 @@ def unregister():
 if __name__ == "__main__":
     register()
     if "--test-mode" in sys.argv or bpy.app.background:
-        print(f"[MISSION GRAPH] Headless check OK — "
+        print(f"[MISSION GRAPH] Headless check OK - "
               f"{len(state.graph.missions)} mission bundle(s) discovered in {state.graph.root}")
     else:
         bpy.app.timers.register(configure_viewport, first_interval=0.3)

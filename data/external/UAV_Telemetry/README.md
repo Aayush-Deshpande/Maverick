@@ -1,14 +1,14 @@
-# UAV_Telemetry — real UAV flight data with faults
+# UAV_Telemetry - real UAV flight data with faults
 
 Proxy tier. Real UAV flight dynamics, but **not** piston-engine degradation.
 
 ---
 
-## ALFA — A Dataset for UAV Fault and Anomaly Detection
+## ALFA - A Dataset for UAV Fault and Anomaly Detection
 
 | Field | Value |
 |---|---|
-| **Source** | Carnegie Mellon Robotics Institute — Keipour, Mousaei, Scherer |
+| **Source** | Carnegie Mellon Robotics Institute - Keipour, Mousaei, Scherer |
 | **Paper** | https://arxiv.org/abs/1907.06268 |
 | **Project page** | https://theairlab.org/alfa-dataset |
 | **Published in** | International Journal of Robotics Research, 2021 |
@@ -26,7 +26,7 @@ Proxy tier. Real UAV flight dynamics, but **not** piston-engine degradation.
 
 ### ⚠️ Read this before getting excited about "23 engine failure scenarios"
 
-They are **sudden full engine failure** — the engine stops. That is a fundamentally different problem from PS-26054, which is about **gradual degradation detected before failure**.
+They are **sudden full engine failure** - the engine stops. That is a fundamentally different problem from PS-26054, which is about **gradual degradation detected before failure**.
 
 | ALFA engine failures | PS-26054 |
 |---|---|
@@ -39,7 +39,7 @@ ALFA does **not** give us piston-engine degradation data. It gives us something 
 
 ### What it is genuinely good for
 
-1. **Real flight telemetry with real sensor noise** — our synthetic data is clean by construction; this is not
+1. **Real flight telemetry with real sensor noise** - our synthetic data is clean by construction; this is not
 2. **Fault-onset detection latency measurement** with genuine ground truth
 3. **Testing anomaly detectors against real flight dynamics**, including manoeuvres and transients that could cause false alarms
 4. **Realistic data gaps and dropouts**
@@ -52,14 +52,14 @@ Test the anomaly detection layer against real UAV telemetry to check that manoeu
 
 ---
 
-## UAV-SEAD — State Estimation Anomaly Dataset for UAVs
+## UAV-SEAD - State Estimation Anomaly Dataset for UAVs
 
 | Field | Value |
 |---|---|
 | **Source** | Identified via literature search |
 | **Reference** | https://arxiv.org/pdf/2602.13900 |
 | **Focus** | State-estimation anomalies |
-| **Relevance** | ★★ — state estimation, not propulsion |
+| **Relevance** | ★★ - state estimation, not propulsion |
 
 Worth evaluating. Focused on navigation/state-estimation anomalies rather than engine health, so likely secondary for us.
 
@@ -74,7 +74,7 @@ No public dataset was found containing:
 - Gradual engine degradation with UAV operating context
 - Telemetry with realistic link impairments and ground-station reconstruction
 
-This is why our simulation includes the link model ([`../Synthetic/`](../Synthetic/README.md)) — the bandwidth and loss behaviour is a first-class part of the problem, and no public dataset captures it.
+This is why our simulation includes the link model ([`../Synthetic/`](../Synthetic/README.md)) - the bandwidth and loss behaviour is a first-class part of the problem, and no public dataset captures it.
 
 ---
 

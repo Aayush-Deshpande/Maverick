@@ -1,5 +1,5 @@
 /**
- * PROJECT ANUMAAN — MASTER APPLICATION COORDINATOR
+ * PROJECT ANUMAAN - MASTER APPLICATION COORDINATOR
  * Connects Three.js 3D Twin, Blender Camera Director, 18-Scene Mission Runner,
  * 20 Hz Telemetry Physics Simulator, Audio Synthesizer, and GCS Dashboard.
  */

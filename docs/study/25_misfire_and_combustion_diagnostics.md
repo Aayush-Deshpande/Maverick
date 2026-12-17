@@ -1,4 +1,4 @@
-# Part XXV — Misfire and Combustion Diagnostics
+# Part XXV - Misfire and Combustion Diagnostics
 
 *Algorithms that consume `ω(θ)` from [Part XXIV](24_combustion_cycle_and_crank_dynamics.md). This is where PS faults #1 (misfire) and #6 (combustion instability) are actually solved.*
 
@@ -8,13 +8,13 @@
 
 [Part VIII §8.1](08_fault_diagnosis.md) already records that misfire's best sensor is "vibration + crank-angle RPM", and [§8.2](08_fault_diagnosis.md) states that faults 1, 6 and 8 "cannot be reliably detected without proper high-rate vibration or crank-angle data."
 
-Our current classifier's **worst class is exactly this one** — FAULT_1 recall 0.8359 against precision 1.0 (`backend/ml/models/model_metrics.json`). It misses ~16% of misfires. That is not a tuning problem; it is an *information* problem. A 20 Hz averaged RPM channel does not contain the evidence.
+Our current classifier's **worst class is exactly this one** - FAULT_1 recall 0.8359 against precision 1.0 (`backend/ml/models/model_metrics.json`). It misses ~16% of misfires. That is not a tuning problem; it is an *information* problem. A 20 Hz averaged RPM channel does not contain the evidence.
 
 🔶 **This part replaces a statistical guess with a direct measurement.** The output changes from "model thinks misfire, p=0.7" to "cylinder 3, 4.2% of cycles, onset 11 min ago."
 
 ---
 
-## 25.2 Signal conditioning — before any detection
+## 25.2 Signal conditioning - before any detection
 
 ⚠️ Skipping this step is the most common cause of a misfire detector that works in simulation and fails on real data.
 
@@ -26,7 +26,7 @@ A real crank sensor emits discrete edges. A 36-tooth wheel gives 10° resolution
     ω_k = Δθ_tooth / Δt_k
 ```
 
-⚠️ **Tooth-spacing manufacturing error is systematic, not random.** It repeats every revolution and will masquerade as a per-cylinder pattern — precisely the signal we are hunting.
+⚠️ **Tooth-spacing manufacturing error is systematic, not random.** It repeats every revolution and will masquerade as a per-cylinder pattern - precisely the signal we are hunting.
 
 ⬜ **Mandatory correction:** learn a per-tooth correction factor during steady healthy operation and apply it thereafter.
 ```
@@ -41,7 +41,7 @@ Throttle changes and prop-load dynamics move mean ω on a timescale far longer t
 
 ---
 
-## 25.3 Method 1 — segmented torque deficit (primary)
+## 25.3 Method 1 - segmented torque deficit (primary)
 
 **The workhorse.** Direct, explainable, needs no training data.
 
@@ -57,7 +57,7 @@ Throttle changes and prop-load dynamics move mean ω on a timescale far longer t
    Misfire on cylinder i: R_i collapses toward or below 0.
 ```
 
-**Threshold:** ⬜ `R_i < 0.4` flags a misfire on that cycle. Tune against the generator, then verify the false-alarm rate on healthy data — [§25.7](#257-evaluation).
+**Threshold:** ⬜ `R_i < 0.4` flags a misfire on that cycle. Tune against the generator, then verify the false-alarm rate on healthy data - [§25.7](#257-evaluation).
 
 **Why it is attributable:** the deficit appears in the misfiring cylinder's *own* angular window. Cylinder identity comes from crank phase, not from a model's guess.
 
@@ -65,17 +65,17 @@ Throttle changes and prop-load dynamics move mean ω on a timescale far longer t
 
 ---
 
-## 25.4 Method 2 — order-domain (confirmatory)
+## 25.4 Method 2 - order-domain (confirmatory)
 
 A 4-cylinder 4-stroke fires at **order 2**. One dead cylinder makes the pattern repeat once per *cycle* (720°) instead of once per 180°, injecting energy at **half-orders**.
 
 ```
     Healthy:   dominant order 2, weak 0.5 / 1 / 1.5
     Misfire:   order 0.5 and 1 rise sharply; order 2 falls
-    Detector:  E_0.5 / E_2   — a dimensionless ratio, speed-invariant
+    Detector:  E_0.5 / E_2   - a dimensionless ratio, speed-invariant
 ```
 
-🔶 **Use this as corroboration, not as the primary.** It tells you *a* cylinder is misfiring but not *which* — phase information is needed for that, which is what §25.3 provides. Two independent methods agreeing is what makes the diagnosis defensible.
+🔶 **Use this as corroboration, not as the primary.** It tells you *a* cylinder is misfiring but not *which* - phase information is needed for that, which is what §25.3 provides. Two independent methods agreeing is what makes the diagnosis defensible.
 
 ⚠️ Requires **tach-synchronous order tracking** ([Part VI §6.6](06_vibration_analysis.md), [Part XXVI](26_order_tracking_and_envelope.md)). Plain FFT on a varying-RPM sortie smears these lines into uselessness.
 
@@ -83,7 +83,7 @@ A 4-cylinder 4-stroke fires at **order 2**. One dead cylinder makes the pattern 
 
 ## 25.5 Misfire rate, not misfire flag
 
-⬜ A single missed combustion event is not a fault — it happens occasionally in healthy engines. **The diagnosis is a rate.**
+⬜ A single missed combustion event is not a fault - it happens occasionally in healthy engines. **The diagnosis is a rate.**
 
 ```
     misfire_rate_i = (misfiring cycles for cyl i) / (total cycles)   over a sliding window
@@ -92,9 +92,9 @@ A 4-cylinder 4-stroke fires at **order 2**. One dead cylinder makes the pattern 
 | Rate | Interpretation | Action |
 |---|---|---|
 | < 0.5% | Normal cyclic variability | none |
-| 0.5 – 2% | Early degradation — plug, injector, or lead | advisory, monitor trend |
+| 0.5 – 2% | Early degradation - plug, injector, or lead | advisory, monitor trend |
 | 2 – 10% | Established fault | warning; EGT on that cylinder confirms |
-| > 10% | Severe — thermal and catalyst-equivalent damage risk | immediate |
+| > 10% | Severe - thermal and catalyst-equivalent damage risk | immediate |
 
 ⬜ Window: 500–1000 cycles (~12–24 s at 5,000 RPM). Long enough to be statistically meaningful, short enough to be responsive.
 
@@ -102,7 +102,7 @@ A 4-cylinder 4-stroke fires at **order 2**. One dead cylinder makes the pattern 
 
 ---
 
-## 25.6 Combustion instability — PS fault #6
+## 25.6 Combustion instability - PS fault #6
 
 Distinct from misfire: combustion *occurs* every cycle but varies excessively cycle-to-cycle. Rising instability commonly **precedes** misfire, making it the earlier warning.
 
@@ -112,28 +112,28 @@ Distinct from misfire: combustion *occurs* every cycle but varies excessively cy
     COV_IMEP = σ(IMEP) / mean(IMEP) × 100%
 ```
 
-✅ **VERIFIED thresholds** — COV_IMEP > 10% is the widely adopted boundary for unacceptable combustion stability and poor driveability; ~3% is used as a strict target in advanced combustion control; ~5% is typical of a marginal operating point. ([two-stroke idle cyclic-variation study](https://www.nature.com/articles/s41598-026-56635-x), [combustion stability control](https://www.sciencedirect.com/science/article/pii/S2405896316313908), [cyclic variation of IMEP at idle, *JMST*](https://link.springer.com/article/10.1007/BF03184801))
+✅ **VERIFIED thresholds** - COV_IMEP > 10% is the widely adopted boundary for unacceptable combustion stability and poor driveability; ~3% is used as a strict target in advanced combustion control; ~5% is typical of a marginal operating point. ([two-stroke idle cyclic-variation study](https://www.nature.com/articles/s41598-026-56635-x), [combustion stability control](https://www.sciencedirect.com/science/article/pii/S2405896316313908), [cyclic variation of IMEP at idle, *JMST*](https://link.springer.com/article/10.1007/BF03184801))
 
 | COV_IMEP | State |
 |---|---|
 | < 3% | Stable |
 | 3 – 5% | Acceptable; watch |
-| 5 – 10% | Degrading — PS fault #6 territory |
+| 5 – 10% | Degrading - PS fault #6 territory |
 | > 10% | Unstable ✅ |
 
 ⚠️ **We have no cylinder-pressure sensor.** Real aero engines do not carry one. So IMEP must be *inferred* from ω(θ):
 
-⬜ **Torque-proxy COV** — use per-cylinder `Δω_i` as an IMEP surrogate:
+⬜ **Torque-proxy COV** - use per-cylinder `Δω_i` as an IMEP surrogate:
 ```
     COV_torque,i = σ(Δω_i) / mean(Δω_i) × 100%     over the sliding window
 ```
-🔶 This is a proxy, and must be labelled as one. It correlates with COV_IMEP but is not equal to it — inertia and load filter the relationship. ⬜ Calibrate the mapping against the [Part XXIV](24_combustion_cycle_and_crank_dynamics.md) model, where true IMEP *is* computable, and publish the correlation. That calibration is itself a creditable piece of work.
+🔶 This is a proxy, and must be labelled as one. It correlates with COV_IMEP but is not equal to it - inertia and load filter the relationship. ⬜ Calibrate the mapping against the [Part XXIV](24_combustion_cycle_and_crank_dynamics.md) model, where true IMEP *is* computable, and publish the correlation. That calibration is itself a creditable piece of work.
 
 ---
 
 ## 25.7 Evaluation
 
-⬜ Metrics that matter. Accuracy is the wrong one — misfires are rare, so a detector that never fires scores well.
+⬜ Metrics that matter. Accuracy is the wrong one - misfires are rare, so a detector that never fires scores well.
 
 | Metric | Target | Why |
 |---|---|---|
@@ -148,7 +148,7 @@ Distinct from misfire: combustion *occurs* every cycle but varies excessively cy
 
 ---
 
-## 25.8 Cross-domain corroboration — what makes it a diagnosis
+## 25.8 Cross-domain corroboration - what makes it a diagnosis
 
 🔶 A misfire is not a single-signal event. Physics says it must appear in several places at once, and checking that is what separates a diagnosis from a classification.
 
@@ -158,12 +158,12 @@ Distinct from misfire: combustion *occurs* every cycle but varies excessively cy
 | Order 0.5 / 1 energy | Rises | Seconds |
 | **EGT on that cylinder** | **Falls** (no combustion) | 5–20 s (thermal lag) |
 | CHT on that cylinder | Falls slightly | 30–60 s |
-| Fuel flow | Unchanged (fuel still injected unless it is a fuel fault) | — |
+| Fuel flow | Unchanged (fuel still injected unless it is a fuel fault) | - |
 | Vibration RMS | Small rise | Seconds |
 
 ⬜ **This table is the fault-isolation logic.** If ω(θ) shows a deficit on cylinder 3 **and** EGT#3 falls with correct thermal lag → real misfire. If ω(θ) shows a deficit but **all EGTs are unchanged** → suspect the crank sensor or the detector, not the engine.
 
-⚠️ That second row is the same reasoning our sensor validator uses ([Part VII](07_anomaly_detection.md)) applied to a new signal — and it is why [Part XXIV §24.10](24_combustion_cycle_and_crank_dynamics.md) check 7 (misfire ⇒ EGT drop) matters so much. If the generator does not couple combustion to thermal state, this entire corroboration chain is untestable.
+⚠️ That second row is the same reasoning our sensor validator uses ([Part VII](07_anomaly_detection.md)) applied to a new signal - and it is why [Part XXIV §24.10](24_combustion_cycle_and_crank_dynamics.md) check 7 (misfire ⇒ EGT drop) matters so much. If the generator does not couple combustion to thermal state, this entire corroboration chain is untestable.
 
 ---
 

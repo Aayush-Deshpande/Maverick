@@ -1,4 +1,4 @@
-# MQ1_Predator — Master Visual Reference Catalog
+# MQ1_Predator - Master Visual Reference Catalog
 
 **Target Variant:** General Atomics MQ-1B Predator (Inverted V-tail, Bulbous Nose)
 

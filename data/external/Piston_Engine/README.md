@@ -1,4 +1,4 @@
-# Piston_Engine — the gap
+# Piston_Engine - the gap
 
 **This folder is intentionally empty of datasets.**
 
@@ -6,7 +6,7 @@
 
 ## The finding
 
-We searched for a public dataset containing aero piston engine sensor data with labelled faults or run-to-failure trajectories — the thing PS-26054 actually needs — and did not find one.
+We searched for a public dataset containing aero piston engine sensor data with labelled faults or run-to-failure trajectories - the thing PS-26054 actually needs - and did not find one.
 
 Specifically, nothing public was found with:
 
@@ -21,7 +21,7 @@ Specifically, nothing public was found with:
 
 ## Why it probably does not exist publicly
 
-Producing it would require deliberately damaging or destroying instrumented aero engines across multiple fault modes — expensive, hazardous, and for a defence platform almost certainly restricted. Manufacturers who hold such data treat it as proprietary.
+Producing it would require deliberately damaging or destroying instrumented aero engines across multiple fault modes - expensive, hazardous, and for a defence platform almost certainly restricted. Manufacturers who hold such data treat it as proprietary.
 
 ---
 
@@ -49,7 +49,7 @@ For the deployment roadmap the PS asks for as a deliverable:
 - **A dedicated vibration channel at ≥10 kHz with hardware anti-alias filtering and crank/tach synchronisation**
 - Full CAN capture from both ECU lanes
 
-**2. Baseline campaign.** Many hours of healthy operation across the full envelope — altitudes, temperatures, power settings — to establish normal residual distributions.
+**2. Baseline campaign.** Many hours of healthy operation across the full envelope - altitudes, temperatures, power settings - to establish normal residual distributions.
 
 **3. Seeded-fault campaign.** Controlled introduction of each of the eight fault modes at several severities, with ground-truth onset times.
 

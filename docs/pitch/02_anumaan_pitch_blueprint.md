@@ -1,4 +1,4 @@
-# ANUMAAN — Pitch & Storytelling Blueprint
+# ANUMAAN - Pitch & Storytelling Blueprint
 
 **Purpose:** how to pitch ANUMAAN at the storytelling and frontend quality level of USAvionix, adapted for a DRDO/SIH technical evaluation. Read [01_usavionix_breakdown.md](01_usavionix_breakdown.md) first.
 
@@ -18,7 +18,7 @@ USAvionix can script "87%" because it is selling. DRDO evaluators are testing. A
 
 | Option | Angle |
 |---|---|
-| "Know the engine will fail — before it does." | Prediction |
+| "Know the engine will fail - before it does." | Prediction |
 | "Every failing engine whispers first. ANUMAAN listens." | Early signal |
 | "The engine's twin sees what gauges can't." | Twin vs thresholds |
 
@@ -73,7 +73,7 @@ Placeholders like `{{EVAL.lead_time_cyl3}}` must be filled from the evaluation h
 | # | Scene ID | Story beat | Visual | HUD / narration (draft) | Data source |
 |---|---|---|---|---|---|
 | 0 | `boot` | **The twin comes online** | Dark screen, engine wireframe assembling | `ANUMAAN TWIN · BOOT` · `ENGINE: ROTAX 912 iS · LINK ESTABLISHED` · `27 CHANNELS @ 20 Hz` · `PHYSICS MODEL: SYNCED` | Static config + live `api/health` |
-| 1 | `promise` | **The promise** | MALE UAV over Himalayan terrain at dawn | Headline + supporting sentence (§1.1) | — |
+| 1 | `promise` | **The promise** | MALE UAV over Himalayan terrain at dawn | Headline + supporting sentence (§1.1) | - |
 | 2 | `stakes` | **Why it matters** | Camera pulls back to a map; long sortie track | `SINGLE ENGINE` · `24–45 h SORTIES` · `POWER PLANT: 41% OF MILITARY UAV FAILURES` (cite source on screen) | Textbook Ch. 1 references |
 | 3 | `aircraft` | **Meet the aircraft** | Airframe fly-by; skin turns to X-ray | `ALT 25,000 FT` · `OAT −31 °C` · `T+14:02 INTO SORTIE` | Replay frame |
 | 4 | `engine` | **Meet the engine** | Zoom into engine; subsystem callouts | `100 hp · 1,352 cc · DUAL-LANE FADEC · TBO 2,000 h` | Rotax datasheet |
@@ -88,7 +88,7 @@ Placeholders like `{{EVAL.lead_time_cyl3}}` must be filled from the evaluation h
 | 13 | `replay` | **Every flight is evidence** | Timeline scrubber; jump to "first detectable signal" marker | `FIRST SIGNAL T−{{EVAL.lead_time}}` | Replay engine |
 | 14 | `before_flight` | **Tomorrow's mission, tested tonight** | Same engine simulated on Ladakh cold/high vs Thar hot/low profiles | `LADAKH 30 h: GO` · `THAR 30 h: CAUTION: COOLING MARGIN` | Mission simulation |
 | 15 | `fleet` | **Every engine in the fleet** | Grid of aircraft tiles, health-coloured | "87 indigenous MALE drones approved. Every one with an engine that has no service history yet." | Fleet view + Ch. 1 references |
-| 16 | `architecture` | **How it works** | Named layers assemble (§3) | 5 layers, one line each | — |
+| 16 | `architecture` | **How it works** | Named layers assemble (§3) | 5 layers, one line each | - |
 | 17 | `proof` | **Measured, not claimed** | Metric cards | `LEAD TIME vs THRESHOLDS` · `FALSE ALARMS / 10 FH` · `RUL INTERVAL COVERAGE` · `83 PS REQUIREMENTS TRACED` | Evaluation report |
 | 18 | `live` | **Now, live** | Button → the real ANUMAAN dashboard | "Launch the live twin" | Live backend |
 
@@ -283,8 +283,8 @@ Verify exact glTF-Transform command flags with `gltf-transform --help`, as optio
 | Hero engine (Rotax 912 iS) | ≤ 300 k | ≤ 6 MB | Source is 2.0 M tris; must decimate non-fault parts aggressively |
 | Airframe | ≤ 100 k | ≤ 4 MB | |
 | Terrain (Himalaya / Ladakh) | ≤ 200 k | ≤ 4 MB | Baked unlit; 2–4K texture |
-| Camera/animation GLBs | — | ≤ 100 KB each | Animation-only files |
-| **Whole initial load** | — | **≤ 20 MB** | USAvionix ≈ 13.7 MB; lazy-load later scenes |
+| Camera/animation GLBs | - | ≤ 100 KB each | Animation-only files |
+| **Whole initial load** | - | **≤ 20 MB** | USAvionix ≈ 13.7 MB; lazy-load later scenes |
 
 ### 6.3 Animation authoring
 

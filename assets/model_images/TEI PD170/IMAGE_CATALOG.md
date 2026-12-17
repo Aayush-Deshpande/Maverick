@@ -1,4 +1,4 @@
-# TEI PD170 — Master Reference Dataset
+# TEI PD170 - Master Reference Dataset
 
 ## 3D Blender Production Reference Catalog
 

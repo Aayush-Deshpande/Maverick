@@ -1,5 +1,5 @@
 /**
- * PROJECT ANUMAAN — 3D DRONE AIRFRAME & TERRAIN LOADER
+ * PROJECT ANUMAAN - 3D DRONE AIRFRAME & TERRAIN LOADER
  * Loads the authentic USAvionix tactical Delta UAV (delta-pbr.glb),
  * flight animations (drone-animations.glb), and 3D terrain (terrain.glb).
  * Integrates with the Rotax 912 iS / 915 iS aero-piston digital twin.

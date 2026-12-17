@@ -1,5 +1,5 @@
 """
-ROTAX 912 iS SPORT — STANDALONE AEROSPACE DIGITAL TWIN & GCS APPLICATION
+ROTAX 912 iS SPORT - STANDALONE AEROSPACE DIGITAL TWIN & GCS APPLICATION
 DRDO / iDEX Problem Statement ID: 26054
 
 Standalone Desktop Window Application (Hardware-Accelerated 60-120 FPS)
@@ -168,7 +168,7 @@ NOMINAL_TELEMETRY = {
 class DigitalTwinApp:
     def __init__(self):
         self.screen = pygame.display.set_mode((WIDTH, HEIGHT), pygame.DOUBLEBUF | pygame.HWSURFACE)
-        pygame.display.set_caption("Rotax 912 iS Sport — DRDO MALE UAV Digital Twin Simulator [PS-26054]")
+        pygame.display.set_caption("Rotax 912 iS Sport - DRDO MALE UAV Digital Twin Simulator [PS-26054]")
         
         self.clock = pygame.time.Clock()
         self.font_title = pygame.font.SysFont("Segoe UI", 16, bold=True)
@@ -418,7 +418,7 @@ class DigitalTwinApp:
             self.draw_panel((bot_x, bot_y, bot_w, bot_h), bg_color=(12, 18, 28, 235), border_color=(0, 140, 200, 150))
             pygame.draw.rect(self.screen, CLR_CYAN, (bot_x + 12, bot_y + 12, 10, 10))
             
-            hdr = self.font_sub.render("AEROSPACE PROPULSION HEALTH MONITORING — ROTAX 912 iS SPORT", True, CLR_CYAN)
+            hdr = self.font_sub.render("AEROSPACE PROPULSION HEALTH MONITORING - ROTAX 912 iS SPORT", True, CLR_CYAN)
             st = self.font_small.render("STATUS: All 109 powertrain meshes and dual FADEC ECU sensors operating within certified envelope.", True, (180, 210, 240))
             ctrl = self.font_small.render("CONTROLS: [1-8] Trigger DRDO Faults | [0] Reset Nominal | [SPACE] Pause/Orbit | [M] Mission Sim | Mouse Drag to Rotate 360°", True, CLR_GRAY)
             

@@ -1,5 +1,5 @@
 /**
- * PROJECT ANUMAAN — 18-SCENE CINEMATIC MISSION RUNNER
+ * PROJECT ANUMAAN - 18-SCENE CINEMATIC MISSION RUNNER
  * Directly implements the story script from docs/pitch/02_anumaan_pitch_blueprint.md
  * Supports: Presenter Mode (Keyboard ← / →, Space), Scroll Snapping, and Live Audio Synthesis
  */
@@ -33,7 +33,7 @@ class MissionStoryRunner {
       {
         id: "promise",
         phase: "MISSION THESIS",
-        title: "Know The Engine Will Fail — Before It Does",
+        title: "Know The Engine Will Fail - Before It Does",
         caption: "An indigenous digital twin that watches every aero piston engine in India's MALE UAV fleet, predicts failures hours ahead, and tells the operator what to do.",
         citation: "Project ANUMAAN · AI-Enabled Digital Twin for Aero Piston Engines",
         camPreset: "hero",
@@ -148,7 +148,7 @@ class MissionStoryRunner {
         id: "whisper",
         phase: "THE FIRST WHISPER (MONEY SHOT)",
         title: "The Threshold Says Normal. The Twin Disagrees.",
-        caption: "Oil pressure dips momentarily from 4.8 to 4.2 bar—well inside conventional thresholds. But physics says it should be 4.8 bar. The twin flags an anomaly.",
+        caption: "Oil pressure dips momentarily from 4.8 to 4.2 bar-well inside conventional thresholds. But physics says it should be 4.8 bar. The twin flags an anomaly.",
         citation: "ANUMAAN Autoencoder Residual Monitor · First Detectable Signal T-2h 47m",
         camPreset: "fault_cyl3",
         shading: "pbr",

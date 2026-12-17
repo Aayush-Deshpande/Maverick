@@ -1,8 +1,8 @@
 # 🇮🇳 Project ANUMAAN
 **AI-Enabled Digital Twin for Predictive Health Monitoring & Mission Reliability of Aero Piston Engines**
-*Smart India Hackathon (SIH) — Official Problem Statement Documentation*
+*Smart India Hackathon (SIH) - Official Problem Statement Documentation*
 
-> **अनुमान (ANUMAAN)** — Sanskrit/Hindi for *"inference" / "prediction"*. Chosen because the core of this system is exactly that: inferring the future health of an engine from its present signals, before failure occurs.
+> **अनुमान (ANUMAAN)** - Sanskrit/Hindi for *"inference" / "prediction"*. Chosen because the core of this system is exactly that: inferring the future health of an engine from its present signals, before failure occurs.
 
 ---
 

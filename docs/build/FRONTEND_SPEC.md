@@ -1,4 +1,4 @@
-# Frontend Specification — What the ANUMAAN Ground Console Must Show
+# Frontend Specification - What the ANUMAAN Ground Console Must Show
 
 *Target specification created 24 Sep 2026; implementation status reconciled 27 Sep 2026. The React app now defaults to `EngineRuntimeConsole` and consumes `/api/engines`, `/api/engines/{id}/schema`, `/ws/engines/{id}`, `/ws/fleet`, and modern fault/lever APIs. The six legacy role views remain under “Legacy GCS” and still consume the old single-engine `/ws/telemetry` path. See the status tracker below before treating any target screen as shipped.*
 
@@ -33,23 +33,23 @@
 |---|---|---|
 | **Engine dropdown** (header, left) | All profiles from `/api/engines`: Rotax 912 iS, 914, 915 iS, Austro AE300, VRDE/JAYEM 2.2 L; badge per engine: ready, health colour, confirmed-alarm dot. Switch is instant (streams already live; selection warms tier-1 on the server, D29) | `GET /api/engines`, `WS /ws/fleet`, `POST /api/engines/select` |
 | **Role tabs** | Operator · Propulsion engineer · Maintenance (keep existing three, D17 RBAC later) | local |
-| **Link/edge strip** | Source (PLANT/REPLAY/MAVLINK), evidence class chip, tail id, edge profile (`Pi 5 — EMULATED` / measured), downlink bps vs raw waveform bps, latency p99 | payload + `EdgeNode.report()` |
+| **Link/edge strip** | Source (PLANT/REPLAY/MAVLINK), evidence class chip, tail id, edge profile (`Pi 5 - EMULATED` / measured), downlink bps vs raw waveform bps, latency p99 | payload + `EdgeNode.report()` |
 | **Mode switch** | LIVE · REPLAY (scrub a recording, same pipeline at 1×, D05) · TEST-RIG (later) | recorder API (W3) |
 | **Global banner** | Confirmed-alarm banner with engine, top 3 channels, gate state; dismiss = acknowledge (logged), never hides the underlying state | `detection.confirmed` |
 
 ## 3. Screens
 
-### 3.1 Fleet view (landing) — "all engines at once"
+### 3.1 Fleet view (landing) - "all engines at once"
 Five engine tiles (from `/ws/fleet`): name, rpm, max CHT/EGT, health colour, confirmed/raw alarm, top residual channel, a 5-minute residual sparkline. Click a tile = select engine and open its console. Shows that all simulators/detectors run concurrently (D29) and gives the DRDO "fleet of tails" picture.
 
-### 3.2 Operator console (selected engine) — the demo screen
+### 3.2 Operator console (selected engine) - the demo screen
 1. **Health header:** verdict (GO / CAUTION / NO-GO from mission module), confidence, evidence chip.
 2. **Cylinder ring** (n_cyl from profile): per-cylinder *residual heat map* (CHT/EGT z), firing-order animation, the misfiring cylinder visibly skipping (V1/V2). Falls back to a bar strip when n_cyl > 8.
 3. **Residual bars** for scalar channels (oil p/t, fuel, MAP, rpm) with ±3σ envelope and the conformal threshold line.
-4. **Detector strip:** the three tier-0 scores as ratio-to-threshold gauges (fly-bloom novelty, Mahalanobis, max|z|) — over 1.0 = raw alarm; persistence-gate meter (k of n).
+4. **Detector strip:** the three tier-0 scores as ratio-to-threshold gauges (fly-bloom novelty, Mahalanobis, max|z|) - over 1.0 = raw alarm; persistence-gate meter (k of n).
 5. **Tier-1 panel:** reservoir class scores (NOMINAL vs each profile-valid fault), labelled `selected engine only`, with a "not warmed" state while it trains.
-6. **What-if levers** (Dronanetra-style sandbox, V9): throttle / altitude / OAT sliders POSTing to `/levers`; the plot shows the target (dashed) and the first-order response — makes lever dynamics (R3) visible.
-7. **Fault panel:** only the profile-valid faults (`profile.faults`), per-cylinder picker when required, severity, ramp; waveform-only faults carry a badge "invisible to scalars — needs waveform channel (W6)". Injected faults appear in an "operator actions (MANUAL)" log.
+6. **What-if levers** (Dronanetra-style sandbox, V9): throttle / altitude / OAT sliders POSTing to `/levers`; the plot shows the target (dashed) and the first-order response - makes lever dynamics (R3) visible.
+7. **Fault panel:** only the profile-valid faults (`profile.faults`), per-cylinder picker when required, severity, ramp; waveform-only faults carry a badge "invisible to scalars - needs waveform channel (W6)". Injected faults appear in an "operator actions (MANUAL)" log.
 
 ### 3.3 Propulsion-engineer console (depth)
 - **Order-spectrum waterfall** (angle domain, 0.5–24 orders) and per-cylinder work/IMEP chart when crank chain data is present (V3).
@@ -63,9 +63,9 @@ Ranked action list (FMECA-grounded; optional Jev-style ranker, D37, always "advi
 
 ### 3.5 Edge & evidence view (the "not a simulation toy" screen)
 - **Edge accounting:** bytes sent vs raw scalar stream vs raw 51.2 kHz waveform (log-scale bar), heartbeat vs alarm packets, latency histogram, power assumption. Profile chip `EMULATED` until a Pi 5 measurement lands.
-- **Claims table:** each headline number with evidence class, dataset, seed count, file link (from `docs/evaluation/*.json`) — e.g. E20 detection delays and false-alarm rates per engine.
+- **Claims table:** each headline number with evidence class, dataset, seed count, file link (from `docs/evaluation/*.json`) - e.g. E20 detection delays and false-alarm rates per engine.
 - **Detector bake-off card:** RF vs fly-bloom vs reservoir vs Mahalanobis (E17/E19/E20) with the shuffled-connectome null shown, so the honesty is on screen.
-- **Federated panel (W12):** colony merge — per-tail Bloom memories merged with no raw data leaving the tail; show detection with local vs merged memory.
+- **Federated panel (W12):** colony merge - per-tail Bloom memories merged with no raw data leaving the tail; show detection with local vs merged memory.
 
 ### 3.6 3D digital twin (two surfaces, one data feed)
 1. **Blender/desktop twin (existing):** `WS /ws/blender` continues to drive the Austro AE330 asset with fault colouring; add the per-cylinder residual heat and firing-order skip driven from the same payload (V1/V2). Selected engine swaps the loaded asset (Rotax/Austro).
@@ -75,7 +75,7 @@ Ranked action list (FMECA-grounded; optional Jev-style ranker, D37, always "advi
 
 - **Style:** dark, instrument-grade (existing Tailwind theme, `surface-panel` cards), high-contrast, colour used only for state (green nominal, amber raw alarm, red confirmed, grey unknown/stale). Colour-blind safe (shape + label with colour).
 - **Type & density:** tabular figures for numbers, 12–14 px data text, no decorative animation except the physically meaningful ones (firing order, order waterfall).
-- **States:** every panel must render `calibrating`, `stale (no frame > 3 s)`, `link lost`, `not applicable for this engine`, and `error` (existing `PanelErrorBoundary`) — the flight line is where demos die.
+- **States:** every panel must render `calibrating`, `stale (no frame > 3 s)`, `link lost`, `not applicable for this engine`, and `error` (existing `PanelErrorBoundary`) - the flight line is where demos die.
 - **Responsive:** phone (GCS in the field) shows Fleet, health header, cylinder ring, alarm banner, levers; desktop shows everything.
 - **Offline & security:** bundle fonts/icons locally; no telemetry to third parties; WS auth token and role gating before B9; never render any field the backend does not send (truth fields are structurally absent from payloads).
 
@@ -85,7 +85,7 @@ Ranked action list (FMECA-grounded; optional Jev-style ranker, D37, always "advi
 |---|---|
 | Stack | Keep React 18 + Vite + Tailwind. Add **uPlot** (tiny, fast time-series) for trends/spectra; optional **visx/d3** for the ring and order waterfall; no heavy chart suite |
 | State | One `useEngineStream(engineId)` hook on `/ws/engines/{id}` + one `useFleet()` on `/ws/fleet`; a small store (zustand or context) keyed by engine id; 1–2 s ring buffers client-side for sparklines |
-| Types | Generate TS types from the HealthFrame/payload schema (`INTERFACES.md`) — no hand-typed channel names; replace `EngineTelemetry` (CHT_1..4) with a profile-driven map |
+| Types | Generate TS types from the HealthFrame/payload schema (`INTERFACES.md`) - no hand-typed channel names; replace `EngineTelemetry` (CHT_1..4) with a profile-driven map |
 | Compatibility | Old `/ws/telemetry` screens keep working (aliases to the default engine) until the new console reaches parity, then are removed (D05) |
 | Tests | Vitest for hooks/reducers; **Playwright** smoke: dropdown switch < 100 ms shows new profile's faults; inject fault → banner within N ticks; fleet shows 5 tiles; offline build has no external requests |
 | Performance | 20 Hz payloads throttled to 10 fps rendering; payload < 2 kB (channels + detection only) |

@@ -1,4 +1,4 @@
-# 11 — The Entire Problem Statement, Software Only
+# 11 - The Entire Problem Statement, Software Only
 
 *Written 23 September 2026. **Scope rule for this document: no hardware.** Every clause of PS-26054 (the background, §2 "integrate / capable of / may utilize", §3 A–F, §4 deliverables, §5 innovation areas and §6 technical expectations) is turned into a software component that runs on a laptop or server and can be demonstrated and measured in software. Where docs [09](09_full_depth_architecture.md)/[10](10_red_team_readiness_review.md) assumed sensors or boards, this document replaces them with emulators, simulators and **real public datasets, now downloaded** (§7).*
 
@@ -30,7 +30,7 @@ Everything below is a process, a container or a library. The "aircraft" is softw
  └───────────────────────────────┬───────────────────────────────────┘
                                  │  CAN frames + high-rate stream (shared memory)
  ┌───────────────────────────────▼───────────────────────────────────┐
- │ EDGE NODE × N — separate process, hard resource caps               │
+ │ EDGE NODE × N - separate process, hard resource caps               │
  │ (e.g. 1 CPU core, 512 MB, no GPU): DSP · estimators · cascade      │
  │ detectors · INT8 models · compression · store-and-forward          │
  └───────────────────────────────┬───────────────────────────────────┘
@@ -69,24 +69,24 @@ Everything below is a process, a container or a library. The "aircraft" is softw
 | §2 **thermodynamic behaviour models** | Differentiable lumped thermofluid model (§3.1) | Twin tracking a replayed ACES flight | Sim-to-real error per channel |
 | §2 **engine performance maps** | Parametrised power/BSFC/turbo maps, fitted from data and refined per tail | Map surface in the engineer view | Fit error; drift of the per-tail map |
 | §2 **failure/degradation logic** | FMECA → degradation models → damage accumulation (exist) + Bayesian network | Fault injection → diagnosis | Isolation accuracy, ambiguity groups |
-| §2 **AI/ML predictive analytics** | §3 | — | — |
+| §2 **AI/ML predictive analytics** | §3 | - | - |
 | §2 real-time visualisation; health indicators | HMI + estimator outputs (θ̂ with uncertainty) | Dashboard | Update rate, UI latency |
 | §2 abnormal conditions; failures before occurrence | Cascade detectors + prognostics | Blind fault injection | Detection probability, lead time |
 | §2 degradation trends and RUL | Dual-path RUL + conformal (exists, not wired) | RUL panel | α-λ, PH, interval coverage |
 | §2 simulate mission profiles and environments | Mission simulator on the plant: ISR 18 h / 28 kft, Ladakh, Thar, coastal | What-if panel | Mission reliability with interval |
 | §2 post-flight analysis and mission replay | Flight-log store (hash-chained, §3.7) + scrubbable replay through the same pipeline | Replay of a recorded sortie | Bit-exact re-run |
 | §2 may use **CAN / SocketCAN** | `vcan` + python-can + cantools with our **DBC** | Candump of the emulated FADEC | Decode correctness against the DBC |
-| §2 may use **ECU/FADEC interfaces** | **FADEC emulator**: J1939 broadcast, **UDS (ISO 14229)** DTC read, **XCP (ASAM)** variable read (§4) | Reading balancing trims via XCP | — |
+| §2 may use **ECU/FADEC interfaces** | **FADEC emulator**: J1939 broadcast, **UDS (ISO 14229)** DTC read, **XCP (ASAM)** variable read (§4) | Reading balancing trims via XCP | - |
 | §2 may use **edge computing architecture** | Edge-node process (§3.3) | Resource-capped container | Latency, memory, deadline misses |
 | §2 may use **cloud or local server analytics** | On-prem compose/k3s; "cloud" means DRDO's private cloud | Deploy script | Air-gapped install test |
-| §2 may use AI/ML anomaly detection; physics-informed modelling; HMI | §3.1–§3.5, §5 | — | — |
+| §2 may use AI/ML anomaly detection; physics-informed modelling; HMI | §3.1–§3.5, §5 | - | - |
 | **§3A** twin synchronised with live data; modular; real-time ingestion | Estimator hierarchy (09 §5) + plugin engine configs + message bus | Three engine configs, one pipeline | Latency; config-only engine swap |
 | **§3B–§3D** health monitoring, fault detection, AI/ML layer | 09 §4–§8, in software; battery/alternator per 10 §2.1 | Fault library | See 08 §6.6 |
 | **§3E** replay, environments, high altitude, endurance, hot weather, **rapid throttle transitions** | Mission simulator + transient identification (10 §2.3) | Scenario library | Per-scenario detection and false-alarm rate |
-| **§3F** health status, alerts, **efficiency trends**, maintenance advisory, mission-wise reports | HMI + BSFC/FMEP trends (10 §2.2) + §3.8 + mission bundle (exists) | Dashboard, PDF reports | — |
-| **§4 deliverables** | §6 | — | — |
-| **§5 innovation areas** | **§3 (the core of this document)** | — | — |
-| **§6 technical expectations** | §5 | — | — |
+| **§3F** health status, alerts, **efficiency trends**, maintenance advisory, mission-wise reports | HMI + BSFC/FMEP trends (10 §2.2) + §3.8 + mission bundle (exists) | Dashboard, PDF reports | - |
+| **§4 deliverables** | §6 | - | - |
+| **§5 innovation areas** | **§3 (the core of this document)** | - | - |
+| **§6 technical expectations** | §5 | - | - |
 
 ---
 
@@ -293,12 +293,12 @@ Aircraft never train. Silos train on the ground on their own data, and only upda
 |---|---|---|
 | 1. Datalink authentication | ✅ **MAVLink 2 message signing**: SHA-256 truncated to 48 bits over key + header + payload + CRC + link ID + timestamp; 32-byte secret key; 48-bit timestamp in 10 µs units, monotonic per link, with replay rejection | ✅ **Signing authenticates but does not encrypt.** That is why layer 2 exists. |
 | 2. Datalink confidentiality | AES-256-GCM over the payload or tunnel, through a **pluggable crypto module**, so DRDO-approved or indigenous ciphers drop in | Crypto-agility is itself a requirement |
-| 3. Key management | Per-airframe keys, rotation, revocation, provisioning ceremony, and keys never in source control | — |
+| 3. Key management | Per-airframe keys, rotation, revocation, provisioning ceremony, and keys never in source control | - |
 | 4. **Post-quantum readiness** | Hybrid key exchange (X25519 + **ML-KEM, FIPS 203**) and signatures (**ML-DSA, FIPS 204**) for ground-to-ground links and for signing models and configs | Long-lived defence data faces "harvest now, decrypt later" |
 | 5. In-vehicle (CAN) intrusion detection | (a) **Physics integrity**: injected values must obey engine physics ([`twin/integrity.py`](../../backend/twin/integrity.py), exists). (b) **Protocol and timing IDS**: message timing, ID sequence and payload-field models. | Trained and tested on **ROAD** (real vehicle, fuzzing, fabrication and masquerade attacks) and **SynCAN** (both downloaded). Masquerade attacks are exactly where timing IDS fails and physics integrity is needed. |
 | 6. Evidence integrity | Every flight log is **hash-chained**, and each sortie is sealed with a Merkle root, signed | Chain of custody for incident investigation. Tamper with one frame and verification fails. |
-| 7. Service security | mTLS between services, role-based access (operator / engineer / maintainer / admin), append-only audit log | — |
-| 8. Supply chain | SBOM for every dependency, pinned hashes, **no Chinese-origin components** (10 §2.6), signed models and configs, reproducible builds | — |
+| 7. Service security | mTLS between services, role-based access (operator / engineer / maintainer / admin), append-only audit log | - |
+| 8. Supply chain | SBOM for every dependency, pinned hashes, **no Chinese-origin components** (10 §2.6), signed models and configs, reproducible builds | - |
 
 **Proof in software:**
 
@@ -432,7 +432,7 @@ Each step ends in a generated report, so the evidence accumulates as the system 
 - Frameworks: [Flower](https://arxiv.org/pdf/2007.14390) · [Flower + NVIDIA FLARE](https://arxiv.org/pdf/2407.00031) · [NVIDIA FLARE](https://arxiv.org/pdf/2210.13291) · [FL framework benchmark](https://www.researchgate.net/publication/397231654_Benchmarking_Federated_Learning_Frameworks_for_Medical_Imaging_Deployment_A_Comparative_Study_of_NVIDIA_FLARE_Flower_and_Owkin_Substra)
 - FlyNN-FL: [Ram & Sinha, AAAI 2022](https://arxiv.org/abs/2112.07157)
 - Explainability and assurance: [EASA AI Concept Paper Issue 2](https://www.easa.europa.eu/en/document-library/general-publications/easa-artificial-intelligence-concept-paper-issue-2) · [EASA news release](https://www.easa.europa.eu/en/newsroom-and-events/news/easa-publishes-artificial-intelligence-concept-paper-issue-2-guidance)
-- MAVLink signing: [mavlink.io — message signing](https://mavlink.io/en/guide/message_signing.html)
+- MAVLink signing: [mavlink.io - message signing](https://mavlink.io/en/guide/message_signing.html)
 - CAN IDS data: [ROAD (PLOS One)](https://journals.plos.org/plosone/article?id=10.1371%2Fjournal.pone.0296879) · [ROAD on Zenodo](https://zenodo.org/records/10462796) · [SynCAN](https://github.com/etas/SynCAN) · [CAN-MIRGU](https://www.ndss-symposium.org/wp-content/uploads/vehiclesec2024-43-paper.pdf)
 - Datasets: [Marine Engine Fault](https://zenodo.org/records/19857425) · [3500-DEFault](https://data.mendeley.com/datasets/k22zxz29kr/1) · [Engine Journal Bearings](https://data.mendeley.com/datasets/3fcrrdjjvk/4) · [ALFA](https://kilthub.cmu.edu/articles/dataset/ALFA_A_Dataset_for_UAV_Fault_and_Anomaly_Detection/12707963) · [MIMII DG](https://zenodo.org/records/6529888) · [MIMII DUE](https://zenodo.org/records/4740355) · [CWRU](https://engineering.case.edu/bearingdatacenter) · [Paderborn](https://mb.uni-paderborn.de/kat/forschung/kat-datacenter/bearing-datacenter) · [NASA PCoE repository](https://www.nasa.gov/intelligent-systems-division/discovery-and-systems-health/pcoe/pcoe-data-set-repository/) · [SKAB](https://github.com/waico/SKAB)
 - Post-quantum standards: NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA), August 2024.

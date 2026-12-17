@@ -1,4 +1,4 @@
-# IAI_Heron_MkII — Master Visual Reference Catalog
+# IAI_Heron_MkII - Master Visual Reference Catalog
 
 **Target Variant:** IAI Heron Mk II MALE Tactical UAV
 

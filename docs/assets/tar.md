@@ -1,4 +1,4 @@
-# TEI-PD170 — TARGET SPECIFICATION (`tar.md`)
+# TEI-PD170 - TARGET SPECIFICATION (`tar.md`)
 
 Exhaustive build target for the TEI-PD170 turbodiesel aviation engine digital twin.
 Every component, fastener, hose, wire, marking, finish and dimension the real engine
@@ -7,15 +7,15 @@ shows in photographic reference, with build status tracked against
 
 ---
 
-## 0. SOURCE AUTHORITY — read this before using any reference
+## 0. SOURCE AUTHORITY - read this before using any reference
 
 | tier | source | status | use for |
 |---|---|---|---|
-| **A — authoritative** | `Models_Images/TEI PD170/tei_pd170_ref_*.jpg` (68 real photographs) | **USE** | geometry, layout, colour, markings |
-| **A — authoritative** | `ref_049.jpg` — official TEI spec infographic | **USE** | published specifications |
-| **A — authoritative** | `ref_036.jpg` — official TEI press image, accessory side | **USE** | colour, plumbing, harness |
-| **A — authoritative** | `ref_057.jpg` — production delivery ceremony, multiple units | **USE** | front face, serials, mounts |
-| **B — art direction only** | `Models_Images/ai-tagert/TEI PD170/generated_360/*` | **DO NOT SPEC FROM** | mood, density feel only |
+| **A - authoritative** | `Models_Images/TEI PD170/tei_pd170_ref_*.jpg` (68 real photographs) | **USE** | geometry, layout, colour, markings |
+| **A - authoritative** | `ref_049.jpg` - official TEI spec infographic | **USE** | published specifications |
+| **A - authoritative** | `ref_036.jpg` - official TEI press image, accessory side | **USE** | colour, plumbing, harness |
+| **A - authoritative** | `ref_057.jpg` - production delivery ceremony, multiple units | **USE** | front face, serials, mounts |
+| **B - art direction only** | `Models_Images/ai-tagert/TEI PD170/generated_360/*` | **DO NOT SPEC FROM** | mood, density feel only |
 
 **Why `generated_360` is excluded as a source.** These are independent AI image
 generations, not renders of one object. Verified failures:
@@ -24,7 +24,7 @@ generations, not renders of one object. Verified failures:
   "views of the same engine" (flat ribbed disc / stepped cone / smooth nose cone /
   angular box-taper). No single 3D object projects to all four.
 - Data plate text is pseudo-lettering: `"FOR SYTSAAJ DKNG AON / DOI FRDFS QUGB"`.
-- No shared scale between views — each was composed independently to fill its canvas,
+- No shared scale between views - each was composed independently to fill its canvas,
   so no dimension can be cross-derived.
 - At high zoom, hoses terminate in mid-air, clamps float unattached, and AN fittings
   do not match the diameters of the hoses entering them.
@@ -61,7 +61,7 @@ Source: official TEI infographic (`ref_049.jpg`). These values are published, no
 | Alternator control | DO-178C DAL-C certifiable |
 | Compliance | MIL-STD-461F, MIL-STD-704F, MIL-STD-810G; EASA CS-E |
 | First flight | ANKA, 27 December 2018 |
-| Serial format | `TMS<YY><NNN>` — observed: TMS22016, TMS22017, TMS22018 |
+| Serial format | `TMS<YY><NNN>` - observed: TMS22016, TMS22017, TMS22018 |
 
 ### 1.1 Derived cylinder geometry
 
@@ -79,7 +79,7 @@ Not published; derived from displacement and inline-4 configuration. Flagged as 
 
 ## 2. GLOBAL DIMENSIONS & COORDINATE SYSTEM
 
-### 2.1 Axes (as built, do not change — cameras and the fault rig depend on it)
+### 2.1 Axes (as built, do not change - cameras and the fault rig depend on it)
 
 | axis | meaning | direction |
 |---|---|---|
@@ -119,7 +119,7 @@ It is *not* a smooth cone.
 |---|---|---|---|---|---|
 | 1.01 | Gearbox main housing | pear/oval casting, tapered rearward | cast aluminium | 336 W × 187 L × 330 H | ✅ rebuilt S3 |
 | 1.02 | Gearbox front cover | bolted oval plate, **radial ribs** | cast aluminium | 230 × 228 | ✅ S3 |
-| 1.03 | Radial stiffening ribs | 8 ribs from boss to rim, 9 mm proud | cast aluminium | — | ✅ S3 |
+| 1.03 | Radial stiffening ribs | 8 ribs from boss to rim, 9 mm proud | cast aluminium | - | ✅ S3 |
 | 1.04 | Front cover bolts | 22 × M8 hex, evenly spaced on rim | stainless | M8 | ✅ S3 |
 | 1.05 | Prop shaft boss | raised central cylindrical boss | cast aluminium | ⌀120 × 46 | ✅ S3 |
 | 1.06 | Prop flange | 6-bolt circular flange, central bore | machined steel | ⌀142, 6 × M10 | ✅ |
@@ -149,7 +149,7 @@ It is *not* a smooth cone.
 | 2.09 | Oil sump / pan | deep ribbed casting | cast aluminium | 300 × 380 × 120 | 🟡 |
 | 2.10 | Sump drain plug | hex + crush washer | steel | M16 | ❌ |
 | 2.11 | Cast-in TEI-PD170 relief | raised lettering on block flank | cast aluminium | 120 × 22 | ❌ |
-| 2.12 | Casting parting seams | raised flash lines on castings | — | ~1.5 | ❌ |
+| 2.12 | Casting parting seams | raised flash lines on castings | - | ~1.5 | ❌ |
 
 ### 3.3 Two-stage sequential turbocharging
 
@@ -159,7 +159,7 @@ It is *not* a smooth cone.
 | 3.02 | LP turbocharger | larger, staged aft | alu + cast iron | ⌀150 | 🟡 smooth torus |
 | 3.03 | HP compressor housing | spiral volute, cast | cast aluminium | ⌀130 | ❌ |
 | 3.04 | LP compressor housing | spiral volute, cast | cast aluminium | ⌀150 | ❌ |
-| 3.05 | Turbine housings | heat-discoloured bronze/brown | cast iron | — | 🟡 |
+| 3.05 | Turbine housings | heat-discoloured bronze/brown | cast iron | - | 🟡 |
 | 3.06 | Interstage charge duct | cast crossover, HP→LP | cast aluminium | ⌀60 | ✅ |
 | 3.07 | Exhaust crossover duct | cast manifold collector | cast iron | ⌀55 | ✅ |
 | 3.08 | Wastegate actuator, primary | black pneumatic canister | plastic black | ⌀80 × 60 | ✅ |
@@ -176,12 +176,12 @@ It is *not* a smooth cone.
 |---|---|---|---|---|---|
 | 4.01 | Exhaust downpipe | large-bore, angled down/forward | bare stainless | ⌀64 | ✅ |
 | 4.02 | Downpipe V-band | joint at turbine outlet | stainless | ⌀70 | ✅ |
-| 4.03 | Heat shield blanket | **dimpled** metallic wrap, laced | insulation | — | 🟡 12-tri plane |
+| 4.03 | Heat shield blanket | **dimpled** metallic wrap, laced | insulation | - | 🟡 12-tri plane |
 | 4.04 | Blanket lacing wire | stainless tie wire, cross-laced | stainless | ⌀1.5 | ❌ |
 | 4.05 | EGT sensor boss | threaded probe + lead | steel | M14 | ❌ |
-| 4.06 | Heat discolouration | blue/straw gradient near turbine | shader | — | ❌ |
+| 4.06 | Heat discolouration | blue/straw gradient near turbine | shader | - | ❌ |
 
-### 3.5 Electrical — dual 4.5 kW 28 V alternators
+### 3.5 Electrical - dual 4.5 kW 28 V alternators
 
 Real form (`ref_036`): two **bright yellow** alternators stacked vertically on the
 accessory side, exposed stator lamination stack visible as a dark striped band,
@@ -193,10 +193,10 @@ olive braided sleeve with yellow heat-shrink boots.
 | 5.01 | Alternator 1 (upper) | CAD-grade, finned, pulley | **yellow anodised** | ⌀132 × 215 | ✅ kitbashed |
 | 5.02 | Alternator 2 (lower) | as above | yellow anodised | ⌀132 × 215 | ✅ kitbashed |
 | 5.03 | Stator lamination band | dark striped ring, mid-body | electrical steel | ⌀132 × 55 | ❌ |
-| 5.04 | Cooling slots | radial slots, both end housings | — | — | ✅ (in CAD part) |
+| 5.04 | Cooling slots | radial slots, both end housings | - | - | ✅ (in CAD part) |
 | 5.05 | Brush end caps | black, bolted | plastic black | ⌀70 | ✅ |
 | 5.06 | Drive pulleys | multi-groove | steel | ⌀75 | ✅ |
-| 5.07 | Mounting brackets | machined arms + adjusters | cast aluminium | — | 🟡 12-tri |
+| 5.07 | Mounting brackets | machined arms + adjusters | cast aluminium | - | 🟡 12-tri |
 | 5.08 | 28 V bus cables | heavy, olive braided sleeve | braided olive | ⌀14 | 🟡 |
 | 5.09 | Cable strain-relief boots | **yellow** heat-shrink | yellow poly | ⌀20 | ✅ |
 | 5.10 | B+ terminal nuts | brass, capped | brass | M8 | ✅ |
@@ -213,7 +213,7 @@ olive braided sleeve with yellow heat-shrink boots.
 |---|---|---|---|---|---|
 | 6.01 | EECU box, channel A | finned alloy enclosure | cast aluminium | 180 × 140 × 60 | 🟡 |
 | 6.02 | EECU box, channel B | redundant, mirrored | cast aluminium | 180 × 140 × 60 | 🟡 |
-| 6.03 | EECU cooling fins | extruded fin array | cast aluminium | — | ❌ |
+| 6.03 | EECU cooling fins | extruded fin array | cast aluminium | - | ❌ |
 | 6.04 | Mil-spec circular connectors | bayonet, keyed shells | plated alloy | ⌀32 | ❌ |
 | 6.05 | Connector backshells | 90° strain relief | plated alloy | ⌀32 | ❌ |
 | 6.06 | EECU mount isolators | rubber grommets | rubber | ⌀18 | ❌ |
@@ -226,7 +226,7 @@ olive braided sleeve with yellow heat-shrink boots.
 | 7.01 | Common rail | forged tube, 4 outlets | steel | ⌀28 × 330 | ✅ |
 | 7.02 | **Yellow rail bracket** | long anodised support rail, top | **yellow anodised** | 20 × 330 | ✅ |
 | 7.03 | Injector hard lines ×4 | precision-bent, ferrule nuts | stainless | ⌀6 | 🟡 |
-| 7.04 | Line damping clamps ×4 | P-clamps on hard lines | stainless | — | ❌ |
+| 7.04 | Line damping clamps ×4 | P-clamps on hard lines | stainless | - | ❌ |
 | 7.05 | Solenoid injectors ×4 | body + electrical connector | steel | ⌀22 | ✅ |
 | 7.06 | Injector connectors ×4 | black 2-pin, latching | plastic black | 18 × 12 | ❌ |
 | 7.07 | HP fuel pump | driven, 3-piston | dark steel | ⌀108 × 85 | 🟡 |
@@ -242,7 +242,7 @@ olive braided sleeve with yellow heat-shrink boots.
 | # | part | geometry | material | dim (mm) | status |
 |---|---|---|---|---|---|
 | 8.01 | Oil filter, spin-on | horizontal canister | painted black | ⌀93 × 120 | ✅ |
-| 8.02 | Oil filter head | cast adapter + ports | cast aluminium | — | ❌ |
+| 8.02 | Oil filter head | cast adapter + ports | cast aluminium | - | ❌ |
 | 8.03 | Oil cooler | **finned** plate-fin block | machined alloy | 150 × 120 × 60 | 🟡 |
 | 8.04 | Oil cooler fins | visible fin stack | alloy | 2 mm pitch | ❌ |
 | 8.05 | Oil cooler lines ×2 | braided, AN fittings | braided silver | ⌀18 | ✅ |
@@ -328,11 +328,11 @@ PBR values matched to photographic reference. Base colour is linear.
 | `M_SteelDark` | 0.11, 0.115, 0.125 | 0.88 | 0.40 | pumps, brackets |
 | `M_GoldAnodized` | 0.83, 0.60, 0.09 | 0.90 | 0.30 | **alternator housings** |
 | `M_YellowPoly` | 0.93, 0.70, 0.015 | 0.00 | 0.28 | heat-shrink, caps, rail bracket |
-| `M_BlueSilicone` | 0.015, 0.13, 0.72 | 0.00 | 0.34 | coolant hoses — **violet-blue** |
+| `M_BlueSilicone` | 0.015, 0.13, 0.72 | 0.00 | 0.34 | coolant hoses - **violet-blue** |
 | `M_AnodizedBlue` | 0.02, 0.15, 0.78 | 0.90 | 0.22 | AN fittings |
-| `M_AnodizedRed` | 0.62, 0.035, 0.02 | 0.90 | 0.24 | **wastegate actuator** — ❌ missing |
+| `M_AnodizedRed` | 0.62, 0.035, 0.02 | 0.90 | 0.24 | **wastegate actuator** - ❌ missing |
 | `M_BraidedSilver` | 0.66, 0.67, 0.69 | 0.85 | 0.42 | thermal-sleeved hose |
-| `M_BraidedOlive` | 0.16, 0.17, 0.10 | 0.10 | 0.72 | power cable sleeving — ❌ missing |
+| `M_BraidedOlive` | 0.16, 0.17, 0.10 | 0.10 | 0.72 | power cable sleeving - ❌ missing |
 | `M_PlasticBlack` | 0.022, 0.022, 0.026 | 0.00 | 0.42 | loom, connectors |
 | `M_MetalPaintedBlack` | 0.032, 0.032, 0.038 | 0.45 | 0.38 | starter, canisters |
 | `M_Rubber` | 0.016, 0.016, 0.017 | 0.00 | 0.88 | belts, isolators |
@@ -407,13 +407,13 @@ against the reference photograph named.
 | **S0** | Fix defects: gearbox proportion, starter/ring-gear mesh, downpipe, cast material | ref_006 | ✅ done |
 | **S1** | Hoses, wiring runs, decal atlas, realistic tube diameters | ref_036 | ✅ done |
 | **S2** | Kitbash CAD accessories: alternators, starter, vacuum drive | ref_036 | ✅ done |
-| **S3** | **Gearbox rebuild** — oval ribbed casting, bolted cover, 22 bolts, radial ribs | ref_057 | ✅ done |
-| **S4** | Turbo rebuild — spiral volutes, red wastegate, linkages, V-bands | ref_006 | ✅ done |
-| **S5** | Fastener pass — instanced M6/M8/M10/M12 on all flanges | ref_057 | ✅ done |
-| **S6** | Clamp & connector pass — jubilee, P-clamps, mil-spec shells | ref_036 | ✅ done |
-| **S7** | Block & head detail — ribs, seams, bosses, timing cover | ref_036 | ⬜ next |
-| **S8** | Surface imperfection pass — seams, heat tint, wear, staining | ref_006 | ⬜ |
-| **S9** | Remaining text — cast relief, extra tags, brand labels | ref_057 | ⬜ |
+| **S3** | **Gearbox rebuild** - oval ribbed casting, bolted cover, 22 bolts, radial ribs | ref_057 | ✅ done |
+| **S4** | Turbo rebuild - spiral volutes, red wastegate, linkages, V-bands | ref_006 | ✅ done |
+| **S5** | Fastener pass - instanced M6/M8/M10/M12 on all flanges | ref_057 | ✅ done |
+| **S6** | Clamp & connector pass - jubilee, P-clamps, mil-spec shells | ref_036 | ✅ done |
+| **S7** | Block & head detail - ribs, seams, bosses, timing cover | ref_036 | ⬜ next |
+| **S8** | Surface imperfection pass - seams, heat tint, wear, staining | ref_006 | ⬜ |
+| **S9** | Remaining text - cast relief, extra tags, brand labels | ref_057 | ⬜ |
 | **S10** | Mount isolators, belt/tensioner, dipstick, misc | ref_036 | ⬜ |
 
 ---
@@ -429,9 +429,9 @@ against the reference photograph named.
 | Image textures | **0** | **5** | 6+ |
 | Visible fasteners | ~40 | **~150** | 250+ |
 | P-clamps / jubilee / connectors | 4 / 0 / 0 | **19 / 10 / 12** | 18 / 14 / 14 |
-| Components ✅ | — | **104** | 168 |
-| Components 🟡 placeholder | — | **18** | 0 |
-| Components ❌ missing | — | **46** | 0 |
+| Components ✅ | - | **104** | 168 |
+| Components 🟡 placeholder | - | **18** | 0 |
+| Components ❌ missing | - | **46** | 0 |
 
 Stages complete: S0–S6. Next: S7 (block & head detail).
 
