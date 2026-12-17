@@ -9,6 +9,10 @@ services:
     envVars:
       - key: ANUMAAN_LLM_PROVIDER
         value: none
+      # One shared simulation: the free tier's 0.1 CPU runs it at about 4x; 20x needs >= 0.5 CPU
+      # (docs/verification/render_free_tier_2026-12-17.md)
+      - key: ANUMAAN_ISOLATION
+        value: shared
       # Set to the frontend's Vercel origin(s), comma-separated, e.g. https://anumaan.vercel.app
       - key: ANUMAAN_CORS_ORIGINS
         sync: false
