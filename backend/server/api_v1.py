@@ -861,6 +861,7 @@ class Client:
     id: str
     session: Optional[str] = None                               # Phase 4: whose simulation this socket shows
     engines: Set[str] = field(default_factory=set)
+    fleet: bool = False                                         # subscribed to every engine (fleet cards)
     pending: Dict[str, str] = field(default_factory=dict)      # engine_id -> newest unsent message
     ready: asyncio.Event = field(default_factory=asyncio.Event)
     dropped: int = 0
@@ -890,24 +891,29 @@ class Broadcaster:
             self._task = asyncio.get_running_loop().create_task(self._run())
 
     async def _run(self) -> None:
-        focus: Dict[Optional[str], str] = {}             # per simulation (shared mode: the one key None)
+        focus: Dict[int, str] = {}                       # per simulation
         while self.clients:
-            groups: Dict[Optional[str], List[Client]] = {}
+            # group clients by the simulation they watch, not by their session id: in shared mode every browser sends
+            # its own id but all share ONE simulation, and build_message consumes each new tick once per simulation
+            groups: Dict[int, Tuple[Services, List[Client]]] = {}
             for c in list(self.clients.values()):
-                groups.setdefault(c.session, []).append(c)
-            for sid, members in groups.items():
                 try:
-                    svc = services_for(sid)
+                    svc = services_for(c.session)
                 except HTTPException:
                     continue
+                groups.setdefault(id(svc), (svc, []))[1].append(c)
+            for key, (svc, members) in groups.items():
                 selected = svc.hub.selected
-                if selected != focus.get(sid):           # the focus moved (any client of this simulation)
-                    focus[sid] = selected
+                if selected != focus.get(key):           # the focus moved (any client of this simulation)
+                    focus[key] = selected
                     for c in members:
                         if c.engines:                    # after "subscribed"; a new subscriber gets it on subscribe
                             c.offer(focus_message(selected), FOCUS_KEY)
                 wanted = set().union(*(c.engines for c in members))
-                svc.hub.set_active(wanted)               # watched engines tick at full rate (M0-07)
+                # watched engines tick at full rate (M0-07). A fleet subscriber watches only the focus engine closely:
+                # the other cards refresh at the idle rate (configs/runtime.json idle_tick_divisor), so one open tab
+                # never puts all five engines on 20 Hz and starves the loop
+                svc.hub.set_active(set().union(*(c.engines for c in members if not c.fleet)))
                 for engine_id in wanted:
                     try:
                         msg = svc.build_message(engine_id)
@@ -973,6 +979,7 @@ async def ws_v1(ws: WebSocket) -> None:
                     await ws.send_json({"type": "error", "message": f"unknown engines {sorted(unknown)}"})
                     continue
                 client.engines = wanted
+                client.fleet = sub == "fleet"
                 for e in wanted:                       # snapshot on subscribe (R 19.3 resync)
                     ch = services().channel(e)
                     if ch.last_message:

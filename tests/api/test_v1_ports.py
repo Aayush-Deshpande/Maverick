@@ -314,3 +314,43 @@ def test_diagnosis_comes_from_evidence_not_from_the_injection(client):  # was te
     top = s["hypotheses"][0]
     assert top["fault_id"] == "F23" and top["posterior"] >= posterior_min            # found from the residuals
     _clear(client)
+
+
+def test_a_fleet_subscriber_keeps_only_the_focus_engine_at_full_rate(client):
+    """Fleet cards need occasional updates; only the focus engine ticks at full rate. Before 17 Dec a fleet subscriber
+    put all five engines on full rate, which starved the 20 Hz loop and made the 3D view lag behind an injection."""
+    hub = api_v1.base_services().hub
+    with client.websocket_connect("/ws/v1") as ws:
+        ws.send_text(json.dumps({"subscribe": "fleet"}))
+        for _ in range(3):
+            ws.receive_json()
+        _tick(client, 3)
+        assert hub.active <= {hub.selected}, hub.active
+
+
+def test_shared_mode_feeds_every_browser_whatever_its_session_id(client):
+    """Shared mode: every browser sends its own session id, but they all watch ONE simulation. Before 17 Dec the
+    broadcaster grouped clients by session id and the first group consumed each new tick, so a second tab or device
+    froze on its snapshot."""
+    with client.websocket_connect("/ws/v1?session=browser-aaaa1111") as a, \
+         client.websocket_connect("/ws/v1?session=browser-bbbb2222") as b:
+        for ws in (a, b):
+            ws.send_text(json.dumps({"subscribe": E}))
+        import threading
+        hub, stop = api_v1.base_services().hub, threading.Event()
+
+        def ticker():
+            while not stop.is_set():
+                hub.tick_all(force_all=True)
+                time.sleep(0.05)
+        threading.Thread(target=ticker, daemon=True).start()
+        seqs = {}
+        for name, ws in (("a", a), ("b", b)):
+            got, deadline = [], time.time() + 20
+            while len(got) < 4 and time.time() < deadline:
+                m = ws.receive_json()
+                if m.get("engine_id") == E and "seq" in m:
+                    got.append(m["seq"])
+            seqs[name] = got
+        stop.set()
+        assert len(set(seqs["a"])) >= 3 and len(set(seqs["b"])) >= 3, seqs
