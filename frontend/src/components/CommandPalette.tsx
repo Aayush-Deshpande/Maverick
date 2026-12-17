@@ -220,7 +220,7 @@ export default function CommandPalette({
         action: () => { onOpenConnectionModal(); onClose(); },
       },
     ];
-  }, [selectedEngineId, onSelectEngine, onSelectViewMode, onOpenCanInspector, onOpenConnectionModal, onInjectFault, onClearFaults, onSetThrottle, onEngineCommand, onClose, faults]);
+  }, [selectedEngineId, onSelectEngine, onSelectViewMode, onOpenCanInspector, onOpenConnectionModal, onInjectFault, onClearFaults, onSetThrottle, onEngineCommand, onClose, faults, engines]);
 
   const filteredCommands = useMemo(() => {
     if (!query.trim()) return commands;

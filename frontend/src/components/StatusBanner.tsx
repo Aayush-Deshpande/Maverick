@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { errorText, type ApiFn } from '../api/types';
 import type { AlertOut, Reason1, Status } from '../api/state';
 import { playAlertTone, toneFor } from '../utils/alertTone';
 import { channelLabel, useLabels } from '../utils/labels';
@@ -11,7 +12,7 @@ type Props = {
   alerts: AlertOut[];
   simTimeS: number | null | undefined;
   units?: Record<string, string>;                         // channel -> unit, from the readings
-  api: (path: string, method: string, body?: unknown) => Promise<any>;
+  api: ApiFn;
   onNotice: (text: string) => void;
 };
 
@@ -52,7 +53,7 @@ export default function StatusBanner({ engineId, status, alerts, simTimeS, units
   const act = async (path: string, body: unknown, text: string) => {
     if (!base) return;
     try { await api(`${base}${path}`, 'POST', body); onNotice(text); }
-    catch (e: any) { onNotice(String(e?.message ?? e)); }
+    catch (e) { onNotice(errorText(e)); }
   };
   const active = alerts.filter((a) => a.active);
   const shelved = (a: AlertOut) => a.shelved_until != null && simTimeS != null && a.shelved_until > simTimeS;

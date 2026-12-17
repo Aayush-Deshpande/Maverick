@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { speechRecognitionCtor, type SpeechRec, type SpeechResultEvent } from '../types/speech';
 import {
   Mic,
   Volume2,
@@ -76,7 +77,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
 
 
   const chatContainerRef = useRef<HTMLDivElement>(null);
-  const convRecRef = useRef<any>(null);
+  const convRecRef = useRef<SpeechRec | null>(null);
   const continuousActiveRef = useRef(false);
   continuousActiveRef.current = continuousMode;
 
@@ -208,9 +209,11 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
   // ────────────────────────────────────────────────────────────────────────────
   // Voice Recognition Cycle (Continuous Hands-Free or Push-to-Talk)
   // ────────────────────────────────────────────────────────────────────────────
+  // the voice loop always sends with the current query handler (engine, conversation), never a stale copy
+  const sendRef = useRef(handleSendQuery);
+  sendRef.current = handleSendQuery;
   const listenTurn = useCallback(() => {
-    const SpeechRecognition =
-      (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+    const SpeechRecognition = speechRecognitionCtor();
     if (!SpeechRecognition) return;
 
     try {
@@ -232,7 +235,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
         setInterimTranscript('');
       };
 
-      rec.onresult = (event: any) => {
+      rec.onresult = (event: SpeechResultEvent) => {
         let full = '';
         for (let i = 0; i < event.results.length; ++i) {
           full += event.results[i][0].transcript;
@@ -248,7 +251,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
           setInterimTranscript('');
           convTranscriptRef.current = '';
 
-          const reply = await handleSendQuery(finalQ);
+          const reply = await sendRef.current(finalQ);
 
           if (reply && isSpeakingEnabled) {
             setConvState('SPEAKING');

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { errorText, type ApiFn } from '../api/types';
 import { NO_DATA, num } from '../utils/format';
 import RouteMap from './RouteMap';
 import AltitudeProfile from './AltitudeProfile';
@@ -21,9 +22,15 @@ type Glide = {
   reachable_airfields: GlideField[]; footprint: { range_km: number; lat: number; lon: number }[] | null; terrain: string | null;
 };
 
+type Divert = {
+  airfield: { name: string };
+  glide: { status: string };
+  powered_route: Plan & { message?: string };
+};
+
 type Props = {
   engineId: string | null;
-  api: (path: string, method: string, body?: unknown) => Promise<any>;
+  api: ApiFn;
 };
 
 /** Terrain route check (M5-08): the backend plans over the Copernicus DEM with the engine's measured power factor
@@ -38,11 +45,11 @@ export default function RoutePlannerPanel({ engineId, api }: Props) {
   const [busy, setBusy] = useState(false);
   const [pos, setPos] = useState({ lat: '', lon: '', alt: '' });
   const [glide, setGlide] = useState<Glide | null>(null);
-  const [divert, setDivert] = useState<any>(null);
+  const [divert, setDivert] = useState<Divert | null>(null);
 
   useEffect(() => {
     api('/api/v1/planning/airfields', 'GET').then((d) => {
-      const list: Airfield[] = d.airfields ?? [];
+      const list: Airfield[] = (d as { airfields?: Airfield[] }).airfields ?? [];
       setAirfields(list);
       if (list.length > 1) { setFrom(list[0].id); setTo(list[1].id); }
     }).catch((e) => setError(String(e.message ?? e)));
@@ -59,9 +66,9 @@ export default function RoutePlannerPanel({ engineId, api }: Props) {
         engine_id: engineId, start: { lat: a.lat, lon: a.lon, altitude_ft: a.elevation_ft }, goal: { lat: b.lat, lon: b.lon },
       };
       if (pf.trim() !== '') body.power_factor = Number(pf);
-      setPlan(await api('/api/v1/planning/route', 'POST', body));
-    } catch (e: any) {
-      setPlan(null); setError(String(e.message ?? e));
+      setPlan(await api('/api/v1/planning/route', 'POST', body) as Plan);
+    } catch (e) {
+      setPlan(null); setError(errorText(e));
     } finally { setBusy(false); }
   };
 
@@ -69,8 +76,8 @@ export default function RoutePlannerPanel({ engineId, api }: Props) {
   const posValid = [pos.lat, pos.lon, pos.alt].every((v) => v.trim() !== '' && Number.isFinite(Number(v)));
   const runGlide = async () => {
     setBusy(true); setError(''); setDivert(null);
-    try { setGlide(await api('/api/v1/planning/glide', 'POST', { position: position() })); }
-    catch (e: any) { setGlide(null); setError(String(e.message ?? e)); }
+    try { setGlide(await api('/api/v1/planning/glide', 'POST', { position: position() }) as Glide); }
+    catch (e) { setGlide(null); setError(errorText(e)); }
     finally { setBusy(false); }
   };
   const runDivert = async (airfieldId: string) => {
@@ -79,8 +86,8 @@ export default function RoutePlannerPanel({ engineId, api }: Props) {
     try {
       const body: Record<string, unknown> = { engine_id: engineId, airfield_id: airfieldId, position: position() };
       if (pf.trim() !== '') body.power_factor = Number(pf);
-      setDivert(await api('/api/v1/planning/divert', 'POST', body));
-    } catch (e: any) { setDivert(null); setError(String(e.message ?? e)); }
+      setDivert(await api('/api/v1/planning/divert', 'POST', body) as Divert);
+    } catch (e) { setDivert(null); setError(errorText(e)); }
     finally { setBusy(false); }
   };
   const ranges = (glide?.footprint ?? []).map((p) => p.range_km).sort((a, b) => a - b);

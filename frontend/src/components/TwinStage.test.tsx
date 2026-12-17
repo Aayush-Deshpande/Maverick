@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import type { StateMessage } from '../api/state';
 import { renderToStaticMarkup } from 'react-dom/server';
 import TwinStage from './TwinStage';
 
@@ -40,7 +41,7 @@ describe('TwinStage 3D View & Telemetry Interlock', () => {
         engineId="rotax_912is"
         engines={dummyEngines}
         onSelectEngine={() => {}}
-        state={{ status: { level: 'GO', reasons: [] }, active_faults: [], highlights: [] }}
+        state={{ status: { level: 'GO', reasons: [] }, active_faults: [], highlights: [] } as unknown as StateMessage}
         faults={dummyFaults}
         cylinders={4}
         api={dummyApi}
@@ -83,7 +84,7 @@ describe('TwinStage 3D View & Telemetry Interlock', () => {
           status: { level: 'NO-GO', reasons: [{ text: 'Loss of oil pressure' }] },
           active_faults: [{ fault_id: 'F23', name: 'OIL_PRESSURE_LOSS' }],
           highlights: [{ component_id: 'Oil_Pump', level: 'NO-GO', reason: 'Critical pressure drop' }],
-        }}
+        } as unknown as StateMessage}
         faults={dummyFaults}
         cylinders={4}
         api={dummyApi}

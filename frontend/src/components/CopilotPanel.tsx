@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { ApiFn } from '../api/types';
 import { newConversationId } from '../api/session';
 import {
   MessageSquareText,
@@ -24,7 +25,7 @@ type Answer = {
 };
 type Props = {
   engineId: string | null;
-  api: (path: string, method: string, body?: unknown) => Promise<any>;
+  api: ApiFn;
 };
 
 // One-click questions an operator or maintainer actually asks; free text goes through the same endpoint.
@@ -61,7 +62,7 @@ export default function CopilotPanel({ engineId, api }: Props) {
     try {
       const res = await api('/api/v1/copilot/ask', 'POST', { engine_id: engineId, question: q.trim(),
                                                           conversation_id: conversationRef.current });
-      setAnswer(res);
+      setAnswer(res as Answer);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Copilot unavailable');
     } finally {

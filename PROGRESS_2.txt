@@ -108,6 +108,17 @@ Final hardening (16 Dec, Prasad: "no tsc, build, lint errors, no em dash, then p
     deployed server could not switch to the CAN source or read terrain tiles -> requirements-server.txt now pins
     python-can, cantools, tifffile, imagecodecs (boot still 208 MB, ready 27 s). e2e 8 passed on the final code.
   - C-MAPSS reframed: turbofan = method check only; aero-piston evidence = ACES (real 914) + 5-engine simulation.
+Type-safety round (16 Dec, Prasad: "fix the any error and all"): frontend has 0 `any` (no-explicit-any is now an
+  ERROR), ESLint 0 problems (warnings fixed too). Typing exposed and fixed real bugs: TwinWorkspace reading quality
+  'WARNING'/'CRITICAL' (values that never occur; now SUSPECT/QUARANTINED) and formatting null readings; stale hook
+  closures in CommandPalette (engine list), TwinStage (shortcuts while the palette is open), UnifiedCopilot (voice
+  turn sent with a stale query handler); survey frame types now say which values can be missing (NO DATA).
+  Mission-reliability Monte Carlo reruns every 30 simulated s (RELIABILITY_EVERY_S) instead of every analytical step.
+  Tried plant substep 0.1 s (5-engine tick 24 -> under 20 ms) and REJECTED it: inject-anywhere lost 915 F14 (boost
+  leak, fastest dynamics) from the top 3. Kept 0.05 s; optional sim.plant_step_s support stays (defaults to the
+  clock step). So test_runtime_hub 5-engine load stays over budget on this laptop (about 24 ms vs 20 ms).
+Open for Prasad: test_calibration_is_per_tail (19.6 % vs > 20 %): suggest a relative criterion (other tail alarms
+  >= 5x own tail's rate), which is a pass-criterion change only Prasad can approve.
 Next steps (Prasad): apply the deck corrections; rehearse the demo; decide GO TO MAIN (deploy: ANUMAAN_ISOLATION=session).
   Agent work left: Phase 6 realism (materials/lighting renders for approval, D53); deferred features (what-if, fleet
   wall, Hindi, Sankey, exposure scheduling, time-scale selector).

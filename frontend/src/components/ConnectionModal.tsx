@@ -1,4 +1,5 @@
 import { sessionId } from '../api/session';
+import { errorText } from '../api/types';
 import QrCode from './QrCode';
 import React, { useState } from 'react';
 import { X, Server, Check, HelpCircle, Activity, RefreshCw, Smartphone, Globe, Shield } from 'lucide-react';
@@ -51,9 +52,9 @@ export const ConnectionModal: React.FC<ConnectionModalProps> = ({
         setTestStatus('ERROR');
         setTestResult(`HTTP ${res.status}: ${res.statusText}`);
       }
-    } catch (e: any) {
+    } catch (e) {
       setTestStatus('ERROR');
-      setTestResult(`Connection failed: ${e?.message || 'Host unreachable'}`);
+      setTestResult(`Connection failed: ${errorText(e) || 'Host unreachable'}`);
     }
   };
 

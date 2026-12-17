@@ -44,7 +44,7 @@ describe('engine store (M0-09)', () => {
   });
 
   it('a frame newer than the sampled clock has age 0, never negative', () => {
-    const slot = { state: msg('a', 1), receivedAt: 1060, dropped: 0, restarted: false } as any;
+    const slot = { state: msg('a', 1), receivedAt: 1060, dropped: 0, restarted: false } as unknown as Parameters<typeof dataAgeMs>[0];
     expect(dataAgeMs(slot, 1000)).toBe(0);
     expect(dataAgeMs(slot, 1500)).toBe(440);
   });

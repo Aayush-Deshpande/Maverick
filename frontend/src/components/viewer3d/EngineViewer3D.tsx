@@ -1,4 +1,5 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import type { ApiFn } from '../../api/types';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Bounds, OrbitControls, useBounds, useGLTF } from '@react-three/drei';
 import { Box3, Color, Mesh, PMREMGenerator, Vector3, type Material, type MeshStandardMaterial, type Object3D } from 'three';
@@ -32,7 +33,7 @@ type Props = {
   engineId: string | null;
   highlights: Highlight[] | undefined;
   injected?: InjectedPart[];                               // training mode only (D56): drawn as INJECTED
-  api: (path: string, method: string, body?: unknown) => Promise<any>;
+  api: ApiFn;
   fill?: boolean;                                          // 3D twin view: the engine fills its container
   focusSignal?: number;                                    // increments -> fly to the faulty part (keyboard F)
   bare?: boolean;                                          // canvas only (the 3D twin overlays its own header/legend)
@@ -237,6 +238,8 @@ function Model({
     fading.current = r.fading;
     thermalTargets.current = r.thermalTargets;
     onLit(r.lit);
+    // readings left out on purpose: re-applying every material at 20 Hz is costly; thermal colours update per frame
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [root, levels, viewMode, manifest, glassMat, smokedMat, ghostMat, onLit]);
 
   // Update dynamic thermal shaders when live readings tick
@@ -407,7 +410,7 @@ export default function EngineViewer3D({
     setManifest(null); setError(''); setLit([]);
     if (!engineId) return;
     api(`/api/v1/engines/${encodeURIComponent(engineId)}/components`, 'GET')
-      .then((m) => setManifest(m)).catch((e) => setError(String(e?.message ?? e)));
+      .then((m) => setManifest(m as Manifest)).catch((e) => setError(String(e?.message ?? e)));
   }, [engineId, api]);
 
   const missing = (highlights ?? []).filter((h) => !h.nodes?.length);

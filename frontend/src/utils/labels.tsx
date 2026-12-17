@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import type { ApiFn } from '../api/types';
 
 /* Human names for channels, parts and status (configs/ui/labels_<lang>.json via /api/v1/ui/labels, M6-06).
    Display text only. Without the file the console still works: ids are shown humanized. */
@@ -35,11 +36,11 @@ export const LabelsContext = createContext<Labels>(EMPTY);
 export const useLabels = () => useContext(LabelsContext);
 
 /** Fetch the label file once per API base; the caller provides the result through LabelsContext. */
-export function useFetchLabels(api: (path: string, method: string) => Promise<any>): Labels {
+export function useFetchLabels(api: ApiFn): Labels {
   const [labels, setLabels] = useState<Labels>(EMPTY);
   useEffect(() => {
     api('/api/v1/ui/labels?lang=en', 'GET')
-      .then((d) => setLabels({ channels: d.channels ?? {}, components: d.components ?? {}, status: d.status ?? {} }))
+      .then((d) => { const l = d as Partial<Labels>; setLabels({ channels: l.channels ?? {}, components: l.components ?? {}, status: l.status ?? {} }); })
       .catch(() => setLabels(EMPTY));                    // ids stay readable through humanize()
   }, [api]);
   return labels;

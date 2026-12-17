@@ -1,4 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type StateMessage } from '../api/state';
+import type { ApiFn } from '../api/types';
 import { createPortal } from 'react-dom';
 import { Activity, AlertTriangle, ArrowDown, ArrowRight, Box, CheckCircle2, Clock, Flame, Info, Lock, Radio, RotateCw, ScanLine, Search, Sparkles, X, Zap } from 'lucide-react';
 import InfoTooltip from './InfoTooltip';
@@ -21,11 +23,11 @@ type Props = {
   engineId: string | null;
   engines: Array<{ engine_id: string; display_name?: string }>;
   onSelectEngine: (id: string) => void;
-  state: any;
+  state: StateMessage | null;
   faults: Fault[];
   cylinders: number | null; // from the engine profile; null = unknown (C does nothing)
-  api: (path: string, method: string, body?: unknown) => Promise<any>;
-  command: (path: string, method: string, body?: unknown) => Promise<any>;
+  api: ApiFn;
+  command: ApiFn;
   training: boolean;
   onTraining: (on: boolean) => void;
   onNavigateToRuntime?: () => void;
@@ -74,12 +76,7 @@ export default function TwinStage(p: Props) {
   );
   const pages = Math.max(1, Math.ceil(visible.length / PAGE));
   const shown = visible.slice(page * PAGE, page * PAGE + PAGE);
-  const active = (p.state?.active_faults ?? []) as Array<{
-    uuid?: string;
-    fault_id: string;
-    name: string;
-    cylinder?: number | null;
-  }>;
+  const active = useMemo(() => p.state?.active_faults ?? [], [p.state?.active_faults]);
   const status = p.state?.status?.level as string | undefined;
   const rawReason = (p.state?.status?.reasons ?? [])[0]?.text as string | undefined;
   const reason = useMemo(() => {
@@ -92,7 +89,7 @@ export default function TwinStage(p: Props) {
   const injected = useMemo(
     () =>
       p.training
-        ? active.flatMap((f: any) =>
+        ? active.flatMap((f) =>
             (f.components ?? []).map((c: string) => ({
               component_id: c,
               reason: `${f.fault_id} ${title(f.name)} (injected)`,
@@ -130,7 +127,7 @@ export default function TwinStage(p: Props) {
     setSettlingFault(null);
     setRemainingMs(0);
     const deletePath = last.uuid ? `/faults/${encodeURIComponent(last.uuid)}` : '/faults';
-    const pms: Promise<any>[] = [p.command(deletePath, 'DELETE')];
+    const pms: Promise<unknown>[] = [p.command(deletePath, 'DELETE')];
     if (active.length <= 1) {
       pms.push(p.command('/engine', 'POST', { command: 'RESET' }).catch(() => {}));
       pms.push(p.command('/status/acknowledge', 'POST', {}).catch(() => {}));
@@ -304,9 +301,9 @@ export default function TwinStage(p: Props) {
 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [shown, cyl, pages, p, clearAllFaults, clearOneFault]);
+  }, [shown, cyl, pages, p, clearAllFaults, clearOneFault, commandPaletteOpen]);
 
-  const rawHighlights = (p.state?.highlights ?? []) as Highlight[];
+  const rawHighlights = useMemo(() => (p.state?.highlights ?? []) as Highlight[], [p.state?.highlights]);
   const highlights = useMemo(() => {
     return rawHighlights.filter((h) => {
       const r = (h.reason || '') as string;

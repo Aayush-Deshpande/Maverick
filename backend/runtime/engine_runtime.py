@@ -54,6 +54,7 @@ from backend.status.evaluator import StatusEvaluator
 DT = 1.0                      # simulated seconds per tick (calibrated at this cadence)
 MC_TRIALS = 4000                 # mission-reliability Monte Carlo trials per evaluation (numerical setting)
 UKF_EVERY = 5                  # observer update every 5 ticks (its own dt is the real elapsed time)
+RELIABILITY_EVERY_S = 30.0       # simulated seconds between mission-reliability Monte Carlo reruns
 WARMUP_TICKS = 900            # ground run-up used to calibrate this tail
 EVENT_LOG_LEN = 200           # retained transitions per engine, served by /events
 _WARM_SCHEDULE = [
@@ -153,6 +154,8 @@ class EngineRuntime:
             "quarantined": frozenset(), "suppressed": False, "fault_names": frozenset(),
         }
         self._lock = threading.RLock()
+        self._mc_last: Optional[Dict[str, Any]] = None   # last mission-reliability Monte Carlo result
+        self._mc_at = 0.0
         self._heavy_lock = threading.Lock()
         self._warmup_ticks = warmup_ticks
         self.ready = False
@@ -576,9 +579,14 @@ class EngineRuntime:
                 rel_result = self.reliability_engine.analytic_reliability(profile=profile)
                 # forward Monte Carlo over the planned profile with component hazards and the twin's time-to-limit
                 # crossings (M4-04, I-09); the analytic per-component survival stays as the ranking for the UI
-                mc = self.reliability_engine.simulate_with_limits(
-                    profile, n_trials=MC_TRIALS,
-                    limit_crossings=(self._cached_prognostics or {}).get("time_to_limit", []) + self._rul_crossing())
+                # the forward Monte Carlo is the costliest analytical step; mission reliability over hours does not move
+                # in seconds, so it reruns every RELIABILITY_EVERY_S simulated seconds and the last result is reused
+                if self._mc_last is None or frame.t - self._mc_at >= RELIABILITY_EVERY_S:
+                    self._mc_last = self.reliability_engine.simulate_with_limits(
+                        profile, n_trials=MC_TRIALS,
+                        limit_crossings=(self._cached_prognostics or {}).get("time_to_limit", []) + self._rul_crossing())
+                    self._mc_at = frame.t
+                mc = self._mc_last
                 self._cached_reliability = {
                     "mission_reliability": mc["reliability"],
                     "ci_lower": mc["ci_lower"], "ci_upper": mc["ci_upper"], "n_trials": mc["n_trials"],

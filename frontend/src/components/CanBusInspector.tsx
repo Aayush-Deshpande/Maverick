@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Radio, ShieldAlert, Cpu, X, CheckCircle2, ShieldCheck } from 'lucide-react';
 
 interface CANAlertItem {
@@ -44,7 +44,7 @@ export default function CanBusInspector({ engineId, serverUrl = '', isOpen, onCl
   const [isSpoofing, setIsSpoofing] = useState(false);
   const [lastSpoofResult, setLastSpoofResult] = useState<string | null>(null);
 
-  const fetchStatus = async () => {
+  const fetchStatus = useCallback(async () => {
     try {
       const res = await fetch(`${serverUrl}/api/v1/engines/${engineId}/can`);
       if (res.ok) {
@@ -54,14 +54,14 @@ export default function CanBusInspector({ engineId, serverUrl = '', isOpen, onCl
     } catch {
       // Backend polling error
     }
-  };
+  }, [serverUrl, engineId]);
 
   useEffect(() => {
     if (!isOpen) return;
     fetchStatus();
     const interval = setInterval(fetchStatus, 500);
     return () => clearInterval(interval);
-  }, [isOpen, engineId]);
+  }, [isOpen, fetchStatus]);
 
   if (!isOpen) return null;
 

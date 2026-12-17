@@ -11,7 +11,9 @@ const PATTERNS: Record<ToneLevel, Array<[number, number]>> = {
 };
 const GAIN = 0.15;
 
-type Ctx = { currentTime: number; destination: unknown; createOscillator: () => any; createGain: () => any };
+type Osc = { frequency: { value: number }; connect(node: unknown): void; start(t: number): void; stop(t: number): void };
+type Gain = { gain: { value: number }; connect(node: unknown): void };
+type Ctx = { currentTime: number; destination: unknown; createOscillator: () => Osc; createGain: () => Gain };
 
 export function playAlertTone(level: ToneLevel, makeCtx: () => Ctx | null = defaultCtx): boolean {
   const ctx = makeCtx();
@@ -36,7 +38,8 @@ export function playAlertTone(level: ToneLevel, makeCtx: () => Ctx | null = defa
 let shared: Ctx | null = null;
 function defaultCtx(): Ctx | null {
   try {
-    const AC = (globalThis as any).AudioContext ?? (globalThis as any).webkitAudioContext;
+    const g = globalThis as unknown as { AudioContext?: new () => Ctx; webkitAudioContext?: new () => Ctx };
+    const AC = g.AudioContext ?? g.webkitAudioContext;
     if (!AC) return null;
     shared = shared ?? new AC();
     return shared;

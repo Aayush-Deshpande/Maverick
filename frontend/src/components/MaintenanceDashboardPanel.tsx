@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { errorText } from '../api/types';
 import {
   ClipboardList,
   Shield,
@@ -117,8 +118,8 @@ export const MaintenanceDashboardPanel: React.FC<MaintenanceDashboardPanelProps>
         const detail = typeof err.detail === 'string' ? err.detail : err.detail?.message;
         setFeedbackMsg({ text: `Sign-off failed: ${detail || `HTTP ${res.status}`}`, type: 'error' });
       }
-    } catch (e: any) {
-      setFeedbackMsg({ text: `Sign-off error: ${e.message}`, type: 'error' });
+    } catch (e) {
+      setFeedbackMsg({ text: `Sign-off error: ${errorText(e)}`, type: 'error' });
     } finally {
       setSigningOffId(null);
     }

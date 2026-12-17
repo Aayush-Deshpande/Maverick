@@ -3,7 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import StatusBanner from './StatusBanner';
 
 const api = async () => ({});
-const render = (status: any, alerts: any[] = []) => renderToStaticMarkup(
+type BannerProps = Parameters<typeof StatusBanner>[0];
+const render = (status: BannerProps['status'], alerts: BannerProps['alerts'] = []) => renderToStaticMarkup(
   <StatusBanner engineId="e" status={status} alerts={alerts} simTimeS={100} api={api} onNotice={() => {}} />);
 
 describe('StatusBanner', () => {
@@ -22,7 +23,7 @@ describe('StatusBanner', () => {
   });
 
   it('lists active alerts with their action; shelved ones are not offered again', () => {
-    const a = { id: 'a1', level: 'CAUTION', text: 'CHT high', action: 'Reduce power', active: true, acknowledged: false,
+    const a = { id: 'a1', level: 'CAUTION' as const, text: 'CHT high', action: 'Reduce power', active: true, acknowledged: false,
       count: 2, code: 'X', group: 'g', first_s: 0, last_s: 1 };
     const html = render({ level: 'CAUTION', reasons: [] }, [a, { ...a, id: 'a2', shelved_until: 500 }]);
     expect(html).toContain('Reduce power');
@@ -34,7 +35,7 @@ describe('StatusBanner', () => {
     const html = renderToStaticMarkup(
       <StatusBanner engineId="e" simTimeS={1} api={api} onNotice={() => {}} alerts={[]} units={{ oil_p: 'bar' }}
         status={{ level: 'NO-GO', reasons: [{ code: 'LIMIT_WARNING_LOW', text: 'oil_p 1.8 bar below warning 2.4997920701959395 bar',
-          channel: 'oil_p', value: 1.81002, limit: 2.4997920701959395 }] } as any} />);
+          channel: 'oil_p', value: 1.81002, limit: 2.4997920701959395 }] } as BannerProps['status']} />);
     expect(html).toContain('Oil p 1.81 bar, below the warning limit of 2.50 bar');   // humanized without the labels file
     expect(html).not.toContain('2.4997920701959395');
   });

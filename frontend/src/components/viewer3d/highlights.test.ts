@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { Highlight } from '../../api/state';
 import { focusNodes, highlightMap, sanitize } from './highlights';
 
-const h = (level: string, nodes: string[]) => ({ component_id: 'c', level, nodes, reason: 'r' }) as any;
+const h = (level: string, nodes: string[]) => ({ component_id: 'c', level, nodes, reason: 'r' }) as Highlight;
 
 describe('highlightMap', () => {
   it('lights exactly the nodes in the message, highest level wins on overlap', () => {

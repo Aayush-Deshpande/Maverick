@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { Reading, StateMessage } from '../api/state';
 import { useEngineRuntime } from '../hooks/useEngineRuntime';
 import { channelLabel, LabelsContext, useFetchLabels, useLabels } from '../utils/labels';
 import { Activity, ArrowRight } from 'lucide-react';
@@ -89,10 +90,10 @@ Component Deformation: σ_vib = E · ε_strain(a_vib(t))`}
   );
 }
 
-function TelemetryGrid({ state }: { state: any }) {
+function TelemetryGrid({ state }: { state: StateMessage | null | undefined }) {
   const labels = useLabels();
   const readings = useMemo(
-    () => Object.entries(state?.readings ?? {}).sort(([a], [b]) => a.localeCompare(b)) as Array<[string, any]>,
+    () => Object.entries(state?.readings ?? {}).sort(([a], [b]) => a.localeCompare(b)) as Array<[string, Reading]>,
     [state?.readings]
   );
 
@@ -109,7 +110,7 @@ function TelemetryGrid({ state }: { state: any }) {
       {/* Primary Thermodynamic Gauges */}
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
         {readings.map(([name, r]) => {
-          const isWarning = r.quality === 'WARNING' || r.quality === 'CRITICAL';
+          const isWarning = r.quality === 'SUSPECT' || r.quality === 'QUARANTINED';   // sensor not trusted
           return (
             <div
               key={name}
@@ -124,7 +125,7 @@ function TelemetryGrid({ state }: { state: any }) {
               </div>
               <div className="mt-1 flex items-baseline justify-between">
                 <span className="text-base font-semibold tabular-nums text-slate-900">
-                  {num(r.value, r.value > 100 ? 0 : 2)}
+                  {num(r.value, r.value != null && r.value > 100 ? 0 : 2)}
                 </span>
                 <span className="text-[11px] text-slate-500">{r.unit}</span>
               </div>

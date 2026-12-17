@@ -201,7 +201,6 @@ export function useMissionReplay(serverUrl: string) {
     return () => {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isPlaying, speed, manifest, fetchFrame]);
 
   const play = useCallback(() => {

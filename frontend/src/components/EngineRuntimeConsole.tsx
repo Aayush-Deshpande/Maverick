@@ -517,7 +517,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
         </div>)}
       </div>
     </section>}
-    {show('ENGINEER') && <EngineerPanel residuals={state?.residuals} twin={state?.twin as any}
+    {show('ENGINEER') && <EngineerPanel residuals={state?.residuals} twin={state?.twin}
       virtualSensors={state?.virtual_sensors} vibration={state?.vibration_orders} />}
 
     {show('ENGINEER') && <section className="surface-panel p-4 sm:p-5 rounded-sm">

@@ -24,7 +24,9 @@ class PlantSource(SimSource):
                  tail_id: str = "TAIL-PLANT", engine_serial: str = "SN-PLANT") -> None:
         super().__init__(engine_config_id, seed=seed, tail_id=tail_id, engine_serial=engine_serial)
         from backend.sim.clock import load_sim_settings      # runtime settings import the hub: load lazily
-        self.internal_step_s = float(load_sim_settings()["internal_step_s"])
+        sim = load_sim_settings()
+        # physics substep; the clock's internal_step_s stays the 1x publish grain (configs/runtime.json sim.plant_step_s)
+        self.internal_step_s = float(sim.get("plant_step_s", sim["internal_step_s"]))
 
     def step(self, dt_sec: float = 1.0, throttle_pct: float = 75.0, altitude_ft: float = 20000.0,
              oat_c: Optional[float] = -25.0, tas_kt: Optional[float] = None) -> Tuple[Frame, TruthRecord]:
