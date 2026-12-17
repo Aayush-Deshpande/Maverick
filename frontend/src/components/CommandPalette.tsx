@@ -239,7 +239,10 @@ export default function CommandPalette({
   }, [query]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowDown') {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+    } else if (e.key === 'ArrowDown') {
       e.preventDefault();
       setSelectedIndex((prev) => (prev + 1) % Math.max(1, filteredCommands.length));
     } else if (e.key === 'ArrowUp') {
@@ -263,6 +266,9 @@ export default function CommandPalette({
     >
       <div
         className="surface-panel w-full max-w-xl overflow-hidden rounded-sm border border-surface-border-strong text-slate-800 bg-[#f7f6f0] shadow-card-lg flex flex-col"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
         onClick={(e) => e.stopPropagation()}
         onKeyDown={handleKeyDown}
       >
@@ -272,6 +278,7 @@ export default function CommandPalette({
           <input
             ref={inputRef}
             type="text"
+            aria-label="Command search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Type a command or search (engines, views, faults, throttle)..."
@@ -280,6 +287,7 @@ export default function CommandPalette({
           {query ? (
             <button
               onClick={() => setQuery('')}
+              aria-label="Clear search"
               className="p-1 rounded-sm text-slate-400 hover:text-slate-800 transition-colors"
             >
               <X className="w-4 h-4" />

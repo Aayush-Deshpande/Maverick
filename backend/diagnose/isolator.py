@@ -109,16 +109,21 @@ class BayesianIsolator:
         for fid, entry in sig["faults"].items():
             spec = reg.get(fid)
             self.names[fid] = spec.name
-            base = np.zeros(len(self.channels))
-            for ch, val in zip(sig["channels"], entry["z"]):
-                if ch in index:
-                    base[index[ch]] = val
-            prior = math.log(occ.get(fm_map.get(fid) or "", default_occ))
-            if entry["scope"] == "CYLINDER":
-                for k in range(1, n_cyl + 1):
-                    self.hyp.append((fid, "PROCESS", k, None, self._move_cylinder(base, loc, k, n_cyl), prior - math.log(n_cyl)))
-            else:
-                self.hyp.append((fid, "PROCESS", None, None, base, prior))
+            # a held fault has a developing and (when it differs) a settled pattern: two phases of ONE hypothesis,
+            # each with half its prior; posterior() adds them back together
+            phases = [entry["z"]] + ([entry["z_settled"]] if entry.get("z_settled") else [])
+            prior = math.log(occ.get(fm_map.get(fid) or "", default_occ)) - math.log(len(phases))
+            for zv in phases:
+                base = np.zeros(len(self.channels))
+                for ch, val in zip(sig["channels"], zv):
+                    if ch in index:
+                        base[index[ch]] = val
+                if entry["scope"] == "CYLINDER":
+                    for k in range(1, n_cyl + 1):
+                        self.hyp.append((fid, "PROCESS", k, None, self._move_cylinder(base, loc, k, n_cyl),
+                                         prior - math.log(n_cyl)))
+                else:
+                    self.hyp.append((fid, "PROCESS", None, None, base, prior))
         s_prior = math.log(occ.get(fm_map.get(SENSOR_FAULT_ID) or "", default_occ)) - math.log(max(len(self.channels), 1))
         self.names[SENSOR_FAULT_ID] = reg.get(SENSOR_FAULT_ID).name
         self.names[self.trend["fault_id"]] = reg.get(self.trend["fault_id"]).name
@@ -196,22 +201,36 @@ class BayesianIsolator:
         p = np.exp(logs - logs.max())
         p /= p.sum()
         order = np.argsort(-p)
+        total: Dict[tuple, float] = {}                   # phases of one fault (same id/cylinder/channel) add up
+        for i in range(1, len(p)):
+            h = self.hyp[i - 1]
+            total[(h[0], h[2], h[3])] = total.get((h[0], h[2], h[3]), 0.0) + float(p[i])
         out: List[IsolationHypothesis] = []
-        for i in order[: self.top_k + 1]:
-            if p[i] < self.min_post and out:
+        seen = set()
+        for i in order:
+            if len(out) > self.top_k:
                 break
             if i == 0:
+                if p[0] < self.min_post and out:
+                    continue
                 out.append(IsolationHypothesis(None, NOMINAL, "NOMINAL", float(p[0])))
                 continue
             fid, kind, cyl, ch, m, _prior = self.hyp[i - 1]
+            key = (fid, cyl, ch)
+            if key in seen:
+                continue
+            seen.add(key)
+            if total[key] < self.min_post and out:
+                continue
             if kind == "SENSOR" and coupling is not None:
                 m = self._coupled(coupling, idx, ch)
             if kind == "SENSOR" and self._is_drift(ch, z, m, t):
                 fid = self.trend["fault_id"]
-            out.append(IsolationHypothesis(fid, self.names.get(fid, fid), kind, float(p[i]), cylinder=cyl, channel=ch,
+            out.append(IsolationHypothesis(fid, self.names.get(fid, fid), kind, total[key], cylinder=cyl, channel=ch,
                                            severity=sev[i], group=self.groups[i - 1],
                                            supporting=self._evidence(z, m, agree=True),
                                            contradicting=self._evidence(z, m, agree=False)))
+        out.sort(key=lambda h: -h.posterior)
         return out
 
     def _is_drift(self, ch: str, z: np.ndarray, m: np.ndarray, t: Optional[float]) -> bool:

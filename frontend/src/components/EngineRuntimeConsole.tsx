@@ -59,6 +59,16 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
   const [canInspectorOpen, setCanInspectorOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [connectionModalOpen, setConnectionModalOpen] = useState(false);
+  useEffect(() => {                                     // Ctrl+K / Cmd+K opens the palette here too (D73)
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const [missions, setMissions] = useState<Array<{ id: string; title: string; engines: string | string[] }>>([]);
   const [missionId, setMissionId] = useState('');
   const [recording, setRecording] = useState(false);
@@ -226,12 +236,12 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
         >
           <span className={`w-1.5 h-1.5 rounded-full ${state?.source === 'CAN' ? 'bg-cyan-400 animate-pulse' : 'bg-emerald-500'}`} />
           <span>{state?.source ?? NO_DATA} SOURCE</span>
-          <InfoTooltip
-            title="Data Source"
-            content="Shows where telemetry originates: live physical simulation, a recorded flight playback, or virtual/hardware CAN bus (click to open CAN Bus Hub)."
-            width={260}
-          />
         </button>
+        <InfoTooltip
+          title="Data Source"
+          content="Shows where telemetry originates: live physical simulation, a recorded flight playback, or virtual/hardware CAN bus (click the source badge to open the CAN Bus Hub)."
+          width={260}
+        />
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border border-surface-border text-slate-300">
           <span>{state?.evidence_class ?? NO_DATA} EVIDENCE</span>
           <InfoTooltip

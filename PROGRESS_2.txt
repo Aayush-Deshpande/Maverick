@@ -8,6 +8,16 @@ Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is pres
 =====================================================================================================================
 RESUME HERE  (last updated 16 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
+Latest (18 Dec): UI walkthrough (frontend/e2e/walkthrough.spec.ts, user's view: 5 engines inject/diagnose/clear from
+              the console, 3D twin buttons and keys, every button on 4 screens, keyboard, 375/768/1366 px, motion,
+              first-time user journey). Fixed: F23 on the 914 drifted to F26 after the oil heated up (signatures now
+              carry a settled phase, z_settled; isolator sums the phases; test_isolator held-fault test); URL follows
+              the workspace (refresh/Back work); engine pick no longer reverted by an engine-list reload; Ctrl+K on the
+              console, Escape closes the palette, labels; nested button; tactical phone overflow; global tap/focus
+              motion + prefers-reduced-motion; twin notices. Checks: backend 766 passed + 2 known; inject-anywhere
+              142/131 top-3/110 exact (docs/verification/inject_anywhere_2026-12-18.csv); tsc, eslint, vitest 59 clean;
+              Playwright 16/20 in the last full run, the 4 others were re-running after mid-run edits.
+              NEXT: cd frontend && npx playwright test  (fix whatever fails), then push.
 Latest (17 Dec): Render free-tier container run done (docs/verification/render_free_tier_2026-12-17.md):
               ready 241 s, 172 MB, 3.8x playback at 0.1 CPU; render.yaml sets ANUMAAN_ISOLATION=shared.
               Deck corrected in place (docs/plan/DECK_CORRECTIONS_2026-12-16.md applied; claims baked into slide

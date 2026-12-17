@@ -100,3 +100,24 @@ def test_a_growing_sensor_offset_is_a_drift_and_a_held_one_is_a_bias():
     iso, names = _isolator()
     ramped = _offset_run(iso, names, lambda t: 40.0 * min(max(t - 20.0, 0.0) / 30.0, 1.0))  # registry 30 s ramp
     assert ramped.fault_id == "S02", ramped
+
+
+def test_a_held_oil_pressure_loss_stays_diagnosed_after_the_oil_heats_up():
+    """Found in the 17 Dec UI walkthrough: on the 914, F23 led for about 15 sim minutes and then, as the oil
+    temperature kept rising toward its new steady state, the lead went to F26 (bearing wear). A held fault keeps
+    its diagnosis: the signature covers the settled consequence, not only the first minutes."""
+    engine = "rotax_914"
+    src, det = calibrated(engine, 1001)
+    iso = BayesianIsolator(engine, det.cal.channel_names())
+    op = (75.0, 5000.0, 20.0)
+    for _ in range(200):
+        f, _ = src.step(1.0, throttle_pct=op[0], altitude_ft=op[1], oat_c=op[2])
+        iso.update(det.score(f).z_raw)
+    src.apply(SimpleNamespace(fault_id="F23", cylinder=None, channel=None, severity=0.8, ramp_s=5.0, t0_s=src.now()))
+    leads = []
+    for k in range(1800):
+        f, _ = src.step(1.0, throttle_pct=op[0], altitude_ft=op[1], oat_c=op[2])
+        iso.update(det.score(f).z_raw)
+        if k >= 120 and k % 60 == 0:
+            leads.append(iso.posterior(det.cal.sensor_coupling(f))[0].fault_id)
+    assert set(leads) == {"F23"}, leads

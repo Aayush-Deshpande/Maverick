@@ -37,6 +37,27 @@ export function App() {
 
   useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }); }, [workspace]);
 
+  // The address bar follows the workspace, so a refresh keeps the screen and Back/Forward move between screens
+  useEffect(() => {
+    try {
+      const url = new URL(window.location.href);
+      const current = url.searchParams.get('workspace');
+      if (current === workspace) return;
+      url.searchParams.set('workspace', workspace);
+      url.hash = '';
+      if (current) window.history.pushState({ workspace }, '', url);
+      else window.history.replaceState({ workspace }, '', url);           // first load: no extra Back step
+    } catch { /* sandboxed frame without history: the screen still switches */ }
+  }, [workspace]);
+  useEffect(() => {
+    const onPop = () => {
+      const p = new URLSearchParams(window.location.search).get('workspace');
+      if (p === 'twin' || p === 'runtime' || p === 'tactical' || p === 'landing') setWorkspace(p);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
   // One backend URL for every workspace; each workspace runs the one /ws/v1 socket, the header reads the same store
   const { serverUrl, setServerUrl } = useServerUrl();
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -107,6 +128,7 @@ export function App() {
             </button>
             <button
               onClick={() => setWorkspace('runtime')}
+              aria-current={workspace === 'runtime' ? 'page' : undefined}
               className={`rounded-sm px-2.5 sm:px-3 py-1 transition-all duration-150 active:scale-95 shrink-0 whitespace-nowrap cursor-pointer ${
                 workspace === 'runtime'
                   ? 'bg-accent text-white font-medium shadow-sm'
@@ -117,6 +139,7 @@ export function App() {
             </button>
             <button
               onClick={() => setWorkspace('twin')}
+              aria-current={workspace === 'twin' ? 'page' : undefined}
               className={`rounded-sm px-2.5 sm:px-3 py-1 transition-all duration-150 active:scale-95 shrink-0 whitespace-nowrap cursor-pointer ${
                 workspace === 'twin'
                   ? 'bg-accent text-white font-medium shadow-sm'
@@ -127,6 +150,7 @@ export function App() {
             </button>
             <button
               onClick={() => setWorkspace('tactical')}
+              aria-current={workspace === 'tactical' ? 'page' : undefined}
               className={`rounded-sm px-2.5 sm:px-3 py-1 transition-all duration-150 active:scale-95 shrink-0 whitespace-nowrap cursor-pointer ${
                 workspace === 'tactical'
                   ? 'bg-accent text-white font-medium shadow-sm'

@@ -122,12 +122,17 @@ export function useEngineRuntime(serverUrl: string) {
   }, [serverUrl]);
 
   // follow the shared focus: an engine picked on any screen, the phone or Blender becomes this screen's engine too
+  // (only a focus CHANGE moves this screen: a reloaded engine list must not re-apply an old focus over the user's pick)
+  const appliedFocus = useRef<string | null>(null);
   useEffect(() => {
-    if (focus && engines.some((e) => e.engine_id === focus)) setEngineId(focus);
+    if (!focus || focus === appliedFocus.current || !engines.some((e) => e.engine_id === focus)) return;
+    appliedFocus.current = focus;
+    setEngineId(focus);
   }, [focus, engines]);
 
   /** Pick an engine here and make it the shared focus for every connected client. */
   const selectEngine = useCallback((id: string) => {
+    appliedFocus.current = id;
     setEngineId(id);
     fetch(`${serverUrl}/api/v1/focus`, {
       method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ engine_id: id }),

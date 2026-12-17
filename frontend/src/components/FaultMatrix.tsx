@@ -199,7 +199,7 @@ The isolator ranks faults by P(fault | residuals); a diagnosis needs the status 
           </div>
         </div>
 
-        <div className="flex gap-2 items-center">
+        <div className="flex flex-wrap gap-2 items-center min-w-0">
           {cylinderPicker}
           {channelPicker}
           <button
@@ -220,7 +220,7 @@ The isolator ranks faults by P(fault | residuals); a diagnosis needs the status 
             title="Open the sortie health report of the newest recorded sortie on this engine (M5-06)"
           >
             <FileText className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">CBM debrief</span>
+            <span className="hidden sm:inline">CBM debrief</span><span className="sr-only sm:hidden">CBM debrief</span>
           </button>
         </div>
       </div>

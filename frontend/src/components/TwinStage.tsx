@@ -57,6 +57,8 @@ export default function TwinStage(p: Props) {
   const [showGuide, setShowGuide] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
   const [viewMode, setViewMode] = useState<EngineViewMode>('solid');
+  const viewModeRef = useRef<EngineViewMode>('solid');
+  viewModeRef.current = viewMode;
   const [autoRotate, setAutoRotate] = useState(true);
   const [mobileControlsOpen, setMobileControlsOpen] = useState(false);
 
@@ -99,10 +101,13 @@ export default function TwinStage(p: Props) {
     [p.training, active]
   );
 
-  const notify = useCallback((text: string) => {
+  const noticeTimer = useRef<number | undefined>(undefined);
+  const notify = useCallback((text: string) => {       // one timer: a newer message is never cut short by an older one
     setNotice(text);
-    window.setTimeout(() => setNotice(''), 3000);
+    window.clearTimeout(noticeTimer.current);
+    noticeTimer.current = window.setTimeout(() => setNotice(''), 3000);
   }, []);
+  useEffect(() => () => window.clearTimeout(noticeTimer.current), []);
 
   const clearAllFaults = useCallback(() => {
     setSettlingUntil(null);
@@ -192,10 +197,7 @@ export default function TwinStage(p: Props) {
   showGuideRef.current = showGuide;
 
   useEffect(() => {
-    const say = (t: string) => {
-      setNotice(t);
-      window.setTimeout(() => setNotice(''), 3000);
-    };
+    const say = notify;
 
     const inject = (f: Fault) => {
       if (isSettlingRef.current) {
@@ -282,17 +284,16 @@ export default function TwinStage(p: Props) {
         p.onTraining(!p.training);
       } else if (k === 'v') {
         const modes: EngineViewMode[] = ['solid', 'glass', 'thermal', 'ghost'];
-        setViewMode((current) => {
-          const next = modes[(modes.indexOf(current) + 1) % modes.length];
-          const modeLabels: Record<EngineViewMode, string> = {
-            solid: 'CAD Surface',
-            glass: 'X-Ray Casing',
-            thermal: 'Thermal FLIR',
-            ghost: 'Nominal Baseline',
-          };
-          say(`View: ${modeLabels[next]}`);
-          return next;
-        });
+        const next = modes[(modes.indexOf(viewModeRef.current) + 1) % modes.length];
+        const modeLabels: Record<EngineViewMode, string> = {
+          solid: 'CAD Surface',
+          glass: 'X-Ray Casing',
+          thermal: 'Thermal FLIR',
+          ghost: 'Nominal Baseline',
+        };
+        viewModeRef.current = next;
+        setViewMode(next);
+        say(`View: ${modeLabels[next]}`);
       } else {
         return;
       }
@@ -318,8 +319,7 @@ export default function TwinStage(p: Props) {
 
   const injectFault = (f: Fault) => {
     if (isSettling) {
-      setNotice('Telemetry bus busy: physical transient propagating');
-      window.setTimeout(() => setNotice(''), 3000);
+      notify('Telemetry bus busy: physical transient propagating');
       return;
     }
     const perCyl = f.scope === 'CYLINDER';
@@ -337,15 +337,13 @@ export default function TwinStage(p: Props) {
       request_id: newRequestId(),
     })
       .then(() => {
-        setNotice(`Injected ${faultTitle}${perCyl ? ` · cylinder ${cyl}` : ''}`);
-        window.setTimeout(() => setNotice(''), 3000);
+        notify(`Injected ${faultTitle}${perCyl ? ` · cylinder ${cyl}` : ''}`);
       })
       .catch((e) => {
         setSettlingUntil(null);
         setSettlingFault(null);
         setRemainingMs(0);
-        setNotice(e instanceof Error ? e.message : 'Injection failed');
-        window.setTimeout(() => setNotice(''), 3000);
+        notify(e instanceof Error ? e.message : 'Injection failed');
       });
   };
 

@@ -19,6 +19,24 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Tactile feedback on every control (D78); an element's own transition-* utility still wins */
+@layer base {
+  button, [role="button"], a, select, summary {
+    transition: color 150ms, background-color 150ms, border-color 150ms, box-shadow 150ms, opacity 150ms, transform 100ms;
+  }
+  button:not(:disabled):active, [role="button"]:active { transform: scale(0.97); }
+  :focus-visible { outline: 2px solid #0e7490; outline-offset: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 .font-display, h1, h2, h3, .font-heading {
   font-family: var(--font-display);
 }
