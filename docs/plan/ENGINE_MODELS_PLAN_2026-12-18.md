@@ -159,6 +159,22 @@ Third-party models: none was found with a licence we can use. The [3dcadbrowser 
 - Updated `configs/components/*.json` and `configs/faults.json`, with fewer stand-in markers.
 - D83 in DECISIONS_2.md, a PROGRESS_2 entry, and the memory rule updated.
 
+### Final file layout: exactly two .blend files per engine (Prasad, 18 Dec)
+
+Each engine folder `assets/blender/engines/<engine>/` ends up with exactly two clearly labelled .blend files:
+
+| File | What it is |
+|---|---|
+| `<engine>_OLD.blend` | the current master as it is today, byte-identical (md5 recorded) |
+| `<engine>_NEW.blend` | the approved new model: new geometry for 914/915/AE300/VRDE; for the 912, the same geometry with only the new materials and lighting |
+
+- **Everything else leaves the folder.** That covers the current `_work.blend` files, the `variants/` folder (`_original`, `_showcase`, `ae330_lod1`) and the `.blend1` backups.
+- **Nothing is deleted (D1).** The other files are `git mv`'d to `assets/blender/_archive/<engine>/`, with their md5 in `ARCHIVE_REGISTER.csv`.
+- **Untracked `.blend1` files** go to `assets/blender/_archive/blend1_backups/` (D42).
+- **Source CAD** (`import/`, the FBX and STP files) stays as it is, because it is not a .blend.
+- **Code and docs follow the NEW file.** Every script, manifest and doc that names a master path is updated to `<engine>_NEW.blend`: export scripts, `assets/manifests`, the md5 registers, STRUCTURE.txt and T-REPO-1.
+- **The renders carry the same labels:** "OLD" and "NEW" next to the file names.
+
 ## 7. Prasad's checkpoints
 
 1. Approve this plan.
