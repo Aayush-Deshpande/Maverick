@@ -131,3 +131,8 @@ var/
 
 # Official OEM manuals: copyrighted, keep local (DECISIONS D44). Sources in docs/reference/SOURCES.txt
 docs/reference/oem/
+
+# Research pack: paper PDFs stay local (size, publisher copyright); links in research/papers/<Member>/PAPERS.md
+research/papers/**/*.pdf
+# Research pack input: college templates and examples from another project, kept local
+handoff/
