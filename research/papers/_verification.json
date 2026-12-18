@@ -1,0 +1,1578 @@
+[
+ {
+  "file": "Aayush_Deshpande/01_Cognitive_Supervisory_Control_with_LLM_Reasoning_Agent_for_Fault_Tolerant_Process_Systems.pdf",
+  "doi": "10.3390/pr14142298",
+  "title": "Cognitive Supervisory Control with LLM Reasoning Agent for Fault-Tolerant Process Systems: A Digital Twin Perspective",
+  "authors": [
+   [
+    "Alexios",
+    "Papacharalampopoulos"
+   ],
+   [
+    "Olga Maria",
+    "Karagianni"
+   ],
+   [
+    "Panagiotis",
+    "Stavropoulos"
+   ]
+  ],
+  "journal": "Processes",
+  "year": 2026,
+  "vol": "14",
+  "issue": "14",
+  "art": "2298",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2227-9717"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 31
+ },
+ {
+  "file": "Aayush_Deshpande/02_Edge_Based_Real_Time_Fault_Detection_in_UAV_Systems_via_B_Spline_Telemetry_Reconstruction.pdf",
+  "doi": "10.3390/s25164944",
+  "title": "Edge-Based Real-Time Fault Detection in UAV Systems via B-Spline Telemetry Reconstruction and Lightweight Hybrid AI",
+  "authors": [
+   [
+    "Manuel J. C. S.",
+    "Reis"
+   ],
+   [
+    "António J. D.",
+    "Reis"
+   ]
+  ],
+  "journal": "Sensors",
+  "year": 2025,
+  "vol": "25",
+  "issue": "16",
+  "art": "4944",
+  "publisher": "MDPI AG",
+  "issn": [
+   "1424-8220"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 19
+ },
+ {
+  "file": "Aayush_Deshpande/03_End_to_End_Architecture_for_Real_Time_IoT_Analytics_and_Predictive_Maintenance_Using_Strea.pdf",
+  "doi": "10.3390/s25092945",
+  "title": "End-to-End Architecture for Real-Time IoT Analytics and Predictive Maintenance Using Stream Processing and ML Pipelines",
+  "authors": [
+   [
+    "Ouiam",
+    "Khattach"
+   ],
+   [
+    "Omar",
+    "Moussaoui"
+   ],
+   [
+    "Mohammed",
+    "Hassine"
+   ]
+  ],
+  "journal": "Sensors",
+  "year": 2025,
+  "vol": "25",
+  "issue": "9",
+  "art": "2945",
+  "publisher": "MDPI AG",
+  "issn": [
+   "1424-8220"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 14
+ },
+ {
+  "file": "Aayush_Deshpande/04_An_Integrated_Approach_to_Real_Time_3D_Sensor_Data_Visualization_for_Digital_Twin_Applications.pdf",
+  "doi": "10.3390/electronics14152938",
+  "title": "An Integrated Approach to Real-Time 3D Sensor Data Visualization for Digital Twin Applications",
+  "authors": [
+   [
+    "Hyungki",
+    "Kim"
+   ],
+   [
+    "Hyowon",
+    "Suh"
+   ]
+  ],
+  "journal": "Electronics",
+  "year": 2025,
+  "vol": "14",
+  "issue": "15",
+  "art": "2938",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2079-9292"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 20
+ },
+ {
+  "file": "Aayush_Deshpande/05_Hardware_Software_Co_Optimized_Lightweight_Real_Time_CAN_Intrusion_Detection_and_Preventio.pdf",
+  "doi": "10.3390/electronics15102108",
+  "title": "Hardware–Software Co-Optimized Lightweight Real-Time CAN Intrusion Detection and Prevention System for ECUs",
+  "authors": [
+   [
+    "Youngmin",
+    "Jang"
+   ],
+   [
+    "Hyungchul",
+    "Im"
+   ],
+   [
+    "Jonggwon",
+    "Kim"
+   ],
+   [
+    "Semin",
+    "Kim"
+   ],
+   [
+    "Eunsu",
+    "Kim"
+   ],
+   [
+    "Seongsoo",
+    "Lee"
+   ]
+  ],
+  "journal": "Electronics",
+  "year": 2026,
+  "vol": "15",
+  "issue": "10",
+  "art": "2108",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2079-9292"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 26
+ },
+ {
+  "file": "Aayush_Deshpande/06_Virtual_sensing_enabled_digital_twin_framework_for_real_time_monitoring_of_nuclear_systems.pdf",
+  "doi": "10.1038/s41529-025-00557-y",
+  "title": "Virtual sensing-enabled digital twin framework for real-time monitoring of nuclear systems leveraging deep neural operators",
+  "authors": [
+   [
+    "Raisa",
+    "Hossain"
+   ],
+   [
+    "Farid",
+    "Ahmed"
+   ],
+   [
+    "Kazuma",
+    "Kobayashi"
+   ],
+   [
+    "Seid",
+    "Koric"
+   ],
+   [
+    "Diab",
+    "Abueidda"
+   ],
+   [
+    "Syed Bahauddin",
+    "Alam"
+   ]
+  ],
+  "journal": "npj Materials Degradation",
+  "year": 2025,
+  "vol": "9",
+  "issue": "1",
+  "art": "21",
+  "publisher": "Springer Science and Business Media LLC",
+  "issn": [
+   "2397-2106"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 14
+ },
+ {
+  "file": "Aayush_Deshpande/07_ASIC_Design_for_Real_Time_CAN_Bus_Intrusion_Detection_and_Prevention_System_Using_Random_F.pdf",
+  "doi": "10.1109/access.2025.3585956",
+  "title": "ASIC Design for Real-Time CAN-Bus Intrusion Detection and Prevention System Using Random Forest",
+  "authors": [
+   [
+    "Junseok",
+    "Lee"
+   ],
+   [
+    "Sangmin",
+    "Park"
+   ],
+   [
+    "Sua",
+    "Shin"
+   ],
+   [
+    "Hyungchul",
+    "Im"
+   ],
+   [
+    "Joosock",
+    "Lee"
+   ],
+   [
+    "Seongsoo",
+    "Lee"
+   ]
+  ],
+  "journal": "IEEE Access",
+  "year": 2025,
+  "vol": "13",
+  "issue": "",
+  "art": "129856-129869",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "issn": [
+   "2169-3536"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 14
+ },
+ {
+  "file": "Aayush_Deshpande/08_Ground_Control_Station_for_Multi_UAV_Systems_in_Infrastructure_Inspection_and_Environmental_Monitoring.pdf",
+  "doi": "10.1007/s10846-025-02312-6",
+  "title": "Ground Control Station for Multi-UAV Systems in Infrastructure Inspection and Environmental Monitoring Applications",
+  "authors": [
+   [
+    "Alvaro",
+    "Poma"
+   ],
+   [
+    "Antonio",
+    "Sojo"
+   ],
+   [
+    "Ivan",
+    "Maza"
+   ],
+   [
+    "Anibal",
+    "Ollero"
+   ]
+  ],
+  "journal": "Journal of Intelligent & Robotic Systems",
+  "year": 2025,
+  "vol": "111",
+  "issue": "4",
+  "art": "109",
+  "publisher": "Springer Science and Business Media LLC",
+  "issn": [
+   "1573-0409"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 22
+ },
+ {
+  "file": "Aayush_Deshpande/09_Development_of_an_Integrated_Digital_Twin_Framework_for_Online_Monitoring_and_Anomaly_Detection.pdf",
+  "doi": "10.36001/ijphm.2026.v17i2.5076",
+  "title": "Development of an Integrated Digital Twin Framework for Online Monitoring and Anomaly Detection",
+  "authors": [
+   [
+    "Lauren",
+    "Bailey"
+   ],
+   [
+    "Jamie",
+    "Coble"
+   ],
+   [
+    "Xingang",
+    "Zhao"
+   ]
+  ],
+  "journal": "International Journal of Prognostics and Health Management",
+  "year": 2026,
+  "vol": "17",
+  "issue": "2",
+  "art": "",
+  "publisher": "PHM Society",
+  "issn": [
+   "2153-2648",
+   "2153-2648"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 14
+ },
+ {
+  "file": "Aayush_Deshpande/10_Generative_AI_in_AI_Based_Digital_Twins_for_Fault_Diagnosis_for_Predictive_Maintenance_in.pdf",
+  "doi": "10.3390/app15063166",
+  "title": "Generative AI in AI-Based Digital Twins for Fault Diagnosis for Predictive Maintenance in Industry 4.0/5.0",
+  "authors": [
+   [
+    "Emilia",
+    "Mikołajewska"
+   ],
+   [
+    "Dariusz",
+    "Mikołajewski"
+   ],
+   [
+    "Tadeusz",
+    "Mikołajczyk"
+   ],
+   [
+    "Tomasz",
+    "Paczkowski"
+   ]
+  ],
+  "journal": "Applied Sciences",
+  "year": 2025,
+  "vol": "15",
+  "issue": "6",
+  "art": "3166",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2076-3417"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 22
+ },
+ {
+  "file": "Aayush_Deshpande/11_Generative_and_Predictive_AI_for_digital_twin_systems_in_manufacturing.pdf",
+  "doi": "10.3389/frai.2025.1655470",
+  "title": "Generative and Predictive AI for digital twin systems in manufacturing",
+  "authors": [
+   [
+    "Dan",
+    "Dai"
+   ],
+   [
+    "Baixiang",
+    "Zhao"
+   ],
+   [
+    "Zhiwen",
+    "Yu"
+   ],
+   [
+    "Pasquale",
+    "Franciosa"
+   ],
+   [
+    "Dariusz",
+    "Ceglarek"
+   ]
+  ],
+  "journal": "Frontiers in Artificial Intelligence",
+  "year": 2025,
+  "vol": "8",
+  "issue": "",
+  "art": "1655470",
+  "publisher": "Frontiers Media SA",
+  "issn": [
+   "2624-8212"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 13
+ },
+ {
+  "file": "Aayush_Deshpande/12_Real_Time_Gas_Path_Fault_Diagnosis_for_Aeroengines_Based_on_Enhanced_State_Space_Modeling.pdf",
+  "doi": "10.3390/aerospace12070588",
+  "title": "Real-Time Gas Path Fault Diagnosis for Aeroengines Based on Enhanced State-Space Modeling and State Tracking",
+  "authors": [
+   [
+    "Siyan",
+    "Cao"
+   ],
+   [
+    "Hongfu",
+    "Zuo"
+   ],
+   [
+    "Xincan",
+    "Zhao"
+   ],
+   [
+    "Chunyi",
+    "Xia"
+   ]
+  ],
+  "journal": "Aerospace",
+  "year": 2025,
+  "vol": "12",
+  "issue": "7",
+  "art": "588",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2226-4310"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 39
+ },
+ {
+  "file": "Prasad_Bhalerao/01_Hybrid_Deep_Learning_and_Decision_Logic_Framework_for_Predictive_Health_Monitoring_of_General_Aviation.pdf",
+  "doi": "10.3390/technologies14120794",
+  "title": "Hybrid Deep Learning and Decision-Logic Framework for Predictive Health Monitoring of General Aviation Aircraft",
+  "authors": [
+   [
+    "Octavian",
+    "Grigore-Müler"
+   ],
+   [
+    "Ștefan Alexandru",
+    "Costea"
+   ]
+  ],
+  "journal": "Technologies",
+  "year": 2026,
+  "vol": "14",
+  "issue": "12",
+  "art": "794",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2227-7080"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 110
+ },
+ {
+  "file": "Prasad_Bhalerao/02_Machine_Learning_Baselines_of_Engine_Fuel_Flow_and_Exhaust_Gas_Temperature_Validated_on_Unseen_Boeing.pdf",
+  "doi": "10.3390/aerospace13121156",
+  "title": "Machine Learning Baselines of Engine Fuel Flow and Exhaust Gas Temperature Validated on Unseen Boeing 747-400F Flights",
+  "authors": [
+   [
+    "Burak",
+    "Erdem"
+   ],
+   [
+    "Seda Arık",
+    "Hatipoğlu"
+   ],
+   [
+    "Mehmet",
+    "Konar"
+   ],
+   [
+    "Karim",
+    "El Haloui"
+   ],
+   [
+    "Erkan Caner",
+    "Ozkat"
+   ]
+  ],
+  "journal": "Aerospace",
+  "year": 2026,
+  "vol": "13",
+  "issue": "12",
+  "art": "1156",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2226-4310"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 37
+ },
+ {
+  "file": "Prasad_Bhalerao/03_An_intelligent_anomaly_detection_and_location_framework_for_unmanned_aerial_vehicle_flight.pdf",
+  "doi": "10.1038/s41598-026-82459-w",
+  "title": "An intelligent anomaly detection and location framework for unmanned aerial vehicle flight data",
+  "authors": [
+   [
+    "Kai",
+    "Zheng"
+   ],
+   [
+    "Shaobo",
+    "Li"
+   ],
+   [
+    "Lei",
+    "Yang"
+   ]
+  ],
+  "journal": "Scientific Reports",
+  "year": 2026,
+  "vol": "",
+  "issue": "",
+  "art": "",
+  "publisher": "Springer Science and Business Media LLC",
+  "issn": [
+   "2045-2322"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 29
+ },
+ {
+  "file": "Prasad_Bhalerao/04_RBC_AD_conformal_anomaly_detection_with_explicit_false_alarm_control_for_the_Tennessee_Eas.pdf",
+  "doi": "10.1080/09540091.2026.2707826",
+  "title": "RBC-AD: conformal anomaly detection with explicit false-alarm control for the Tennessee Eastman Process",
+  "authors": [
+   [
+    "Muhammad",
+    "Mudasir"
+   ],
+   [
+    "Yousef",
+    "Asiri"
+   ],
+   [
+    "Iqra",
+    "Ameer"
+   ],
+   [
+    "Mana Saleh Al",
+    "Reshan"
+   ],
+   [
+    "Hamad",
+    "Almansour"
+   ],
+   [
+    "Kamran Ahmad",
+    "Awan"
+   ],
+   [
+    "Asadullah",
+    "Shaikh"
+   ]
+  ],
+  "journal": "Connection Science",
+  "year": 2026,
+  "vol": "38",
+  "issue": "1",
+  "art": "2707826",
+  "publisher": "Informa UK Limited",
+  "issn": [
+   "0954-0091",
+   "1360-0494"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 21
+ },
+ {
+  "file": "Prasad_Bhalerao/05_Anomaly_Detection_in_Wind_Turbines_Persistence_Based_Alarm_Confirmation_for_False_Alarm_Mi.pdf",
+  "doi": "10.3390/s26123896",
+  "title": "Anomaly Detection in Wind Turbines: Persistence-Based Alarm Confirmation for False-Alarm Mitigation and Detection-Latency Trade-Offs",
+  "authors": [
+   [
+    "Welker Facchini",
+    "Nogueira"
+   ],
+   [
+    "Miguel Angelo de Carvalho",
+    "Michalski"
+   ],
+   [
+    "Arthur Henrique de Andrade",
+    "Melani"
+   ],
+   [
+    "Luiz David Ricarte de Souza",
+    "Custodio"
+   ],
+   [
+    "Demetrio Cornilios",
+    "Zachariadis"
+   ],
+   [
+    "Gilberto Francisco Martha de",
+    "Souza"
+   ]
+  ],
+  "journal": "Sensors",
+  "year": 2026,
+  "vol": "26",
+  "issue": "12",
+  "art": "3896",
+  "publisher": "MDPI AG",
+  "issn": [
+   "1424-8220"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 33
+ },
+ {
+  "file": "Prasad_Bhalerao/06_A_Generic_Framework_for_Multivariate_Anomaly_Detection_and_Root_Cause_Analysis_Using_Slow_and_Fast_Detection.pdf",
+  "doi": "10.3390/pr14162627",
+  "title": "A Generic Framework for Multivariate Anomaly Detection and Root-Cause Analysis Using Slow and Fast Detection in Process Industries",
+  "authors": [
+   [
+    "Naruesorn",
+    "Dechnorachai"
+   ],
+   [
+    "Anjan Kumar",
+    "Tula"
+   ]
+  ],
+  "journal": "Processes",
+  "year": 2026,
+  "vol": "14",
+  "issue": "16",
+  "art": "2627",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2227-9717"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 37
+ },
+ {
+  "file": "Prasad_Bhalerao/07_A_Two_Stage_Method_for_Aircraft_Engine_Fault_Detection_Based_on_Change_Point.pdf",
+  "doi": "10.1109/access.2026.3681073",
+  "title": "A Two-Stage Method for Aircraft Engine Fault Detection Based on Change Point",
+  "authors": [
+   [
+    "Junying",
+    "Hu"
+   ],
+   [
+    "Huan",
+    "Xu"
+   ],
+   [
+    "Ke",
+    "Zhang"
+   ]
+  ],
+  "journal": "IEEE Access",
+  "year": 2026,
+  "vol": "14",
+  "issue": "",
+  "art": "53201-53217",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "issn": [
+   "2169-3536"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 17
+ },
+ {
+  "file": "Prasad_Bhalerao/08_A_Comparative_Study_of_Unsupervised_Deep_Learning_Methods_for_Anomaly_Detection_in_Flight.pdf",
+  "doi": "10.3390/aerospace12070645",
+  "title": "A Comparative Study of Unsupervised Deep Learning Methods for Anomaly Detection in Flight Data",
+  "authors": [
+   [
+    "Sameer Kumar",
+    "Jasra"
+   ],
+   [
+    "Gianluca",
+    "Valentino"
+   ],
+   [
+    "Alan",
+    "Muscat"
+   ],
+   [
+    "Robert",
+    "Camilleri"
+   ]
+  ],
+  "journal": "Aerospace",
+  "year": 2025,
+  "vol": "12",
+  "issue": "7",
+  "art": "645",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2226-4310"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 32
+ },
+ {
+  "file": "Prasad_Bhalerao/09_Multi_source_data_fusion_based_knowledge_transfer_for_unmanned_aerial_vehicle_flight_data.pdf",
+  "doi": "10.1038/s41598-025-05322-4",
+  "title": "Multi-source data fusion-based knowledge transfer for unmanned aerial vehicle flight data anomaly detection and recovery",
+  "authors": [
+   [
+    "Lei",
+    "Yang"
+   ],
+   [
+    "Shaobo",
+    "Li"
+   ],
+   [
+    "Liya",
+    "Yu"
+   ],
+   [
+    "Caichao",
+    "Zhu"
+   ],
+   [
+    "Congbao",
+    "Wang"
+   ]
+  ],
+  "journal": "Scientific Reports",
+  "year": 2025,
+  "vol": "15",
+  "issue": "1",
+  "art": "20924",
+  "publisher": "Springer Science and Business Media LLC",
+  "issn": [
+   "2045-2322"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 18
+ },
+ {
+  "file": "Prasad_Bhalerao/10_On_Cost_Effectiveness_of_Language_Models_for_Time_Series_Anomaly_Detection.pdf",
+  "doi": "10.3390/info17010072",
+  "title": "On Cost-Effectiveness of Language Models for Time Series Anomaly Detection",
+  "authors": [
+   [
+    "Ali",
+    "Yassine"
+   ],
+   [
+    "Luca",
+    "Cagliero"
+   ],
+   [
+    "Luca",
+    "Vassio"
+   ]
+  ],
+  "journal": "Information",
+  "year": 2026,
+  "vol": "17",
+  "issue": "1",
+  "art": "72",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2078-2489"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 19
+ },
+ {
+  "file": "Prasad_Bhalerao/11_A_Physics_Guided_Spatio_Temporal_Attention_Graph_Network_for_Unsupervised_Aircraft_Engine.pdf",
+  "doi": "10.3390/math14183413",
+  "title": "A Physics-Guided Spatio-Temporal Attention Graph Network for Unsupervised Aircraft Engine Anomaly Detection",
+  "authors": [
+   [
+    "Shaokai",
+    "Yan"
+   ],
+   [
+    "Yongjian",
+    "Zhang"
+   ],
+   [
+    "Xiangyu",
+    "Gong"
+   ]
+  ],
+  "journal": "Mathematics",
+  "year": 2026,
+  "vol": "14",
+  "issue": "18",
+  "art": "3413",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2227-7390"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 25
+ },
+ {
+  "file": "Krushna_Bade/01_Research_on_a_Small_Sample_Fault_Diagnosis_Method_for_UAV_Engines_Based_on_an_MSSST_and_AC.pdf",
+  "doi": "10.3390/pr12020367",
+  "title": "Research on a Small-Sample Fault Diagnosis Method for UAV Engines Based on an MSSST and ACS-BPNN Optimized Deep Convolutional Network",
+  "authors": [
+   [
+    "Siyu",
+    "Li"
+   ],
+   [
+    "Zichang",
+    "Liu"
+   ],
+   [
+    "Yunbin",
+    "Yan"
+   ],
+   [
+    "Kai",
+    "Han"
+   ],
+   [
+    "Yueming",
+    "Han"
+   ],
+   [
+    "Xinyu",
+    "Miao"
+   ],
+   [
+    "Zhonghua",
+    "Cheng"
+   ],
+   [
+    "Shifei",
+    "Ma"
+   ]
+  ],
+  "journal": "Processes",
+  "year": 2024,
+  "vol": "12",
+  "issue": "2",
+  "art": "367",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2227-9717"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 22
+ },
+ {
+  "file": "Krushna_Bade/02_Improved_bayesian_network_with_graph_attention_and_prior_algorithm_for_aircraft_engine_fau.pdf",
+  "doi": "10.1038/s41598-026-36883-7",
+  "title": "Improved bayesian network with graph attention and prior algorithm for aircraft engine fault root cause analysis",
+  "authors": [
+   [
+    "Luwen",
+    "Yuan"
+   ],
+   [
+    "Ge",
+    "Han"
+   ],
+   [
+    "Peng",
+    "Dong"
+   ]
+  ],
+  "journal": "Scientific Reports",
+  "year": 2026,
+  "vol": "16",
+  "issue": "1",
+  "art": "5924",
+  "publisher": "Springer Science and Business Media LLC",
+  "issn": [
+   "2045-2322"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 21
+ },
+ {
+  "file": "Krushna_Bade/03_Physics_Informed_Telemetry_Simulation_and_Shap_Based_Explainable_Machine_Learning_for_Mult.pdf",
+  "doi": "10.2478/tar-2026-0007",
+  "title": "Physics-Informed Telemetry Simulation and Shap-Based Explainable Machine Learning for Multi-Sensor UAV Fault Diagnosis",
+  "authors": [
+   [
+    "Aswin",
+    "Karkadakattil"
+   ]
+  ],
+  "journal": "Transactions on Aerospace Research",
+  "year": 2026,
+  "vol": "2026",
+  "issue": "2",
+  "art": "1-37",
+  "publisher": "Walter de Gruyter GmbH",
+  "issn": [
+   "2545-2835"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 37
+ },
+ {
+  "file": "Krushna_Bade/04_A_Digital_Twin_Based_and_RAG_Based_LLM_Agent_Framework_for_Intelligent_Bearing_Diagnosis_a.pdf",
+  "doi": "10.3390/app16189247",
+  "title": "A Digital-Twin-Based and RAG-Based LLM Agent Framework for Intelligent Bearing Diagnosis and Maintenance",
+  "authors": [
+   [
+    "Bingran",
+    "Zhu"
+   ],
+   [
+    "Hai",
+    "Huang"
+   ],
+   [
+    "Zhengkui",
+    "Chen"
+   ]
+  ],
+  "journal": "Applied Sciences",
+  "year": 2026,
+  "vol": "16",
+  "issue": "18",
+  "art": "9247",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2076-3417"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 20
+ },
+ {
+  "file": "Krushna_Bade/05_Predictive_Maintenance_MCP_An_Open_Source_Framework_for_Bridging_Large_Language_Models_and.pdf",
+  "doi": "10.3390/app16062812",
+  "title": "Predictive Maintenance MCP: An Open-Source Framework for Bridging Large Language Models and Industrial Condition Monitoring via the Model Context Protocol",
+  "authors": [
+   [
+    "Luigi Gianpio",
+    "Di Maggio"
+   ]
+  ],
+  "journal": "Applied Sciences",
+  "year": 2026,
+  "vol": "16",
+  "issue": "6",
+  "art": "2812",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2076-3417"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 18
+ },
+ {
+  "file": "Krushna_Bade/06_A_Generalized_Convolutional_Neural_Network_Model_Trained_on_Simulated_Data_for_Fault_Diagnosis.pdf",
+  "doi": "10.3390/s25082378",
+  "title": "A Generalized Convolutional Neural Network Model Trained on Simulated Data for Fault Diagnosis in a Wide Range of Bearing Designs",
+  "authors": [
+   [
+    "Amirmasoud",
+    "Kiakojouri"
+   ],
+   [
+    "Ling",
+    "Wang"
+   ]
+  ],
+  "journal": "Sensors",
+  "year": 2025,
+  "vol": "25",
+  "issue": "8",
+  "art": "2378",
+  "publisher": "MDPI AG",
+  "issn": [
+   "1424-8220"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 16
+ },
+ {
+  "file": "Krushna_Bade/07_A_Weighted_Transfer_Domain_Adaptation_Network_Applied_to_Unmanned_Aerial_Vehicle_Fault_Diagnosis.pdf",
+  "doi": "10.3390/s25061924",
+  "title": "A Weighted-Transfer Domain-Adaptation Network Applied to Unmanned Aerial Vehicle Fault Diagnosis",
+  "authors": [
+   [
+    "Jian",
+    "Yang"
+   ],
+   [
+    "Hairong",
+    "Chu"
+   ],
+   [
+    "Lihong",
+    "Guo"
+   ],
+   [
+    "Xinhong",
+    "Ge"
+   ]
+  ],
+  "journal": "Sensors",
+  "year": 2025,
+  "vol": "25",
+  "issue": "6",
+  "art": "1924",
+  "publisher": "MDPI AG",
+  "issn": [
+   "1424-8220"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 22
+ },
+ {
+  "file": "Krushna_Bade/08_A_Review_of_Fault_Diagnosis_Methods_From_Traditional_Machine_Learning_to_Large_Language_Mo.pdf",
+  "doi": "10.3390/s26020702",
+  "title": "A Review of Fault Diagnosis Methods: From Traditional Machine Learning to Large Language Model Fusion Paradigm",
+  "authors": [
+   [
+    "Qingwei",
+    "Nie"
+   ],
+   [
+    "Junsai",
+    "Geng"
+   ],
+   [
+    "Changchun",
+    "Liu"
+   ]
+  ],
+  "journal": "Sensors",
+  "year": 2026,
+  "vol": "26",
+  "issue": "2",
+  "art": "702",
+  "publisher": "MDPI AG",
+  "issn": [
+   "1424-8220"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 45
+ },
+ {
+  "file": "Krushna_Bade/09_Toward_Autonomous_LLM_Based_AI_Agents_for_Predictive_Maintenance_State_of_the_Art_Challeng.pdf",
+  "doi": "10.3390/app152111515",
+  "title": "Toward Autonomous LLM-Based AI Agents for Predictive Maintenance: State of the Art, Challenges, and Future Perspectives",
+  "authors": [
+   [
+    "Luigi Gianpio",
+    "Di Maggio"
+   ]
+  ],
+  "journal": "Applied Sciences",
+  "year": 2025,
+  "vol": "15",
+  "issue": "21",
+  "art": "11515",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2076-3417"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 28
+ },
+ {
+  "file": "Krushna_Bade/10_Artificial_Intelligence_Agent_Enabled_Predictive_Maintenance_Conceptual_Proposal_and_Basic.pdf",
+  "doi": "10.3390/computers14080329",
+  "title": "Artificial Intelligence Agent-Enabled Predictive Maintenance: Conceptual Proposal and Basic Framework",
+  "authors": [
+   [
+    "Wenyu",
+    "Jiang"
+   ],
+   [
+    "Fuwen",
+    "Hu"
+   ]
+  ],
+  "journal": "Computers",
+  "year": 2025,
+  "vol": "14",
+  "issue": "8",
+  "art": "329",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2073-431X"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 15
+ },
+ {
+  "file": "Suyash_Deshmukh/01_Interpretable_ensemble_remaining_useful_life_prediction_enables_dynamic_maintenance_schedu.pdf",
+  "doi": "10.1038/s41598-025-23473-2",
+  "title": "Interpretable ensemble remaining useful life prediction enables dynamic maintenance scheduling for aircraft engines",
+  "authors": [
+   [
+    "Hikmetcan",
+    "Özcan"
+   ]
+  ],
+  "journal": "Scientific Reports",
+  "year": 2025,
+  "vol": "15",
+  "issue": "1",
+  "art": "39795",
+  "publisher": "Springer Science and Business Media LLC",
+  "issn": [
+   "2045-2322"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 25
+ },
+ {
+  "file": "Suyash_Deshmukh/02_Turbofan_Engine_Remaining_Useful_Life_Prediction_with_Reliable_Prediction_Intervals_via_LS.pdf",
+  "doi": "10.3390/s26072249",
+  "title": "Turbofan Engine Remaining Useful Life Prediction with Reliable Prediction Intervals via LSTM-Based Quantile Regression and Conformal Calibration",
+  "authors": [
+   [
+    "Runsheng",
+    "Diao"
+   ],
+   [
+    "Mingzhe",
+    "Zhou"
+   ],
+   [
+    "Guanglei",
+    "Meng"
+   ],
+   [
+    "Shanze",
+    "Wang"
+   ]
+  ],
+  "journal": "Sensors",
+  "year": 2026,
+  "vol": "26",
+  "issue": "7",
+  "art": "2249",
+  "publisher": "MDPI AG",
+  "issn": [
+   "1424-8220"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 22
+ },
+ {
+  "file": "Suyash_Deshmukh/03_Health_Status_Assessment_of_Unmanned_Aerial_Vehicle_Engine_Based_on_AHP_Enhancement_and_Multimodal_Fusion.pdf",
+  "doi": "10.32604/cmc.2026.077392",
+  "title": "Health Status Assessment of Unmanned Aerial Vehicle Engine Based on AHP Enhancement and Multimodal Fusion",
+  "authors": [
+   [
+    "Kexin",
+    "Jiang"
+   ],
+   [
+    "Yong",
+    "Fan"
+   ],
+   [
+    "Liang",
+    "Wen"
+   ],
+   [
+    "Zhigang",
+    "Xie"
+   ],
+   [
+    "Enzhi",
+    "Dong"
+   ],
+   [
+    "Bo",
+    "Zhu"
+   ],
+   [
+    "Zhonghua",
+    "Cheng"
+   ]
+  ],
+  "journal": "Computers, Materials & Continua",
+  "year": 2026,
+  "vol": "87",
+  "issue": "3",
+  "art": "1-10",
+  "publisher": "Tech Science Press",
+  "issn": [
+   "1546-2226"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 17
+ },
+ {
+  "file": "Suyash_Deshmukh/04_Life_prediction_and_health_assessment_of_aero_engine_gas_path_using_digital_twin_and_deep.pdf",
+  "doi": "10.1007/s40747-025-02027-z",
+  "title": "Life prediction and health assessment of aero-engine gas path using digital twin and deep learning",
+  "authors": [
+   [
+    "Mingyue",
+    "Wu"
+   ],
+   [
+    "Hong",
+    "Zhou"
+   ],
+   [
+    "Rao",
+    "Yao"
+   ],
+   [
+    "Shuhong",
+    "Ren"
+   ]
+  ],
+  "journal": "Complex & Intelligent Systems",
+  "year": 2025,
+  "vol": "11",
+  "issue": "9",
+  "art": "399",
+  "publisher": "Springer Science and Business Media LLC",
+  "issn": [
+   "2199-4536",
+   "2198-6053"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 21
+ },
+ {
+  "file": "Suyash_Deshmukh/05_Reliability_oriented_framework_for_UAV_based_inspection_missions_in_modern_power_and_energy_systems.pdf",
+  "doi": "10.1038/s41598-025-30410-w",
+  "title": "Reliability-oriented framework for UAV-based inspection missions in modern power and energy systems",
+  "authors": [
+   [
+    "Luttfi A.",
+    "Al-Haddad"
+   ],
+   [
+    "Wissam",
+    "Khalid"
+   ],
+   [
+    "Sarmad Ziyad",
+    "Tariq"
+   ],
+   [
+    "Muhannad M.",
+    "Mrah"
+   ],
+   [
+    "Aymen",
+    "Flah"
+   ],
+   [
+    "Ahmad F.",
+    "Tazay"
+   ],
+   [
+    "Alaa Abdulhady",
+    "Jaber"
+   ]
+  ],
+  "journal": "Scientific Reports",
+  "year": 2025,
+  "vol": "16",
+  "issue": "1",
+  "art": "958",
+  "publisher": "Springer Science and Business Media LLC",
+  "issn": [
+   "2045-2322"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 18
+ },
+ {
+  "file": "Suyash_Deshmukh/06_Multi_Sensor_Ensembles_With_Uncertainty_Adaptive_Conformal_Calibration_for_Aero_Engine_RUL_Prediction.pdf",
+  "doi": "10.1109/access.2026.3751338",
+  "title": "Multi-Sensor Ensembles With Uncertainty- Adaptive Conformal Calibration for Aero-Engine Remaining Useful Life Prediction",
+  "authors": [
+   [
+    "Lang",
+    "Lang"
+   ],
+   [
+    "Zhe",
+    "Wei"
+   ],
+   [
+    "Kai",
+    "Zhang"
+   ],
+   [
+    "Zhenglin",
+    "Qiu"
+   ]
+  ],
+  "journal": "IEEE Access",
+  "year": 2026,
+  "vol": "14",
+  "issue": "",
+  "art": "176872-176888",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "issn": [
+   "2169-3536"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 17
+ },
+ {
+  "file": "Suyash_Deshmukh/07_Leveraging_Pre_Trained_GPT_Models_for_Equipment_Remaining_Useful_Life_Prognostics.pdf",
+  "doi": "10.3390/electronics14071265",
+  "title": "Leveraging Pre-Trained GPT Models for Equipment Remaining Useful Life Prognostics",
+  "authors": [
+   [
+    "Haoliang",
+    "Cui"
+   ],
+   [
+    "Xiansheng",
+    "Guo"
+   ],
+   [
+    "Liyang",
+    "Yu"
+   ]
+  ],
+  "journal": "Electronics",
+  "year": 2025,
+  "vol": "14",
+  "issue": "7",
+  "art": "1265",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2079-9292"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 15
+ },
+ {
+  "file": "Suyash_Deshmukh/08_Bearing_Remaining_Useful_Life_Prediction_and_Maintenance_Decision_Support_Using_a_Large_La.pdf",
+  "doi": "10.3390/app162110864",
+  "title": "Bearing Remaining Useful Life Prediction and Maintenance Decision Support Using a Large Language Model",
+  "authors": [
+   [
+    "Kai",
+    "Wang"
+   ],
+   [
+    "Meng",
+    "Yan"
+   ],
+   [
+    "Daqian",
+    "Yu"
+   ],
+   [
+    "Gaoping",
+    "Xu"
+   ],
+   [
+    "Yize",
+    "Sun"
+   ]
+  ],
+  "journal": "Applied Sciences",
+  "year": 2026,
+  "vol": "16",
+  "issue": "21",
+  "art": "10864",
+  "publisher": "MDPI AG",
+  "issn": [
+   "2076-3417"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 31
+ },
+ {
+  "file": "Suyash_Deshmukh/09_Predictive_maintenance_programs_for_aircraft_engines_based_on_remaining_useful_life_prediction.pdf",
+  "doi": "10.1038/s41598-025-19957-w",
+  "title": "Predictive maintenance programs for aircraft engines based on remaining useful life prediction",
+  "authors": [
+   [
+    "Fei",
+    "Xue"
+   ],
+   [
+    "Guodong",
+    "Jin"
+   ],
+   [
+    "Lining",
+    "Tan"
+   ],
+   [
+    "Chengxi",
+    "Zhang"
+   ],
+   [
+    "Ye",
+    "Yu"
+   ]
+  ],
+  "journal": "Scientific Reports",
+  "year": 2025,
+  "vol": "15",
+  "issue": "1",
+  "art": "41756",
+  "publisher": "Springer Science and Business Media LLC",
+  "issn": [
+   "2045-2322"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 15
+ },
+ {
+  "file": "Suyash_Deshmukh/10_Optimal_Imperfect_Predictive_Maintenance_Based_on_Interval_Remaining_Useful_Life_Predictio.pdf",
+  "doi": "10.17531/ein/203458",
+  "title": "Optimal Imperfect Predictive Maintenance Based on Interval Remaining Useful\nLife Prediction",
+  "authors": [
+   [
+    "Xiaoliang",
+    "He"
+   ],
+   [
+    "Chun",
+    "Su"
+   ],
+   [
+    "Yuru",
+    "Zhang"
+   ],
+   [
+    "Jiuqiang",
+    "Tang"
+   ]
+  ],
+  "journal": "Eksploatacja i Niezawodność – Maintenance and Reliability",
+  "year": 2025,
+  "vol": "27",
+  "issue": "4",
+  "art": "",
+  "publisher": "Polskie Naukowo-Techniczne Towarzystwo Eksploatacyjne",
+  "issn": [
+   "1507-2711",
+   "2956-3860"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 20
+ },
+ {
+  "file": "Suyash_Deshmukh/11_A_deep_learning_framework_for_remaining_useful_life_prediction_of_turbofan_engines_with_pa.pdf",
+  "doi": "10.1371/journal.pone.0347312",
+  "title": "A deep learning framework for remaining useful life prediction of turbofan engines with partial sensor failure",
+  "authors": [
+   [
+    "Dongdong",
+    "Tang"
+   ]
+  ],
+  "journal": "PLOS One",
+  "year": 2026,
+  "vol": "21",
+  "issue": "4",
+  "art": "e0347312",
+  "publisher": "Public Library of Science (PLoS)",
+  "issn": [
+   "1932-6203"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 23
+ },
+ {
+  "file": "Prasad_Bhalerao/12_Multi_modal_LSTM_network_for_anomaly_prediction_in_piston_engine_aircraft.pdf",
+  "doi": "10.1016/j.heliyon.2024.e25120",
+  "title": "Multi-modal LSTM network for anomaly prediction in piston engine aircraft",
+  "authors": [
+   [
+    "Waqas Rauf",
+    "Khattak"
+   ],
+   [
+    "Ahmad",
+    "Salman"
+   ],
+   [
+    "Salman",
+    "Ghafoor"
+   ],
+   [
+    "Seemab",
+    "Latif"
+   ]
+  ],
+  "journal": "Heliyon",
+  "year": 2024,
+  "vol": "10",
+  "issue": "3",
+  "art": "e25120",
+  "publisher": "Elsevier BV",
+  "issn": [
+   "2405-8440"
+  ],
+  "title_match": 1.0,
+  "author_match": true,
+  "retracted": false,
+  "pages": 15
+ }
+]
