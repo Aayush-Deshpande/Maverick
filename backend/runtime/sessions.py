@@ -101,7 +101,7 @@ class SessionHub:
         self.base = base
         self.engines = list(base.engines)
         self.runtimes = LazyRuntimes(base, lambda rt: clone_runtime(rt, work_orders))
-        self.selected: str = base.selected
+        self.selected: str = base.default_engine           # every new visitor opens on the default engine
         self.active: Set[str] = set()
         self.latest: Dict[str, Tick] = {}
         self.tick_count = 0

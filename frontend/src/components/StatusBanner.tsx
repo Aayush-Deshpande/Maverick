@@ -59,10 +59,10 @@ export default function StatusBanner({ engineId, status, alerts, simTimeS, units
   const shelved = (a: AlertOut) => a.shelved_until != null && simTimeS != null && a.shelved_until > simTimeS;
 
   return (
-    <section aria-label="Engine status" aria-live="polite" className={`rounded-sm border p-4 ${style}`}>
+    <section aria-label="Engine status" aria-live="polite" className={`rounded-sm border p-4 transition-colors duration-300 ${style}`}>
       <div className="flex flex-wrap items-center gap-3">
         <div className="inline-flex items-center gap-1.5">
-          <span className="text-xl font-semibold tracking-tight">{say?.title ?? (level === 'UNKNOWN' ? NO_DATA : level.replace('_', ' '))}</span>
+          <span key={level} className="motion-swap text-xl font-semibold tracking-tight">{say?.title ?? (level === 'UNKNOWN' ? NO_DATA : level.replace('_', ' '))}</span>
           {say && level !== 'UNKNOWN' && <span className="text-xs font-mono opacity-70">{level.replace('_', ' ')}</span>}
           <InfoTooltip
             title="Engine Health Classification"

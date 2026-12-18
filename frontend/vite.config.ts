@@ -22,8 +22,7 @@ export default defineConfig({
       output: {
         manualChunks: {
           'three-vendor': ['three'],
-          'react-vendor': ['react', 'react-dom', 'zustand', 'lucide-react'],
-          'ui-analytics': ['d3-scale', 'd3-shape', 'react-markdown', 'remark-gfm'],
+          'react-vendor': ['react', 'react/jsx-runtime', 'react-dom', 'zustand', 'lucide-react'],   // jsx-runtime pinned here: left loose it joined the copilot's markdown/d3 libraries and every page preloaded them
         },
       },
     },

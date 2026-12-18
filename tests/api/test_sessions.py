@@ -126,3 +126,13 @@ def test_the_socket_shows_only_its_own_session(client):
         assert states and [f["fault_id"] for f in states[0]["active_faults"]] == expect, sid
     with client.websocket_connect("/ws/v1") as ws:        # no session in session mode: told why, then closed
         assert ws.receive_json()["code"] == "SESSION_REQUIRED"
+
+
+def test_a_new_visitor_opens_on_the_default_engine_whatever_the_base_shows(client):
+    default = load_runtime_settings()["default_engine_id"]
+    other = next(e for e in ENGINES if e != default)
+    client.base.select(other, warm_heavy=False)                   # the template hub's own pick must not leak
+    try:
+        assert client.get("/api/v1/focus", headers=h(A)).json()["engine_id"] == default
+    finally:
+        client.base.select(default, warm_heavy=False)

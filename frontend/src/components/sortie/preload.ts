@@ -93,6 +93,8 @@ class Preloader {
 
   /** The downloaded bytes for a URL (waits for the download), or null if it failed or was not preloaded. */
   bytes(url: string) { return this.buffers.get(url) ?? Promise.resolve(null); }
+  /** True when this download is already in memory (or on its way), so nobody needs to fetch it again. */
+  holds(url: string) { return this.buffers.has(url); }
 
   step(id: string, failed = false) {
     const t = this.tasks.find((x) => x.id === id);

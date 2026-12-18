@@ -2,6 +2,10 @@
    simulation owner, shared mode, deterministic copilot) and the Vite dev server, then drives a real browser. */
 import { defineConfig, devices } from '@playwright/test';
 
+// headless Chromium draws WebGL in software (SwiftShader) by default, so the 3D views starve the page far beyond what a
+// user's browser does; on Windows use the real GPU through ANGLE/D3D11 (https://chromium.googlesource.com/chromium/src/+/main/docs/gpu/using-gpu-hardware-in-headless-chrome.md)
+const gpu = process.platform === 'win32' ? { launchOptions: { args: ['--enable-gpu', '--use-angle=d3d11', '--ignore-gpu-blocklist'] } } : {};
+
 export default defineConfig({
   testDir: './e2e',
   timeout: 120_000,
@@ -11,8 +15,8 @@ export default defineConfig({
   reporter: [['list']],
   use: { baseURL: 'http://localhost:5173', trace: 'retain-on-failure' },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] }, grep: /@phone/ },
+    { name: 'desktop', use: { ...devices['Desktop Chrome'], ...gpu } },
+    { name: 'phone', use: { ...devices['Pixel 7'], ...gpu }, grep: /@phone/ },
   ],
   webServer: [
     {

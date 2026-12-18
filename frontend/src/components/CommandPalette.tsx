@@ -76,12 +76,26 @@ export default function CommandPalette({
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // focus goes back where it was when the palette closes (or to the palette button when Ctrl+K came from nowhere),
+  // so a keyboard user is never left on the page body after Escape
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const wasOpen = useRef(false);
   useEffect(() => {
     if (isOpen) {
+      wasOpen.current = true;
+      const active = document.activeElement;
+      returnFocus.current = active instanceof HTMLElement && active !== document.body ? active : null;
       setQuery('');
       setSelectedIndex(0);
       setTimeout(() => inputRef.current?.focus(), 50);
+      return;
     }
+    if (!wasOpen.current) return;                       // first render, closed: nothing to hand back
+    wasOpen.current = false;
+    const back = returnFocus.current?.isConnected ? returnFocus.current
+      : document.querySelector<HTMLElement>('[data-command-palette-trigger]');
+    returnFocus.current = null;
+    back?.focus();
   }, [isOpen]);
 
   const commands = useMemo<CommandItem[]>(() => {

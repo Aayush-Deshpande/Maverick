@@ -619,6 +619,11 @@ export function SortieFilm({ onRunDemo, onOpenConsole, onOpenTwin, evidenceHref,
                   </div>
                 </div>
               )}
+              {/* a visitor who came for the console or the evidence is never held behind the film */}
+              <div className="so-gate-actions">
+                <button type="button" className="so-gate-skip" onClick={onOpenConsole}>Open the live console <ArrowUpRight size={14} aria-hidden /></button>
+                {canBegin && <button type="button" className="so-gate-skip" onClick={() => { begin(false); document.querySelector(evidenceHref)?.scrollIntoView(); }}>Skip to the evidence <ArrowDown size={14} aria-hidden /></button>}
+              </div>
             </div>
           )}
         </div>,

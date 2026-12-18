@@ -187,6 +187,8 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           <button
             type="button"
             onClick={() => setCommandPaletteOpen(true)}
+            data-command-palette-trigger
+            aria-haspopup="dialog"
             className="flex items-center gap-1.5 px-3 py-2 rounded-sm border border-surface-border bg-surface-card text-xs font-mono text-slate-300 hover:text-cyan-300 hover:border-cyan-500/50 transition-colors cursor-pointer"
             title="Tactical Command Palette (Ctrl+K)"
           >
@@ -259,7 +261,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           />
         </span>
         {profile && !profile.ready && <span className="text-slate-300">Profile calibrating</span>}
-        {notice && <span className="ml-auto text-accent font-medium">{notice}</span>}
+        {notice && <span key={notice} className="motion-swap ml-auto text-accent font-medium">{notice}</span>}
       </div>
       {runtime.error && <div className="mt-3 rounded-sm border border-surface-border bg-white/[0.03] p-3 text-xs font-mono text-slate-200">{runtime.error}. Check the backend connection in Settings.</div>}
       <nav aria-label="Console view" className="mt-3 flex items-center justify-between gap-2 text-xs font-mono overflow-x-auto no-scrollbar py-0.5">
@@ -416,7 +418,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           </div>
           <Activity className="w-4 h-4 text-accent" />
         </div>
-        {detectorEntries.length ? <div className="mt-5 space-y-4">{detectorEntries.map(([name, ratio]) => <div key={name}><div className="flex justify-between text-xs font-mono"><span className="text-slate-300">{title(name)}</span><span className={ratio >= 1 ? 'text-warning tabular-nums font-semibold' : 'text-slate-400 tabular-nums'}>{num(ratio, 2)}× threshold</span></div><div className="mt-2 h-1.5 rounded-full bg-surface overflow-hidden border border-surface-border"><div className={`h-full rounded-full ${ratio >= 1 ? 'bg-warning' : 'bg-accent'}`} style={{ width: `${Math.min(100, Math.max(2, ratio * 35))}%` }} /></div></div>)}</div> : <div className="mt-6 rounded-sm bg-white/[0.03] p-4 text-xs font-mono text-slate-400">{profile?.ready ? 'Waiting for first scored frame…' : 'Calibration is preparing the residual baseline.'}</div>}
+        {detectorEntries.length ? <div className="mt-5 space-y-4">{detectorEntries.map(([name, ratio]) => <div key={name}><div className="flex justify-between text-xs font-mono"><span className="text-slate-300">{title(name)}</span><span className={ratio >= 1 ? 'text-warning tabular-nums font-semibold' : 'text-slate-400 tabular-nums'}>{num(ratio, 2)}× threshold</span></div><div className="mt-2 h-1.5 rounded-full bg-surface overflow-hidden border border-surface-border"><div className={`meter-fill h-full rounded-full ${ratio >= 1 ? 'bg-warning' : 'bg-accent'}`} style={{ width: `${Math.min(100, Math.max(2, ratio * 35))}%` }} /></div></div>)}</div> : <div className="mt-6 rounded-sm bg-white/[0.03] p-4 text-xs font-mono text-slate-400">{profile?.ready ? 'Waiting for first scored frame…' : 'Calibration is preparing the residual baseline.'}</div>}
         {det && <div className={`mt-5 flex gap-2 rounded-sm border p-3 text-xs font-mono ${det.confirmed ? 'border-critical/60 bg-critical-dim text-critical' : det.raw_alarm ? 'border-warning/60 bg-warning-dim text-warning' : 'border-surface-border text-slate-300'}`}>
           {det.confirmed ? <AlertTriangle className="w-4 h-4 shrink-0" /> : det.raw_alarm ? <CircleHelp className="w-4 h-4 shrink-0" /> : <Check className="w-4 h-4 shrink-0" />}
           <span>{det.confirmed ? 'Persistence confirmed anomaly' : det.raw_alarm ? 'Raw anomaly - persistence gate has not confirmed it' : 'No active residual alarm'}{det.top_channels?.length ? ` · Leading channels: ${channelEvidence(det.top_channels)}` : ''}</span>
@@ -436,7 +438,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
             const ambiguous = i > 0 && h.group && h.group === hypotheses[0].group;
             return <div key={`${h.fault_id}-${where}-${i}`}>
               <div className="flex justify-between gap-2 text-xs font-mono"><span className="truncate text-slate-200">{h.fault_id ? `${h.fault_id} · ` : ''}{title(h.name)}{where ? ` · ${where}` : ''}<span className="ml-1.5 text-slate-500">{h.kind === 'SENSOR' ? 'sensor' : h.kind === 'PROCESS' ? 'engine' : ''}{ambiguous ? ' · cannot be told apart' : ''}</span></span><span className="tabular-nums text-slate-300">{h.posterior == null ? NO_DATA : num(h.posterior * 100, 0)}%</span></div>
-              <div className="mt-1 h-1 rounded-full bg-surface overflow-hidden border border-surface-border"><div className={`h-full ${h.kind === 'NOMINAL' ? 'bg-success' : h.kind === 'SENSOR' ? 'bg-accent' : 'bg-warning'}`} style={{ width: h.posterior == null ? '0%' : `${Math.max(2, h.posterior * 100)}%` }} /></div>
+              <div className="mt-1 h-1 rounded-full bg-surface overflow-hidden border border-surface-border"><div className={`meter-fill h-full ${h.kind === 'NOMINAL' ? 'bg-success' : h.kind === 'SENSOR' ? 'bg-accent' : 'bg-warning'}`} style={{ width: h.posterior == null ? '0%' : `${Math.max(2, h.posterior * 100)}%` }} /></div>
               {(support || h.severity != null) && <div className="mt-1 text-xs font-mono text-slate-500">{h.severity != null ? `est. severity ${num(h.severity, 2)}` : ''}{support ? ` · evidence: ${support}` : ''}</div>}
             </div>;
           })}</div>

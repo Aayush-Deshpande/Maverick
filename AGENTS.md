@@ -65,7 +65,7 @@ Precedence when documents disagree: `DECISIONS_2.md` > `DECISIONS.md` > course o
   - `test_runtime_hub.py::test_all_five_engines_concurrent_load_and_isolation` (CPU timing, host-dependent)
 
   Any other failure is a regression.
-- Frontend: `cd frontend && npx tsc --noEmit && npx eslint . && npx vitest run && npm run build`; browser tests `npm run e2e` (Playwright, 8). Zero `any`, zero ESLint problems.
+- Frontend: `cd frontend && npx tsc --noEmit && npx eslint . && npx vitest run && npm run build`; browser tests `npm run e2e` (Playwright, 21: product + user walkthrough; uses the GPU on Windows). Zero `any`, zero ESLint problems.
 - Python lint: `ruff check .` (config `ruff.toml`). No em dashes in code or docs.
 - Test IDs (T-DYN, T-PHY, T-FLT, T-STS, T-DET, T-PRG, T-MIS, T-UI, T-3D, T-CAN, T-OPS, T-REPO) are defined in P Part 7.
 

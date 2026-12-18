@@ -109,7 +109,10 @@ export default function TwinStage(p: Props) {
   }, []);
   useEffect(() => () => window.clearTimeout(noticeTimer.current), []);
 
+  // the fault this screen injected last, from the POST reply: Z right after a key press must not wait for the socket
+  const justInjected = useRef<{ uuid?: string; fault_id: string; name: string } | null>(null);
   const clearAllFaults = useCallback(() => {
+    justInjected.current = null;
     setSettlingUntil(null);
     setSettlingFault(null);
     setRemainingMs(0);
@@ -123,23 +126,27 @@ export default function TwinStage(p: Props) {
   }, [p, notify]);
 
   const clearOneFault = useCallback(() => {
-    if (active.length === 0) {
+    const pending = justInjected.current;
+    const known = pending && !active.some((a) => a.uuid && a.uuid === pending.uuid);
+    if (active.length === 0 && !known) {
       notify('No active faults to clear');
       return;
     }
-    const last = active[active.length - 1];
+    const last = known && pending ? pending : active[active.length - 1];
+    const total = active.length + (known ? 1 : 0);
+    justInjected.current = null;
     setSettlingUntil(null);
     setSettlingFault(null);
     setRemainingMs(0);
     const deletePath = last.uuid ? `/faults/${encodeURIComponent(last.uuid)}` : '/faults';
     const pms: Promise<unknown>[] = [p.command(deletePath, 'DELETE')];
-    if (active.length <= 1) {
+    if (total <= 1) {
       pms.push(p.command('/engine', 'POST', { command: 'RESET' }).catch(() => {}));
       pms.push(p.command('/status/acknowledge', 'POST', {}).catch(() => {}));
     }
     Promise.all(pms)
       .then(() => {
-        const remaining = Math.max(0, active.length - 1);
+        const remaining = Math.max(0, total - 1);
         notify(`Cleared ${last.fault_id} ${title(last.name)}${remaining > 0 ? ` (${remaining} remaining)` : ' · Nominal restored'}`);
       })
       .catch(() => notify('Clear failed'));
@@ -218,7 +225,11 @@ export default function TwinStage(p: Props) {
         source: '3d',
         request_id: newRequestId(),
       })
-        .then(() => say(`Injected ${faultTitle}${perCyl ? ` · cylinder ${cyl}` : ''}`))
+        .then((raw) => {
+          const reply = raw as { fault?: { uuid?: string; fault_id: string; name: string } } | null;
+          if (reply?.fault) justInjected.current = reply.fault;
+          say(`Injected ${faultTitle}${perCyl ? ` · cylinder ${cyl}` : ''}`);
+        })
         .catch((e) => {
           setSettlingUntil(null);
           setSettlingFault(null);
@@ -302,7 +313,7 @@ export default function TwinStage(p: Props) {
 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [shown, cyl, pages, p, clearAllFaults, clearOneFault, commandPaletteOpen]);
+  }, [shown, cyl, pages, p, clearAllFaults, clearOneFault, commandPaletteOpen, notify]);
 
   const rawHighlights = useMemo(() => (p.state?.highlights ?? []) as Highlight[], [p.state?.highlights]);
   const highlights = useMemo(() => {
@@ -422,6 +433,8 @@ export default function TwinStage(p: Props) {
             <button
               type="button"
               onClick={() => setCommandPaletteOpen(true)}
+              data-command-palette-trigger
+              aria-haspopup="dialog"
               className="flex items-center gap-1 text-xs font-mono text-slate-600 hover:text-cyan-700 transition-colors cursor-pointer"
               title="Tactical Command Palette (Ctrl+K)"
             >
@@ -787,7 +800,7 @@ export default function TwinStage(p: Props) {
                 </button>
               </>
             )}
-            {notice && <span className="text-xs opacity-90 font-mono text-slate-600 ml-1 truncate max-w-[150px]">{notice}</span>}
+            {notice && <span key={notice} className="motion-swap text-xs opacity-90 font-mono text-slate-600 ml-1 truncate max-w-[150px]">{notice}</span>}
           </div>
         </div>
         {highlights.length > 0 && (

@@ -2,6 +2,7 @@
 // and the live full-CAD model are lit and framed identically and the swap is invisible.
 import type * as THREE_NS from 'three';
 import { ENGINE_ENV_INTENSITY, disposeEnvironment, studioEnvironment } from '../../utils/engineMaterials';
+import { preloader } from '../sortie/preload';
 
 export const ENGINE_MODELS: Record<string, string> = {
   rotax_912is: '/models/rotax_912is.glb',
@@ -17,6 +18,10 @@ type Three = typeof THREE_NS;
 
 /** Fetch a GLB with byte progress. Uses the HTTP cache (models are served immutable). */
 export async function fetchModel(url: string, onProgress: (loaded: number, total: number) => void, signal?: AbortSignal): Promise<ArrayBuffer> {
+  if (preloader.holds(url)) {                          // the film already downloaded it: no second 10 MB fetch
+    const held = await preloader.bytes(url);
+    if (held) { onProgress(held.byteLength, held.byteLength); return held.slice(0); }   // a copy: parsing may detach
+  }
   const response = await fetch(url, { signal });
   if (!response.ok || !response.body) throw new Error(`Model request returned ${response.status}`);
   const total = Number(response.headers.get('content-length')) || 0;

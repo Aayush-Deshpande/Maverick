@@ -125,7 +125,7 @@ for (const ws of WORKSPACES) {
 
 test('keyboard: Ctrl+K palette opens, arrows move, Enter runs, Escape closes; Tab shows a focus ring', async ({ page }) => {
   await page.goto('/?workspace=runtime');
-  await page.waitForLoadState('networkidle');
+  await expect(page.locator('select[aria-label="Engine"]')).toBeVisible();     // the console is on screen
   await page.keyboard.press('Control+k');
   const input = page.getByLabel('Command search');
   await expect(input).toBeFocused();
@@ -176,7 +176,8 @@ test('a first-time user clicks through: landing, console, fleet card, 3D twin fa
   test.setTimeout(300_000);
   const errors = watchErrors(page);
   await page.goto('/');
-  await page.getByRole('button', { name: /LAUNCH RUNTIME CONSOLE/i }).first().click();
+  // the intro film's gate covers the first screen; its link goes straight to the console
+  await page.getByRole('dialog').getByRole('button', { name: /^Open the live console/ }).click();
   await expect(page).toHaveURL(/workspace=runtime/);
   await expect(page.locator('select[aria-label="Engine"]')).toBeVisible();
   const ids = await engineIds(request);
@@ -184,7 +185,7 @@ test('a first-time user clicks through: landing, console, fleet card, 3D twin fa
   const name = (engines.engines ?? engines).find((e: { engine_id?: string }) => e.engine_id === ids[1])?.display_name as string;
   await page.getByRole('region', { name: 'Fleet overview' }).getByRole('button', { name: new RegExp(name.slice(0, 12)) }).click();
   await expect(page.locator('select[aria-label="Engine"]')).toHaveValue(ids[1]);
-  await page.getByRole('button', { name: '3D twin' }).click();
+  await page.getByRole('button', { name: '3D twin', exact: true }).click();
   await expect(page).toHaveURL(/workspace=twin/);
   const faultBtn = page.getByRole('button', { name: /^1 / }).first();
   await expect(faultBtn).toBeVisible({ timeout: 60_000 });
@@ -193,13 +194,25 @@ test('a first-time user clicks through: landing, console, fleet card, 3D twin fa
   await expect.poll(async () => (await state(request, ids[1])).highlights?.length ?? 0, { timeout: 120_000 }).toBeGreaterThan(0);
   await page.getByRole('button', { name: /clear all/i }).first().click();
   await expect.poll(async () => activeCount(await state(request, ids[1]))).toBe(0);
-  await page.getByRole('button', { name: 'Tactical GCS' }).click();
+  await page.getByRole('button', { name: 'Tactical GCS', exact: true }).click();
   await expect(page).toHaveURL(/workspace=tactical/);
   await page.reload();
   await expect(page).toHaveURL(/workspace=tactical/);
-  await expect(page.getByRole('button', { name: 'Tactical GCS' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('button', { name: 'Tactical GCS', exact: true })).toHaveAttribute('aria-current', 'page');
   await page.goBack();
   await expect(page).toHaveURL(/workspace=twin/);
-  await expect(page.getByRole('button', { name: '3D twin' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('button', { name: '3D twin', exact: true })).toHaveAttribute('aria-current', 'page');
   expect(errors).toEqual([]);
+});
+
+test('a first-time visitor opens on the configured default engine, and keeps it', async ({ page, request }) => {
+  const { default_engine_id: def } = await (await request.get(`${API}/api/v1/engines`)).json();
+  expect(def).toBeTruthy();
+  // as after a fresh start or once nobody has watched for a while (server side: tests/api/test_v1_ports.py)
+  await request.put(`${API}/api/v1/focus`, { data: { engine_id: def } });
+  await page.goto('/?workspace=runtime');
+  const select = page.locator('select[aria-label="Engine"]');
+  await expect(select).toHaveValue(def);
+  await page.waitForTimeout(3000);                                             // the shared focus must not move it
+  await expect(select).toHaveValue(def);
 });

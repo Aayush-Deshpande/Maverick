@@ -33,10 +33,13 @@ class RuntimeHub:
         self.engines = engines or available_engines()
         self.runtimes: Dict[str, EngineRuntime] = {
             e: EngineRuntime(e, seed=seed + i, warmup_ticks=warmup_ticks) for i, e in enumerate(self.engines)}
-        self.selected: str = self.engines[0]
+        settings = load_runtime_settings()
+        # the engine a first-time visitor opens on (configs/runtime.json default_engine_id), else the first one running
+        default = settings.get("default_engine_id")
+        self.default_engine: str = default if default in self.runtimes else self.engines[0]
+        self.selected: str = self.default_engine
         # engines some client is subscribed to (set by the /ws/v1 broadcaster); they tick at full rate
         self.active: Set[str] = set()
-        settings = load_runtime_settings()
         self.idle_tick_divisor: int = settings["idle_tick_divisor"]
         self.tick_rate_hz: float = float(settings["tick_rate_hz"])
         self._thread: Optional[threading.Thread] = None
@@ -58,6 +61,11 @@ class RuntimeHub:
         self.selected = engine_id
         if warm_heavy:
             threading.Thread(target=self.runtimes[engine_id].ensure_heavy, daemon=True).start()
+
+    def return_to_default(self) -> None:
+        """Nobody is watching any more: the next visitor should open on the default engine."""
+        if self.selected != self.default_engine:
+            self.select(self.default_engine)
 
     def set_data_source_all(self, source: str) -> None:
         """Switch all managed engine runtimes to DIRECT or CAN on the fly (M7-02)."""

@@ -6,6 +6,7 @@ import pytest
 
 from backend.physics.engine_config import load_engine_config
 from backend.runtime import EngineRuntime, RuntimeHub
+from backend.runtime.hub import load_runtime_settings
 from backend.runtime.levers import Levers
 from backend.runtime.registry import faults_for
 
@@ -17,6 +18,19 @@ def hub():
     h = RuntimeHub(ENGINES, seed=0, warmup_ticks=600)
     h.calibrate_all()
     return h
+
+
+def test_focus_starts_on_the_configured_default_engine_and_can_return_to_it():
+    # a first-time visitor opens on configs/runtime.json default_engine_id (the 912 iS Sport, D25/D47), not on
+    # whichever engine sorts first
+    default = load_runtime_settings()["default_engine_id"]
+    other = next(e for e in ENGINES if e != default)
+    h = RuntimeHub([other, default], seed=0, warmup_ticks=10)
+    assert h.selected == default
+    h.select(other, warm_heavy=False)
+    h.return_to_default()
+    assert h.selected == default
+    assert RuntimeHub([other], seed=0, warmup_ticks=10).selected == other   # default not running: first engine
 
 
 def test_registry_filters_by_profile():

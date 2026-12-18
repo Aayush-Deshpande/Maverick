@@ -28,6 +28,35 @@ body {
   :focus-visible { outline: 2px solid #0e7490; outline-offset: 2px; }
 }
 
+/* Micro-motion (D78): small and quick, only where something appears or changes, never on a data tick. One easing,
+   three durations; prefers-reduced-motion (below) turns all of it off. */
+:root {
+  --motion-fast: 120ms;
+  --motion-base: 180ms;
+  --motion-slow: 260ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+@keyframes motion-enter { from { opacity: 0; transform: translateY(3px); } }
+@keyframes motion-fade { from { opacity: 0; } }
+@keyframes motion-pop { from { opacity: 0; transform: scale(0.985); } }
+
+/* panels settle in when they appear: workspace switch, view filter, a panel that opens */
+.workspace-shell .surface-panel { animation: motion-enter var(--motion-slow) var(--motion-ease) backwards; }
+/* a new row in a live list (alerts, hypotheses, work orders, chat) fades in; existing rows never re-animate */
+.workspace-shell li { animation: motion-fade var(--motion-base) var(--motion-ease) backwards; }
+/* dialogs: the backdrop only fades, the box settles from a hair smaller */
+.fixed.inset-0[class*="backdrop-blur"] { animation: motion-fade var(--motion-base) var(--motion-ease) backwards; }
+.fixed.inset-0[class*="backdrop-blur"] > * { animation: motion-pop var(--motion-base) var(--motion-ease) backwards; }
+/* text that is swapped in place (status word, notices) cross-fades; give the element key={text} */
+.motion-swap { animation: motion-fade var(--motion-base) var(--motion-ease) backwards; }
+/* live meters glide to the new value */
+.meter-fill { transition: width var(--motion-slow) var(--motion-ease), background-color var(--motion-slow) var(--motion-ease); }
+/* clickable cards answer the pointer */
+.workspace-shell button.surface-panel {
+  transition: border-color var(--motion-fast), background-color var(--motion-fast), box-shadow var(--motion-base) var(--motion-ease), transform var(--motion-fast);
+}
+.workspace-shell button.surface-panel:hover { box-shadow: 0 2px 8px -4px rgba(16, 27, 32, 0.25); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

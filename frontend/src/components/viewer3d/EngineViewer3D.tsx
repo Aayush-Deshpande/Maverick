@@ -392,6 +392,22 @@ export default function EngineViewer3D({
   const autoRotate = propAutoRotate !== undefined ? propAutoRotate : internalAutoRotate;
   const setAutoRotate = setInternalAutoRotate;
   const labels = useLabels();
+  // draw only while the stage is on screen and the tab is visible: the auto-rotation otherwise burns a frame per vsync
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [onScreen, setOnScreen] = useState(true);
+  const [tabVisible, setTabVisible] = useState(() => typeof document === 'undefined' || document.visibilityState !== 'hidden');
+  useEffect(() => {
+    const el = stageRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting));
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    const onVis = () => setTabVisible(document.visibilityState !== 'hidden');
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
 
   const highlights = useMemo<Highlight[]>(() => {
     const nodesOf = new Map((manifest?.components ?? []).map((c) => [c.component_id, c.nodes]));
@@ -450,7 +466,7 @@ export default function EngineViewer3D({
         </div>
       )}
 
-      <div className={`relative overflow-hidden ${bare ? 'h-full' : `mt-3 rounded-sm border border-surface-border bg-black/20 ${fill ? 'flex-1 min-h-0' : 'h-[min(60vh,420px)]'}`}`}>
+      <div ref={stageRef} className={`relative overflow-hidden ${bare ? 'h-full' : `mt-3 rounded-sm border border-surface-border bg-black/20 ${fill ? 'flex-1 min-h-0' : 'h-[min(60vh,420px)]'}`}`}>
         {/* View Mode Segmented HUD Toolbar (rendered in non-bare embed, e.g. standalone console card) */}
         {!bare && (
           <div className="surface-panel absolute right-2 sm:right-3 top-2 sm:top-3 z-10 flex items-center gap-1 rounded-sm border border-surface-border bg-[#f7f6f0] p-1 shadow-xs text-xs font-mono">
@@ -514,7 +530,7 @@ export default function EngineViewer3D({
           <div className="p-4 text-xs font-mono text-slate-400">Loading component manifest…</div>
         ) : (
           <ModelBoundary resetKey={manifest.model_url}>
-            <Canvas camera={{ position: [1.65, 1.1, 2.0], fov: 42 }} dpr={[1, 2]}>
+            <Canvas camera={{ position: [1.65, 1.1, 2.0], fov: 42 }} dpr={[1, 2]} frameloop={onScreen && tabVisible ? 'always' : 'never'}>
               <RoomEnv />
               <directionalLight position={[3, 4, 3]} intensity={1.4} />
               <Suspense fallback={null}>

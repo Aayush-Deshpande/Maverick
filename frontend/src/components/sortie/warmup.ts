@@ -2,6 +2,7 @@
 // models into the HTTP cache so the engine section opens instantly. Vercel serves /models/*
 // as `immutable`, so the inset's later fetch() of the same URL is a cache hit.
 import { ENGINE_MODELS } from '../survey/engineScene';
+import { preloader } from './preload';
 
 let started = false;
 
@@ -22,7 +23,7 @@ export async function warmEngineModels() {
   await idle();
   for (const id of ORDER) {
     const url = ENGINE_MODELS[id];
-    if (!url) continue;
+    if (!url || preloader.holds(url)) continue;               // the film's preloader already has these bytes
     try {
       // one at a time, low priority, so the page and the film never compete with it
       const res = await fetch(url, { priority: 'low' } as RequestInit);

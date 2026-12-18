@@ -17,7 +17,22 @@ Latest (18 Dec): UI walkthrough (frontend/e2e/walkthrough.spec.ts, user's view: 
               motion + prefers-reduced-motion; twin notices. Checks: backend 766 passed + 2 known; inject-anywhere
               142/131 top-3/110 exact (docs/verification/inject_anywhere_2026-12-18.csv); tsc, eslint, vitest 59 clean;
               Playwright 16/20 in the last full run, the 4 others were re-running after mid-run edits.
-              NEXT: cd frontend && npx playwright test  (fix whatever fails), then push.
+Latest (18 Dec, PH10k): walkthrough cycle 2. Root causes and fixes:
+              - every-engine test timeout: headless Chromium drew WebGL in software (SwiftShader); real Chrome is
+                120-138 fps over 10 engine switches, heap plateaus ~300 MB. Playwright now uses the GPU on Windows
+                (playwright.config.ts launch args, ANGLE D3D11); the console 3D view stops drawing while off screen or
+                the tab is hidden (EngineViewer3D frameloop; 0 draw calls away, resumes on return).
+              - default engine: the shared focus started on engines[0] (AE300) and pulled every first visitor off the
+                912; hub now starts on configs/runtime.json default_engine_id, sessions start there too, and in
+                shared mode the focus returns to it after focus_reset_idle_s (60 s) with no viewer (reload keeps the
+                pick). Tests: test_runtime_hub, test_v1_ports, test_sessions, e2e first-visit.
+              - palette: Escape left focus on <body> (Tab stuck); focus now returns to where it was or to the palette
+                button. Landing intro gate covered "Open console" with no way out; skip links restored.
+              - twin Z right after a key press said "No active faults" (socket not caught up); uses the POST reply.
+              - micro-motion system in index.css (tokens; panel/row/dialog/text-swap/meter/card hover; reduced-motion off).
+              - first load no longer preloads d3 + markdown (jsx-runtime chunking; -48 kB gz); 912 GLB fetched once on the
+                landing (preloader bytes reused); Vercel immutable cache for hashed /assets.
+              NEXT: full backend suite + full Playwright (21) green, commit PH10k, Prasad pushes Beta.
 Latest (17 Dec): Render free-tier container run done (docs/verification/render_free_tier_2026-12-17.md):
               ready 241 s, 172 MB, 3.8x playback at 0.1 CPU; render.yaml sets ANUMAAN_ISOLATION=shared.
               Deck corrected in place (docs/plan/DECK_CORRECTIONS_2026-12-16.md applied; claims baked into slide

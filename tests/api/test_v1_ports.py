@@ -183,6 +183,24 @@ def test_focus_is_shared_and_pushed_on_the_socket(client):
     # test_websocket_subscriber_sees_fault_injected_by_another_client
 
 
+def test_shared_focus_returns_to_the_default_engine_once_nobody_watches(client, monkeypatch):
+    # shared mode: the next visitor must not land on the engine the previous one left selected; a reload's short gap
+    # keeps the pick (configs/runtime.json focus_reset_idle_s)
+    monkeypatch.setattr(api_v1, "FOCUS_RESET_IDLE_S", 1.0)
+    default = load_runtime_settings()["default_engine_id"]
+    other = next(e for e in ENGINES if e != default)
+    with client.websocket_connect("/ws/v1") as ws:
+        ws.send_json({"subscribe": default})
+        ws.receive_json()
+        assert client.put("/api/v1/focus", json={"engine_id": other}).status_code == 200
+    time.sleep(0.3)
+    assert client.get("/api/v1/focus").json()["engine_id"] == other
+    deadline = time.time() + 6
+    while time.time() < deadline and client.get("/api/v1/focus").json()["engine_id"] != default:
+        time.sleep(0.1)
+    assert client.get("/api/v1/focus").json()["engine_id"] == default
+
+
 # ---- D52 security (was test_legacy_adapter) --------------------------------------------------------------------
 
 def test_token_required_when_set(client, monkeypatch):                  # T-OPS-4

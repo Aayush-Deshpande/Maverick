@@ -46,6 +46,7 @@ REGISTRY = load_fault_registry()
 
 SEND_TIMEOUT_S = 2.0
 BROADCAST_POLL_S = 0.02
+FOCUS_RESET_IDLE_S = float(load_runtime_settings()["focus_reset_idle_s"])
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -885,6 +886,7 @@ class Broadcaster:
     def __init__(self) -> None:
         self.clients: Dict[str, Client] = {}
         self._task: Optional[asyncio.Task] = None
+        self._idle_since = 0.0
 
     def ensure_running(self) -> None:
         if self._task is None or self._task.done():
@@ -927,6 +929,15 @@ class Broadcaster:
             await asyncio.sleep(BROADCAST_POLL_S)
         if _services is not None:
             _services.hub.set_active(set())               # nobody watches: back to the idle rate
+            self._idle_since = time.monotonic()
+            asyncio.get_running_loop().create_task(self._return_focus_when_idle())
+
+    async def _return_focus_when_idle(self) -> None:
+        """Shared mode: after FOCUS_RESET_IDLE_S with no client at all, the next visitor opens on the default engine
+        (a reload reconnects well inside the window and keeps the current pick)."""
+        await asyncio.sleep(FOCUS_RESET_IDLE_S)
+        if not self.clients and _services is not None and time.monotonic() - self._idle_since >= FOCUS_RESET_IDLE_S:
+            _services.hub.return_to_default()
 
 
 BROADCASTER = Broadcaster()
