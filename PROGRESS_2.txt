@@ -8,6 +8,12 @@ Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is pres
 =====================================================================================================================
 RESUME HERE  (last updated 16 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
+TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGINE_MODELS_PLAN_2026-12-18.md.
+              - 915 iS: parts lumped (crankcase 1.04 M tris / 738 pieces).
+              - AE300 and VRDE: crude geometry (79 k / 109 k tris). VRDE: 7 materials white on export.
+              - 914: two lumped objects.
+              - 912: look only, geometry untouched.
+              Not started; research paper task comes first.
 Latest (18 Dec): UI walkthrough (frontend/e2e/walkthrough.spec.ts, user's view: 5 engines inject/diagnose/clear from
               the console, 3D twin buttons and keys, every button on 4 screens, keyboard, 375/768/1366 px, motion,
               first-time user journey). Fixed: F23 on the 914 drifted to F26 after the oil heated up (signatures now
