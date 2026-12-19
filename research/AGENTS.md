@@ -1,6 +1,6 @@
 # research/AGENTS.md: rules for the research pack (branch `research` only)
 
-Work here: research/ (papers, notes, docs, deliverables). Outside it only non-breaking changes; the app must keep building, running and testing exactly as on Beta. State: context.md. Resume point: HANDOVER.md.
+Work here: research/ (papers, notes, docs, deliverables). Outside it only non-breaking changes; the app must keep building, running and testing exactly as on Beta. State: context.md. Resume point: PROGRESS.md (read its RESUME HERE first; update it at every commit and at session end). Ignore the RESUME HERE in the root PROGRESS_2.txt: that is Beta's.
 
 ## Use the right skill without being asked
 The skills live in `.claude/skills/` on this branch only. Pick them yourself from this table; the user should never have to name one. Load a skill only when the task needs it (they are long), and use the lightest one that fits.
