@@ -50,3 +50,13 @@ The improved detector is level with or slightly ahead of the others here, but al
 - The five tails share one simulator, so engine-tails are not fully independent samples.
 - "Change within the flight" would hide a fault that grows over many minutes.
 - The September E17 figures (15 % vs 94 %) used a few strong faults and older code; use the numbers above instead.
+
+## Related work found after the test (23 Dec 2026)
+
+Not peer reviewed, but public and earlier than ours, so our paper must mention them and must not claim to be first at "fly-inspired detection on machine sensor data" or at spotting the size flaw.
+
+- https://github.com/kwwaleszczynski-del/fly-novelty-scada (Oct 2026): FlyHash with real FlyWire wiring on wind-turbine sensor data. States the same size flaw. Result: mostly negative; real wiring no better than shuffled or random.
+- https://github.com/trevin-lee/flyad (Oct 2026): fly detector on particle-physics data. Loses to an autoencoder; real wiring equals random wiring.
+- Kleyko and Rachkovskij, arXiv 2501.14741: input preprocessing is a known FlyHash design choice (similarity search, not detection).
+
+Both projects agree with our E19 result: the real fly wiring gives no gain over random wiring.
