@@ -14,6 +14,14 @@ TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGI
               - 914: two lumped objects.
               - 912: look only, geometry untouched.
               Not started; research paper task comes first.
+Latest (23 Dec, D83): magnitude-aware fly scorer in the runtime (backend/detect/scorers.py FlyMagnitudeScorer), same
+              name fly_bloom, no API or UI change. 3 new tests in tests/test_detect_stack.py (failed before the change).
+              Checks: backend 771 passed, 1 failed (test_all_five_engines_concurrent_load_and_isolation, the known CPU
+              timing test); test_calibration_is_per_tail passes with the new scorer (criterion unchanged, D60).
+              inject-anywhere 142/130 top-3/109 exact (docs/verification/inject_anywhere_2026-12-23.csv). The old
+              scorer gives the same 130/109 on today's code, so the difference to 18 Dec (131/110) is not from this
+              change; its cause was not looked into. Old vs new on seeds 0-2: identical in all 426 paired injections.
+              Frontend not touched, so its tests were not run. The landing film keeps its own copy of the published FlyHash.
 Latest (18 Dec): UI walkthrough (frontend/e2e/walkthrough.spec.ts, user's view: 5 engines inject/diagnose/clear from
               the console, 3D twin buttons and keys, every button on 4 screens, keyboard, 375/768/1366 px, motion,
               first-time user journey). Fixed: F23 on the 914 drifted to F26 after the oil heated up (signatures now
