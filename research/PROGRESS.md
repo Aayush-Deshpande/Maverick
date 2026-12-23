@@ -12,9 +12,9 @@ Branch `research` only. Update this block at every commit and at the end of ever
 | Exact next step | When agent results arrive: verify every paper (Crossref, not retracted, Scopus Sources by title and ISSN with screenshots, PDF matches), add passing ones to papers/<Member>/ and PAPERS.md, then Prasad picks 5 per member; run scripts/renumber_papers.py with the ORDER picks, then verify_papers.py, build_roster.py, build_member_lists.py, build_verification_folders.py |
 | Survey paper | Protocol v1 at RESEARCH_PAPERS/Survey_Paper/PROTOCOL.md (21 Dec); next: guide approval, Scopus access via library, run S1-S3 |
 | Final picks | papers/FINAL_PICKS.md: 28 papers, 7 per member (5 Scopus + 2 credible); waiting for the team yes. Survey is now a structured survey on this core |
-| Fly experiment | experiments/fly_detector: improved FlyHash vs standard detectors, simulator + ACES; running 23 Dec |
+| Fly experiment | DONE 23 Dec (experiments/fly_detector/README.md): improved FlyHash 8.8 -> 40.8 % caught, ties Mahalanobis, slightly behind kNN; real ACES false alarms measured |
 | Extra sources | papers/Extra_Credible_Sources/ (23 Dec): 25 papers from leading labs, Scopus not required (Prasad); A1 PDF must be saved by hand. Seminar picks stay Scopus-only |
-| Fly brain | E17 (Sep): FlyHash lost to Mahalanobis; E19: connectome tied random wiring. Proposed: re-run both on current code |
+| Fly brain | Open: swap the improved detector into the app (Beta, needs Prasad); fly wiring with little training data (E19 follow-up) |
 | Then | Phase 4: study notes, dossiers, deck outlines, figure crops for the 20 picks; then Phases 5-6 deliverables; Checkpoint 3 (venues); Phase 7 papers |
 
 ## Status
