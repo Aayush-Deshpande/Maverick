@@ -10,6 +10,11 @@ Branch `research` only. Update this block at every commit and at the end of ever
 | Last commit | see `git log -3` |
 | Waiting on Prasad | (1) results from other AI agents' paper search (prompt given in chat 19 Dec); (2) top 5 papers per member |
 | Exact next step | When agent results arrive: verify every paper (Crossref, not retracted, Scopus Sources by title and ISSN with screenshots, PDF matches), add passing ones to papers/<Member>/ and PAPERS.md, then Prasad picks 5 per member; run scripts/renumber_papers.py with the ORDER picks, then verify_papers.py, build_roster.py, build_member_lists.py, build_verification_folders.py |
+| Survey paper | Protocol v1 at RESEARCH_PAPERS/Survey_Paper/PROTOCOL.md (21 Dec); next: guide approval, Scopus access via library, run S1-S3 |
+| Final picks | papers/FINAL_PICKS.md: 28 papers, 7 per member (5 Scopus + 2 credible); waiting for the team yes. Survey is now a structured survey on this core |
+| Fly experiment | experiments/fly_detector: improved FlyHash vs standard detectors, simulator + ACES; running 23 Dec |
+| Extra sources | papers/Extra_Credible_Sources/ (23 Dec): 25 papers from leading labs, Scopus not required (Prasad); A1 PDF must be saved by hand. Seminar picks stay Scopus-only |
+| Fly brain | E17 (Sep): FlyHash lost to Mahalanobis; E19: connectome tied random wiring. Proposed: re-run both on current code |
 | Then | Phase 4: study notes, dossiers, deck outlines, figure crops for the 20 picks; then Phases 5-6 deliverables; Checkpoint 3 (venues); Phase 7 papers |
 
 ## Status
@@ -19,7 +24,7 @@ Branch `research` only. Update this block at every commit and at the end of ever
 | 1 Project understood, context.md | done |
 | Checkpoint 1 (team, guide, modules) | done |
 | 2 docs 00-07 | done |
-| 2 docs 08-14 | in progress (08, 09 written 19 Dec) |
+| 2 docs 08-14 | in progress (08, 09 written 19 Dec); docs/EVAL_Research_Merit_and_Publication_Strategy.md (21 Dec): novelty, gaps, experiments E1-E6, venues |
 | 2 doc 15, mental_model, research/README.md | after the paper picks (15 lists the anchor papers) |
 | 3 Papers | 45 verified candidates (Crossref, PDF, journal-level Scopus for all; paper-level for 26); more coming from agent search |
 | Checkpoint 2 | waiting |
