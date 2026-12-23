@@ -60,3 +60,7 @@ Not peer reviewed, but public and earlier than ours, so our paper must mention t
 - Kleyko and Rachkovskij, arXiv 2501.14741: input preprocessing is a known FlyHash design choice (similarity search, not detection).
 
 Both projects agree with our E19 result: the real fly wiring gives no gain over random wiring.
+
+## In the full app (Beta, decision D83, 23 Dec 2026, SIMULATION)
+
+The improved detector replaced today's one in the runtime. Old and new were run side by side on 142 faults x 3 seeds (426 pairs): top-3, first guess, 3D part and status were the same in every case. In a sample of 2,520 readings the old fly detector was over its threshold on 112 and the new one on 1,147, against 1,134 for the two standard detectors together. So the fly part now does its job, but it finds the same faults the standard detectors already find.
