@@ -61,3 +61,17 @@ def test_theilslopes_interval_is_the_documented_api():
     r = theilslopes([1.0, 2.0, 3.1, 4.0], [0.0, 1.0, 2.0, 3.0], alpha=0.95)
     assert r.low_slope <= r.slope <= r.high_slope
     assert r.slope == pytest.approx(1.0)
+
+
+def test_slow_wander_of_a_healthy_residual_is_not_a_trend():
+    """Thermal residuals wander slowly inside the noise band. The slope is statistically clear, but the reading has
+    moved less than the configured number of sigmas, so nothing may be projected to a limit (T-PRG-1 follow-up)."""
+    def last(total_change):
+        tr = TrendTracker({"oil_t": {"warning_high": 130.0}}, ["oil_t"], [1.0])
+        rng = np.random.default_rng(1001)
+        for k in range(61):                                         # 10 min, one sample per 10 s
+            y = total_change * k / 60 + 0.1 * rng.normal()
+            tr.update(10.0 * k, [y], {"oil_t": 120.0 + y})
+        return tr.time_to_limit()
+    assert last(1.0) == []
+    assert [p["channel"] for p in last(4.0)] == ["oil_t"]

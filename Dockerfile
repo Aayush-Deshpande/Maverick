@@ -28,6 +28,8 @@ COPY backend/ backend/
 
 RUN mkdir -p /app/var && chown -R anumaan /app/var
 USER anumaan
+# read the manuals once here: on 0.1 CPU the first copilot question would otherwise wait for it
+RUN python -c "from backend.knowledge.manual_index import manual_index; assert manual_index().docs"
 
 EXPOSE 8000
 CMD ["sh", "-c", "exec uvicorn backend.server.main:app --host 0.0.0.0 --port ${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]

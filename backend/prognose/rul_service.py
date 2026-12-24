@@ -9,12 +9,14 @@ service reports UNAVAILABLE with the command that trains it - it never invents a
 from __future__ import annotations
 
 import pickle
+from collections import deque
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Deque, Dict, List, Optional
 
 import numpy as np
 
 S_PER_H = 3600.0
+MEDIAN_OF = 5                            # wear moves over hours: publish the median of the last estimates, not each noisy one
 SEED_DIR = Path(__file__).resolve().parents[2] / "data" / "models"
 
 
@@ -30,6 +32,7 @@ class RULService:
             with self.path.open("rb") as fh:
                 self.bundle = pickle.load(fh)
         self.window: List[np.ndarray] = []
+        self.recent: Deque[np.ndarray] = deque(maxlen=MEDIAN_OF)      # (point, lower, upper) of the last estimates
         self.hours = 0.0
         self.last_t: Optional[float] = None
         self.latest: Dict[str, Any] = self._unavailable()
@@ -42,6 +45,20 @@ class RULService:
     @property
     def available(self) -> bool:
         return self.bundle is not None
+
+    def restart(self) -> None:
+        """A repair or a cleared fault: forget the residuals seen before it (the operating hours stay)."""
+        self.window = []
+        self.recent.clear()
+
+    def assumes_repair_of(self, hypotheses: List[Dict[str, Any]], posterior_min: float) -> List[str]:
+        """Confidently diagnosed engine faults the wear model was not trained on: the published life is the wear life
+        with these repaired, so the display must say so."""
+        if self.bundle is None or self.latest.get("status") != "OK":
+            return []
+        covered = set(self.bundle.get("covers_faults", ()))
+        return [f"{h['fault_id']} {h['name'].replace('_', ' ').lower()}" for h in hypotheses
+                if h["kind"] == "PROCESS" and h["posterior"] >= posterior_min and h["fault_id"] not in covered]
 
     def update(self, t: float, z_raw: Optional[np.ndarray], running: bool) -> None:
         if self.last_t is not None and t > self.last_t and running:
@@ -58,8 +75,9 @@ class RULService:
                 self.latest = {"status": "UNAVAILABLE", "reason": "trained on a different channel set: retrain"}
                 return
             r = m.predict(x)
-            self.latest = {"status": "OK", "rul_h": round(float(r.point[0]), 1), "rul_lower_h": round(float(r.lower[0]), 1),
-                           "rul_upper_h": round(float(r.upper[0]), 1), "coverage_target": round(1 - m.alpha, 3),
+            self.recent.append(np.array([r.point[0], r.lower[0], r.upper[0]], dtype=float))
+            point, lower, upper = (round(float(v), 1) for v in np.median(self.recent, axis=0))
+            self.latest = {"status": "OK", "rul_h": point, "rul_lower_h": lower, "rul_upper_h": upper, "coverage_target": round(1 - m.alpha, 3),
                            "engine_hours": round(self.hours, 3), "method": "gradient boosting + split conformal",
                            "trained_on": f"{self.bundle['trajectories']} simulated run-to-failure tails "
                                          f"({self.bundle['trained']})", "evidence_class": self.bundle["evidence_class"]}

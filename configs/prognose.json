@@ -24,6 +24,11 @@
     "status": "ASSUMED",
     "ref": "Theil-Sen slope confidence level; a trend is significant only when the whole interval points toward the limit"
   },
+  "trend_min_change_sigma": {
+    "value": 2.0,
+    "status": "ASSUMED",
+    "ref": "chosen on simulated tails 0-2, confirmed once on tails 1000-1002 (SIMULATION, 24 Dec 2026): healthy minutes with a false trend 21.4 % -> 0.6 %, false work orders 43 -> 0 in 37 h, real limit crossings warned 19 -> 16 of 20, median lead 33 -> 29 min"
+  },
   "trend_horizon_s": {
     "value": 36000.0,
     "status": "ASSUMED",
