@@ -14,6 +14,7 @@ Branch `research` only. Update this block at every commit and at the end of ever
 | Final picks | papers/FINAL_PICKS.md: 28 papers, 7 per member (5 Scopus + 2 credible); waiting for the team yes. Survey is now a structured survey on this core |
 | Fly experiment | DONE 23 Dec (experiments/fly_detector/README.md): improved FlyHash 8.8 -> 40.8 % caught, ties Mahalanobis, slightly behind kNN; real ACES false alarms measured |
 | Extra sources | papers/Extra_Credible_Sources/ (23 Dec): 25 papers from leading labs, Scopus not required (Prasad); A1 PDF must be saved by hand. Seminar picks stay Scopus-only |
+| Datasets | docs/DATASETS_What_To_Use.md: use ACES (many more channels), NGAFID, Marine Engine Fault; skip bearings, ALFA, SKAB. First step after the Beta deploy: run the app on ACES with the simulator off |
 | Fly brain | Improved detector is in the app on Beta (D83), full-app results unchanged. Open: fly wiring with little training data (E19 follow-up) |
 | Then | Phase 4: study notes, dossiers, deck outlines, figure crops for the 20 picks; then Phases 5-6 deliverables; Checkpoint 3 (venues); Phase 7 papers |
 

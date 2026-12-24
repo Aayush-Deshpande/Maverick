@@ -99,7 +99,7 @@ The team is a CS (CSBS) B.Tech group working in applied AI/ML, GenAI and agentic
 - **[Fact] RUL:** RMSE, NASA score, interval coverage and width.
 - **[Analysis]** Point-adjusted F1 is widely criticised for inflating time-series AD results. Do not use it.
 - **[Fact] Public data:** C-MAPSS and N-CMAPSS (turbofans), ALFA (UAV), CWRU / IMS (bearings), NASA ACES (healthy Rotax 914 flights).
-- **[Fact]** No public labelled faulty-piston-aero-engine dataset was found.
+- **[Fact, corrected 25 Dec 2026]** A public dataset of real piston-aircraft flights with maintenance labels does exist (NGAFID, Cessna 172), and one of a turbocharged marine diesel with induced faults. None was found for our five engine types or for UAVs. See [DATASETS_What_To_Use.md](DATASETS_What_To_Use.md).
 
 ### 2.5 Still to do for the literature review
 - The roster has 45 Scopus-verified papers for the seminar. They are limited to 2025-2026, which is **too narrow for a survey**: a survey must also cite the foundational work (Isermann and Gertler on residual FDI, Saxena 2008 on C-MAPSS, Vovk / Angelopoulos and Bates on conformal prediction, Dasgupta 2017 / 2018).
@@ -124,7 +124,7 @@ The team is a CS (CSBS) B.Tech group working in applied AI/ML, GenAI and agentic
 | CAN IDS (Jang 2026; Lee 2025) | ML IDS on CAN | n/a | Rule-based (unknown ID, sequence gap, range) | **A**, weaker than the literature |
 | Digital twin + 3D dashboard | Many systems | n/a | R3F twin lighting the diagnosed part | **Product novelty only.** No academic novelty |
 | Multi-engine (4-stroke spark, turbo, diesel common rail) engine-agnostic pipeline for **UAV piston engines** | Most AI-PHM targets turbofans; piston work uses one engine, one method | Single engine, no false-alarm control, rarely open | One code path, config-driven, 5 engines, 44 faults, calibrated false-alarm control | **C. Potentially novel (application and evaluation).** This is the strongest honest angle |
-| No public faulty piston-engine dataset | n/a | Blocks reproducibility in this niche | Our simulator can emit labelled faulty data with provenance | **C. Potentially novel resource**, if released with a protocol and baselines, and if sim fidelity is argued (ACES calibration) |
+| No public faulty dataset of our engine types (NGAFID covers the Cessna 172) | n/a | Blocks reproducibility in this niche | Our simulator can emit labelled faulty data with provenance | **C. Potentially novel resource**, if released with a protocol and baselines, and if sim fidelity is argued (ACES calibration) |
 
 **[Analysis] Product vs academic novelty.** The 3D twin, the command palette, the copilot UI, five engines in one console and the Render deployment impress judges and recruiters. Reviewers give them zero novelty credit. Technical complexity is not research novelty.
 
