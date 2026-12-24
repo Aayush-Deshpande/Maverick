@@ -14,6 +14,17 @@ TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGI
               - 914: two lumped objects.
               - 912: look only, geometry untouched.
               Not started; research paper task comes first.
+Latest (25 Dec): PRE-DEPLOY AUDIT of Beta, every screen and all 177 engine-fault pairs in a real browser (D84-D88).
+              Fixed: healthy engines alarming after selection (D84); false trends, work orders and 0 % reliability (D85);
+              /api/health and slow first copilot answer (D86); header re-wrap that moved the page; fault names and
+              icons in the fault cards; "View" message expiring before it was shown (failing CI test); film assets
+              preloaded on every screen; unused react-router-dom removed (0 production vulnerabilities in frontend);
+              docs_site pages 10, 14, 15 and the home page corrected to what is built and measured.
+              OPEN: remaining-life models are being retrained on settled engines (the old ones covered about 10 % of
+              worn engines at a claimed 95 %); then the browser matrix again, final commit, CI, and Prasad's GO TO MAIN.
+              Browser matrix before the retrain: 177/177 registered, shown in three windows, cleared; engine faults
+              124/142 in the top 3; sensor faults 35/35 left GO. 11 pairs have no matching part in the 3D model.
+              Live plan: free Render plan runs at about 4x speed with a 4 minute warm-up.
 Latest (23 Dec, D83): magnitude-aware fly scorer in the runtime (backend/detect/scorers.py FlyMagnitudeScorer), same
               name fly_bloom, no API or UI change. 3 new tests in tests/test_detect_stack.py (failed before the change).
               Checks: backend 771 passed, 1 failed (test_all_five_engines_concurrent_load_and_isolation, the known CPU
