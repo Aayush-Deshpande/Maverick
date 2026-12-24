@@ -15,9 +15,18 @@
     <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:ital,wght@0,500;0,600;0,700;1,500&family=Archivo:wght@500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Rajdhani:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&family=Noto+Sans+Devanagari:wght@400;600;700&family=Sofia+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@600;700;800&family=Sofia+Sans+Extra+Condensed:wght@700;800&family=Alegreya+Sans:ital,wght@1,400;1,500&display=swap" rel="stylesheet" />
     <!-- Landing first screen is the sortie film: start the airframe and its Draco decoder at HTML parse
          time instead of waiting for the JS bundle. Engine CAD models load later, when scrolled to. -->
-    <link rel="preload" href="/models/uav_predator.glb" as="fetch" type="model/gltf-binary" crossorigin="anonymous" fetchpriority="high" />
-    <link rel="preload" href="/draco/draco_wasm_wrapper.js" as="fetch" crossorigin="anonymous" />
-    <link rel="preload" href="/draco/draco_decoder.wasm" as="fetch" type="application/wasm" crossorigin="anonymous" />
+    <script>
+      // only the landing shows the film: a link straight to a workspace must not download it
+      (function () {
+        var ws = new URLSearchParams(location.search).get('workspace');
+        if (ws && ws !== 'landing') return;
+        ['/models/uav_predator.glb', '/draco/draco_wasm_wrapper.js', '/draco/draco_decoder.wasm'].forEach(function (href) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'fetch'; l.crossOrigin = 'anonymous'; l.href = href;
+          document.head.appendChild(l);
+        });
+      })();
+    </script>
   </head>
   <body class="bg-background text-[#f2f2f3] font-sans antialiased overflow-x-hidden select-none">
     <div id="root"></div>

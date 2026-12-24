@@ -84,7 +84,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
   const detectorEntries = Object.entries(det?.ratios ?? {}).sort((a, b) => b[1] - a[1]);
   const activeFaults = state?.active_faults ?? [];
   const hypotheses = state?.hypotheses ?? [];
-  const prog = (state?.prognostics ?? null) as { time_to_limit?: Array<{ channel: string; limit: number; time_to_limit_s: number; low_s: number; high_s: number }>; baseline?: { version: number; learning: boolean; reason: string }; rul?: { status: string; reason?: string; rul_h?: number; rul_lower_h?: number; rul_upper_h?: number; coverage_target?: number; trained_on?: string } } | null;
+  const prog = (state?.prognostics ?? null) as { time_to_limit?: Array<{ channel: string; limit: number; time_to_limit_s: number; low_s: number; high_s: number }>; baseline?: { version: number; learning: boolean; reason: string }; rul?: { status: string; reason?: string; rul_h?: number; rul_lower_h?: number; rul_upper_h?: number; coverage_target?: number; trained_on?: string; assumes_repair_of?: string[] } } | null;
   const rul = prog?.rul ?? null;
   const ttl = prog?.time_to_limit ?? [];
   const baseline = prog?.baseline ?? null;
@@ -370,6 +370,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           </div>
           {rul?.status === 'OK'
             ? <><div className="mt-1 text-white tabular-nums">{num(rul.rul_h, 0)} h <span className="text-slate-500">({num(rul.rul_lower_h, 0)}–{num(rul.rul_upper_h, 0)} h, {rul.coverage_target == null ? NO_DATA : num(rul.coverage_target * 100, 0)} % band)</span></div>
+                {!!rul.assumes_repair_of?.length && <div className="text-warning">Wear life with {rul.assumes_repair_of.join(', ')} repaired first</div>}
                 <div className="text-slate-500">{rul.trained_on}</div></>
             : <div className="mt-1 text-slate-500">{rul?.reason ?? NO_DATA}</div>}
         </div>

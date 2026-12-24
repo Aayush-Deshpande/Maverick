@@ -143,9 +143,9 @@ Power follows the charge mass: P_ind ∝ ρ_charge · V_d · rpm · η (engine m
 
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div className="space-y-1 bg-surface-card p-2 rounded-sm border border-surface-border">
-              <div className="flex justify-between text-xs">
+              <div className="flex flex-wrap justify-between gap-x-1 text-xs">
                 <span className="text-slate-400 flex items-center gap-1"><Mountain className="w-3 h-3 text-slate-500" />Altitude</span>
-                <span className="text-white font-mono font-medium">{altitude != null ? `${(altitude / 1000).toFixed(1)}k ft` : 'NO DATA'}</span>
+                <span className="text-white font-mono font-medium whitespace-nowrap">{altitude != null ? `${(altitude / 1000).toFixed(1)}k ft` : 'NO DATA'}</span>
               </div>
               <input
                 type="range" min={range('altitude_ft')[0] ?? undefined} max={maxAlt ?? undefined} step="500" value={altitude ?? ''}

@@ -149,6 +149,7 @@ export function v1ToTactical(m: StateMessage, cfg: TacticalConfig | null): Unifi
     rul_p50_hours: rulOk ? num(rul.rul_h) : null,
     rul_p90_hours: rulOk ? num(rul.rul_upper_h) : null,
     rul_coverage_target: rulOk ? num(rul.coverage_target) : null,
+    rul_assumes_repair_of: rulOk && Array.isArray(rul.assumes_repair_of) ? rul.assumes_repair_of as string[] : [],
     time_to_limit: prog.time_to_limit ?? [],
     limiting_component: str(rel?.limiting_component) ?? null,
     planned_sortie_hours: rel ? num(rel.mission_hours) : null,

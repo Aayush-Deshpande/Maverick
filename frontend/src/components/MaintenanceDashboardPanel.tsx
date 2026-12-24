@@ -242,6 +242,7 @@ Component survival: S_c = P(component c survives the profile)`}
                 </div>
               ))}
             </div>
+            {Array.isArray(rul?.assumes_repair_of) && rul.assumes_repair_of.length > 0 && <div className="text-xs text-warning">Wear life with {rul.assumes_repair_of.join(', ')} repaired first</div>}
             <div className="text-xs font-mono text-slate-500">
               TBO (config): {cfg?.tbo_hours != null ? `${cfg.tbo_hours} h` : '--'} · engine hours: {rul?.engine_hours != null ? fmt(Number(rul.engine_hours), 2) : '--'}
             </div>

@@ -105,7 +105,11 @@ export default function TwinStage(p: Props) {
   const notify = useCallback((text: string) => {       // one timer: a newer message is never cut short by an older one
     setNotice(text);
     window.clearTimeout(noticeTimer.current);
-    noticeTimer.current = window.setTimeout(() => setNotice(''), 3000);
+    // count the 3 s from when the message is on screen: a view change can hold the page while shaders compile
+    window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+      window.clearTimeout(noticeTimer.current);
+      noticeTimer.current = window.setTimeout(() => setNotice(''), 3000);
+    }));
   }, []);
   useEffect(() => () => window.clearTimeout(noticeTimer.current), []);
 
