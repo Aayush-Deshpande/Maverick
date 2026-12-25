@@ -13,6 +13,7 @@ Rules (P Step 2.2):
   time-to-limit < mission remaining           -> CAUTION "will exceed <limit> in <t>"
   one quarantined sensor                       -> ADVISORY;  two on one subsystem -> CAUTION
   engine_state FAILED                          -> NO-GO;     OFF -> ENGINE_OFF
+  RUNNING but both speed readings at zero      -> NO-GO (the engine stopped in flight)
 Hysteresis: enter immediately; exit only after the value is back inside the band by a margin (share of the band span)
 for a hold time. NO-GO latches until it is acknowledged AND its cause has cleared. Every non-GO level carries reasons.
 """
@@ -99,6 +100,7 @@ class StatusEvaluator:
         self.idle_rpm, self.mc_rpm = float(cfg.idle_rpm), float(cfg.max_continuous_rpm)
         self.margin = float(sc["exit_margin_fraction_of_band"]["value"])
         self.hold_s = float(sc["exit_hold_s"]["value"])
+        self.stopped_fraction = float(sc["stopped_below_idle_fraction"]["value"])
         self.posterior_min = float(sc["hypothesis_posterior_min"]["value"])
         grading = sc["hypothesis_grading"]["value"]
         self.no_go_at_severity = float(grading["no_go_at_severity"])
@@ -125,6 +127,11 @@ class StatusEvaluator:
             return "ADVISORY"
         return full
 
+    def _not_turning(self, frame: Any) -> bool:
+        """Crankshaft and propeller speed agree that nothing turns; one dead speed sensor alone does not count."""
+        speeds = [getattr(frame, "rpm", None), getattr(frame, "prop_rpm", None)]
+        return all(v is not None and v < self.stopped_fraction * self.idle_rpm for v in speeds)
+
     def evaluate(self, t: float, frame: Any, engine_state: Optional[str] = None,
                  quarantined: Iterable[str] = (), hypotheses: Iterable[Dict[str, Any]] = (),
                  time_to_limit: Iterable[Dict[str, Any]] = ()) -> StatusResult:
@@ -134,6 +141,8 @@ class StatusEvaluator:
         found: List[Tuple[Reason, Optional[float], Optional[float]]] = []
         if engine_state == "FAILED":
             found.append((Reason("ENGINE_FAILED", "NO-GO", "Engine has stopped running (ECU state FAILED)"), None, None))
+        elif engine_state == "RUNNING" and self._not_turning(frame):
+            found.append((Reason("ENGINE_FAILED", "NO-GO", "Engine has stopped: both speed readings are at zero"), None, None))
         q = {canonical_channel(c) for c in quarantined}
         found += self._limit_reasons(t, frame_readings(frame), q)
         found += self._sensor_reasons(q)

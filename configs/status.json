@@ -23,6 +23,11 @@
     "status": "ASSUMED",
     "ref": "3D highlight hysteresis: a part lit at hypothesis_posterior_min stays lit until the posterior falls below this, so a posterior hovering at the entry threshold does not blink the part (UX, P Part 6 U3)"
   },
+  "stopped_below_idle_fraction": {
+    "value": 0.05,
+    "status": "ASSUMED",
+    "ref": "an engine whose crankshaft and propeller both turn slower than this share of idle speed has stopped"
+  },
   "hypothesis_posterior_min": {
     "value": 0.7,
     "status": "ASSUMED",

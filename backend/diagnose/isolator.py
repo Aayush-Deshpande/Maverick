@@ -37,6 +37,7 @@ SIGNATURES = ROOT / "configs" / "diagnose" / "signatures"
 SETTINGS = ROOT / "configs" / "diagnose" / "isolation.json"
 FMECA = ROOT / "docs" / "reliability" / "fmeca.json"
 NOMINAL = "NOMINAL"
+LONE_SENSOR_HEADROOM = 1.2          # the lifted bound sits this far above the offset it has to contain
 SENSOR_FAULT_ID = "S02"            # a single-channel offset; a steadily growing one is relabelled (drift_trend)
 
 
@@ -88,6 +89,7 @@ class BayesianIsolator:
         self.var = float(_v(cfg, "residual_var"))
         self.s_max = float(_v(cfg, "severity_max"))
         self.b_max = float(_v(cfg, "sensor_bias_max_z"))
+        self.corroborate_z = float(_v(cfg, "hazard_corroboration_z"))
         self.cos_amb = float(_v(cfg, "ambiguity_cosine"))
         self.top_k = int(_v(cfg, "top_k"))
         self.min_post = float(_v(cfg, "min_posterior"))
@@ -98,6 +100,7 @@ class BayesianIsolator:
         occ = {m["mode_id"]: float(m["occurrence"]) for m in json.loads(FMECA.read_text(encoding="utf-8"))["modes"]}
         reg = registry()
         self.names: Dict[str, str] = {}
+        self.hazards = {f.id for f in reg.all() if f.raw.get("immediate_no_go")}
         sig_path = SIGNATURES / f"{engine_id}.json"
         sig = json.loads(sig_path.read_text(encoding="utf-8")) if sig_path.exists() else {"faults": {}, "channels": []}
         self.available = sig_path.exists()
@@ -186,6 +189,21 @@ class BayesianIsolator:
         the drift-vs-bias trend test (without it every sensor offset is reported as the bias)."""
         if self.zbar is None:
             return []
+        out = self._rank(coupling, t)
+        # a hazard fault grounds the aircraft at once, so one odd sensor is not enough evidence for it: when a single
+        # sensor offset of any size leaves every other channel normal, the offset bound is lifted and it is ranked again
+        if out[0].fault_id in self.hazards:
+            wide = self._rank(coupling, t, lone_sensor=True)
+            if wide[0].kind == "SENSOR":
+                return wide
+        return out
+
+    def _bias_bound(self, z: np.ndarray, m: np.ndarray) -> float:
+        b = abs(float(z @ m)) / max(float(m @ m), 1e-12)
+        rest = z - float(z @ m) / max(float(m @ m), 1e-12) * m
+        return max(self.b_max, b * LONE_SENSOR_HEADROOM) if float(np.max(np.abs(rest))) <= self.corroborate_z else self.b_max
+
+    def _rank(self, coupling: Optional[np.ndarray], t: Optional[float], lone_sensor: bool = False) -> List[IsolationHypothesis]:
         z = self.zbar
         logs = [self.nominal_prior - 0.5 * float(z @ z) / self.var]
         sev = [None]
@@ -193,7 +211,11 @@ class BayesianIsolator:
         for fid, kind, cyl, ch, m, prior in self.hyp:
             if kind == "SENSOR" and coupling is not None:
                 m = self._coupled(coupling, idx, ch)
-            lo, hi = (0.0, self.s_max) if kind == "PROCESS" else (-self.b_max, self.b_max)
+            if kind == "PROCESS":
+                lo, hi = 0.0, self.s_max
+            else:
+                hi = self._bias_bound(z, m) if lone_sensor else self.b_max
+                lo = -hi
             ll, s = _log_marginal(z, m, self.var, lo, hi)
             logs.append(prior + ll)
             sev.append(s)
