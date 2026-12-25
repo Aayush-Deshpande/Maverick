@@ -13,7 +13,8 @@ const ConnectionModal = lazy(() => import('./components/ConnectionModal').then((
 const RuntimeGuideModal = lazy(() => import('./components/RuntimeGuideModal').then((m) => ({ default: m.RuntimeGuideModal })));
 
 const TacticalLoaderFallback = () => (
-  <div className="surface-panel p-8 flex items-center justify-center gap-3 font-mono text-xs text-slate-400">
+  // a full screen tall, so the footer is not seen first and then pushed away when the workspace arrives
+  <div className="surface-panel min-h-screen p-8 flex items-start justify-center gap-3 font-mono text-xs text-slate-400">
     <div className="w-2.5 h-2.5 rounded-full bg-accent animate-ping" />
     <span>SUBSYSTEM INITIALIZATION IN PROGRESS // DRDO PS-26054</span>
   </div>

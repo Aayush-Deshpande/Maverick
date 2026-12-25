@@ -115,7 +115,11 @@ export default function TwinStage(p: Props) {
 
   // the fault this screen injected last, from the POST reply: Z right after a key press must not wait for the socket
   const justInjected = useRef<{ uuid?: string; fault_id: string; name: string } | null>(null);
+  // ...and Z or X pressed before that reply waits for it, so the fault on its way is cleared too
+  const injecting = useRef<Promise<unknown> | null>(null);
+  const afterInject = useRef<{ one: () => void; all: () => void }>({ one: () => {}, all: () => {} });
   const clearAllFaults = useCallback(() => {
+    if (injecting.current) { void injecting.current.then(() => afterInject.current.all()); return; }
     justInjected.current = null;
     setSettlingUntil(null);
     setSettlingFault(null);
@@ -130,6 +134,7 @@ export default function TwinStage(p: Props) {
   }, [p, notify]);
 
   const clearOneFault = useCallback(() => {
+    if (injecting.current) { void injecting.current.then(() => afterInject.current.one()); return; }
     const pending = justInjected.current;
     const known = pending && !active.some((a) => a.uuid && a.uuid === pending.uuid);
     if (active.length === 0 && !known) {
@@ -155,6 +160,8 @@ export default function TwinStage(p: Props) {
       })
       .catch(() => notify('Clear failed'));
   }, [active, p, notify]);
+
+  useEffect(() => { afterInject.current = { one: clearOneFault, all: clearAllFaults }; }, [clearOneFault, clearAllFaults]);
 
   // Keep engine RUNNING by default; auto-start if in ENGINE_OFF state
   useEffect(() => {
@@ -207,40 +214,43 @@ export default function TwinStage(p: Props) {
   const showGuideRef = useRef(showGuide);
   showGuideRef.current = showGuide;
 
+  // one way to add a fault, for the keys and for the buttons
+  const injectFault = useCallback((f: Fault) => {
+    if (isSettlingRef.current) {
+      notify('Telemetry bus busy: physical transient propagating');
+      return;
+    }
+    const perCyl = f.scope === 'CYLINDER';
+    const faultTitle = title(f.name);
+
+    setSettlingUntil(Date.now() + SETTLING_DURATION_MS);
+    setSettlingFault({ id: f.id, name: faultTitle });
+    setRemainingMs(SETTLING_DURATION_MS);
+
+    const sent = p.command('/faults', 'POST', {
+      fault_id: f.id,
+      cylinder: perCyl ? cyl : undefined,
+      severity: f.default_severity ?? undefined,
+      source: '3d',
+      request_id: newRequestId(),
+    })
+      .then((raw) => {
+        const reply = raw as { fault?: { uuid?: string; fault_id: string; name: string } } | null;
+        if (reply?.fault) justInjected.current = reply.fault;
+        notify(`Injected ${faultTitle}${perCyl ? ` · cylinder ${cyl}` : ''}`);
+      })
+      .catch((e) => {
+        setSettlingUntil(null);
+        setSettlingFault(null);
+        setRemainingMs(0);
+        notify(e instanceof Error ? e.message : 'Injection failed');
+      })
+      .finally(() => { if (injecting.current === sent) injecting.current = null; });
+    injecting.current = sent;
+  }, [p, cyl, notify]);
+
   useEffect(() => {
     const say = notify;
-
-    const inject = (f: Fault) => {
-      if (isSettlingRef.current) {
-        say('Telemetry bus busy: physical transient propagating');
-        return;
-      }
-      const perCyl = f.scope === 'CYLINDER';
-      const faultTitle = title(f.name);
-
-      setSettlingUntil(Date.now() + SETTLING_DURATION_MS);
-      setSettlingFault({ id: f.id, name: faultTitle });
-      setRemainingMs(SETTLING_DURATION_MS);
-
-      p.command('/faults', 'POST', {
-        fault_id: f.id,
-        cylinder: perCyl ? cyl : undefined,
-        severity: f.default_severity ?? undefined,
-        source: '3d',
-        request_id: newRequestId(),
-      })
-        .then((raw) => {
-          const reply = raw as { fault?: { uuid?: string; fault_id: string; name: string } } | null;
-          if (reply?.fault) justInjected.current = reply.fault;
-          say(`Injected ${faultTitle}${perCyl ? ` · cylinder ${cyl}` : ''}`);
-        })
-        .catch((e) => {
-          setSettlingUntil(null);
-          setSettlingFault(null);
-          setRemainingMs(0);
-          say(e instanceof Error ? e.message : 'Injection failed');
-        });
-    };
 
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
@@ -281,7 +291,7 @@ export default function TwinStage(p: Props) {
 
       if (k >= '1' && k <= '9') {
         const f = shown[Number(k) - 1];
-        if (f) inject(f);
+        if (f) injectFault(f);
       } else if (k === 'x' || k === '0' || e.key === 'Delete') {
         clearAllFaults();
       } else if (k === 'z' || k === 'r' || e.key === 'Backspace' || k === 'u') {
@@ -317,7 +327,7 @@ export default function TwinStage(p: Props) {
 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [shown, cyl, pages, p, clearAllFaults, clearOneFault, commandPaletteOpen, notify]);
+  }, [shown, pages, p, injectFault, clearAllFaults, clearOneFault, commandPaletteOpen, notify]);
 
   const rawHighlights = useMemo(() => (p.state?.highlights ?? []) as Highlight[], [p.state?.highlights]);
   const highlights = useMemo(() => {
@@ -331,36 +341,6 @@ export default function TwinStage(p: Props) {
   }, [rawHighlights, active.length]);
   const key =
     'inline-flex h-5 min-w-5 items-center justify-center rounded-[3px] border border-surface-border-strong bg-surface-card px-1 font-mono text-[10px] text-slate-700 shadow-[0_1px_0_rgba(0,0,0,0.15)]';
-
-  const injectFault = (f: Fault) => {
-    if (isSettling) {
-      notify('Telemetry bus busy: physical transient propagating');
-      return;
-    }
-    const perCyl = f.scope === 'CYLINDER';
-    const faultTitle = title(f.name);
-
-    setSettlingUntil(Date.now() + SETTLING_DURATION_MS);
-    setSettlingFault({ id: f.id, name: faultTitle });
-    setRemainingMs(SETTLING_DURATION_MS);
-
-    p.command('/faults', 'POST', {
-      fault_id: f.id,
-      cylinder: perCyl ? cyl : undefined,
-      severity: f.default_severity ?? undefined,
-      source: '3d',
-      request_id: newRequestId(),
-    })
-      .then(() => {
-        notify(`Injected ${faultTitle}${perCyl ? ` · cylinder ${cyl}` : ''}`);
-      })
-      .catch((e) => {
-        setSettlingUntil(null);
-        setSettlingFault(null);
-        setRemainingMs(0);
-        notify(e instanceof Error ? e.message : 'Injection failed');
-      });
-  };
 
   const cycleCylinder = () => {
     const n = p.cylinders;
@@ -392,13 +372,13 @@ export default function TwinStage(p: Props) {
       {/* Top Navigation & Viewport Bar: Compact responsive single-row bar */}
       <header className="surface-panel absolute inset-x-2 sm:inset-x-4 top-2 sm:top-2.5 z-20 flex items-center justify-between gap-1.5 sm:gap-3 rounded-sm px-2.5 sm:px-3 py-1 shadow-sm text-xs font-mono">
         {/* Left Section: Powerplant selector & Command Palette */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
-          <label className="flex items-center gap-1 shrink-0" title="Select propulsion platform (Rotax 912 iSc, 914, 915 iSc, Austro AE300, VRDE 2.2L)">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
+          <label className="flex items-center gap-1 min-w-0" title="Select propulsion platform (Rotax 912 iSc, 914, 915 iSc, Austro AE300, VRDE 2.2L)">
             <span className="sr-only">Powerplant</span>
             <select
               value={p.engineId ?? ''}
               onChange={(e) => p.onSelectEngine(e.target.value)}
-              className="bg-black/[0.04] border border-surface-border rounded-xs px-1.5 sm:px-2 py-0.5 text-xs font-mono font-semibold text-slate-800 outline-none cursor-pointer max-w-[130px] sm:max-w-none truncate"
+              className="bg-black/[0.04] border border-surface-border rounded-xs px-1.5 sm:px-2 py-0.5 text-xs font-mono font-semibold text-slate-800 outline-none cursor-pointer min-w-[110px] w-full truncate"
               aria-label="Powerplant"
             >
               {p.engines.map((e) => (
@@ -408,6 +388,7 @@ export default function TwinStage(p: Props) {
               ))}
             </select>
             <InfoTooltip
+              className="hidden sm:inline-flex shrink-0"
               title="Select Propulsion Platform"
               content="Switches the active digital twin between all 5 aero piston engine models: Rotax 912 iSc, Rotax 914, Rotax 915 iSc, Austro AE300, and VRDE 2.2L."
               placement="bottom"
@@ -447,6 +428,7 @@ export default function TwinStage(p: Props) {
               <kbd className={`${key} hidden sm:inline-flex`}>Ctrl+K</kbd>
             </button>
             <InfoTooltip
+              className="hidden sm:inline-flex shrink-0"
               title="Tactical Command Palette"
               content="Opens a keyboard-first command palette to quickly search and switch engines, trigger fault scenarios, adjust throttle, or jump between views."
               shortcut="Ctrl+K"
@@ -471,7 +453,7 @@ export default function TwinStage(p: Props) {
               title="Solid: Full physical engine CAD surface [Press V to cycle]"
             >
               <Box className={`w-3.5 h-3.5 ${viewMode === 'solid' ? 'text-white' : 'text-slate-600'}`} />
-              <span className="hidden sm:inline">SOLID</span>
+              <span className="hidden lg:inline">SOLID</span>
             </button>
             <button
               type="button"
@@ -484,7 +466,7 @@ export default function TwinStage(p: Props) {
               title="X-Ray: Optical glass casing revealing reciprocating internal assemblies [Press V to cycle]"
             >
               <ScanLine className={`w-3.5 h-3.5 ${viewMode === 'glass' ? 'text-white' : 'text-cyan-700'}`} />
-              <span className="hidden sm:inline">X-RAY</span>
+              <span className="hidden lg:inline">X-RAY</span>
             </button>
             <button
               type="button"
@@ -497,7 +479,7 @@ export default function TwinStage(p: Props) {
               title="Thermal: Dynamic 20 Hz Planck blackbody pyrometry heatmaps [Press V to cycle]"
             >
               <Flame className={`w-3.5 h-3.5 ${viewMode === 'thermal' ? 'text-white' : 'text-rose-600'}`} />
-              <span className="hidden sm:inline">THERMAL</span>
+              <span className="hidden lg:inline">THERMAL</span>
             </button>
             <button
               type="button"
@@ -510,7 +492,7 @@ export default function TwinStage(p: Props) {
               title="Wireframe: Holographic structural reference model [Press V to cycle]"
             >
               <Radio className={`w-3.5 h-3.5 ${viewMode === 'ghost' ? 'text-white' : 'text-indigo-600'}`} />
-              <span className="hidden sm:inline">WIREFRAME</span>
+              <span className="hidden lg:inline">WIREFRAME</span>
             </button>
           </div>
 
@@ -528,6 +510,7 @@ export default function TwinStage(p: Props) {
               <span className="hidden xl:inline">{autoRotate ? 'Rotating' : 'Paused'}</span>
             </button>
             <InfoTooltip
+              className="hidden sm:inline-flex shrink-0"
               title="3D Auto-Rotation"
               content="Toggles continuous 360-degree rotation of the 3D engine viewport for inspection from all angles."
               placement="bottom"
@@ -550,6 +533,7 @@ export default function TwinStage(p: Props) {
               <kbd className={`${key} hidden sm:inline-flex`}>?</kbd>
             </button>
             <InfoTooltip
+              className="hidden sm:inline-flex shrink-0"
               title="Architecture Reference Guide"
               content="Opens the comprehensive operational guide explaining the lumped-parameter engine physics, sensor FDI, UKF state observer, and CAN bus datalinks."
               shortcut="?"

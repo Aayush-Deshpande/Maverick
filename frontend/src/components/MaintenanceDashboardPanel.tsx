@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLatest } from '../hooks/useLatest';
 import { errorText } from '../api/types';
 import {
   ClipboardList,
@@ -77,6 +78,7 @@ export const MaintenanceDashboardPanel: React.FC<MaintenanceDashboardPanelProps>
 
   // Work orders from the ONE v1 store (the same orders the Engine Runtime console shows) for the focus engine
   const engineId = state.engine_id;
+  const shown = useLatest(engineId);
   const fetchWorkOrders = async () => {
     if (!engineId) return;
     try {
@@ -84,6 +86,7 @@ export const MaintenanceDashboardPanel: React.FC<MaintenanceDashboardPanelProps>
       const res = await fetch(`${serverUrl}/api/v1/engines/${encodeURIComponent(engineId)}/work_orders`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json() as { work_orders: V1WorkOrder[] };
+        if (shown.current !== engineId) return;
         setRawOrders(data.work_orders || []);
         setWorkOrders((data.work_orders || []).map(fromV1));
       }

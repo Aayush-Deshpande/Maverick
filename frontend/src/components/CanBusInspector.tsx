@@ -1,3 +1,4 @@
+import { useLatest } from '../hooks/useLatest';
 import { useState, useEffect, useCallback } from 'react';
 import { Radio, ShieldAlert, Cpu, X, CheckCircle2, ShieldCheck } from 'lucide-react';
 
@@ -39,6 +40,7 @@ interface Props {
 }
 
 export default function CanBusInspector({ engineId, serverUrl = '', isOpen, onClose }: Props) {
+  const shown = useLatest(engineId);
   const [canStatus, setCanStatus] = useState<CANBusStatus | null>(null);
   const [isSwitching, setIsSwitching] = useState(false);
   const [isSpoofing, setIsSpoofing] = useState(false);
@@ -49,12 +51,12 @@ export default function CanBusInspector({ engineId, serverUrl = '', isOpen, onCl
       const res = await fetch(`${serverUrl}/api/v1/engines/${engineId}/can`);
       if (res.ok) {
         const data = await res.json();
-        setCanStatus(data);
+        if (shown.current === engineId) setCanStatus(data);
       }
     } catch {
       // Backend polling error
     }
-  }, [serverUrl, engineId]);
+  }, [serverUrl, engineId, shown]);
 
   useEffect(() => {
     if (!isOpen) return;

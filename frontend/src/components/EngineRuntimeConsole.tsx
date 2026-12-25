@@ -223,7 +223,8 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-surface-border pt-3 text-xs font-mono">
         <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-sm border ${live ? 'text-success border-success-muted bg-success-dim' : 'text-slate-300 border-surface-border'}`}>
-          <span>{badge}</span>
+          {/* as wide as "LIVE · 20.0 Hz · age 999 ms", so changing digits never move the badges after it */}
+          <span className={live ? 'min-w-[26ch]' : ''}>{badge}</span>
           <InfoTooltip
             title="Live Data Feed"
             content="Connected directly to the 20 Hz engine simulation. Age shows the network latency in milliseconds between the physics engine and your screen."
