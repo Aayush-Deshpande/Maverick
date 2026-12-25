@@ -9,6 +9,7 @@ Implements ingest(frame, truth): processing a live tick and ingesting a replayed
 
 from __future__ import annotations
 
+import copy
 import json
 import re
 import threading
@@ -260,7 +261,10 @@ class EngineRuntime:
         with self._heavy_lock:
             if self.heavy_ready:
                 return
-            cal = self.detector.cal
+            # a private copy: the calibration carries the thermal reference in time, and this runs in a background
+            # thread while the live detector scores frames with it (sharing it made healthy engines alarm)
+            with self._lock:
+                cal = copy.deepcopy(self.detector.cal)
             faults = []
             for mode in thermal_visible_faults(self.cfg):       # legacy library names -> registry faults
                 try:
@@ -400,6 +404,7 @@ class EngineRuntime:
         if self.isolator is not None:
             self.isolator.reset()
         self._cached_prognostics = None
+        self.rul.restart()
         if self.trends is not None:
             self.trends.reset()
         if self.detector:
@@ -559,7 +564,8 @@ class EngineRuntime:
                 self._cached_prognostics = {
                     "damage": dmg_state.as_dict(),
                     "time_to_limit": self.trends.time_to_limit() if self.trends is not None else [],
-                    "rul": self.rul.latest,
+                    "rul": {**self.rul.latest, "assumes_repair_of": self.rul.assumes_repair_of(
+                        self._cached_hypotheses, self.status_evaluator.posterior_min)},
                 }
 
                 # 8. Mission Reliability & Glide Polar Reachability

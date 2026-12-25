@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { useLatest } from '../hooks/useLatest';
 import { errorText } from '../api/types';
 import {
   ClipboardList,
@@ -77,6 +78,7 @@ export const MaintenanceDashboardPanel: React.FC<MaintenanceDashboardPanelProps>
 
   // Work orders from the ONE v1 store (the same orders the Engine Runtime console shows) for the focus engine
   const engineId = state.engine_id;
+  const shown = useLatest(engineId);
   const fetchWorkOrders = async () => {
     if (!engineId) return;
     try {
@@ -84,6 +86,7 @@ export const MaintenanceDashboardPanel: React.FC<MaintenanceDashboardPanelProps>
       const res = await fetch(`${serverUrl}/api/v1/engines/${encodeURIComponent(engineId)}/work_orders`, { cache: 'no-store' });
       if (res.ok) {
         const data = await res.json() as { work_orders: V1WorkOrder[] };
+        if (shown.current !== engineId) return;
         setRawOrders(data.work_orders || []);
         setWorkOrders((data.work_orders || []).map(fromV1));
       }
@@ -242,6 +245,7 @@ Component survival: S_c = P(component c survives the profile)`}
                 </div>
               ))}
             </div>
+            {Array.isArray(rul?.assumes_repair_of) && rul.assumes_repair_of.length > 0 && <div className="text-xs text-warning">Wear life with {rul.assumes_repair_of.join(', ')} repaired first</div>}
             <div className="text-xs font-mono text-slate-500">
               TBO (config): {cfg?.tbo_hours != null ? `${cfg.tbo_hours} h` : '--'} · engine hours: {rul?.engine_hours != null ? fmt(Number(rul.engine_hours), 2) : '--'}
             </div>

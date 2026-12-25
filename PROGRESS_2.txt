@@ -9,7 +9,7 @@ ON BRANCH `research`: this file is Beta's log. Do not follow the RESUME HERE bel
 resume point: research/PROGRESS.md (rules: research/AGENTS.md). Work stays in research/; the app is not changed here.
 
 =====================================================================================================================
-RESUME HERE  (last updated 16 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
+RESUME HERE  (last updated 25 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
 TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGINE_MODELS_PLAN_2026-12-18.md.
               - 915 iS: parts lumped (crankcase 1.04 M tris / 738 pieces).
@@ -17,6 +17,38 @@ TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGI
               - 914: two lumped objects.
               - 912: look only, geometry untouched.
               Not started; research paper task comes first.
+Latest (25 Dec, evening): PRE-DEPLOY AUDIT CLOSED (D89-D91). NEXT: GitHub checks on Beta, then main only on Prasad's word.
+              - Remaining life: models retrained on settled engines (D89). 20 unseen tails: 95.8 % inside the 95 % interval
+                (before 51.9 %), mean error 83 h (before 170 h). The 915 iS is below target on held-out splits (90.6 %).
+              - 3D view on computers without a graphics card (D90): fault click 4.3 s -> 0.07 s. GitHub's machine has none.
+              - Wrong engine in the 3D view: a late answer for the previous engine could replace the current one, and then no
+                part lit up. Fixed (frontend/e2e/late-answer.spec.ts); same guard in CAN, work order and route panels.
+              - One bad exhaust sensor grounded the 912 in every run (F07, NO-GO). Fixed (D91); real F07 unchanged.
+              - Z or X pressed right after adding a fault did nothing; now it waits for the fault and clears it.
+              - A stopped engine now says so (NO-GO); a speed reading can no longer be negative.
+              - Layout: 3D toolbar no longer overlaps; content no longer jumps while loading (layout shift under 0.02).
+              - Landing and docs claims corrected (CAN is virtual, MAVLink and SocketCAN not connected, copilot on Gemini).
+              - Browser run, all 177 engine-fault pairs, three windows: 177 started, shown, cleared, with a valid remaining
+                life; parts lit 159 of 159. Engine faults: 123 of 142 in the top 3, 111 first. Run before D91.
+              - Checks: backend suite in 6 parts, 0 failed; Vitest 63; Playwright 24 of 24 without a graphics card.
+              - New: docs/REAL_ENGINE_INTEGRATION.md (what is needed to connect a real engine).
+              AFTER THE DEPLOY: dataset benchmarks (D88; files in D:/AI/datasets), then the move to the Oracle ARM server.
+Latest (25 Dec): PRE-DEPLOY AUDIT of Beta, every screen and all 177 engine-fault pairs in a real browser (D84-D88).
+              Fixed: healthy engines alarming after selection (D84); false trends, work orders and 0 % reliability (D85);
+              /api/health and slow first copilot answer (D86); header re-wrap that moved the page; fault names and
+              icons in the fault cards; "View" message expiring before it was shown (failing CI test); film assets
+              preloaded on every screen; unused react-router-dom removed (0 production vulnerabilities in frontend);
+              docs_site pages 10, 14, 15 and the home page corrected to what is built and measured.
+              The items open at that point are closed in the entry above.
+              Live plan: free Render plan runs at about 4x speed with a 4 minute warm-up.
+Latest (23 Dec, D83): magnitude-aware fly scorer in the runtime (backend/detect/scorers.py FlyMagnitudeScorer), same
+              name fly_bloom, no API or UI change. 3 new tests in tests/test_detect_stack.py (failed before the change).
+              Checks: backend 771 passed, 1 failed (test_all_five_engines_concurrent_load_and_isolation, the known CPU
+              timing test); test_calibration_is_per_tail passes with the new scorer (criterion unchanged, D60).
+              inject-anywhere 142/130 top-3/109 exact (docs/verification/inject_anywhere_2026-12-23.csv). The old
+              scorer gives the same 130/109 on today's code, so the difference to 18 Dec (131/110) is not from this
+              change; its cause was not looked into. Old vs new on seeds 0-2: identical in all 426 paired injections.
+              Frontend not touched, so its tests were not run. The landing film keeps its own copy of the published FlyHash.
 Latest (18 Dec): UI walkthrough (frontend/e2e/walkthrough.spec.ts, user's view: 5 engines inject/diagnose/clear from
               the console, 3D twin buttons and keys, every button on 4 screens, keyboard, 375/768/1366 px, motion,
               first-time user journey). Fixed: F23 on the 914 drifted to F26 after the oil heated up (signatures now

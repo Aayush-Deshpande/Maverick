@@ -81,7 +81,7 @@ graph TD
 
 1. **Pillar 1: Real-Time Synchronization.** An active Unscented Kalman Filter (UKF) running at $20\text{ Hz}$ that estimates internal unmeasured states ($P_{\max}$, Turbine Inlet Temperature, hydrodynamic oil film thickness) synchronously with CAN/MAVLink telemetry.
 2. **Pillar 2: True Multi-Physics Modeling.** 0D/1D thermodynamics (modified Seiliger combustion, intake manifold filling/emptying, turbocharger compressor-turbine matching) providing an invariant physical baseline that normalizes flight envelopes.
-3. **Pillar 3: Honest AI/ML.** Machine learning models that ingest **normalized physics residuals** rather than raw temperatures, utilizing Extreme Value Theory (EVT) and Conformal Prediction intervals targeting 95% coverage (measured: 94.5-95.5% on the simulator, 91-95% on NASA C-MAPSS) instead of bare point estimates.
+3. **Pillar 3: Honest AI/ML.** Machine learning models that ingest **normalized physics residuals** rather than raw temperatures, utilizing Extreme Value Theory (EVT) and Conformal Prediction intervals targeting 95% coverage (measured: 91-97% by engine on the simulator, 91-95% on NASA C-MAPSS) instead of bare point estimates.
 4. **Pillar 4: Tactical Mission Reliability.** Closing the loop between propulsion health and flight operations: calculating Remaining Mission Endurance ($RME$), dynamic ceiling derating, and aerodynamic glide reachability cones ($L/D_{\max}$) for emergency divert airfield selection.
 5. **Pillar 5: Defence Sovereignty & Modularity.** Offline-capable architecture (local LLM optional); a certification path along CEMILAC DDPMAS / DO-178C and an ASTM F3269-style run-time monitor are roadmap, not built or certified.
 

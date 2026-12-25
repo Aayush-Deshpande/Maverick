@@ -81,6 +81,7 @@
     "status": "ASSUMED",
     "ref": "bound of the uniform prior on a single-channel sensor offset (z units)"
   },
+  "hazard_corroboration_z": {"value": 2.5, "status": "ASSUMED", "ref": "D91: a registry immediate_no_go fault needs a second reading. When one sensor offset leaves every other averaged channel within this many noise widths, it is the sensor. A real stuck-open injector also moves rpm and fuel flow (912 signature: 8.2 and 4.6)."},
   "ambiguity_cosine": {
     "value": 0.95,
     "status": "ASSUMED",

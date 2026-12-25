@@ -6,7 +6,9 @@ so a residual slope is wear or a developing fault, not the operating point.
 
 Slope: Theil-Sen (median of pairwise slopes, robust to outliers and sensor spikes; scipy.stats.theilslopes with its
 confidence interval) over sliding windows (configs/prognose.json). A trend is reported only when the WHOLE slope
-interval points toward a limit of that channel (engine-manual warning limits, configs/engines limits). Then, with
+interval points toward a limit of that channel (engine-manual warning limits, configs/engines limits) AND the reading
+has moved by at least trend_min_change_sigma of its calibrated noise over the window: a thermal residual wanders slowly
+even on a healthy engine, so significance alone projected noise to a limit hours away. Then, with
 the gap = limit - current value (median of the last samples, so one noisy reading does not move it):
     linear:     t_lin  = gap / slope
     quadratic:  smallest positive root of  c2 x^2 + c1 x = gap   (least-squares fit of the same window)
@@ -61,6 +63,7 @@ class TrendTracker:
         self.windows = sorted(float(w) for w in c["trend_windows_s"]["value"])
         self.min_points = int(c["trend_min_points"]["value"])
         self.conf = float(c["trend_confidence"]["value"])
+        self.min_change = float(c["trend_min_change_sigma"]["value"])
         self.horizon = float(c["trend_horizon_s"]["value"])
         self.names = [limit_name(ch) for ch in channels]
         self.sigma = np.asarray(sigma, dtype=float)
@@ -115,6 +118,9 @@ class TrendTracker:
                 elif low is not None and hi < 0 and current > low:
                     limit, toward = low, (hi, lo)
                 else:
+                    continue
+                span = float(t_all[-1] - t_all[sel][0])
+                if abs(float(res.slope)) * span < self.min_change * self.sigma[i]:
                     continue
                 gap = limit - current
                 t_lin = gap / float(res.slope)

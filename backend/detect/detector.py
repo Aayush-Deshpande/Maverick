@@ -31,7 +31,7 @@ from backend.core.frame import Frame
 from backend.detect.autoencoder import AutoencoderScorer
 from backend.detect.calibration import Z_CLIP, TailCalibration
 from backend.detect.cusum import TwoSidedCusum, load_detect_config
-from backend.detect.scorers import FlyBloomScorer, MaxAbsZ, Mahalanobis
+from backend.detect.scorers import FlyMagnitudeScorer, MaxAbsZ, Mahalanobis
 
 
 @dataclass
@@ -114,7 +114,7 @@ class ResidualDetector:
         Ztr = np.vstack([cal.features(cal.z(f)) for f in frames[:cut]])
         raw_ho = np.vstack([cal.z(f) for f in frames[cut:]])           # once, in time order (stateful reference)
         Zho = np.vstack([cal.features(z) for z in raw_ho])
-        scorers = [FlyBloomScorer(Ztr.shape[1]).fit(Ztr), Mahalanobis().fit(Ztr), MaxAbsZ().fit(Ztr)]
+        scorers = [FlyMagnitudeScorer(Ztr.shape[1]).fit(Ztr), Mahalanobis().fit(Ztr), MaxAbsZ().fit(Ztr)]
         thr = {s.name: conformal_threshold(s.score(Zho), alpha) for s in scorers}
         dc = load_detect_config()
         cusum = TwoSidedCusum(len(cal.channel_names()), dc["cusum_k_sigma"]["value"])

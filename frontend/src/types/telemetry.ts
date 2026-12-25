@@ -140,6 +140,7 @@ export interface AnalyticsState {
   target_parts: string[];
   rul_p90_hours?: number | null;
   rul_coverage_target?: number | null;
+  rul_assumes_repair_of?: string[];
   time_to_limit?: Array<{ channel: string; limit: number; time_to_limit_s: number; low_s: number; high_s: number }>;
   hypotheses?: Array<{ fault_id: string | null; name: string; posterior?: number | null; cylinder?: number | null; channel?: string | null; group?: string | null }>;
   ata_chapter: string | null;

@@ -46,6 +46,46 @@ class FlyBloomScorer:
         return out
 
 
+class FlyMagnitudeScorer(FlyBloomScorer):
+    """Magnitude-aware fly scorer, the one the runtime uses (D83). Winner-take-all keeps the same units when a
+    deviation grows, so FlyBloomScorer cannot tell a small deviation from a large one of the same pattern. Here the
+    features are first decorrelated on nominal data (whitening), then joined by constant reference inputs: a small
+    deviation loses the competition to the reference, a large one wins it. Same published interface name."""
+
+    BIAS = 4.0                                   # reference level in nominal sigmas, chosen on development tails only
+
+    def __init__(self, dim: int, expansion: int = 20, fan_in: int = 6, sparsity: float = 0.05,
+                 f0: float = 0.05, seed: int = 7) -> None:
+        super().__init__(2 * dim, expansion, fan_in, sparsity, f0, seed)
+        self.whitening: tuple[np.ndarray, np.ndarray] | None = None      # (mean, symmetric inverse square root)
+
+    def _inputs(self, Z: np.ndarray) -> np.ndarray:
+        assert self.whitening is not None, "fit() first"
+        mu, W = self.whitening
+        X = (Z - mu) @ W
+        return np.hstack([X, np.full_like(X, self.BIAS)])
+
+    def fit(self, Z: np.ndarray, whitening: tuple[np.ndarray, np.ndarray] | None = None) -> "FlyMagnitudeScorer":
+        """whitening: reuse another scorer's transform, so their frequency memories can be merged."""
+        if whitening is None:
+            lw = LedoitWolf().fit(Z)
+            val, vec = np.linalg.eigh(lw.covariance_)
+            whitening = (lw.location_, (vec / np.sqrt(val)) @ vec.T)
+        self.whitening = whitening
+        super().fit(self._inputs(Z))
+        return self
+
+    def merge(self, other: "FlyMagnitudeScorer", w_self: float, w_other: float) -> "FlyMagnitudeScorer":
+        if self.whitening is None or other.whitening is None or not all(
+                np.allclose(a, b) for a, b in zip(self.whitening, other.whitening)):
+            raise ValueError("frequency memories can only be merged when both scorers share one whitening")
+        super().merge(other, w_self, w_other)
+        return self
+
+    def score(self, Z: np.ndarray) -> np.ndarray:
+        return super().score(self._inputs(Z))
+
+
 class Mahalanobis:
     name = "mahalanobis"
 

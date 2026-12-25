@@ -48,3 +48,36 @@ def test_v1_health_and_ready(client):
     res_r = _wait_ready(client, "/api/v1/ready")
     assert res_r.status_code == 200
     assert res_r.json()["ready"] is True
+
+
+def test_the_health_path_of_the_live_host_still_answers():
+    """The live Render service was created with healthCheckPath /api/health; a 404 there fails the first deploy."""
+    from fastapi.testclient import TestClient
+    from backend.server.main import app
+    r = TestClient(app).get("/api/health")
+    assert r.status_code == 200
+
+
+def test_selecting_an_engine_does_not_disturb_the_live_detector():
+    """The tier-1 readout is trained in the background while the engine ticks. The calibration carries the thermal
+    reference in time, so training on the live object made healthy engines alarm after every first selection."""
+    from backend.runtime.engine_runtime import EngineRuntime
+    rt = EngineRuntime("rotax_912is", seed=1, warmup_ticks=600)
+    rt.calibrate()
+    live = rt.detector.cal.reference
+    before = live.last_t                                      # the reference's clock moves with every frame it sees
+    rt.ensure_heavy()
+    assert rt.heavy_ready and before is not None and live.last_t == before
+
+
+def test_manual_index_is_built_once_when_two_requests_arrive_together(monkeypatch):
+    import threading
+    import time
+    from backend.knowledge import manual_index as mi
+    built = []
+    monkeypatch.setattr(mi, "_index", None)
+    monkeypatch.setattr(mi.ManualIndex, "load", classmethod(lambda cls: (time.sleep(0.2), built.append(1), object())[2]))
+    ts = [threading.Thread(target=mi.manual_index) for _ in range(4)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    assert len(built) == 1

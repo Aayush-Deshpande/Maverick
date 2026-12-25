@@ -138,3 +138,34 @@ def test_federated_fly_bloom_merge_equals_pooled():
     assert np.allclose(a.freq, pooled.freq)
     probe = rng.normal(size=(20, 13))
     assert np.allclose(a.score(probe), pooled.score(probe))
+
+
+# ---- magnitude-aware fly scorer (D83, research/experiments/fly_detector on branch research) ------------------------
+def _correlated_nominal(seed, n=600, dim=13):
+    rng = np.random.default_rng(seed)
+    return rng.normal(size=(n, dim)) @ (np.eye(dim) + 0.4 * rng.normal(size=(dim, dim)))
+
+
+def test_fly_scorer_tells_a_large_deviation_from_a_small_one():
+    """Winner-take-all alone gives the same code to a deviation and to ten times that deviation."""
+    from backend.detect import FlyBloomScorer, FlyMagnitudeScorer
+    Z = _correlated_nominal(1001)
+    small = _correlated_nominal(1001, n=700)[600:]                  # nominal rows the scorer was not fitted on
+    plain, aware = FlyBloomScorer(13).fit(Z), FlyMagnitudeScorer(13).fit(Z)
+    assert np.allclose(plain.score(small), plain.score(10 * small))
+    assert np.median(aware.score(10 * small)) > np.quantile(aware.score(small), 0.99)
+
+
+def test_runtime_detector_uses_the_magnitude_aware_fly_scorer(det914):
+    from backend.detect import FlyMagnitudeScorer
+    assert isinstance(det914.scorers["fly_bloom"], FlyMagnitudeScorer)
+
+
+def test_magnitude_aware_fly_merge_needs_a_shared_whitening():
+    from backend.detect import FlyMagnitudeScorer
+    A, B = _correlated_nominal(1002, n=300), _correlated_nominal(1003, n=300)
+    ref = FlyMagnitudeScorer(13).fit(np.vstack([A, B]))
+    a, b = (FlyMagnitudeScorer(13).fit(x, whitening=ref.whitening) for x in (A, B))
+    assert np.allclose(a.merge(b, 0.5, 0.5).score(A), ref.score(A))
+    with pytest.raises(ValueError):
+        FlyMagnitudeScorer(13).fit(A).merge(FlyMagnitudeScorer(13).fit(B), 0.5, 0.5)

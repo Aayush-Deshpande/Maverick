@@ -91,6 +91,7 @@ Mission reliability: R = (1/N) Σ 1[no failure and no limit crossing in trial n]
               <span className="text-xs text-slate-500">median</span>
             </div>
             <span className="text-xs text-slate-600">{a.rul_coverage_target != null ? `${(a.rul_coverage_target * 100).toFixed(0)}% interval (conformal)` : 'no RUL estimate yet'}</span>
+            {!!a.rul_assumes_repair_of?.length && <span className="block text-xs text-warning">Wear life with {a.rul_assumes_repair_of.join(', ')} repaired first</span>}
           </div>
         </div>
       </div>

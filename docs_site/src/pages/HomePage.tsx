@@ -688,11 +688,11 @@ export const HomePage: React.FC<HomePageProps> = ({
                             specs={[
                                 {
                                     label: "Algorithm",
-                                    value: "Locality-Sensitive Sparse Random Projection",
+                                    value: "Size-aware sparse random projection (FlyHash)",
                                 },
                                 {
                                     label: "Feature Input",
-                                    value: "Order-Domain Vibration + Physics Residuals",
+                                    value: "Calibrated physics residuals",
                                 },
                                 {
                                     label: "Honesty Note",
@@ -701,7 +701,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             ]}
                             sources={[
                                 {
-                                    title: "backend/ml/flyhash_novelty.py",
+                                    title: "backend/detect/scorers.py",
                                     meta: "Per-tick detector",
                                 },
                                 {
@@ -936,8 +936,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                     [06 // DATASET VERIFICATION TIERS]
                                 </span>
                                 <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight">
-                                    Dataset Strategy: Six-Tier Validation
-                                    Architecture
+                                    Dataset Strategy: What We Tested On
                                 </h2>
                             </div>
                             <button
@@ -961,28 +960,28 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 {[
                                     {
                                         step: "01. RAW DATASET",
-                                        desc: "Public benchmarks and HIL generator",
-                                        label: "C-MAPSS / CWRU / ACES",
+                                        desc: "Own engine simulator plus public data",
+                                        label: "Simulator / C-MAPSS / ACES",
                                     },
                                     {
                                         step: "02. PREPROCESSING",
-                                        desc: "Tach-sync order tracking and ISA correction",
-                                        label: "Angle Resampling",
+                                        desc: "Measured minus expected, calibrated per engine",
+                                        label: "Physics Residuals",
                                     },
                                     {
                                         step: "03. REPRESENTATION",
-                                        desc: "Residuals and sparse FlyHash projections",
-                                        label: "Hyperdimensional Vector",
+                                        desc: "Fly-inspired, Mahalanobis and largest-deviation scorers",
+                                        label: "Anomaly Detection",
                                     },
                                     {
                                         step: "04. MODEL INFERENCE",
                                         desc: "Bayesian network and conformal bounds",
-                                        label: "Hazard and Isolability",
+                                        label: "Diagnosis and Life",
                                     },
                                     {
                                         step: "05. VALIDATION",
-                                        desc: "Characterization test pinning and ground truth",
-                                        label: "Closed-Loop Verification",
+                                        desc: "Unseen engines, several seeds, a baseline each time",
+                                        label: "Labelled Evidence",
                                     },
                                 ].map((pipe, i) => (
                                     <div
@@ -1009,7 +1008,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 <thead>
                                     <tr className="border-b border-stone-200 bg-stone-100 font-mono text-[10px] text-stone-700 uppercase tracking-wider">
                                         <th className="p-3.5 font-semibold">
-                                            Tier
+                                            Evidence
                                         </th>
                                         <th className="p-3.5 font-semibold">
                                             Dataset
@@ -1028,78 +1027,53 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 <tbody className="divide-y divide-stone-100 font-sans">
                                     <tr>
                                         <td className="p-3.5 font-mono font-semibold text-stone-900">
-                                            Tier 1
+                                            SIMULATION
                                         </td>
                                         <td className="p-3.5 font-bold text-stone-900">
-                                            NASA C-MAPSS / N-CMAPSS
+                                            ANUMAAN engine simulator
+                                        </td>
+                                        <td className="p-3.5 text-stone-600">
+                                            Five UAV piston engines
+                                        </td>
+                                        <td className="p-3.5 text-stone-600">
+                                            Every fault, diagnosis and remaining-life result
+                                        </td>
+                                        <td className="p-3.5 font-mono text-stone-800">
+                                            Full pipeline
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td className="p-3.5 font-mono font-semibold text-stone-900">
+                                            PUBLIC_PROXY
+                                        </td>
+                                        <td className="p-3.5 font-bold text-stone-900">
+                                            NASA C-MAPSS
                                         </td>
                                         <td className="p-3.5 text-stone-600">
                                             Simulated turbofan run-to-failure
                                         </td>
                                         <td className="p-3.5 text-stone-600">
-                                            Prognostics pipeline validation
-                                            &amp; asymmetric scoring
+                                            Checks the remaining-life method against a baseline
                                         </td>
                                         <td className="p-3.5 font-mono text-stone-800">
-                                            Remaining Useful Life (RUL)
+                                            Remaining Useful Life
                                         </td>
                                     </tr>
                                     <tr>
                                         <td className="p-3.5 font-mono font-semibold text-stone-900">
-                                            Tier 2
+                                            REAL_FLIGHT
                                         </td>
                                         <td className="p-3.5 font-bold text-stone-900">
-                                            CWRU &amp; Paderborn
+                                            NASA ACES
                                         </td>
                                         <td className="p-3.5 text-stone-600">
-                                            Bearing vibration &amp; motor
-                                            current
+                                            Altus II UAV (Rotax 914), healthy flights
                                         </td>
                                         <td className="p-3.5 text-stone-600">
-                                            Hilbert envelope demodulation &amp;
-                                            defect frequency isolation
+                                            Checks engine limits and false alarms on real sensors
                                         </td>
                                         <td className="p-3.5 font-mono text-stone-800">
-                                            Gearbox &amp; Bearing Diagnostics
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td className="p-3.5 font-mono font-semibold text-stone-900">
-                                            Tier 3
-                                        </td>
-                                        <td className="p-3.5 font-bold text-stone-900">
-                                            ALFA &amp; NASA ACES
-                                        </td>
-                                        <td className="p-3.5 text-stone-600">
-                                            Altus II UAV (Rotax 914 Turbo) &amp;
-                                            Autonomous Flights
-                                        </td>
-                                        <td className="p-3.5 text-stone-600">
-                                            Real UAV operational flight state
-                                            &amp; engine-out transients
-                                        </td>
-                                        <td className="p-3.5 font-mono text-stone-800">
-                                            Flight Telemetry &amp; Detection
-                                            Latency
-                                        </td>
-                                    </tr>
-                                    <tr>
-                                        <td className="p-3.5 font-mono font-semibold text-stone-900">
-                                            Tier 6
-                                        </td>
-                                        <td className="p-3.5 font-bold text-stone-900">
-                                            Calibrated HIL Physics Generator
-                                        </td>
-                                        <td className="p-3.5 text-stone-600">
-                                            ANUMAAN 1st-principles piston plant
-                                            model
-                                        </td>
-                                        <td className="p-3.5 text-stone-600">
-                                            Injects all 8 DRDO PS fault modes
-                                            with verified ground truth
-                                        </td>
-                                        <td className="p-3.5 font-mono text-stone-800">
-                                            End-to-End System Evaluation
+                                            Limits and Detection
                                         </td>
                                     </tr>
                                 </tbody>

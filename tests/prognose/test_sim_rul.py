@@ -5,12 +5,12 @@ from backend.evaluation.sim_rul import evaluate, trajectory
 
 
 def test_trajectory_wears_out_with_decreasing_rul():
-    X, y = trajectory("rotax_912is", 5001)
+    X, y = trajectory("rotax_912is", 5001, settle_s=60)
     assert len(y) > 3 and all(a > b for a, b in zip(y, y[1:])) and y[-1] >= 0
 
 
 def test_small_fleet_reports_rmse_and_coverage():
-    res = evaluate("rotax_912is", 10, seeds=(0,))
+    res = evaluate("rotax_912is", 10, seeds=(0,), settle_s=60)
     run = res["runs"][0]
     assert res["evidence_class"] == "SIMULATION" and res["trajectories"] >= 8
     assert run["rmse_h"] < res["mean_life_h"] and 0.0 <= run["coverage"] <= 1.0

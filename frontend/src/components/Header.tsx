@@ -104,7 +104,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Center: Live status badges */}
         <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-          <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface-card border border-surface-border text-xs font-mono text-slate-300">
+          <div className={`hidden ${runtimeMode ? 'lg:flex' : '2xl:flex'} items-center gap-1.5 px-2.5 py-1 rounded-sm bg-surface-card border border-surface-border text-xs font-mono text-slate-300`}>
             <Clock className="w-3.5 h-3.5 text-accent" />
             <span>{utcTime}</span>
             <InfoTooltip
@@ -140,8 +140,9 @@ export const Header: React.FC<HeaderProps> = ({
                     <span className="relative flex h-1.5 w-1.5">
                       <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-success"></span>
                     </span>
-                    <span className="font-medium hidden sm:inline">{rateHz ? `${rateHz.toFixed(0)} Hz live` : 'Live'}</span>
-                    <span className="text-[11px] sm:text-xs font-mono px-1 sm:px-1.5 py-0.5 rounded bg-black/20 text-success">
+                    {/* fixed widths: digits that come and go must not re-wrap the header and move the page */}
+                    <span className="font-medium hidden sm:inline-block min-w-[10ch] tabular-nums">{rateHz ? `${rateHz.toFixed(0)} Hz live` : 'Live'}</span>
+                    <span className="text-[11px] sm:text-xs font-mono tabular-nums min-w-[7ch] text-right px-1 sm:px-1.5 py-0.5 rounded bg-black/20 text-success">
                       {dataAgeMs !== null ? `${Math.round(dataAgeMs)}ms` : '--'}
                     </span>
                   </>

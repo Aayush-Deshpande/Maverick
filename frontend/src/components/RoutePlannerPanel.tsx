@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLatest } from '../hooks/useLatest';
 import { errorText, type ApiFn } from '../api/types';
 import { NO_DATA, num } from '../utils/format';
 import RouteMap from './RouteMap';
@@ -56,6 +57,7 @@ export default function RoutePlannerPanel({ engineId, api }: Props) {
   }, [api]);
   useEffect(() => { setPlan(null); }, [engineId]);
 
+  const shown = useLatest(engineId);
   const run = async () => {
     const a = airfields.find((x) => x.id === from);
     const b = airfields.find((x) => x.id === to);
@@ -66,7 +68,8 @@ export default function RoutePlannerPanel({ engineId, api }: Props) {
         engine_id: engineId, start: { lat: a.lat, lon: a.lon, altitude_ft: a.elevation_ft }, goal: { lat: b.lat, lon: b.lon },
       };
       if (pf.trim() !== '') body.power_factor = Number(pf);
-      setPlan(await api('/api/v1/planning/route', 'POST', body) as Plan);
+      const next = await api('/api/v1/planning/route', 'POST', body) as Plan;
+      if (shown.current === engineId) setPlan(next);
     } catch (e) {
       setPlan(null); setError(errorText(e));
     } finally { setBusy(false); }

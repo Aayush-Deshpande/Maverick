@@ -87,6 +87,8 @@ class SensorLayer:
                 m = self._frozen.setdefault(ch, m)
             else:
                 self._frozen.pop(ch, None)
+            if v >= 0 and _kind(ch) == "rpm":
+                m = max(m, 0.0)                            # a speed sensor counts teeth: it cannot read below zero
             out[ch] = m
             if "lane_split" in faults:
                 out[f"{ch}.lane_b"] = m * (1 + ph["lane_split_rel_s07"] * sev("lane_split"))

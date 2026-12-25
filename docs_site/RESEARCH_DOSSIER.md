@@ -150,7 +150,7 @@ Source: `backend/link/link_emulator.py`, `backend/security/merkle_log.py`, `can_
 
 ## 11. Dataset strategy
 
-There is no public dataset combining aero piston engine telemetry, the eight PS fault modes, and run-to-failure labeling; producing one would require deliberately damaging instrumented aircraft engines. This shapes a tiered strategy rather than a single dataset choice, which is itself standard practice in prognostics and health management research where the target machine's failure data is rarely public.
+We found no public dataset combining aero piston engine telemetry, the eight PS fault modes, and run-to-failure labeling; producing one would require deliberately damaging instrumented aircraft engines. This shapes a tiered strategy rather than a single dataset choice, which is itself standard practice in prognostics and health management research where the target machine's failure data is rarely public.
 
 **Tier 1, engine degradation and RUL methodology.** NASA C-MAPSS, a simulated turbofan run-to-failure dataset (26 channels: engine ID, cycle, three operational settings, twenty-one sensors, four subsets of varying operating-condition and fault-count complexity), the standard published benchmark for RUL pipeline development and the asymmetric-scoring evaluation convention. N-CMAPSS, a higher-fidelity successor with more realistic flight profiles, available as a harder variant.
 

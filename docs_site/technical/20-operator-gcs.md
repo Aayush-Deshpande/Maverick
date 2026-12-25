@@ -1,5 +1,7 @@
 # The Operator Ground Control Station
 
+> **Built vs roadmap.** Items marked *(roadmap)* are designed but not built or not certified; everything else is running code with a test or a measured report (docs/verification/). ANUMAAN is a research prototype: it is not certified to DO-178C, CEMILAC or ASTM standards.
+
 The ground control station (GCS) is where every subsystem described elsewhere in this documentation becomes visible and actionable to a human operator. Physics residuals, bio-inspired novelty scores, Bayesian fault hypotheses, remaining-useful-life estimates, dynamic reachability footprints, and mission reliability margins all converge here, on one operator's console, in the form of synchronized telemetry tiles, interactive waterfall plots, a live 3D kinematic twin, and a conversational copilot. Nothing in ANUMAAN is useful until it reaches this layer in a form an operator can act on under high-stress tactical conditions.
 
 The station resolves a foundational human-factors dilemma in military aviation: **Tactical UAV pilots require clean, rapid situational awareness, whereas propulsion flight-test engineers require deep thermodynamic telemetry and residual traces.** Combining both needs into a single generic dashboard clutters the pilot and blinds the engineer. ANUMAAN resolves this through a **Dual-Role HMI Architecture** operating over a deterministic $\le 170\text{ ms}$ end-to-end ingestion pipeline, backed by EEMUA 191 / ISA 18.2 alarm rationalization and a deterministic flight mission replay subsystem.
@@ -29,7 +31,7 @@ To accommodate both operational roles without compromise, ANUMAAN establishes tw
 flowchart TD
     subgraph Datalink["Avionics & Ground Datalink"]
         CAN["CAN 2.0B / CAN FD (1 Mbps)"] --> Edge["On-Board Edge Gateway (Jetson Orin Nano)"]
-        Edge --> DLR["Military C-Band LOS / SATCOM (50 Hz MAVLink v2)"]
+        Edge --> DLR["Military C-Band LOS / SATCOM (50 Hz MAVLink v2, roadmap)"]
         DLR --> Ingest["FastAPI Async Ingestion Hub (< 10 ms Jitter)"]
     end
 
@@ -64,7 +66,7 @@ Designed for deep diagnostic triage during flight testing, line maintenance, or 
 * **Real-Time Physics Residual Waterfalls:** Interactive line plots showing $\Delta EGT, \Delta CHT, \Delta P_{oil}, \Delta MAP$ normalized against 0D/1D MVEM predictions, revealing subtle component drifts hours before hard threshold trips.
 * **Virtual Sensor Telemetry Strip:** Displays estimated unmeasured internal quantities ($P_{\max}$, Turbine Inlet Temperature $TIT$, Minimum Oil Film Thickness $h_{\min}$, Indicated Engine Power $P_{\text{ind}}$).
 * **Evidence attribution:** every diagnosis lists the channels that support and contradict it, each with its z-score; the per-channel terms add up exactly to the isolator's evidence score (exact, so no SHAP approximation is needed).
-* **Raw CAN / MAVLink Frame Inspector:** Real-time raw packet viewer with timestamp jitter metrics, bit-level parity flags, and bus load statistics.
+* **Raw CAN / MAVLink Frame Inspector** *(roadmap)***:** Real-time raw packet viewer with timestamp jitter metrics, bit-level parity flags, and bus load statistics.
 
 ---
 
@@ -165,8 +167,8 @@ The Ground Control Station includes a zero-install mobile companion (`Connection
 
 Post-incident airworthiness investigations demand 100% deterministic reconstruction of the aircraft state:
 
-* **Append-Only Flight Blackbox:** Incoming raw CAN frames and MAVLink telemetry are continuously streamed to an encrypted, timestamped Apache Parquet / SQLite container. Every record includes monotonic microsecond hardware timestamps, cyclic redundancy check (CRC) verification, and bus error counters.
-* **Deterministic UKF Re-Execution:** The replay engine can re-run the 0D/1D MVEM physics model and 12-state UKF observer through recorded flight telemetry. This allows propulsion engineers to vary filter covariances ($\mathbf{Q}, \mathbf{R}$), evaluate alternate diagnostic thresholds, or benchmark new neural network models against identical historical flight data without flight risk.
+* **Flight recorder:** every sortie is recorded frame by frame and sealed with a SHA-256 Merkle root, so a later change to the record is detected. Recording raw bus frames with hardware timestamps, in an encrypted container, is *(roadmap)*.
+* **Deterministic UKF Re-Execution** *(roadmap)***:** The replay engine can re-run the 0D/1D MVEM physics model and 12-state UKF observer through recorded flight telemetry. This allows propulsion engineers to vary filter covariances ($\mathbf{Q}, \mathbf{R}$), evaluate alternate diagnostic thresholds, or benchmark new neural network models against identical historical flight data without flight risk.
 * **Synchronous Multi-Track Playback:** A master scrubber bar controls simultaneous playback across all GCS subsystems at $0.25\times, 1.0\times, 2.0\times, 5.0\times$, and $10.0\times$ speeds:
   1. 3D CAD engine kinematics and thermal stress color mapping (Three.js WebGL).
   2. 4-cylinder $EGT/CHT$ spreads and thermodynamic telemetry graphs.

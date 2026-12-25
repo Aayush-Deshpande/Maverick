@@ -12,6 +12,7 @@ import hashlib
 import json
 import pickle
 import re
+import threading
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -114,10 +115,13 @@ class ManualIndex:
 
 
 _index: Optional[ManualIndex] = None
+_index_lock = threading.Lock()          # reading the PDFs takes tens of seconds: two first questions must not both do it
 
 
 def manual_index() -> ManualIndex:
     global _index
     if _index is None:
-        _index = ManualIndex.load()
+        with _index_lock:
+            if _index is None:
+                _index = ManualIndex.load()
     return _index

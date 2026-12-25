@@ -17,6 +17,7 @@ import {
   updateThermalMaterial,
 } from '../../utils/engineShaders';
 import { classifyNode, findCylinderNumber } from '../../utils/engineComponents';
+import { DPR, FrameBudget, restAfter, type DrawLevel } from './frameBudget';
 import ThermalLegend, { getReadingVal, type RawReadingValue } from './ThermalLegend';
 import InfoTooltip from '../InfoTooltip';
 
@@ -353,6 +354,48 @@ function Model({
   return <primitive object={root} />;
 }
 
+/** Watches the frame time and keeps the page responsive on computers without a usable graphics card (frameBudget.ts).
+ *  PACED: the canvas loop is off (frameloop "never") and each frame is drawn from here, with a rest after it. */
+function FramePacer({ level, onLevel }: { level: DrawLevel; onLevel: (l: DrawLevel) => void }) {
+  const get = useThree((st) => st.get);
+  const budget = useRef<FrameBudget | null>(null);
+  budget.current ??= new FrameBudget(level);
+  const last = useRef<number | null>(null);
+
+  useFrame(() => {
+    if (level === 'PACED') return;
+    const now = performance.now();
+    const next = last.current === null ? null : budget.current!.add(now - last.current);
+    last.current = now;
+    if (next) onLevel(next);
+  });
+
+  useEffect(() => {
+    last.current = null;
+    budget.current!.reset();
+    if (level !== 'PACED') return;
+    let timer = 0, raf = 0, stopped = false, drawnAt = performance.now(), clock = 0;
+    const draw = () => {
+      const start = performance.now();
+      clock += (start - drawnAt) / 1000;
+      drawnAt = start;
+      get().advance(clock);
+      // the browser hands out the second animation frame only after this picture is on the screen
+      raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => {
+        if (stopped) return;
+        const cost = performance.now() - start;
+        const next = budget.current!.add(cost);
+        if (next) onLevel(next);
+        else timer = window.setTimeout(draw, restAfter(cost));
+      }); });
+    };
+    draw();
+    return () => { stopped = true; window.clearTimeout(timer); cancelAnimationFrame(raf); };
+  }, [level, get, onLevel]);
+
+  return null;
+}
+
 class ModelBoundary extends Component<{ children: ReactNode; resetKey: string }, { error: string | null }> {
   state = { error: null as string | null };
   static getDerivedStateFromError(e: Error) { return { error: e.message }; }
@@ -395,6 +438,7 @@ export default function EngineViewer3D({
   // draw only while the stage is on screen and the tab is visible: the auto-rotation otherwise burns a frame per vsync
   const stageRef = useRef<HTMLDivElement>(null);
   const [onScreen, setOnScreen] = useState(true);
+  const [drawLevel, setDrawLevel] = useState<DrawLevel>('FULL');
   const [tabVisible, setTabVisible] = useState(() => typeof document === 'undefined' || document.visibilityState !== 'hidden');
   useEffect(() => {
     const el = stageRef.current;
@@ -425,14 +469,17 @@ export default function EngineViewer3D({
   useEffect(() => {
     setManifest(null); setError(''); setLit([]);
     if (!engineId) return;
+    let current = true;                                     // a slow answer for the previous engine must not win
     api(`/api/v1/engines/${encodeURIComponent(engineId)}/components`, 'GET')
-      .then((m) => setManifest(m as Manifest)).catch((e) => setError(String(e?.message ?? e)));
+      .then((m) => { if (current) setManifest(m as Manifest); })
+      .catch((e) => { if (current) setError(String(e?.message ?? e)); });
+    return () => { current = false; };
   }, [engineId, api]);
 
   const missing = (highlights ?? []).filter((h) => !h.nodes?.length);
 
   return (
-    <section className={bare ? 'h-full' : `surface-panel p-4 sm:p-5 rounded-sm ${fill ? 'h-full flex flex-col' : ''}`} data-highlighted-nodes={lit.join(',')}>
+    <section data-draw-level={drawLevel} className={bare ? 'h-full' : `surface-panel p-4 sm:p-5 rounded-sm ${fill ? 'h-full flex flex-col' : ''}`} data-highlighted-nodes={lit.join(',')}>
       {!bare && (
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -530,7 +577,8 @@ export default function EngineViewer3D({
           <div className="p-4 text-xs font-mono text-slate-400">Loading component manifest…</div>
         ) : (
           <ModelBoundary resetKey={manifest.model_url}>
-            <Canvas camera={{ position: [1.65, 1.1, 2.0], fov: 42 }} dpr={[1, 2]} frameloop={onScreen && tabVisible ? 'always' : 'never'}>
+            <Canvas camera={{ position: [1.65, 1.1, 2.0], fov: 42 }} dpr={DPR[drawLevel]} frameloop={onScreen && tabVisible && drawLevel !== 'PACED' ? 'always' : 'never'}>
+              {onScreen && tabVisible && <FramePacer level={drawLevel} onLevel={setDrawLevel} />}
               <RoomEnv />
               <directionalLight position={[3, 4, 3]} intensity={1.4} />
               <Suspense fallback={null}>

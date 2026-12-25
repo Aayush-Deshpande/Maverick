@@ -123,6 +123,7 @@ def root() -> Dict[str, Any]:
     }
 
 
+@app.get("/api/health", include_in_schema=False)          # the live Render service was created with this health path
 @app.get("/health")
 def root_liveness() -> Dict[str, Any]:
     """Container liveness probe (M8-01, T-OPS-1): the simulation owner exists (calibration progress is /ready)."""

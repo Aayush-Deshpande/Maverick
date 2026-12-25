@@ -10,6 +10,7 @@ from scipy.integrate import quad
 from backend.diagnose.directive import directive
 from backend.diagnose.isolator import BayesianIsolator, _log_marginal
 from backend.evaluation.tail import calibrated
+from backend.status.evaluator import load_status_config
 
 ENGINE = "rotax_912is"
 
@@ -121,3 +122,36 @@ def test_a_held_oil_pressure_loss_stays_diagnosed_after_the_oil_heats_up():
         if k >= 120 and k % 60 == 0:
             leads.append(iso.posterior(det.cal.sensor_coupling(f))[0].fault_id)
     assert set(leads) == {"F23"}, leads
+
+
+def _leads(engine, fault_id, channel=None, cylinder=None, severity=1.0):
+    src, det = calibrated(engine, 1001)
+    iso = BayesianIsolator(engine, det.cal.channel_names())
+    op = (60.0, 9000.0, 10.0)
+    out = []
+    for k in range(240):
+        if k == 40:
+            src.apply(SimpleNamespace(fault_id=fault_id, cylinder=cylinder, channel=channel, severity=severity, ramp_s=10.0,
+                                      t0_s=src.now()))
+        f, _ = src.step(1.0, throttle_pct=op[0], altitude_ft=op[1], oat_c=op[2])
+        iso.update(det.score(f).z_raw)
+        if k >= 60:
+            out.append(iso.posterior(det.cal.sensor_coupling(f), t=f.t)[0])
+    return out
+
+
+@pytest.mark.parametrize("channel", ["egt[1]", "egt[3]"])
+@pytest.mark.parametrize("fault_id", ["S02", "S03"])
+def test_one_bad_exhaust_sensor_never_grounds_the_engine(fault_id, channel):
+    """Found in the 25 Dec browser run: a strongly biased exhaust sensor on the 912 was called F07 injector stuck open,
+    which is NO-GO at once. A hazard needs a second reading that agrees (D91)."""
+    leads = _leads("rotax_912is", fault_id, channel=channel)
+    confident = load_status_config()["hypothesis_posterior_min"]["value"]          # what the status evaluator acts on
+    assert not [h for h in leads if h.fault_id == "F07" and h.posterior >= confident]
+
+
+@pytest.mark.parametrize("engine", ["rotax_912is", "rotax_915is", "austro_ae300", "vrde_jayem_2_2l"])
+@pytest.mark.parametrize("severity", [0.6, 1.0])
+def test_a_real_stuck_open_injector_is_still_called(engine, severity):
+    late = _leads(engine, "F07", cylinder=2, severity=severity)[60:]
+    assert sum(h.fault_id == "F07" and h.cylinder == 2 for h in late) >= 0.9 * len(late), [h.fault_id for h in late[::20]]

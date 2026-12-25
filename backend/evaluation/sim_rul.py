@@ -1,13 +1,16 @@
 """Simulated run-to-failure fleet and the RUL pipeline on it (cards M4-01 fleet / M4-03, idea text I-08, D18).
 Evidence class: SIMULATION.
 
-Fleet: each trajectory is one tail (seed) with its own build spread, sensor noise and wear-rate multipliers
-(backend/sim/wear.py). It flies a cruise point; every plant second stands for HOURS_PER_STEP flight hours of wear
-(wear is slow, so the thermal state follows quasi-statically). End of life = the first wear process reaching
-severity 1. The tail's own residual detector is calibrated at the start (healthy), exactly as in service.
+Fleet: each trajectory is one tail (seed) with its own build spread, sensor noise, wear-rate multipliers
+(backend/sim/wear.py) and cruise point. Wear advances SAMPLE_H flight hours at a time; then the engine runs SETTLE_S
+plant seconds at that wear before the sample is taken. Wear takes hundreds of hours and a heat-soaked engine tens of
+minutes, so in service the temperatures have always settled. (Until Dec 2026 wear advanced 2 h per plant second and
+they never did: the 95 % interval held on that data but covered 39 % of settled engines.) End of life = the first wear
+process reaching severity 1, or the engine stopping in cruise before that. The tail's own residual detector is calibrated at the start (healthy), exactly as in
+service.
 
-Features at each sample (every SAMPLE_EVERY plant seconds): the mean residual z-vector of the tail over the last
-window (what the twin can see) and the flight hours so far. Label: flight hours to end of life (the plant knows it;
+Features at each sample (one per SAMPLE_H): the mean residual z-vector of the tail over the last
+SAMPLE_EVERY seconds (what the twin can see) and the flight hours so far. Label: flight hours to end of life (the plant knows it;
 labels are training data, never runtime inputs). RUL model: backend/prognose/rul_model.ConformalRUL, split by
 TRAJECTORY into train / calibration / test (disjoint seeds, D17), 95 % target (D18). Coverage is measured on the
 test trajectories and reported.
@@ -25,44 +28,58 @@ import numpy as np
 
 from backend.evaluation.tail import calibrated
 from backend.prognose.rul_model import ConformalRUL, split_groups
-from backend.sim.wear import WearModel
+from backend.sim.wear import WearModel, load_wear_config
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "reports" / "evaluation"
-HOURS_PER_STEP = 2.0
-SAMPLE_EVERY = 20
-MAX_STEPS = 4000
-CRUISE = (70.0, 8000.0, 10.0)
+HOURS_PER_STEP = 2.0                     # wear resolution: end of life is known to this many hours
+SAMPLE_H = 50.0
+SETTLE_S = 900                           # the wear increment is small, so what is left unsettled is small too
+SAMPLE_EVERY = 60
+MAX_SAMPLES = 200
+STOPPED_RPM = 200.0                      # far below any idle speed: the engine has stopped
+CRUISE_THROTTLE, CRUISE_ALT_FT, CRUISE_OAT_C = (55.0, 85.0), (5000.0, 14000.0), (-5.0, 25.0)
 FIRST_SEED = 5000                        # fleet seeds: 5000.. (disjoint from signature 11/12 and test 1001/1002)
 
 
-def trajectory(engine_id: str, seed: int) -> Tuple[np.ndarray, np.ndarray]:
+def trajectory(engine_id: str, seed: int, settle_s: int = SETTLE_S) -> Tuple[np.ndarray, np.ndarray]:
     src, det = calibrated(engine_id, seed)
     wear = WearModel(src, seed)
-    feats, hours, window = [], [], []
+    rng = np.random.default_rng(seed)
+    cruise = tuple(float(rng.uniform(*lim)) for lim in (CRUISE_THROTTLE, CRUISE_ALT_FT, CRUISE_OAT_C))
+    feats, hours = [], []
     fail_h = None
-    for step in range(MAX_STEPS):
-        f, _ = src.step(1.0, *CRUISE)
-        wear.advance(HOURS_PER_STEP * 3600.0)
-        window.append(det.score(f).z_raw)
-        h = (step + 1) * HOURS_PER_STEP
-        if (step + 1) % SAMPLE_EVERY == 0:
-            feats.append(np.r_[np.mean(window, axis=0), h])
-            hours.append(h)
-            window = []
-        if max(wear.state().values(), default=0.0) >= 1.0:
-            fail_h = h
+    h = 0.0
+    for _ in range(MAX_SAMPLES):
+        z = []
+        for i in range(max(settle_s, SAMPLE_EVERY)):
+            f, _ = src.step(1.0, *cruise)
+            z.append(det.score(f).z_raw)
+            if not f.rpm or f.rpm <= STOPPED_RPM:           # it no longer holds the cruise: that is the end of its life
+                fail_h = h
+                break
+        if fail_h is not None:
             break
-    if fail_h is None:                                  # did not wear out within MAX_STEPS: right-censored, dropped
+        feats.append(np.r_[np.mean(z[-SAMPLE_EVERY:], axis=0), h])
+        hours.append(h)
+        for _ in range(int(SAMPLE_H / HOURS_PER_STEP)):
+            wear.advance(HOURS_PER_STEP * 3600.0)
+            h += HOURS_PER_STEP
+            if max(wear.state().values(), default=0.0) >= 1.0:
+                fail_h = h
+                break
+        if fail_h is not None:
+            break
+    if fail_h is None or not feats:                     # did not wear out within MAX_SAMPLES: right-censored, dropped
         return np.empty((0, 0)), np.empty(0)
     return np.array(feats), fail_h - np.array(hours)
 
 
-def fleet(engine_id: str, n: int) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+def fleet(engine_id: str, n: int, settle_s: int = SETTLE_S) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     X, y, g = [], [], []
     for k in range(n):
         seed = FIRST_SEED + k
-        Xi, yi = trajectory(engine_id, seed)
+        Xi, yi = trajectory(engine_id, seed, settle_s)
         if len(yi):
             X.append(Xi)
             y.append(yi)
@@ -70,8 +87,8 @@ def fleet(engine_id: str, n: int) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     return np.vstack(X), np.concatenate(y), np.concatenate(g)
 
 
-def evaluate(engine_id: str, n: int, alpha: float = 0.05, seeds=(0, 1, 2)) -> Dict:
-    return evaluate_arrays(engine_id, *fleet(engine_id, n), alpha=alpha, seeds=seeds)
+def evaluate(engine_id: str, n: int, alpha: float = 0.05, seeds=(0, 1, 2), settle_s: int = SETTLE_S) -> Dict:
+    return evaluate_arrays(engine_id, *fleet(engine_id, n, settle_s), alpha=alpha, seeds=seeds)
 
 
 def evaluate_arrays(engine_id: str, X: np.ndarray, y: np.ndarray, g: np.ndarray, alpha: float = 0.05,
@@ -96,7 +113,7 @@ def evaluate_arrays(engine_id: str, X: np.ndarray, y: np.ndarray, g: np.ndarray,
 
 def train_and_save(engine_id: str, X: np.ndarray, y: np.ndarray, g: np.ndarray, alpha: float = 0.05) -> Path:
     """Final service model: fit on 80 % of the trajectories, conformal-calibrate on the other 20 % (by trajectory),
-    saved to var/models/rul_<engine>.pkl (local runtime artefact, never committed)."""
+    saved to var/models/rul_<engine>.pkl; the reviewed copy is tracked as data/models/rul_<engine>.seed.pkl."""
     import pickle
     from backend.runtime.paths import var_path
     ids = np.array(sorted(set(g)))
@@ -109,6 +126,7 @@ def train_and_save(engine_id: str, X: np.ndarray, y: np.ndarray, g: np.ndarray, 
     with path.open("wb") as fh:
         pickle.dump({"model": m, "sample_every": SAMPLE_EVERY, "hours_per_step": HOURS_PER_STEP,
                      "trajectories": int(len(ids)), "trained": _dt.date.today().isoformat(),
+                     "covers_faults": [p["fault_id"] for p in load_wear_config()["processes"]["value"]],
                      "evidence_class": "SIMULATION"}, fh)
     return path
 

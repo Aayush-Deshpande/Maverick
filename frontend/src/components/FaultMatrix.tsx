@@ -34,6 +34,8 @@ const PRIMARY: Array<{ legacy: number; category: string; icon: React.ReactNode }
   { legacy: 8, category: 'AVIONICS', icon: <Crosshair className="w-3.5 h-3.5" /> },
 ];
 
+const faultTitle = (name: string) => name.replace(/_/g, ' ').toLowerCase().replace(/^\w/, (c) => c.toUpperCase());
+
 /* Severity and ramp are left to the registry defaults (configs/faults.json), the same as every other client. */
 const injectCommand = (f: RegistryFault, cylinder: number, channel: string): ControlCommand => ({
   action: 'SET_FAULT',
@@ -104,7 +106,7 @@ export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serv
       <button
         key={f.id}
         disabled={!usable}
-        title={usable ? f.description : `${f.name}: does not apply to this engine`}
+        title={usable ? f.description : `${faultTitle(f.name)}: does not apply to this engine`}
         onClick={() => onCommand(injectCommand(f, cylinder, channel))}
         className={`p-3 rounded-sm text-left transition-all duration-150 border relative flex flex-col justify-between group ${
           !usable
@@ -114,8 +116,8 @@ export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serv
               : 'active:scale-[0.98] cursor-pointer bg-white/[0.02] border-surface-border hover:border-surface-border-strong hover:bg-white/[0.04]'
         }`}
       >
-        <div className="flex items-center justify-between w-full">
-          <div className="flex items-center gap-1.5">
+        <div className="flex items-center justify-between gap-1 w-full">
+          <div className="flex items-center gap-1.5 min-w-0">
             <span
               className={`h-5 px-1 rounded-sm flex items-center justify-center text-xs font-mono font-semibold ${
                 isTriggered
@@ -125,18 +127,18 @@ export const FaultMatrix: React.FC<FaultMatrixProps> = ({ state, onCommand, serv
             >
               {f.id}
             </span>
-            <span className="text-xs text-slate-500 uppercase tracking-wide">{category}</span>
+            <span className="text-[11px] text-slate-500 uppercase truncate">{category}</span>
           </div>
           {isTriggered ? (
             <span className="relative flex h-1.5 w-1.5">
               <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-critical"></span>
             </span>
           ) : (
-            <div className="text-slate-500 group-hover:text-slate-300 transition-colors">{icon}</div>
+            <div className="shrink-0 text-slate-500 group-hover:text-slate-300 transition-colors">{icon}</div>
           )}
         </div>
         <div className="mt-2">
-          <div className="font-medium text-xs text-white leading-tight break-all">{f.name}</div>
+          <div className="font-medium text-xs text-white leading-tight break-words">{faultTitle(f.name)}</div>
           <div className="text-xs text-slate-500 mt-1 line-clamp-1">{usable ? f.description : 'Not on this engine'}</div>
         </div>
       </button>
