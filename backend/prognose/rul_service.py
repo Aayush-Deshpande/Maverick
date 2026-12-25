@@ -20,17 +20,26 @@ MEDIAN_OF = 5                            # wear moves over hours: publish the me
 SEED_DIR = Path(__file__).resolve().parents[2] / "data" / "models"
 
 
+def _load(path: Any) -> Optional[Dict[str, Any]]:
+    if not path.exists():
+        return None
+    with path.open("rb") as fh:
+        return pickle.load(fh)
+
+
 class RULService:
     def __init__(self, engine_id: str, path: Optional[Any] = None) -> None:
         from backend.runtime.paths import seeded_file       # lazy: backend.runtime imports this module
         self.engine_id = engine_id
-        # var/models/rul_<id>.pkl (a local retrain) wins; otherwise the tracked model trained on the current physics
-        # (data/models/rul_<id>.seed.pkl) is copied in once, so a fresh container (Render) has RUL without training
-        self.path = path or seeded_file(SEED_DIR / f"rul_{engine_id}.seed.pkl", "models", f"rul_{engine_id}.pkl")
-        self.bundle: Optional[Dict[str, Any]] = None
-        if self.path.exists():
-            with self.path.open("rb") as fh:
-                self.bundle = pickle.load(fh)
+        # the tracked model (data/models/rul_<id>.seed.pkl) is copied to var/models once, so a fresh container has RUL
+        # without training; a local retrain there wins, unless an update of the app brought a model trained later
+        seed = SEED_DIR / f"rul_{engine_id}.seed.pkl"
+        self.path = path or seeded_file(seed, "models", f"rul_{engine_id}.pkl")
+        self.bundle: Optional[Dict[str, Any]] = _load(self.path)
+        if path is None:
+            tracked = _load(seed)
+            if tracked and (self.bundle is None or tracked["trained"] > self.bundle["trained"]):
+                self.path, self.bundle = seed, tracked
         self.window: List[np.ndarray] = []
         self.recent: Deque[np.ndarray] = deque(maxlen=MEDIAN_OF)      # (point, lower, upper) of the last estimates
         self.hours = 0.0
