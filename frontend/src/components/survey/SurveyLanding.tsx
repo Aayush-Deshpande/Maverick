@@ -158,12 +158,12 @@ export function SurveyLanding({ serverUrl, onLaunchConsole }: Props) {
         <div className="sv-wrap sv-split">
           <div>
             <h2 id="sv-flightline">Built for the flight line, not the cloud.</h2>
-            <p className="sv-lede">Everything in the loop runs on the ground station. Nothing waits on a network that a forward base may not have.</p>
+            <p className="sv-lede">The whole system can run on one ground station. Nothing in the loop waits on a network that a forward base may not have.</p>
           </div>
           <ul className="sv-legend-list">
-            <li><svg viewBox="0 0 24 24" aria-hidden><rect x="4" y="4" width="16" height="16" /></svg><div><h3>Air-gapped by design</h3><p>Physics, detection, the engine-manual knowledge base and the copilot run locally; no cloud call sits in the telemetry loop.</p></div></li>
-            <li><svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="8" /></svg><div><h3>A copilot the crew can talk to</h3><p>Local speech-to-text and speech synthesis answer hands-free, grounded in the engine manuals.</p></div></li>
-            <li><svg viewBox="0 0 24 24" aria-hidden><path d="M3 18L12 5L21 18Z" /></svg><div><h3>Speaks avionics</h3><p>CAN 2.0B decoding from a DBC, MAVLink EFI messages and a SocketCAN bridge sit in the ingest path.</p></div></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden><rect x="4" y="4" width="16" height="16" /></svg><div><h3>Runs without the internet</h3><p>Physics, detection and the engine-manual search need no cloud. The copilot runs on a local language model, or on Gemini in this hosted demo.</p></div></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="8" /></svg><div><h3>A copilot the crew can talk to</h3><p>Ask by voice or text. Answers use the live engine state and cite the engine manuals.</p></div></li>
+            <li><svg viewBox="0 0 24 24" aria-hidden><path d="M3 18L12 5L21 18Z" /></svg><div><h3>Speaks avionics</h3><p>The console can read the engine over a CAN 2.0B link, decoded from a DBC, with checks for lost and forged frames. Today that bus is virtual; connecting a real one is the next step.</p></div></li>
             <li><svg viewBox="0 0 24 24" aria-hidden><path d="M4 12H20M12 4V20" /></svg><div><h3>Tamper-evident sorties</h3><p>Each sortie’s record is sealed into a SHA-256 Merkle log; maintenance work packages close with inspector sign-off.</p></div></li>
           </ul>
         </div>

@@ -1,5 +1,7 @@
 # End to End Demonstration
 
+> **Illustrative scenario.** The times and values below describe how a demonstration sortie is meant to unfold. They are design examples, not logged output. Measured results are in the *Validation and Experiments* page and in docs/verification/.
+
 > **Playback speed.** The live demo runs the simulation at **20x** (one simulated second per 50 ms tick), so a 30-second fault ramp shows in about 1.5 s. Detection, diagnosis, status and RUL run on simulated time, so the results are identical at any speed (test T-MIS-2); the state message reports the measured speed (D80).
 
 
@@ -32,7 +34,7 @@ flowchart TB
 
 ### Stage 1: Pre-Flight Initialization & Calibration (T+00:00)
 1. **Airbase Environment Selection:** The operator initializes the flight test mission at **AFS Leh (Northern Sector)**, with ambient static pressure $P_{\text{amb}} = 68.5\text{ kPa}$ (elevation 10,682 ft AMSL) and temperature $T_{\text{amb}} = -20^\circ\text{C}$.
-2. **Avionics Synchronization:** The ground control station connects to the simulated or physical CAN bus (`can0`, 500 kbps) via Linux SocketCAN. Telemetry frames are decoded at $20\text{ Hz}$ using standard DBC schemas.
+2. **Avionics Synchronization:** The ground control station connects to the simulated engine, directly or through a virtual CAN bus (a physical bus through SocketCAN is roadmap). Telemetry frames are decoded at $20\text{ Hz}$ using standard DBC schemas.
 3. **UKF Observer Convergence:** The 12-state Continuous-Discrete Unscented Kalman Filter converges its state covariance $\mathbf{P}(0)$ within $800\text{ ms}$, establishing healthy baseline temperatures for intake air, coolant, and oil galleries.
 
 ### Stage 2: High-Power Takeoff & Climb Phase (T+00:15)

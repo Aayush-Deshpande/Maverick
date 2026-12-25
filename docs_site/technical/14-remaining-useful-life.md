@@ -31,10 +31,12 @@ multipliers.
 - Slow wear processes (`backend/sim/wear.py`, `configs/wear.json`) drive registry faults: bearing wear, radiator and
   oil-cooler fouling, injector coking and turbo bearing wear, where they apply to the engine.
 - Each tail draws a lognormal per-process rate multiplier, and the rate grows with load and oil temperature.
-- The tail flies a cruise point (70 % lever, 8,000 ft). Each plant second stands for 2 flight hours of wear.
-- End of life is the first wear process reaching full severity.
+- Each tail flies its own cruise point (55 to 85 % lever, 5,000 to 14,000 ft, -5 to 25 C).
+- Wear advances 50 flight hours at a time. The engine then runs for 15 minutes at that wear before the sample is taken,
+  because in service the temperatures have always settled.
+- End of life is the first wear process reaching full severity, or the engine no longer holding the cruise.
 - The tail's residual detector is calibrated while healthy, exactly as in service.
-- 200 tails per engine (seeds 5000 and up, disjoint from the signature tails 11/12 and the test tails 1001/1002).
+- 120 tails per engine (seeds 5000 and up, disjoint from the signature tails 11/12 and the test tails 1001/1002).
 
 **Features and model.** At every sample the model sees what the twin sees: the mean residual z-vector of the last
 window and the flight hours so far. The label (hours to end of life) comes from the plant and is training data only;
@@ -48,31 +50,38 @@ it is never an input at runtime.
 - The conformal guarantee holds only for tails drawn from the same distribution. Coverage is therefore *measured* on
   test tails the model never saw, never assumed.
 
-**Measured (SIMULATION, 200 tails per engine, 3 random splits by tail, 40 test tails each, target 95 %).**
+**Measured (SIMULATION, 120 tails per engine, 3 random splits by tail, 24 test tails each, target 95 %).** The last
+column is the error of always answering the average remaining life, which the model has to beat.
 
-| Engine | Mean life (h) | RMSE (h) | Empirical coverage (mean, per split) | Mean interval width (h) |
-|---|---|---|---|---|
-| Austro AE300 | 974 | 199 | 95.3 % (95.9 / 95.9 / 93.9) | 935 |
-| Rotax 912 iS | 1,011 | 225 | 94.2 % (95.4 / 94.6 / 92.6) | 962 |
-| Rotax 914 | 937 | 166 | 95.2 % (96.8 / 92.2 / 96.5) | 875 |
-| Rotax 915 iS | 924 | 172 | 93.5 % (95.6 / 89.1 / 95.9) | 798 |
-| VRDE 2.2 L | 960 | 176 | 95.0 % (95.2 / 95.9 / 93.8) | 836 |
+| Engine | Mean life (h) | RMSE (h) | Empirical coverage (mean, per split) | Mean interval width (h) | RMSE of the average (h) |
+|---|---|---|---|---|---|
+| Austro AE300 | 765 | 127 | 96.8 % (96.9 / 97.0 / 96.4) | 651 | 279 |
+| Rotax 912 iS | 884 | 171 | 93.7 % (95.7 / 97.0 / 88.5) | 713 | 313 |
+| Rotax 914 | 553 | 113 | 93.4 % (90.5 / 92.3 / 97.3) | 485 | 221 |
+| Rotax 915 iS | 528 | 116 | 90.6 % (92.7 / 90.8 / 88.3) | 427 | 207 |
+| VRDE 2.2 L | 736 | 131 | 94.5 % (94.3 / 93.4 / 95.8) | 639 | 266 |
+
+**The models in service, on 20 tails outside the fleet (seeds 2001 to 2004, four per engine, 212 samples).** The true
+remaining life was inside the interval for **95.8 %** of the samples, with a mean absolute error of 83 h. The models
+used before December 2026 were trained on engines whose temperatures had not settled. On these same tails they covered
+51.9 %, with a mean absolute error of 170 h, and almost none of the worn engines. That is why the fleet was rebuilt.
 
 **What the numbers mean.**
 
-- Coverage averages 93.5–95.3 % across the engines. Individual splits range from 89 % to 97 %.
-- The 915 iS falls short: one of its three splits covered only 89.1 %, and its mean is 93.5 %. With 40 test tails
-  per split, coverage moves by a few points between splits. The 915 is therefore reported as close to, but below,
-  the 95 % target. It is not rounded up.
-- The intervals are wide, about 85–95 % of the mean life. With residual evidence alone, a healthy engine early in
+- Coverage averages 90.6 to 96.8 % across the engines. Individual splits range from 88 % to 97 %.
+- The 915 iS falls short of the 95 % target in all three splits. With 24 test tails per split, coverage moves by a few
+  points between splits, but this engine is reported as below target. It is not rounded up.
+- The intervals are wide, about 80 to 88 % of the mean life. With residual evidence alone, a healthy engine early in
   life looks much like any other, so far from failure the model can honestly say little.
 - The interval narrows as wear becomes visible in the residuals.
 - These figures describe the simulated fleet only. They are not field accuracy.
 
-**In service.** `backend/prognose/rul_service.py` loads the engine type's model from `var/models/rul_<engine>.pkl`
-and builds the same features from the live residuals. Each tick it returns the point estimate, the lower and upper
-bound, and the coverage target.
+**In service.** `backend/prognose/rul_service.py` loads the engine type's model (tracked in `data/models/`, or a newer local
+retrain in `var/models/`) and builds the same features from the live residuals. It publishes the median of the last five
+estimates: the point estimate, the lower and upper bound, and the coverage target.
 
+- The model knows wear, not sudden faults. With another fault confidently diagnosed, the screen says that the wear life
+  assumes that fault is repaired first.
 - Without a trained model the RUL is reported as **UNAVAILABLE**, with the command that trains it. It never shows an
   invented number.
 - The console's time-to-limit card shows the RUL with its band.
@@ -84,7 +93,8 @@ bound, and the coverage target.
 
 - **A second, independent RUL path.** The plan calls for a physical damage-accumulation path next to the data path,
   with disagreement flagged to the engineer. Today only the data path runs.
-- **Coverage per operating regime.** The fleet flies one cruise regime, so there is nothing yet to report per regime.
+- **Coverage per operating regime.** Each tail flies one cruise point for its whole life, and coverage is not yet
+  reported per regime.
 
 ---
 

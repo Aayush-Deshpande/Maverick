@@ -9,6 +9,7 @@ START HERE
   docs/plan/ANUMAAN_AI_COURSE_OF_ACTION.txt   the plan: phases 0-10, cards, checks, prompts
   docs/plan/ANUMAAN_ROADMAP_AND_PS_COVERAGE.txt  dynamic rule, engine data, PS coverage, milestones, test catalogue
   docs/plan/ANUMAAN_COMPONENTS_ADDENDUM.txt   3D components per engine and the fault->component matrix
+  docs/REAL_ENGINE_INTEGRATION.md          connecting a real engine: what exists, what is missing, what data to ask for
   docs/plan/ANUMAAN_AUDIT_REPORT.txt       what was broken (issues 1-73) and the physics/fault specification
 
 CODE
