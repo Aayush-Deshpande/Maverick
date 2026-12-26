@@ -1,16 +1,16 @@
 # End to End Demonstration
 
-One fault, followed from the first small deviation to the limit. **Every number on this page was recorded in one run on 26 December 2026** (SIMULATION). The run can be repeated: `python scripts/verify/demo_run.py`; the recorded output is `docs/verification/demo_run_2026-12-26.txt`.
+One fault, followed from the first small deviation to the limit. **Every number on this page was recorded in one run on 27 December 2026** (SIMULATION). The run can be repeated: `python scripts/verify/demo_run.py`; the recorded output is `docs/verification/demo_run_2026-12-27.txt`.
 
 **The run.** A simulated Rotax 914 the software had not seen before, cruising at 12,000 ft and 75 % lever, 5 °C outside. After 15 minutes of healthy flight its radiator slowly clogs, over 10 minutes, to 70 % of the fault's full strength. Nobody changes the power, so that the whole development can be seen.
 
 | Time after the fault begins | Coolant | What ANUMAAN says |
 |---|---|---|
-| 0 | 86.6 °C (expected 86.8) | GO. No fault suspected |
-| 57 s | 87.2 °C | The slow-drift alarm is on. The change is still within noise, so this may be chance |
-| 3 min 1 s | 88.4 °C | Radiator blockage becomes the most likely explanation, 47 % |
-| 3 min 26 s | 88.7 °C | **ADVISORY: radiator blockage, 76 %.** Lists the parts under stress: cylinder heads, radiator, head gasket |
-| 4 min 54 s | 90.4 °C | Confirmed alarm. Radiator blockage 99 %. The second opinion agrees |
+| 0 | 86.6 °C (expected 86.9) | GO. No fault suspected |
+| 1 s | 87.4 °C | The slow-drift watch is already on. The fault cannot be visible yet, so this is chance. It names no fault and does not change the status |
+| 3 min 21 s | 86.5 °C | Radiator blockage becomes the most likely explanation, 46 % |
+| 3 min 26 s | 88.7 °C | **ADVISORY: radiator blockage, 71 %.** Lists the parts under stress: cylinder heads, radiator, head gasket |
+| 4 min 25 s | 88.4 °C | Confirmed alarm. Radiator blockage 89 %. The second opinion agrees |
 | 10 min | 99.3 °C | Cylinder heads are being used up about 3 times faster than normal |
 | 11 min 46 s | 103.7 °C | **CAUTION: the coolant limit will be passed.** Predicted in about 4 minutes |
 | 20 min | 115.0 °C | Heads about 12 times faster than normal |

@@ -1,6 +1,5 @@
-# M8-06 CI for Beta. Written for GitHub Actions (https://docs.github.com/actions); not pushed by an agent (D79).
-# Two accepted known failures are deselected and listed here so they stay visible: test_calibration_is_per_tail
-# (Q1 b, D60) and the 5-engine concurrent-load timing test (host CPU dependent).
+# M8-06 CI for Beta. Written for GitHub Actions (https://docs.github.com/actions).
+# One timing test is deselected here because it depends on the host's processor: 5 engines in one tick under 20 ms.
 name: ci
 on:
   push:
@@ -21,7 +20,6 @@ jobs:
       - run: ruff check .
       - run: >
           python -m pytest -q -p no:cacheprovider
-          --deselect tests/test_detect_stack.py::test_calibration_is_per_tail
           --deselect tests/test_runtime_hub.py::test_all_five_engines_concurrent_load_and_isolation
   frontend:
     runs-on: ubuntu-latest

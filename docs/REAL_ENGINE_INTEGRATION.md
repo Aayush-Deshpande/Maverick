@@ -65,7 +65,7 @@ The bus connection should be receive-only in hardware, so ANUMAAN cannot send an
 
 ## What the public data can tell us before that
 
-**Done, 26 December 2026:** steps 1 and 2 on NASA ACES. 0.53 false alarms per hour on 17.1 healthy hours of flight the application had not learned from (`docs/verification/bench_aces_app_2026-12-26.md`). See `docs/DRDO_DATA_REQUEST.md` for the records we need.
+**Done, repeated 27 December 2026:** steps 1 and 2 on NASA ACES. 0.53 false alarms per hour on 17.1 healthy hours of flight the application had not learned from (`docs/verification/bench_aces_app_2026-12-27.md`). See `docs/DRDO_DATA_REQUEST.md` for the records we need.
 
 NASA ACES has flights of the Altus II, a real UAV with a Rotax 914 (one of our five engines). It is the rehearsal for steps 1
 and 2. It has no recorded faults, but four descents show the engine turning without combustion for 3 to 13 minutes; the cause is not documented.

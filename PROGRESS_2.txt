@@ -22,7 +22,7 @@ RELEASE PLAN (27 Dec, agreed with Prasad; no optional ideas in this version). Ti
               [x] 4 Deployment roadmap (one document); problem-statement page; public docs in a positive, accurate tone
               [ ] 5 Code freeze, then: backend suite, slow physics tests, frontend checks, Playwright, 177-fault browser matrix,
                     camera / rotation / engine switching / view modes / landing film / transitions / frame rate, screenshots looked at
-              [ ] 6 Final numbers measured on the frozen code and put into the docs site; site builds; links and images checked
+              [x] 6 Final numbers measured on the frozen code and put into the docs site; site builds; links and images checked
               [ ] 7 Docker image rebuilt and run; memory and start time; real-flight benchmark repeated
               [ ] 8 Beta merged into research; both committed; Prasad pushes; GitHub checks green (amd64 and arm64)
               [ ] 9 main only on Prasad's explicit word; Render settings first; smoke test of the live site; rollback commit noted

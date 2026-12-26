@@ -70,10 +70,10 @@ Evidence is marked **SIM** (our simulator), **PROXY** (public data from another 
 
 | | Before | After |
 |---|---|---|
-| Once found, the right name stays (568 held faults) | 87.8 % of the time | **91.8 %** |
-| A wrong name with 70 % confidence or more | 10.2 % of the time | **4.4 %** |
-| Right first guess (284 single faults) | 197 | **223** |
-| In the first three | 222 | **255** |
+| Once found, the right name stays (568 held faults) | 87.8 % of the time | **92.0 %** |
+| A wrong name with 70 % confidence or more | 10.2 % of the time | **5.0 %** |
+| Right first guess (284 single faults) | 197 | **221** |
+| In the first three | 222 | **246** |
 
 **A side effect, and how it was solved.** With its larger pattern, a blocked oil cooler could also explain a drifting oil-temperature sensor. The twin separates them: it predicts oil pressure from oil temperature, so a wrong sensor makes the pressure look wrong too, and really hot oil does not.
 **Still confused.** Some faults look the same in the readings we have, for example unstable combustion and an exhaust leak at the same cylinder (F02 and F31).
@@ -93,6 +93,12 @@ Evidence is marked **SIM** (our simulator), **PROXY** (public data from another 
 **Result.** 1,500 message sets, none lost; the engine was learned over the bus, and a fault that only the engine program knew about was named.
 **What it buys.** For a real engine the message list and the map are exchanged, not the code.
 
+### 6f. A repaired engine is still hot (D106)
+**Problem.** After a fault was cleared, the program named a fault for another 3 to 6 minutes, on every engine. The engine was healthy and only cooling down.
+**Options.** Wait longer before judging (then a new fault is missed too), or let the twin cool down with the engine.
+**Choice.** After a repair the twin starts from the temperatures the engine has at that moment. Both then return to normal together.
+**Lesson.** Every automatic test had passed. It was found by switching between engines in the browser and looking.
+
 ---
 
 ## Part 2. What real flights taught us
@@ -103,7 +109,7 @@ In December 2026 the whole application was run on flights of a real Rotax 914, r
 |---|---|---|---|
 | False alarms per hour | 5.5 | **0.53** (95 % range 0.24 to 1.00) | 0.1 |
 | Time in a confirmed alarm | 69 % | 0.8 % | 1 % |
-| Time at CAUTION | 99.8 % | 2.4 % | |
+| Time at CAUTION | 99.8 % | 1.7 % | |
 
 The fixes were designed after looking at these flights, so other flights are needed to confirm the result.
 
@@ -145,7 +151,7 @@ The fixes were designed after looking at these flights, so other flights are nee
 ### 12a. "Healthy flights" were not all healthy (D100)
 **Problem.** We, and our documents, called the NASA flights healthy. While looking for the source of a strange threshold we found an engine turning without combustion: at 44,000 ft the exhaust fell from 710 to 146 °C, the coolant to 22 °C, and both recovered lower down. A search found the same on four flights, each at the start of the descent, for 3 to 13 minutes.
 **What we know.** NASA's report calls this engine one of a kind with relatively low reliability. It does not say whether these stops were intended.
-**Choice.** They are left out of the learning data and of the healthy hours, and are not given a fault name. The two on test days became the only real engine events we can test on: the application raised an alarm on both, 48 and 39 seconds before the exhaust fell below 400 °C.
+**Choice.** They are left out of the learning data and of the healthy hours, and are not given a fault name. The two on test days became the only real engine events we can test on: the application raised an alarm on both, 48 seconds before the exhaust fell below 400 °C.
 **Lesson.** A label like "healthy" is a claim. Check it like any other.
 
 ---

@@ -135,15 +135,18 @@ class Thermal:
         f_wall = self.ph["wall_heat_fraction"]
         to_coolant = 0.0
         fuel_heat = 0.0
+        coolant_flow, wall_factor = hl.get("coolant_flow", 1.0), hl.get("wall_heat_factor", 1.0)
+        egt_factor = hl.get("egt_factor") or [1.0] * self.n_cyl
+        egt_keep = math.exp(-dt / self.ph["tau_egt_s"])
         for i in range(self.n_cyl):
             q = h.fuel_kg_s[i] * self.lhv * h.burnt[i]
             fuel_heat += q
-            q_hc = self.g_hc * conductance[i] * hl.get("coolant_flow", 1.0) * (self.cht[i] - self.coolant_c)
+            q_hc = self.g_hc * conductance[i] * coolant_flow * (self.cht[i] - self.coolant_c)
             q_ha = self.g_ha * conductance[i] * s * cooling_eff[i] * (self.cht[i] - ta)
-            self.cht[i] += dt * (f_wall * hl.get("wall_heat_factor", 1.0) * q - q_hc - q_ha) / self.c_head
+            self.cht[i] += dt * (f_wall * wall_factor * q - q_hc - q_ha) / self.c_head
             to_coolant += q_hc
-            target = self._egt_target(h, i) * ((hl.get("egt_factor") or [1.0] * self.n_cyl)[i])
-            self.egt[i] = target + (self.egt[i] - target) * math.exp(-dt / self.ph["tau_egt_s"])
+            target = self._egt_target(h, i) * egt_factor[i]
+            self.egt[i] = target + (self.egt[i] - target) * egt_keep
         rad_open = self._opening(self.coolant_c, self.ph["coolant_thermostat_open_c"],
                                  self.ph["coolant_thermostat_full_c"], hl.get("coolant_thermostat_stuck"))
         q_rad = (self.g_rad * s * rad_open * hl.get("radiator", 1.0) * hl.get("coolant_flow", 1.0) *

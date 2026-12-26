@@ -30,6 +30,7 @@ def _psi(pr: float) -> float:
 
 
 PSI_CRIT = _psi(P_CRIT)
+_K, _E1, _E2 = 2 * GAMMA_AIR / (GAMMA_AIR - 1), 2 / GAMMA_AIR, (GAMMA_AIR + 1) / GAMMA_AIR     # constants of _psi
 _PR_GRID = [P_CRIT + (1.0 - P_CRIT) * i / 256 for i in range(257)]       # psi(pr)/pr falls monotonically on it
 _G_GRID = [_psi(x) / x for x in _PR_GRID]
 
@@ -53,7 +54,8 @@ def pressure_ratio_for(r: float) -> float:
     side = 0
     for _ in range(60):
         x = (a * fb - b * fa) / (fb - fa) if fb != fa else 0.5 * (a + b)
-        fx = _psi(x) - r * x
+        y = min(max(x, P_CRIT), 1.0)
+        fx = math.sqrt(max(0.0, _K * (y ** _E1 - y ** _E2))) - r * x                 # _psi(x), written out: the hottest line of the plant
         if fx > 0:
             a, fa = x, fx
             if side == 1:
