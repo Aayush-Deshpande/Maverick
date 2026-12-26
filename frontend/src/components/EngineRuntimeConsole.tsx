@@ -85,11 +85,12 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
   const detectorEntries = Object.entries(det?.ratios ?? {}).sort((a, b) => b[1] - a[1]);
   const activeFaults = state?.active_faults ?? [];
   const hypotheses = state?.hypotheses ?? [];
-  const prog = (state?.prognostics ?? null) as { time_to_limit?: Array<{ channel: string; limit: number; time_to_limit_s: number; low_s: number; high_s: number }>; baseline?: { version: number; learning: boolean; reason: string }; rul?: { status: string; reason?: string; rul_h?: number; rul_lower_h?: number; rul_upper_h?: number; coverage_target?: number; trained_on?: string; assumes_repair_of?: string[] } } | null;
+  const prog = (state?.prognostics ?? null) as { life_use?: Array<{ part: string; rate: number | null }>; time_to_limit?: Array<{ channel: string; limit: number; time_to_limit_s: number; low_s: number; high_s: number }>; baseline?: { version: number; learning: boolean; reason: string }; rul?: { status: string; reason?: string; rul_h?: number; rul_lower_h?: number; rul_upper_h?: number; coverage_target?: number; trained_on?: string; assumes_repair_of?: string[] } } | null;
   const rul = prog?.rul ?? null;
   const ttl = prog?.time_to_limit ?? [];
+  const fastest = (prog?.life_use ?? []).find((x) => x.rate != null && x.rate > 1) ?? null;
   const baseline = prog?.baseline ?? null;
-  const rel = (state?.reliability ?? null) as { mission_reliability: number; ci_lower: number; ci_upper: number; mission_profile: string; limiting_component?: string } | null;
+  const rel = (state?.reliability ?? null) as { no_limit_probability: number; mission_hours: number; mission_profile: string; limiting_component?: string | null } | null;
   const orders = (state?.maintenance ?? []) as Array<{ id: string; title: string; ata_chapter?: string; status: string; action?: string }>;
   const fault = faults.find((f) => f.id === faultId);
   const age = dataAgeMs(runtime.slot, now);
@@ -373,20 +374,21 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           {rul?.status === 'OK'
             ? <><div className="mt-1 text-white tabular-nums">{num(rul.rul_h, 0)} h <span className="text-slate-500">({num(rul.rul_lower_h, 0)}–{num(rul.rul_upper_h, 0)} h, {rul.coverage_target == null ? NO_DATA : num(rul.coverage_target * 100, 0)} % band)</span></div>
                 {!!rul.assumes_repair_of?.length && <div className="text-warning">Wear life with {rul.assumes_repair_of.join(', ')} repaired first</div>}
-                <div className="text-slate-500">{rul.trained_on}</div></>
+                <div className="text-warning">SIMULATION estimate, not a measured engine life</div><div className="text-slate-500">{rul.trained_on}</div>
+              {fastest && <div className="text-slate-300">Used up fastest: {componentLabel(labels, fastest.part)}, {num(fastest.rate, 1)}x normal</div>}</>
             : <div className="mt-1 text-slate-500">{rul?.reason ?? NO_DATA}</div>}
         </div>
         <div className="rounded-sm border border-surface-border p-3">
           <div className="flex items-center justify-between text-slate-300">
-            <span>Mission reliability</span>
+            <span>Mission outlook</span>
             <InfoTooltip
-              title="Mission Success Probability"
-              content="Simulates several thousand flight scenarios (the trial count is shown with the result) based on current engine wear to calculate the statistical chance of finishing the mission without an engine failure."
+              title="Mission outlook"
+              content="Chance that no engine reading reaches its limit before the mission ends, if the present trends go on. It is not a survival probability: nobody has published failure rates for this engine."
               width={280}
             />
           </div>
-          {rel ? <><div className="mt-1 text-lg text-white tabular-nums">{num(rel.mission_reliability * 100, 2)}%</div>
-            <div className="text-slate-500">95 % CI {num(rel.ci_lower * 100, 2)}–{num(rel.ci_upper * 100, 2)} % · {rel.mission_profile}</div>
+          {rel ? <><div className="mt-1 text-lg text-white tabular-nums">{num(rel.no_limit_probability * 100, 0)}%</div>
+            <div className="text-slate-500">chance of no engine limit reached in {num(rel.mission_hours, 1)} h · {rel.mission_profile}</div>
             {rel.limiting_component && <div className="text-slate-400">Weakest part: {componentLabel(labels, rel.limiting_component)}</div>}</> : <div className="mt-1 text-slate-500">{NO_DATA}</div>}
         </div>
         <div className="rounded-sm border border-surface-border p-3">

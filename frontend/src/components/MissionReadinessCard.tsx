@@ -14,7 +14,7 @@ const hours = (s: number) => s / 3600;
 export const MissionReadinessCard: React.FC<MissionReadinessCardProps> = ({ state }) => {
   const a = state.analytics;
   const labels = useLabels();
-  const rel = a.mission_reliability;
+  const rel = a.mission_outlook;
   const ttl = a.time_to_limit ?? [];
 
   const goNoGoClasses =
@@ -35,24 +35,24 @@ export const MissionReadinessCard: React.FC<MissionReadinessCardProps> = ({ stat
             <h2 className="text-xs font-semibold text-white">Pre-Flight Mission Readiness</h2>
             <PanelInfoModal
               title="Pre-Flight Mission Readiness & Go/No-Go Gate"
-              subtitle="Status, remaining life and mission reliability"
-              description="The Go/No-Go is the status evaluator's level: certified limits, engine state and confident fault hypotheses (configs/status.json), graded by severity (D60). Remaining useful life comes from a gradient-boosting model trained on simulated run-to-failure tails, with a split-conformal interval. Time-to-limit extrapolates each drifting residual to its limit. Mission reliability is a Monte Carlo over the planned mission profile with component hazards and those limit crossings."
+              subtitle="Status, remaining life and mission outlook"
+              description="The Go/No-Go is the status evaluator's level: certified limits, engine state and confident fault hypotheses (configs/status.json), graded by severity (D60). Remaining useful life comes from a gradient-boosting model trained on simulated run-to-failure tails, with a split-conformal interval. Time-to-limit extrapolates each drifting residual to its limit. The mission outlook is the chance that no limit is reached before the planned mission ends, from those crossings. No survival probability is given: no failure rate has been published for this engine."
               formula={`Status: max over rules (limits, engine state, hypotheses graded by severity)
 RUL: point = model(x);  interval = point ± conformal quantile (coverage target shown)
 Time to limit: Theil-Sen / quadratic fit of the residual trend, extrapolated to the limit
-Mission reliability: R = (1/N) Σ 1[no failure and no limit crossing in trial n]`}
+Mission outlook: P = (1/N) Σ 1[no limit crossing in trial n]`}
               calculationSteps={[
                 { label: 'Status', detail: 'backend/status: the level and the first reason are shown on the left.' },
                 { label: 'RUL', detail: 'backend/prognose/rul_service.py: lower bound and median of the conformal interval.' },
                 { label: 'Time to limit', detail: 'backend/prognose/trends.py: one row per channel trending toward a limit inside the horizon.' },
-                { label: 'Mission reliability', detail: `Monte Carlo over the planned profile${rel?.n_trials ? ` (${rel.n_trials} trials)` : ''}; component hazard rates are PLACEHOLDER values.` },
+                { label: 'Mission outlook', detail: `Monte Carlo over the planned profile${rel?.n_trials ? ` (${rel.n_trials} trials)` : ''}, backend/mission/outlook.py.` },
               ]}
               sensorInputs={['status', 'prognostics.rul', 'prognostics.time_to_limit', 'reliability']}
               thresholds="Status levels: GO, ADVISORY, CAUTION, NO-GO (D4)"
-              provenance={rel?.hazard_source ?? 'backend/status, backend/prognose, backend/mission'}
+              provenance={'backend/status, backend/prognose, backend/mission'}
             />
           </div>
-          <p className="text-xs text-slate-500">Status, remaining life and mission reliability over the planned profile</p>
+          <p className="text-xs text-slate-500">Status, remaining life and mission outlook over the planned profile</p>
         </div>
         <span className="text-xs font-mono text-slate-500">
           Planned profile: <span className="text-slate-300">{a.planned_sortie_hours != null ? `${fmt(a.planned_sortie_hours, 1)} h${rel?.mission_profile ? ` (${rel.mission_profile})` : ''}` : 'NO DATA'}</span>
@@ -90,7 +90,7 @@ Mission reliability: R = (1/N) Σ 1[no failure and no limit crossing in trial n]
               <span className="text-base font-medium text-slate-300">{a.rul_p50_hours == null ? '--' : `${fmt(a.rul_p50_hours, 0)}h`}</span>
               <span className="text-xs text-slate-500">median</span>
             </div>
-            <span className="text-xs text-slate-600">{a.rul_coverage_target != null ? `${(a.rul_coverage_target * 100).toFixed(0)}% interval (conformal)` : 'no RUL estimate yet'}</span>
+            <span className="text-xs text-slate-600">{a.rul_coverage_target != null ? `${(a.rul_coverage_target * 100).toFixed(0)}% interval · SIMULATION estimate` : 'no RUL estimate yet'}</span>
             {!!a.rul_assumes_repair_of?.length && <span className="block text-xs text-warning">Wear life with {a.rul_assumes_repair_of.join(', ')} repaired first</span>}
           </div>
         </div>
@@ -137,31 +137,28 @@ Mission reliability: R = (1/N) Σ 1[no failure and no limit crossing in trial n]
       </div>
 
       {/* Live Mission Reliability & Limiting Subsystem */}
-      {a.mission_reliability && (
+      {rel && (
         <div className="border-t border-surface-border pt-3">
           <div className="flex items-baseline gap-2 mb-2">
             <span className="text-xs font-mono text-slate-600">06</span>
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">Live Mission Reliability</h3>
-            <span className="text-xs text-slate-600">- {a.mission_reliability.method ?? 'Monte Carlo'}{a.mission_reliability.n_trials ? `, ${a.mission_reliability.n_trials} trials` : ''}</span>
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-slate-300">Mission outlook</h3>
+            <span className="text-xs text-slate-600">- {rel.method}{rel.n_trials ? `, ${rel.n_trials} trials` : ''}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div className="bg-surface-card p-2.5 rounded border border-surface-border">
-              <span className="text-xs text-slate-500 block">MISSION RELIABILITY R({fmt(a.mission_reliability.mission_hours, 1)} h)</span>
-              <span className={`text-base font-bold font-mono ${a.mission_reliability.mission_reliability < 0.90 ? 'text-critical' : a.mission_reliability.mission_reliability < 0.97 ? 'text-warning' : 'text-emerald-400'}`}>
-                {(a.mission_reliability.mission_reliability * 100).toFixed(2)}%
-              </span>
+              <span className="text-xs text-slate-500 block">No engine limit reached in {fmt(rel.mission_hours, 1)} h</span>
+              <span className="text-base font-bold font-mono text-slate-200">{(rel.no_limit_probability * 100).toFixed(0)}%</span>
             </div>
             <div className="bg-surface-card p-2.5 rounded border border-surface-border">
-              <span className="text-xs text-slate-500 block">LIMITING SUBSYSTEM</span>
+              <span className="text-xs text-slate-500 block">First to give way</span>
               <span className="text-xs font-semibold text-slate-200 mt-1 block truncate">
-                {a.mission_reliability.limiting_component ? componentLabel(labels, a.mission_reliability.limiting_component) : 'none'}
+                {rel.limiting_component ? componentLabel(labels, rel.limiting_component) : 'nothing found'}
               </span>
             </div>
             <div className="bg-surface-card p-2.5 rounded border border-surface-border">
-              <span className="text-xs text-slate-500 block">COMPONENT SURVIVAL</span>
-              <span className="text-base font-bold font-mono text-slate-200">
-                {a.mission_reliability.limiting_component_survival != null
-                  ? `${fmt(a.mission_reliability.limiting_component_survival * 100, 2)}%` : 'NO DATA'}
+              <span className="text-xs text-slate-500 block">Survival probability</span>
+              <span className="text-xs font-semibold text-slate-200 mt-1 block">
+                {rel.mission_reliability != null ? `${(rel.mission_reliability * 100).toFixed(1)}%` : 'NO DATA: no published failure rate for this engine'}
               </span>
             </div>
           </div>

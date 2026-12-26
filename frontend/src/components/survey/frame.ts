@@ -14,8 +14,8 @@ export interface EngineFrame {
   detection: null | { scores: Record<string, number>; ratios: Record<string, number>; raw_alarm: boolean; confirmed: boolean; top_channels: Array<string | [string, number]> };
   heavy: null | { label: string; classes: string[]; scores: number[] };
   diagnosis?: null | { fault_name: string; ata_chapter: string; manual_reference?: string; subsystem?: string; severity: string; root_cause_explanation?: string; causal_chain?: string[]; prescriptive_action?: string; maintenance_order?: string; confidence?: number; cylinder?: number | null };
-  prognostics?: null | { damage?: { damage_total: number; life_remaining_fraction: number; component?: string }; rul?: { rul_p_lower?: number; rul_point?: number; rul_p_upper?: number; nominal_coverage?: number } };
-  reliability?: null | { mission_reliability: number; limiting_component?: string; mission_hours?: number };
+  prognostics?: null | { life_use?: Array<{ part: string; rate: number | null }>; rul?: { rul_p_lower?: number; rul_point?: number; rul_p_upper?: number; nominal_coverage?: number } };
+  reliability?: null | { no_limit_probability: number; limiting_component?: string | null; mission_hours?: number };
   glide?: null | { altitude_ft?: number; ld_ratio?: number; glide_range_nm?: number; time_aloft_min?: number; sink_rate_fpm?: number; reachable_count?: number; recommended_diversion?: null | string | { name?: string; airfield_id?: string }; airfields: Array<{ airfield_id: string; name: string; distance_nm: number; alt_required_ft?: number; alt_margin_ft: number; is_reachable: boolean; status: string }> };
 }
 
@@ -26,8 +26,8 @@ const NO_ACTION_ATA = 'ATA 00-00';                        // the survey's own "n
 type Det = { scores?: Record<string, number>; ratios?: Record<string, number>; raw_alarm?: boolean; confirmed?: boolean;
   top_channels?: string[]; candidate?: unknown };
 type Rul = { status?: string; rul_h?: number; rul_lower_h?: number; rul_upper_h?: number; coverage_target?: number };
-type Prog = { damage?: { damage_total: number; life_remaining_fraction: number; component?: string }; rul?: Rul };
-type Rel = { mission_reliability?: number; limiting_component?: string; mission_hours?: number };
+type Prog = { life_use?: Array<{ part: string; rate: number | null }>; rul?: Rul };
+type Rel = { no_limit_probability?: number; limiting_component?: string | null; mission_hours?: number };
 type GlideField = { airfield_id: string; name: string; lat: number; lon: number; distance_km: number; alt_required_ft: number;
   alt_margin_ft: number; glide_time_min: number; terrain_checked: boolean; min_terrain_clearance_ft: number | null;
   is_reachable: boolean; status: string };                 // backend/mission/glide.py AirfieldReachability.as_dict
@@ -65,12 +65,12 @@ export function toSurveyFrame(m: StateMessage): EngineFrame {
     heavy: (det?.candidate as EngineFrame['heavy']) ?? null,
     diagnosis,
     prognostics: prog ? {
-      damage: prog.damage,
+      life_use: prog.life_use,
       rul: rul && rul.status === 'OK' ? { rul_point: rul.rul_h, rul_p_lower: rul.rul_lower_h, rul_p_upper: rul.rul_upper_h,
         nominal_coverage: rul.coverage_target } : undefined,
     } : null,
-    reliability: rel && typeof rel.mission_reliability === 'number'
-      ? { mission_reliability: rel.mission_reliability, limiting_component: rel.limiting_component, mission_hours: rel.mission_hours } : null,
+    reliability: rel && typeof rel.no_limit_probability === 'number'
+      ? { no_limit_probability: rel.no_limit_probability, limiting_component: rel.limiting_component, mission_hours: rel.mission_hours } : null,
     glide: g ? {
       altitude_ft: g.altitude_ft, ld_ratio: g.glide_ratio, sink_rate_fpm: g.sink_rate_fpm, time_aloft_min: g.time_aloft_min,
       glide_range_nm: g.still_air_range_km == null ? undefined : g.still_air_range_km / KM_PER_NM,

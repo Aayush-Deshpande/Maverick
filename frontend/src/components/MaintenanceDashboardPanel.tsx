@@ -68,7 +68,8 @@ export const MaintenanceDashboardPanel: React.FC<MaintenanceDashboardPanelProps>
   const labels = useLabels();
   const cfg = useEngineConfig(serverUrl, state.engine_id);
   const rul = (state.v1?.prognostics as { rul?: Record<string, unknown> } | null | undefined)?.rul ?? null;
-  const survival = Object.entries(a.mission_reliability?.per_component_survival ?? {});
+  const lifeUse = a.life_use ?? [];
+  const stressed = a.mission_outlook?.stressed_parts ?? [];
   const [workOrders, setWorkOrders] = useState<WorkOrder[]>([]);
   const [rawOrders, setRawOrders] = useState<V1WorkOrder[]>([]);
   const [isLoadingOrders, setIsLoadingOrders] = useState(false);
@@ -201,29 +202,29 @@ export const MaintenanceDashboardPanel: React.FC<MaintenanceDashboardPanelProps>
                 F12 / AIM-05
               </span>
               <h3 className="text-xs font-semibold text-white uppercase tracking-wider font-mono">
-                Remaining Useful Life & Component Survival
+                Remaining Useful Life & Life Use per Part
               </h3>
               <PanelInfoModal
                 title="Split-Conformal Remaining Useful Life (RUL)"
-                subtitle="Engine RUL with a split-conformal interval; component survival over the planned profile"
-                description="Engine remaining useful life comes from a gradient-boosting model trained on simulated run-to-failure tails (evidence class SIMULATION), with a split-conformal interval at the coverage target shown. Component survival is the probability each component survives the planned mission profile, from the mission Monte Carlo; its hazard rates are PLACEHOLDER values until fleet data exists."
+                subtitle="Engine RUL with a split-conformal interval; how fast each part is being used up"
+                description="Engine remaining useful life comes from a gradient-boosting model trained on simulated run-to-failure tails (evidence class SIMULATION), with a split-conformal interval at the coverage target shown. Life use compares each part with the healthy engine in the same flight condition: 1 is normal, 2 means used up twice as fast. It uses published material laws and the measured temperatures; it does not claim an absolute life."
                 formula={`RUL point: model(features of the last window)
 Conformal scores: s_i = |y_i − ŷ_i| on held-out calibration tails
 Interval: ŷ ± Quantile(s, ⌈(n+1)(1−α)⌉ / n),  coverage target 1 − α
-Component survival: S_c = P(component c survives the profile)`}
+Oil: Arrhenius, 110.5 kJ/mol.  Turbine: Larson-Miller, alloy 713C.  Head k: Coffin-Manson, A356 (provisional)`}
                 calculationSteps={[
                   { label: 'Features', detail: 'Residual trends and engine hours over the last window (backend/prognose/rul_service.py).' },
                   { label: 'Model', detail: 'Gradient boosting, trained per engine on simulated tails (data/models/rul_<engine>.seed.pkl).' },
                   { label: 'Interval', detail: 'Split-conformal quantile of calibration errors; the empirical coverage is reported in the model card.' },
-                  { label: 'Survival', detail: 'Mission Monte Carlo over the planned profile with component hazards and time-to-limit crossings.' },
+                  { label: 'Life use', detail: 'backend/prognose/life_use.py: law at the measured temperature divided by the law at the expected one, per cylinder.' },
                 ]}
-                sensorInputs={['prognostics.rul', 'reliability.per_component_survival']}
+                sensorInputs={['prognostics.rul', 'prognostics.life_use']}
                 thresholds={rul?.coverage_target != null ? `Coverage target ${(Number(rul.coverage_target) * 100).toFixed(0)}%` : 'No RUL model for this engine'}
-                provenance={`${String(rul?.trained_on ?? 'no model')}; ${a.mission_reliability?.hazard_source ?? ''}`}
+                provenance={`${String(rul?.trained_on ?? 'no model')}; life laws: configs/life_laws.json`}
               />
             </div>
             <p className="text-xs text-slate-400 mt-0.5 font-mono">
-              Engine RUL interval from the conformal model, then each component's chance of surviving the planned profile.
+              Engine RUL from simulated engines (SIMULATION, not a measured life), then how fast each part is being used up now.
             </p>
           </div>
 
@@ -251,20 +252,20 @@ Component survival: S_c = P(component c survives the profile)`}
             </div>
           </div>
           <div className="md:col-span-2 p-3.5 rounded border bg-surface-card border-surface-border">
-            <span className="text-xs font-semibold text-white block mb-2">
-              Component survival over the planned profile{a.mission_reliability?.mission_profile ? ` (${a.mission_reliability.mission_profile})` : ''}
-            </span>
-            {survival.length === 0 ? <p className="text-xs text-slate-500">NO DATA</p> : (
+            <span className="text-xs font-semibold text-white block mb-2">Life use now, against the healthy engine in the same flight condition</span>
+            {lifeUse.length === 0 ? <p className="text-xs text-slate-500">NO DATA</p> : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1">
-                {survival.map(([comp, s]) => {
-                  const limiting = comp === a.limiting_component;
-                  return (
-                    <div key={comp} className="flex items-center justify-between gap-2 text-xs border-b border-surface-border/50 py-0.5">
-                      <span className="text-slate-300 truncate">{componentLabel(labels, comp)}{limiting && <span className="ml-1.5 text-critical font-semibold">LIMITING</span>}</span>
-                      <span className={`font-mono font-semibold ${limiting ? 'text-critical' : 'text-slate-200'}`}>{fmt(s * 100, 2)}%</span>
-                    </div>
-                  );
-                })}
+                {lifeUse.map((p) => (
+                  <div key={p.part} className="flex items-center justify-between gap-2 text-xs border-b border-surface-border/50 py-0.5">
+                    <span className="text-slate-300 truncate">{componentLabel(labels, p.part)}{p.provisional && <span className="ml-1.5 text-slate-500">provisional</span>}</span>
+                    <span className={`font-mono font-semibold ${p.rate != null && p.rate >= 2 ? 'text-warning' : 'text-slate-200'}`}>
+                      {p.rate == null ? 'NO DATA' : p.rate === 1 ? 'normal' : `${fmt(p.rate, 1)}x`}
+                    </span>
+                  </div>
+                ))}
+                {stressed.length > 0 && <p className="sm:col-span-2 pt-1 text-xs text-warning">
+                  Under extra stress from {stressed[0].fault_id}: {stressed.filter((x) => x.fault_id === stressed[0].fault_id).map((x) => componentLabel(labels, x.part)).join(', ')} ({stressed[0].mechanism})
+                </p>}
               </div>
             )}
           </div>

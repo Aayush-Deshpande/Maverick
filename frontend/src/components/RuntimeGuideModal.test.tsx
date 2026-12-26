@@ -13,7 +13,7 @@ describe('RuntimeGuideModal', () => {
     expect(html).toContain('Instant Anomaly Detection');
     expect(html).toContain('Pinpoint Root-Cause Diagnosis');
     expect(html).toContain('Remaining Useful Life &amp; Danger Warnings');
-    expect(html).toContain('Mission Reliability &amp; Risk Forecasting');
+    expect(html).toContain('Mission Outlook');
     expect(html).toContain('Automated Ground Crew Work Orders');
     expect(html).toContain('Multi-Mode 3D Viewport &amp; FLIR Thermal Pyrometry');
     expect(html).toContain('Avionics SAE J1939 CAN Bus &amp; Threat Detection');

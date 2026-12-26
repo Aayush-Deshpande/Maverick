@@ -289,7 +289,7 @@ def test_state_carries_every_twin_contract(client):                    # was tes
     assert {"P_max_bar", "P_ind_kw"} <= set(s["virtual_sensors"])
     assert s["twin"] and "nis" in s["twin"] and s["twin"]["params"]
     assert s["glide"]["glide_ratio"] > 10.0 and s["glide"]["reachable_airfields"]
-    assert s["reliability"]["mission_reliability"] > 0.0
+    assert s["reliability"]["no_limit_probability"] > 0.0
 
 
 def _health(residuals, group, curve):

@@ -91,7 +91,7 @@ export const CalculationsPanel: React.FC<CalculationsPanelProps> = ({ state }) =
 
   const hyps = a.hypotheses ?? [];
   const lead = hyps[0];
-  const rel = a.mission_reliability;
+  const rel = a.mission_outlook;
   const reasons = m?.status?.reasons ?? [];
 
   return (
@@ -116,7 +116,7 @@ Status: limits, engine state and confident hypotheses (configs/status.json)`}
                 { label: '1. Sensor validation', detail: 'Range, rate and stuck checks per sensor (configs/detect.json fdi); a bad sensor is quarantined so it cannot pass as an engine fault.' },
                 { label: '2. Detection', detail: 'Mahalanobis, max |z|, fly-bloom readout and CUSUM drift scorers, each against its own fitted threshold, behind a persistence gate.' },
                 { label: '3. Isolation', detail: 'Bayesian ranking of registry faults by their measured signatures (configs/diagnose/signatures).' },
-                { label: '4. Prognostics', detail: 'Time-to-limit from residual trends, RUL from the conformal model, mission reliability by Monte Carlo over the planned profile.' },
+                { label: '4. Prognostics', detail: 'Time-to-limit from residual trends, RUL from the conformal model, mission outlook by Monte Carlo over the planned profile.' },
               ]}
               sensorInputs={readings.map(([k]) => k)}
               thresholds="Detector thresholds are fitted per engine on healthy data; ratio > 1 means over threshold"
@@ -177,12 +177,12 @@ Status: limits, engine state and confident hypotheses (configs/status.json)`}
         <CalcCard
           step="04"
           title="Prognostics & Go / No-Go"
-          purpose="Status from limits, engine state and confident hypotheses; RUL from the conformal model; mission reliability by Monte Carlo over the planned profile."
-          formula={<Formula>R_mission = P(no component failure and no limit crossing over the profile)</Formula>}
+          purpose="Status from limits, engine state and confident hypotheses; RUL from the conformal model (SIMULATION); mission outlook by Monte Carlo over the predicted times to each limit."
+          formula={<Formula>P(no engine limit reached over the profile | present trends)</Formula>}
           inputs={[
             { label: 'RUL (lower / median)', value: a.rul_p50_hours != null ? `${fmt(a.rul_p10_hours, 0)} / ${fmt(a.rul_p50_hours, 0)} h` : 'NO DATA' },
             { label: 'Coverage target', value: a.rul_coverage_target != null ? `${(a.rul_coverage_target * 100).toFixed(0)}%` : '--' },
-            { label: 'Mission reliability', value: rel ? `${(rel.mission_reliability * 100).toFixed(1)}%` : 'NO DATA' },
+            { label: 'Chance of no limit reached', value: rel ? `${(rel.no_limit_probability * 100).toFixed(0)}%` : 'NO DATA' },
             { label: 'Monte Carlo trials', value: rel?.n_trials != null ? String(rel.n_trials) : '--' },
             { label: 'Profile', value: rel?.mission_profile ?? '--' },
             { label: 'Limiting component', value: a.limiting_component ?? '--' },

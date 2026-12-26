@@ -36,14 +36,13 @@ from backend.detect.sensor_fdi import SensorFDI
 from backend.twin.sim_ukf import SimThermalUKF
 from backend.twin.virtual_sensors import VirtualSensorSynthesizer
 from backend.twin.validity import TwinValidityMonitor
-from backend.evaluation.damage_accumulation import DamageAccumulator
 from backend.detect.adaptive import AdaptiveBaseline
+from backend.prognose.life_use import LifeUse
 from backend.prognose.rul_service import RULService
 from backend.prognose.trends import TrendTracker
 from backend.status.evaluator import frame_readings
-from backend.mission.reliability import (
-    MissionReliabilityEngine, ISR_18H_PROFILE, DEFAULT_COMPONENTS, components_for_fault,
-)
+from backend.mission.outlook import MissionOutlook, stressed_parts
+from backend.mission.reliability import ISR_18H_PROFILE
 from backend.mission.glide import UAVGlidePolar
 from backend.diagnose.directive import directive, status_hypotheses
 from backend.diagnose.fly_memory import FlyMemory
@@ -158,7 +157,6 @@ class EngineRuntime:
             "quarantined": frozenset(), "suppressed": False, "fault_names": frozenset(),
         }
         self._lock = threading.RLock()
-        self._mc_last: Optional[Dict[str, Any]] = None   # last mission-reliability Monte Carlo result
         self._mc_at = 0.0
         self._heavy_lock = threading.Lock()
         self._warmup_ticks = warmup_ticks
@@ -177,15 +175,12 @@ class EngineRuntime:
             channels=[f"cht_{i+1}" for i in range(self.cfg.cylinder_count)] + ["oil_t"],
             expected_sigma=sigma_map,
         )
-        self.damage_accumulator = DamageAccumulator(name=f"{self.engine_id}_cyl1_head")
+        self.life_use = LifeUse(self.cfg.cylinder_count)   # D97: rate of use per part and per cylinder
         self.trends: Optional[TrendTracker] = None        # M4-02, built on the detector's channels at calibration
         self.adaptive: Optional[AdaptiveBaseline] = None   # M4-06 guarded per-tail baseline learning
         self.rul = RULService(engine_config_id)              # M4-03 fleet-trained conformal RUL (or UNAVAILABLE)
 
-        components = DEFAULT_COMPONENTS()
-        if not self.cfg.is_turbocharged:
-            components = [c for c in components if c.name != "turbocharger"]
-        self.reliability_engine = MissionReliabilityEngine(components=components, seed=seed)
+        self.outlook = MissionOutlook(self.cfg.ignition_mode, seed=seed)
         self.glide_polar = UAVGlidePolar()
         from backend.planning.performance import planning_config
         _start = planning_config()["start_position"]                 # simulation start position (config, PUBLIC)
@@ -209,7 +204,6 @@ class EngineRuntime:
         self._cached_reliability: Optional[Dict[str, Any]] = None
         self._cached_glide: Optional[Dict[str, Any]] = None
         self._cached_diagnosis: Optional[Dict[str, Any]] = None
-        self._dmg_finalise_counter: int = 0
 
 
 
@@ -569,65 +563,26 @@ class EngineRuntime:
                     ids = {r["fault_id"] for r in reported}
                     self._cached_hypotheses = reported + [h for h in self._cached_hypotheses if h.get("fault_id") not in ids]
 
-                # 7. Fatigue Damage Accumulation & Conformal RUL Intervals
-                head_t = float(frame.cht[0]) if frame.cht and frame.cht[0] is not None else None
-                if head_t is not None:
-                    self.damage_accumulator.update(frame.t, head_t)
-                self._dmg_finalise_counter += 1
-                if self._dmg_finalise_counter >= 100:
-                    self.damage_accumulator.finalise()
-                    self._dmg_finalise_counter = 0
-                dmg_state = self.damage_accumulator.current_state()
+                # 7. Life use per part (D97), against the healthy engine in this same flight condition
+                if self.detector is not None:
+                    self.life_use.update(frame, self.detector.cal, self.virtual_synthesizer.turbine_inlet if self.cfg.is_turbocharged else None, _quarantined_lower,
+                                         fault_suspected=bool(self._cached_hypotheses))
                 # Time-to-limit from residual trends (M4-02); RUL from the fleet-trained conformal model (M4-03)
                 self._cached_prognostics = {
-                    "damage": dmg_state.as_dict(),
+                    "life_use": self.life_use.as_list(),
                     "time_to_limit": self.trends.time_to_limit() if self.trends is not None else [],
                     "rul": {**self.rul.latest, "assumes_repair_of": self.rul.assumes_repair_of(
                         self._cached_hypotheses, self.status_evaluator.posterior_min)},
                 }
 
-                # 8. Mission Reliability & Glide Polar Reachability
-                _n_cyl = self.cfg.cylinder_count
-                _cyl_dmg = {f"cylinder_head_{i+1}": dmg_state.total for i in range(_n_cyl)}
-                # Attribute damage to the components of the ISOLATED faults (posterior x estimated severity), so the
-                # limiting component follows the evidence. The injected-fault list is never read (M3-07).
-                for h in self._cached_hypotheses:
-                    if h["kind"] != "PROCESS":
-                        continue
-                    weight = h["posterior"] * min(1.0, max(0.0, h.get("severity") or 0.0))
-                    for _comp in components_for_fault(h["name"], h.get("cylinder")):
-                        _dmg = min(0.90, weight * 0.75 + dmg_state.total)
-                        _cyl_dmg[_comp] = max(_cyl_dmg.get(_comp, 0.0), _dmg)
-                self.reliability_engine.set_damage(_cyl_dmg)
+                # 8. Mission outlook & Glide Polar Reachability: the Monte Carlo does not move in seconds, so it reruns every
+                # RELIABILITY_EVERY_S simulated seconds, or at once when the suspected parts change
                 profile = (self.mission.remaining_profile(frame.t) if self.mission is not None else None) or ISR_18H_PROFILE
-                rel_result = self.reliability_engine.analytic_reliability(profile=profile)
-                # forward Monte Carlo over the planned profile with component hazards and the twin's time-to-limit
-                # crossings (M4-04, I-09); the analytic per-component survival stays as the ranking for the UI
-                # the forward Monte Carlo is the costliest analytical step; mission reliability over hours does not move
-                # in seconds, so it reruns every RELIABILITY_EVERY_S simulated seconds and the last result is reused
-                if self._mc_last is None or frame.t - self._mc_at >= RELIABILITY_EVERY_S:
-                    self._mc_last = self.reliability_engine.simulate_with_limits(
-                        profile, n_trials=MC_TRIALS,
-                        limit_crossings=(self._cached_prognostics or {}).get("time_to_limit", []) + self._rul_crossing())
+                stressed = stressed_parts(self._cached_hypotheses, self.cfg.cylinder_count, self.status_evaluator.posterior_min)
+                if (self._cached_reliability is None or frame.t - self._mc_at >= RELIABILITY_EVERY_S
+                        or [x["part"] for x in stressed] != [x["part"] for x in self._cached_reliability["stressed_parts"]]):
+                    self._cached_reliability = self.outlook.assess(profile, self._cached_prognostics["time_to_limit"], stressed, MC_TRIALS)
                     self._mc_at = frame.t
-                mc = self._mc_last
-                self._cached_reliability = {
-                    "mission_reliability": mc["reliability"],
-                    "ci_lower": mc["ci_lower"], "ci_upper": mc["ci_upper"], "n_trials": mc["n_trials"],
-                    "method": "Monte Carlo (component hazards + time-to-limit crossings)",
-                    "limiting_component": mc["limiting_component"],
-                    "failure_attribution": mc["failure_attribution"],
-                    "failure_phase_distribution": mc["failure_phase_distribution"],
-                    "median_abort_hours": mc["median_abort_hours"],
-                    "mission_hours": mc["mission_hours"],
-                    "mission_profile": profile.name,
-                    "hazard_source": "PLACEHOLDER component rates (backend/mission/reliability.py DEFAULT_COMPONENTS)",
-                    "per_component_survival": {
-                        name: round(value, 5)
-                        for name, value in sorted(rel_result["per_component_survival"].items(), key=lambda kv: kv[1])
-                    },
-                    "damaged_components": sorted(name for name, frac in _cyl_dmg.items() if frac > 0.01),
-                }
                 self._cached_glide = None
                 if covers(frame.alt):                      # engine-out glide from the current position (M5-09)
                     self._cached_glide = self.glide_polar.assess_glide(
@@ -695,14 +650,6 @@ class EngineRuntime:
             self._cases[lead["fault_id"]] = ((lead["fault_id"], lead["kind"], lead["cylinder"], lead["channel"]),
                                              self.isolator.zbar.copy())
         return self.fly_memory.opinion(self.isolator.zbar, lead)
-
-    def _rul_crossing(self) -> List[Dict[str, Any]]:
-        """The fleet RUL interval as an end-of-life crossing for the mission Monte Carlo (M4-04)."""
-        r = self.rul.latest
-        if r.get("status") != "OK":
-            return []
-        return [{"channel": "end_of_life", "time_to_limit_s": r["rul_h"] * 3600.0,
-                 "low_s": max(r["rul_lower_h"], 1e-3) * 3600.0, "high_s": r["rul_upper_h"] * 3600.0}]
 
     def _ttl_for_status(self, t: float) -> List[Dict[str, Any]]:
         """Time-to-limit items with the remaining mission time (status CAUTION when a limit falls inside it)."""
