@@ -24,7 +24,7 @@ A fixed limit alone would have spoken at 22 minutes. The fault was named 19 minu
 - **The status rises in steps.** One uncertain diagnosis does not ground an aircraft.
 - **The reason is always shown**: which readings, how certain, which limit.
 
-## What went less well
+## What we learned from it
 
 - **The time to the limit was too short.** At 11 min 46 s it said about 4 minutes, with a range of 3.7 to 9.9. It took 10.8. The fault stopped growing after 10 minutes, and the trend could not know that. An early warning is the safer error, but it is an error.
 - **This is our own simulator.** On real healthy flights the software still gives 0.53 false alarms per hour, and it has not been tested on a real radiator blockage.

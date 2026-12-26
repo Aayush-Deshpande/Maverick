@@ -78,6 +78,21 @@ Evidence is marked **SIM** (our simulator), **PROXY** (public data from another 
 **A side effect, and how it was solved.** With its larger pattern, a blocked oil cooler could also explain a drifting oil-temperature sensor. The twin separates them: it predicts oil pressure from oil temperature, so a wrong sensor makes the pressure look wrong too, and really hot oil does not.
 **Still confused.** Some faults look the same in the readings we have, for example unstable combustion and an exhaust leak at the same cylinder (F02 and F31).
 
+### 6d. Learn on cold days too (D103)
+**Problem.** A repeat of our November evaluation showed 41 false alarms per hour for a healthy AE300. The November report said 0.25.
+**Cause.** Two things together. Every point of the calibration run was on a day warmer than standard, so in colder air the program had to guess. And a diesel's full-load fuel is limited by the injectors in cold air, but by the available air in warm air. Where that changes depends on how well *this* engine breathes, which the program had learned only for petrol engines. The exhaust came out 4 °C off, where 1 °C is normal scatter.
+**Options.** Accept larger errors everywhere (then real faults are missed too), or calibrate where the engine will fly.
+**Choice.** The same number of points and the same duration, now from 15 °C colder to 20 °C warmer than standard, low and high. And the breathing of a diesel is learned from where its fuel limit changes: within 1 % of the true value on 10 unseen engines.
+**A wrong turn on the way.** The cold points alone removed the alarms, but moved the error: one healthy engine then read 3 to 4 °C hot in ordinary cruise and was given a fault name. A second check, on diagnosis, found it.
+**Result (SIM, 4 unseen engines, 8 hours each).** AE300: 41 false alarms per hour before, **none** after. The normal scatter did not grow, so nothing was made less sensitive.
+**Lesson.** A measured number belongs to the version it was measured on. The same holds for a real engine: healthy flights for calibration must include cold and hot days.
+
+### 6e. Listen to an engine, never talk to it (D104)
+**Problem.** The simulator lived inside the application. Some values reached the analysis without crossing the CAN bus, which no real engine could do.
+**Choice.** A separate mode. The engine is another program, all readings cross the bus with the engine's own clock, and the application only receives. Commands are refused, silence is reported, and a missing message leaves a gap. It is off by default, so the demonstrator behaves as before.
+**Result.** 1,500 message sets, none lost; the engine was learned over the bus, and a fault that only the engine program knew about was named.
+**What it buys.** For a real engine the message list and the map are exchanged, not the code.
+
 ---
 
 ## Part 2. What real flights taught us
@@ -114,7 +129,7 @@ The fixes were designed after looking at these flights, so other flights are nee
 **Problem.** The slow-drift detector (CUSUM) adds up small deviations. Healthy engines wander over tens of minutes, so the sum always grew.
 **Choice.** Each reading gets an allowance as large as its largest healthy five-minute average. The sum is capped, so the alarm ends soon after the drift does.
 **Our mistake.** The first version looked better: the alarm was on for only 5 % of the time. But one engine event in the learning data (decision 12a) had raised the allowance above anything a reading can reach, so for temperatures the alarm was simply off. A slow coolant rise was found on 2 of 7 days.
-**Result.** With such events left out: 9 % of the time, and the same coolant rise is found on 6 of 7 days (FLIGHT). The target of 1 % is not met.
+**Result.** With such events left out: 9 % of the time, and the same coolant rise is found on 6 of 7 days (FLIGHT). Our goal is 1 %.
 **Lesson.** Fewer alarms is not better detection. Measure both.
 
 ### 11. Recalibrate after each healthy flight

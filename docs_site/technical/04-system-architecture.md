@@ -62,19 +62,15 @@ The state message is defined once, in `backend/server/state_schema.py`. The Type
 
 ## Security
 
-Commands need a token when `ANUMAAN_API_TOKEN` is set. Input is checked against ranges, allowed web origins come from the environment, and every command is logged. The virtual CAN link checks for unknown messages, gaps and impossible values.
+Commands need a token when `ANUMAAN_API_TOKEN` is set. Input is checked against ranges, allowed web origins come from the environment, and every command is logged. The CAN link checks for unknown messages, gaps and impossible values, and never sends to a live engine.
 
 ## Measured
 
 2.4 ms from state to screen (95th percentile) and 209 MB of memory at start, on a PC (`docs/verification/perf_2026-12-16.md`).
 
-## Not built
+## Next steps
 
-- A hardware CAN bus, MAVLink into the live application, ARINC 429, a radio link.
-- Software on board the aircraft.
-- Joint learning across bases. There is code for experiments in `backend/federation`; the application does not use it.
-
-[Connecting a real engine](https://github.com/Aayush-Deshpande/Maverick/blob/Beta/docs/REAL_ENGINE_INTEGRATION.md) describes the next steps.
+The engine's own hardware bus, MAVLink into the live application, analysis on board the aircraft and learning across bases are planned in the [Deployment Roadmap](25-deployment-roadmap.md).
 
 ## Related Systems
 

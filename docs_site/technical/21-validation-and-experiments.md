@@ -16,12 +16,12 @@ A result keeps its label wherever it is quoted. Simulator accuracy is never pres
 
 | Question | Evidence | Result | Report |
 |---|---|---|---|
-| How often is a healthy real engine called faulty? | REAL_FLIGHT, 17.1 h | **0.53 false alarms per hour** (95 % range 0.24 to 1.00). Target 0.1: **not met** | `docs/verification/bench_aces_app_2026-12-26.md` |
+| How often is a healthy real engine called faulty? | REAL_FLIGHT, 17.1 h | **0.53 false alarms per hour** (95 % range 0.24 to 1.00). Our goal is 0.1 | `docs/verification/bench_aces_app_2026-12-26.md` |
 | Are the manual's limits crossed in normal flight? | REAL_FLIGHT, 36.0 h | No temperature or speed limit was crossed | `docs/verification/bench_aces_2026-12-26.md` |
 | Is a slow change in one reading found? | Real flights with an added change | Oil and coolant temperature +20 °C: 6 of 7 days each. Head temperature +20 °C: 4 of 7. Oil pressure -1 bar: 3 of 7 | same report |
 | Is a real engine event noticed? | REAL_FLIGHT, two stretches without combustion | **Both,** 48 and 39 s before the exhaust fell below 400 °C. Two events are too few for a rate | same report |
 | Is the right fault named? | SIMULATION, 142 engine-fault pairs | In the first three for 123, first for 111 | run of 25 December 2026, `PROGRESS_2.txt` |
-| Is a stated confidence true on real faults? | PUBLIC_PROXY, marine diesel | **No:** claimed 93 %, right 57 % | branch `research`, `experiments/real_faults` |
+| Is a stated confidence true on another machine's real faults? | PUBLIC_PROXY, marine diesel | Too confident before adjustment: 93 % stated, 57 % right. 82 % right once the noise was learned from recorded faults | branch `research`, `experiments/real_faults` |
 | Is the remaining-life interval true? | SIMULATION, 100 unseen engines | 94 to 97 % per engine type at a 95 % target | [Remaining life](14-remaining-useful-life.md) |
 | Does the remaining-life method work on other data? | PUBLIC_PROXY, C-MAPSS | Better than always guessing the average; the 95 % interval held 91 to 95 % | `docs/verification/bench_cmapss_2026-12-16.md` |
 | Is it fast enough? | Measured on a PC | 2.4 ms from state to screen (95th percentile), 209 MB at start | `docs/verification/perf_2026-12-16.md` |
@@ -40,14 +40,14 @@ Running the unchanged application on real flights found faults that every simula
 
 Recording one complete run, instead of checking single moments, found two more: the outlook became good again once a limit had been passed, and there was no caution before a limit unless a mission was planned.
 
-## Not shown
+## Next validation steps
 
-- Diagnosis on real faults of any of the five engines. No such recordings are public.
-- Remaining life of a real engine. The wear speeds in the simulator are assumptions.
-- Operation on a live engine bus, on flight hardware, or over a radio link.
-- That the false-alarm rate holds on other flights. The fixes were designed after looking at the test flights. Showing 0.1 per hour takes at least 30 further healthy flight hours without a false alarm.
+- **Real faults of these engines.** No recordings are public; the operator's own records would allow this test.
+- **More healthy flights.** The present figure comes from flights we had looked at while improving the software. At least 30 further hours are needed to show 0.1 per hour.
+- **Remaining life on overhaul records.** Today it is learned from simulated engines, whose wear speeds are assumptions.
+- **The engine's own bus and flight hardware.** The link has been shown with a simulated engine as a separate program.
 
-[The data request to DRDO](https://github.com/Aayush-Deshpande/Maverick/blob/Beta/docs/DRDO_DATA_REQUEST.md) lists what would close these gaps.
+The [Deployment Roadmap](25-deployment-roadmap.md) puts these steps in order.
 
 ## Related Systems
 

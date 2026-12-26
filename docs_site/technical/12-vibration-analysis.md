@@ -21,9 +21,9 @@ A gear mesh or a firing pulse happens a fixed number of times per crankshaft tur
 - **For recorded waveforms**, `backend/dsp/order_tracker.py` extracts orders with a windowed Fourier transform. It assumes a constant speed within the window.
 - **Without an accelerometer there are no vibration values.** Until December 2026 the application filled the gap with a waveform generated from the engine speed. That was removed ([Engineering Decisions](24-engineering-decisions.md), decision 8).
 
-## Not built
+## Next steps
 
-Resampling by crank angle for changing speed, envelope analysis for early bearing damage, and processing on board the aircraft. They need a waveform recorded together with a crank signal. NASA's flights have no vibration channel, so nothing on this page has been tested on a real engine.
+With a waveform recorded together with a crank signal: resampling by crank angle for changing speed, envelope analysis for early bearing damage, and processing on board. The vibration results so far come from the simulator, because NASA's flights have no vibration channel.
 
 ## Related Systems
 

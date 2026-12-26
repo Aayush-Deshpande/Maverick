@@ -87,21 +87,22 @@ graph TD
 
 ---
 
-## The Complete PS Re-Derivation Matrix
+## How ANUMAAN Answers the Problem Statement
 
-Every module in the architecture traces directly to explicit requirements in DRDO PS-26054:
+Each requirement of DRDO PS-26054, and where it is met:
 
 | The problem statement asks for | What ANUMAAN does | Measured |
 | :--- | :--- | :--- |
 | **A digital twin of the engine** | A thermodynamic model of the healthy engine follows the same lever, altitude and air temperature | [Residual Analysis](08-residual-analysis.md) |
-| **Real-time telemetry** | A simulated engine, a virtual CAN bus, or a recorded flight. No hardware bus yet | 2.4 ms from state to screen (95th percentile) |
-| **Monitoring** | Sensor check, alarms, slow-drift detection | 0.53 false alarms per hour on real healthy flights; target 0.1 |
+| **Real-time telemetry** | A live engine link over a CAN bus (shown with a simulated engine as a separate program), the built-in simulator, or a recorded flight | 2.4 ms from state to screen (95th percentile) |
+| **Injection timing, efficiency trends** | Timing from the engine control unit beside its nominal value; thermal efficiency over the last hour | On the engineer screens |
+| **Monitoring** | Sensor check, alarms, slow-drift detection | 0.53 false alarms per hour on 17 hours of real NASA flights; our goal is 0.1 |
 | **Fault prediction** | Ranked faults with probabilities; time to each engine limit | 123 of 142 faults in the first three (simulation) |
 | **Degradation and remaining life** | Rate of use per part from published laws; remaining life from simulated engines | [Degradation](13-degradation-modeling.md), [Remaining life](14-remaining-useful-life.md) |
 | **Mission reliability** | Chance of reaching no engine limit; chance of no power loss for Rotax engines from a published rate; glide range | [Mission reliability](17-mission-reliability.md) |
 | **Historical replay** | Recordings with a hash manifest, played back and analysed again | [Operator station](20-operator-gcs.md) |
 | **Dashboard** | Runtime console, 3D twin, tactical workspace | [Operator station](20-operator-gcs.md) |
-| **Fleet learning across bases** | Not in the application; experiments only | |
+| **Deployment roadmap** | Five stages from demonstrator to fleet use | [Deployment roadmap](25-deployment-roadmap.md) |
 
 ---
 

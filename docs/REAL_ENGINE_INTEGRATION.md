@@ -1,7 +1,7 @@
 # Connecting ANUMAAN to a real engine
 
 Audience: the engineers who would connect ANUMAAN to a real UAV engine or a test bench. Status: December 2026, checked
-against the code on branch Beta. The live connection has never been run on a real engine.
+against the code on branch Beta. The live connection has been run with a simulated engine as a separate program, not on a real engine.
 
 ## The idea
 
@@ -19,11 +19,22 @@ adapter that fills the same frame.
 | Data contract | `Frame`, version `frame/1`. A reading the engine does not have stays empty; it is never filled in. | Nothing |
 | CAN decoding | `backend/sources/can_link.py` decodes frames with a DBC file and a channel map, and checks for lost, unknown and out-of-range messages. It runs on a virtual bus. | The engine's real DBC (or message list), a new channel map, and a receive-only source |
 | MAVLink | A parser for EFI_STATUS (#225) in `backend/telemetry/mavlink_efi.py`, tested on its own | Connecting it to the live application |
-| Live source | The runtime owns a simulated engine (`PlantSource`) and steps it | A source that waits for bus data, uses its timestamps, and reports stale or missing data. **Not built.** |
+| Live source | `backend/sources/live_link.py` and `backend/runtime/live_runtime.py` (D104): listen only, engine clock, gaps and silence reported, calibration learned over the bus. Run with a simulated engine as a separate program | The engine's DBC and channel map, `socketcan` instead of `udp_multicast` in `configs/runtime.json`, and a receive-only interface |
 | Healthy baseline | `EngineRuntime.calibrate_from` learns a tail from recorded healthy flights: expected readings, alarm levels, normal stand-still and noise of each sensor. Used on NASA flights | Flights of the real tail, and someone who signs that they were healthy |
 | Engine data | `configs/engines/<engine>.json`, every value with its source | Values from the manufacturer in place of those marked ASSUMED |
 | Remaining life | Trained on simulated engines | Retraining, or at least re-calibration, on the operator's overhaul and wear records |
-| Controls | The screens can start faults and move levers of the simulated engine | Switched off when a real engine is the source |
+| Controls | Refused for a live engine (HTTP 409) and disabled on the screens | Nothing |
+
+## Try it on one computer
+
+    set ANUMAAN_LIVE_ENGINE=rotax_912is
+    python -m uvicorn backend.server.main:app --port 8000
+    python scripts/live/engine_side.py rotax_912is          (in a second window; type "fault F23 1.0")
+
+The application learns the engine from its run-up (900 engine seconds, about 45 s at 20 frames per second) and then watches it.
+
+Known limits of the link: the throttle is sent in steps of 0.5 %, and the second lane of dual sensors is not sent, so a disagreement
+between lanes (S07) cannot be seen. A learned calibration is not stored: after a restart the engine has to be learned again.
 
 ## What we would ask the operator for
 
@@ -46,7 +57,7 @@ healthy engine.
 ## Order of work
 
 1. **Replay first.** Play recorded flights through the unchanged pipeline.
-2. **Calibrate** on healthy flights, then measure false alarms per flight hour on flights the system has not seen.
+2. **Calibrate** on healthy flights that cover cold and hot days, low and high altitude, and the whole power range. Outside what it has seen, the application is guessing: in the simulator, calibrating on warm days only put a healthy AE300 in alarm for 67 % of cold-day time (D103). Then measure false alarms per flight hour on flights the system has not seen.
 3. **Shadow mode.** Connect the live bus read-only. Compare ANUMAAN's alerts with the maintenance findings.
 4. **Advisory use** only after step 3 meets the acceptance limits agreed with the operator.
 

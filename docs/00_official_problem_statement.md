@@ -17,7 +17,7 @@
 | **Category** | Software |
 | **Theme** | Robotics and Drones |
 
-*This document reproduces the official SIH problem statement as published, with only obvious source-text OCR artifacts silently corrected for readability (e.g. "Defection" → "Detection", "coding degradation" → "cooling degradation", "logit" → "logic"). No requirement has been added, removed, or reinterpreted. For the team's own engineering interpretation, target-platform assumptions, and architecture, see [01_problem_statement_and_analysis.md](../analysis/strategy/01_problem_statement_and_analysis.md).*
+*This document reproduces the official SIH problem statement as published, with only obvious source-text OCR artifacts silently corrected for readability (e.g. "Defection" → "Detection", "coding degradation" → "cooling degradation", "logit" → "logic"). No requirement has been added, removed, or reinterpreted.*
 
 ---
 
@@ -161,15 +161,14 @@ Teams are expected to demonstrate understanding of:
 
 ## 7. Where ANUMAAN Maps to This Problem Statement
 
-| SIH Requirement | ANUMAAN Component |
-|---|---|
-| Digital Twin Core Framework | Real-time engine state synchronization engine (see [02_system_architecture_and_boundaries.md](../analysis/strategy/02_system_architecture_and_boundaries.md)) |
-| Health Monitoring System | 27-parameter telemetry pipeline (see [03_telemetry_physics_and_dataset_strategy.md](../analysis/strategy/03_telemetry_physics_and_dataset_strategy.md)) |
-| Fault Detection & Predictive Analytics | 8 canonical fault-scenario ML classifiers (see [01_problem_statement_and_analysis.md](../analysis/strategy/01_problem_statement_and_analysis.md), §4) |
-| AI/ML Layer (anomaly, RUL, trend, advisory) | Physics-informed prognostics stack (see [05_machine_learning_physics_prognostics.md](../analysis/engineering/05_machine_learning_physics_prognostics.md)) |
-| Simulation & Replay | Mission replay engine & knowledge graph (see [04_rag_and_mission_knowledge_graph.md](../analysis/strategy/04_rag_and_mission_knowledge_graph.md)) |
-| Visualization Dashboard | 3D Digital Twin GCS dashboard (see [07_frontend_and_gcs_clients.md](../analysis/engineering/07_frontend_and_gcs_clients.md)) |
+| Requirement | ANUMAAN component | Code |
+|---|---|---|
+| A. Digital twin core, live data | Model of the healthy engine beside the readings; live engine link over CAN | `backend/detect/reference.py`, `backend/twin`, `backend/sources/live_link.py` |
+| B. Health monitoring | Every parameter of the list, with limits from the manuals; injection or ignition timing from the ECU | `backend/server/state_builder.py`, `backend/status`, `configs/engines` |
+| C. Fault detection and prediction | 37 engine faults and 7 sensor faults in the registry; ranked diagnosis; time to each limit | `configs/faults.json`, `backend/detect`, `backend/diagnose`, `backend/prognose/trends.py` |
+| D. AI/ML layer | Anomaly detection, remaining life with intervals, trends, work orders | `backend/detect/scorers.py`, `backend/prognose`, `backend/diagnose/directive.py` |
+| E. Simulation and replay | Endurance, high altitude, hot weather and rapid throttle missions; recording, replay and re-analysis | `configs/missions`, `backend/recording` |
+| F. Dashboard | Runtime console, 3D twin, tactical workspace; efficiency trend; sortie reports | `frontend/src/components`, `backend/reports` |
+| Deliverable 7, roadmap | Five stages from demonstrator to fleet use | `docs_site/technical/25-deployment-roadmap.md` |
 
----
-
-*Document maintained as part of the ANUMAAN documentation suite. See [README.md](../analysis/engineering/README.md) for the full reading guide.*
+How well each part works, and on what evidence: `docs_site/technical/21-validation-and-experiments.md`.
