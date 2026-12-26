@@ -14,6 +14,19 @@ TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGI
               - 914: two lumped objects.
               - 912: look only, geometry untouched.
               Not started; research paper task comes first.
+Latest (26 Dec, night): REAL-FLIGHT FIXES AND INVENTED NUMBERS REPLACED (D93-D97, Prasad: "fix it, not another audit").
+              - Whole app on NASA flights (scripts/verify/bench_aces_app.py, docs/verification/bench_aces_app_2026-12-26.md):
+                false alarms 5.5 -> 0.34 per hour (95 % range 0.12-0.73, target 0.1), no NO-GO, healthy sensors no longer
+                switched off. Slow-drift alarm 4.95 % of the time (target 1 %). Known cost: slow changes are found less often.
+              - Frozen/noisy check learns from the engine's own healthy record; vibration only when measured; works above
+                36,089 ft; cold oil follows the manuals; 36.0 flight hours, not 39.2.
+              - Mission outlook and life use per part replace the invented failure rates and damage rules.
+              - docs/DRDO_DATA_REQUEST.md: what we need and why.
+              - The browser tests reuse a server already on ports 8000/5173: stop it first, or old code is tested. CI=1 forces it.
+              IN PROGRESS: remaining-life interval calibrated per engine (rul_model.py, tests/prognose/test_rul_model.py). The new
+              fleet is in D:/AI/handoff/fleet; then D:/AI/handoff/rul_eval.py with D:/AI/venvs/render313 (same scikit-learn as Render).
+              NEEDS PRASAD: ATSB report AR-2013-107 (their site refuses automated reading) for the power-loss rate per hour.
+              NEXT: slow-drift alarm, the slow tests (python -m pytest -m slow), the 177-fault browser matrix.
 Latest (26 Dec): FLY-INSPIRED SECOND OPINION (D92), advice only, shown under the diagnosis in the console. Reproduce its first
               lessons with scripts/diagnose/gen_fly_lessons.py. Also: the remaining-life card says "collecting readings"
               instead of "no trained RUL model" during the first seconds; docs page 13 now says what is not built.
