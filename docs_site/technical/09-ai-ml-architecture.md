@@ -29,7 +29,7 @@ flowchart TB
 | Isolation | Bayesian posterior over registry faults and per-sensor offsets; Gaussian likelihood with severity integrated out in closed form; FMECA-occurrence priors; calibrated signatures | Gives a probability, the cylinder, the estimated severity and the honest alternatives, and separates a sensor offset from an engine fault | `backend/diagnose/isolator.py`, [Fault Diagnosis](11-fault-diagnosis.md) |
 | Directive | Deterministic lookup in the fault registry (never generated text) | Maintenance and in-flight actions must be traceable to a source | `backend/diagnose/directive.py` |
 
-Prognostics (remaining useful life with conformal intervals) and mission reliability are built on top of these outputs in the next phases; their pages describe them as they land.
+[Remaining useful life](14-remaining-useful-life.md) and [mission reliability](17-mission-reliability.md) are built on these outputs.
 
 ---
 
@@ -37,12 +37,12 @@ Prognostics (remaining useful life with conformal intervals) and mission reliabi
 
 | Measure | Result |
 |---|---|
-| Nominal varied-lever flight hour, confirmed false-alarm episodes | AE300 1, 912 iS 0, 914 0, VRDE 0; 915 iS 11, all inside its rev limiter at 90 % lever above 12,000 ft |
+| False alarms per hour of healthy varied flight | 0.00 on four engines, 0.25 on the 915 iS (details: [Fault Diagnosis](11-fault-diagnosis.md)) |
 | Sensor validation latency | ~0.3 ms per frame |
 | Sender faults caught (stuck, dropout, out of range, lane split, noise) | 0–9 s after onset |
 | Autoencoder EVT threshold | exceedance within a factor of 2 of α = 10⁻⁴ from 2,000 held-out scores (synthetic heavy tail) |
 | Autoencoder scoring cost | ~21 µs per frame (numpy forward pass) |
-| Five engines at 20 Hz, all stages | under the 20 ms tick budget |
+| All five engines together, one step of every stage | about 30 ms on a laptop; 50 ms are available at 20 steps per second |
 
 Simulation results are never quoted as flight performance. Every number above comes from simulated engines with per-tail build spread and sensor noise. Test tails (seeds ≥ 1000) are separate from the tails used to build signatures (seeds 11, 12).
 

@@ -27,12 +27,15 @@ RELEASE PLAN (27 Dec, agreed with Prasad; no optional ideas in this version). Ti
               [ ] 8 Beta merged into research; both committed; Prasad pushes; GitHub checks green (amd64 and arm64)
               [ ] 9 main only on Prasad's explicit word; Render settings first; smoke test of the live site; rollback commit noted
 Latest (27 Dec, release checks): results on the final code.
-              - Backend suite: 893 passed, 0 failed, 4 parts; 111 slow physics tests passed; Playwright 24 of 24; Vitest 74.
+              - Backend suite: 893 passed, 0 failed, 4 parts; 111 slow physics tests passed; Playwright 24 of 24; Vitest 76.
               - Browser matrix, 177 faults on five engines with real clicks: all active, shown in three windows, cleared, no page
                 error, all 159 with a mapped part lit. The first pulse measure took two pictures and could miss the pulse; ten
                 pictures with a healthy control (0 pixels changed) show the pulse on the doubtful parts.
               - D107: model addresses carry a hash (a returning browser kept last month's models for a year).
               - D108: calibrated engines are part of the server image: 503 s -> 44 s until ready at 0.1 CPU.
+              - D109: covered parts glow through; docs pages 03, 05, 06, 18, 19 and the home page rewritten from the code.
+              - A 3D view closed while still starting raised a page error (seen once in the browser suite): fixed with
+                safePointerEvents; 60 quick tab changes without an error; Playwright 24 of 24, Vitest 76.
               - Next: GitHub checks, Beta into research, main (Prasad authorised it on 27 Dec), Render, Vercel by CLI with a local
                 prebuilt build (engine models are not in git under public/), test of both live sites. Rollback: main 2b4af4e.
 Latest (27 Dec): HELD FAULTS KEEP THEIR NAME, SERVER IMAGE, MEASURED SPEED (D101, D102).

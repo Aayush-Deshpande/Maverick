@@ -30,8 +30,10 @@ $\bar z$ is an exponential average of the per-frame residual over about ten fram
 
 Each hypothesis is scored by its marginal likelihood, with the unknown severity integrated out in closed form:
 
-$$p(\bar z \mid f,\ell) = \frac{1}{S}\int_0^S \mathcal N(\bar z;\, s\,m, vI)\,ds
-= \frac{1}{S}\,\sqrt{\tfrac{2\pi}{a}}\;e^{-\frac12\left(c-\frac{b^2}{a}\right)}\left[\Phi\!\big(\sqrt a(S-\hat s)\big)-\Phi\!\big(-\sqrt a\,\hat s\big)\right]$$
+$$
+p(\bar z \mid f,\ell) = \frac{1}{S}\int_0^S \mathcal N(\bar z;\, s\,m, vI)\,ds
+= \frac{1}{S}\,\sqrt{\tfrac{2\pi}{a}}\;e^{-\frac12\left(c-\frac{b^2}{a}\right)}\left[\Phi\!\big(\sqrt a(S-\hat s)\big)-\Phi\!\big(-\sqrt a\,\hat s\big)\right]
+$$
 
 where $a = \|m\|^2/v$, $b = \bar z\cdot m/v$, $c=\|\bar z\|^2/v$ and $\hat s=b/a$ is the most likely severity. The bracket is the *Occam factor*: a hypothesis that could explain almost anything pays for that flexibility.
 

@@ -41,6 +41,8 @@ One nominal flight hour per engine, six ten-minute legs (60 %/9,000 ft, 75 %/12,
 
 \* The remaining 915 iS episodes all occur at 90 % lever above 12,000 ft, where the fixed-pitch engine runs in its rev limiter (an overspeed condition the status evaluator reports in its own right). Inside the limiter the fuel-cut cycle is faster than the 1 Hz frame, so fuel flow, exhaust temperature and speed carry no evidence there and only the slow temperatures are scored.
 
+This table shows the development steps. The 915 iS has since been given the governed propeller usual on MALE aircraft, which keeps it out of the limiter. Current false-alarm rates are in [Fault Diagnosis](11-fault-diagnosis.md).
+
 The same change made the detector more sensitive, because the per-channel scale $\sigma_c$ shrank. Cylinder head temperature noise fell from about 3.2 °C to 0.8 °C, and a radiator blockage (F21) on the 914 is now confirmed after 193 s instead of 904 s.
 
 ---

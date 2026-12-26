@@ -1,8 +1,8 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ApiFn } from '../../api/types';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { Canvas, events as pointerEvents, useFrame, useThree } from '@react-three/fiber';
 import { Bounds, OrbitControls, useBounds, useGLTF } from '@react-three/drei';
-import { Box3, Color, Mesh, PMREMGenerator, Vector3, type Material, type MeshStandardMaterial, type Object3D } from 'three';
+import { Box3, Color, GreaterDepth, Mesh, MeshBasicMaterial, PMREMGenerator, Vector3, type BufferGeometry, type Material, type MeshStandardMaterial, type Object3D } from 'three';
 import * as THREE from 'three';
 import { Box, Flame, Radio, ScanLine } from 'lucide-react';
 import type { Highlight } from '../../api/state';
@@ -47,9 +47,17 @@ type Props = {
   onViewModeChange?: (mode: EngineViewMode) => void;
 };
 
+/** The library's pointer events, but safe when the view is closed while it is still starting: its element is gone then,
+ *  and the library would call addEventListener on null (a page error on quick tab changes). */
+export const safePointerEvents: typeof pointerEvents = (store) => {
+  const manager = pointerEvents(store);
+  return { ...manager, connect: (target) => { if (target) manager.connect?.(target); } };
+};
+
 const DRACO_PATH = '/draco/';                             // decoder files shipped in frontend/public/draco
 const EMISSIVE_INTENSITY = 0.9;
 const PULSE_PEAK = 2.2;                                  // peak glow of a highlighted part while it pulses
+const HIDDEN_GLOW = 0.65;                                 // opacity of a highlighted part where other parts cover it
 const PULSE_HZ = 1.2;                                    // highlighted parts breathe at this rate (P Part 6 X2)
 const PULSE_MIN = 0.1;                                   // ...between this share of the peak glow and the peak
 const ORBIT_DISTANCE = 2.2;                               // fault view: comfortable distance keeping the engine in view
@@ -112,6 +120,22 @@ type FadingMeshTarget = {
   base: Material;
 };
 
+/** The same part drawn once more, only where something stands in front of it: a fault inside the engine stays visible. */
+function glowThrough(mesh: Mesh, colour: string): MeshBasicMaterial {
+  let ghost = mesh.userData.glowThrough as Mesh<BufferGeometry, MeshBasicMaterial> | undefined;
+  if (!ghost) {
+    ghost = new Mesh(mesh.geometry, new MeshBasicMaterial({ transparent: true, depthWrite: false, depthFunc: GreaterDepth, toneMapped: false }));
+    ghost.userData.isGlowThrough = true;
+    ghost.renderOrder = 10;
+    ghost.raycast = () => {};
+    mesh.userData.glowThrough = ghost;
+    mesh.add(ghost);
+  }
+  ghost.material.color.set(colour);
+  ghost.visible = true;
+  return ghost.material;
+}
+
 /** Apply view mode materials and highlight colours; restore original materials otherwise. */
 function applyMaterialsAndHighlights(
   root: Object3D,
@@ -122,9 +146,10 @@ function applyMaterialsAndHighlights(
   sharedGlass?: Material,
   sharedSmoked?: Material,
   sharedGhost?: Material
-): { lit: string[]; glowing: MeshStandardMaterial[]; fading: FadingMeshTarget[]; thermalTargets: ThermalMeshTarget[] } {
+): { lit: string[]; glowing: MeshStandardMaterial[]; hidden: MeshBasicMaterial[]; fading: FadingMeshTarget[]; thermalTargets: ThermalMeshTarget[] } {
   const lit: string[] = [];
   const glowing: MeshStandardMaterial[] = [];
+  const hidden: MeshBasicMaterial[] = [];
   const fading: FadingMeshTarget[] = [];
   const thermalTargets: ThermalMeshTarget[] = [];
 
@@ -139,6 +164,7 @@ function applyMaterialsAndHighlights(
   }
 
   const paint = (obj: Object3D, inheritedLevel: HighlightLevel | undefined) => {
+    if (obj.userData.isGlowThrough) return;
     const here = levels.get(obj.name) ?? inheritedLevel;
     if (levels.has(obj.name)) lit.push(obj.name);
 
@@ -148,7 +174,10 @@ function applyMaterialsAndHighlights(
       const category = classifyNode(obj.name, comp?.component_id, comp?.subsystem, comp?.cylinder);
       const cyl = findCylinderNumber(obj.name, comp?.component_id, comp?.cylinder);
 
+      const ghost = obj.userData.glowThrough as Mesh | undefined;
+      if (ghost) ghost.visible = false;
       if (here) {
+        hidden.push(glowThrough(obj, LEVEL_COLOUR[here]));
         // Diagnosis/Anomaly highlight takes absolute visual precedence
         const m = (base as MeshStandardMaterial).clone();
         if ('emissive' in m) {
@@ -198,7 +227,7 @@ function applyMaterialsAndHighlights(
   };
 
   paint(root, undefined);
-  return { lit, glowing, fading, thermalTargets };
+  return { lit, glowing, hidden, fading, thermalTargets };
 }
 
 function Model({
@@ -223,6 +252,7 @@ function Model({
   const { scene } = useGLTF(url, DRACO_PATH);
   const root = useMemo(() => { const r = scene.clone(true); prepare(r); return r; }, [scene]);
   const glowing = useRef<MeshStandardMaterial[]>([]);
+  const hidden = useRef<MeshBasicMaterial[]>([]);
   const fading = useRef<FadingMeshTarget[]>([]);
   const thermalTargets = useRef<ThermalMeshTarget[]>([]);
   const rotateTimer = useRef<number | null>(null);
@@ -237,6 +267,7 @@ function Model({
   useEffect(() => {
     const r = applyMaterialsAndHighlights(root, levels, viewMode, manifest, readings, glassMat, smokedMat, ghostMat);
     glowing.current = r.glowing;
+    hidden.current = r.hidden;
     fading.current = r.fading;
     thermalTargets.current = r.thermalTargets;
     onLit(r.lit);
@@ -259,6 +290,7 @@ function Model({
     // Pulse: the eye finds the faulty part at once
     const k = PULSE_MIN + (1 - PULSE_MIN) * (0.5 + 0.5 * Math.sin(clock.elapsedTime * 2 * Math.PI * PULSE_HZ));
     for (const m of glowing.current) m.emissiveIntensity = PULSE_PEAK * k;
+    for (const m of hidden.current) m.opacity = HIDDEN_GLOW * Math.max(k, 0.3);
 
     // Smoothly decay unhighlighted materials back to baseline
     if (fading.current.length > 0) {
@@ -578,7 +610,7 @@ export default function EngineViewer3D({
           <div className="p-4 text-xs font-mono text-slate-400">Loading component manifest…</div>
         ) : (
           <ModelBoundary resetKey={manifest.model_url}>
-            <Canvas camera={{ position: [1.65, 1.1, 2.0], fov: 42 }} dpr={DPR[drawLevel]} frameloop={onScreen && tabVisible && drawLevel !== 'PACED' ? 'always' : 'never'}>
+            <Canvas events={safePointerEvents} camera={{ position: [1.65, 1.1, 2.0], fov: 42 }} dpr={DPR[drawLevel]} frameloop={onScreen && tabVisible && drawLevel !== 'PACED' ? 'always' : 'never'}>
               {onScreen && tabVisible && <FramePacer level={drawLevel} onLevel={setDrawLevel} />}
               <RoomEnv />
               <directionalLight position={[3, 4, 3]} intensity={1.4} />

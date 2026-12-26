@@ -1,120 +1,107 @@
 # The Digital Twin Core
 
-A digital twin, in the sense the DRDO problem statement demands, is not a 3D CAD model that rotates on a screen, nor an offline simulator. It is an **active cyber-physical state observer** that runs continuously in real time, maintains an explicit dynamic state vector $\mathbf{x}_{\text{twin}}(t)$, tracks unmeasured internal physical quantities via virtual sensing, continuously computes physics residuals against physical telemetry, and adapts its internal health parameters $\boldsymbol{\theta}_{\text{deg}}(t)$ across the operational life of the engine.
+A 3D model that rotates on a screen is a picture. A simulator that runs on its own is a calculation. A digital twin is different: it runs beside one particular engine, receives the same operating conditions, predicts what every sensor should read, and learns how that engine differs from the average one.
+
+ANUMAAN's twin does four things for every set of readings:
+
+1. **Predicts** what a healthy engine would show at this lever position, altitude, air temperature and airspeed.
+2. **Compares** the prediction with the measurement. The difference is the residual.
+3. **Estimates** what no sensor measures: cooling health, peak cylinder pressure, oil-film thickness and more.
+4. **Checks itself**, so a twin that no longer fits its engine says so.
 
 ---
 
-## Definitive Taxonomy: Genuine Digital Twin vs. Surrogates
+## The residual: why a twin beats a limit
 
-The aerospace industry frequently encounters systems marketed as "digital twins" that are merely visualizers or passive telemetry viewers. The table below delineates the strict boundary:
+A cylinder head at 110 °C is normal in a climb on a hot day and a warning in a cold high-altitude loiter. A fixed limit cannot tell the two apart. The twin can, because it knows the operating point:
 
-| Dimension | 3D Visualization / CAD | Offline Simulator | Telemetry Dashboard | Genuine AP-CPDT Digital Twin |
-| :--- | :--- | :--- | :--- | :--- |
-| **State Synchronization** | None (Static / kinematic transforms) | None (Runs *in silico* detached from flight) | Unidirectional push (Displays raw sensors) | **Bidirectional State Observer (20 Hz UKF)** |
-| **Internal State Vector** | Mesh coordinates $(x, y, z)$ | Pre-computed state trajectories | Sensor scalar values only | **Physical + Wear States $(\mathbf{x}(t), \boldsymbol{\theta}(t))$** |
-| **Virtual Sensing** | None | Synthetic offline traces | None | **Real-Time In-Flight ($P_{\max}, TIT, h_{\min}$)** |
-| **Physics Residuals** | None | None | None | **Continuous $\mathbf{r}(t) = \mathbf{y}_{\text{meas}} - \mathbf{y}_{\text{mvem}}$** |
-| **Model Adaptation** | None | Fixed parameters | None | **Parameter Estimation (Kalman Drift)** |
-| **Compute Target** | GPU rasterizer | Workstation / cluster | Web browser | **Real-Time Edge / GCS Engine** |
-| **Operational Authority**| Display only | Pre-flight conceptual design | Passive threshold alerts | **Active Flight-Margin Advisories** |
+$$r_i(t) = y_i^{\text{measured}}(t) - y_i^{\text{predicted}}(\text{lever},\ \text{rpm},\ \text{altitude},\ \text{air temperature},\ \text{airspeed})$$
 
----
+Each residual is then divided by the scatter that this engine shows when healthy, which gives one common scale for every sensor and every engine type:
 
-## The Residual Concept
-
-A residual is the difference between an observed telemetry value and the value physics predicts for the engine's current operating point:
-
-$$\mathbf{r}(t) = \mathbf{y}_{\text{meas}}(t) - \mathbf{y}_{\text{mvem}}(\hat{\mathbf{x}}(t), \mathbf{u}(t), t)$$
-
-This single principle separates predictive diagnostics from thresholding. A cylinder head temperature reading of $130^\circ\text{C}$ means nothing in isolation. It is nominal during a full-power desert takeoff at AFS Jodhpur ($+48^\circ\text{C}$ ambient) and alarming during a loiter at $25,000\text{ ft}$ over Ladakh ($-35^\circ\text{C}$ ambient). A fixed threshold cannot distinguish between these operating conditions. The digital twin computes the exact physics-expected temperature for the instantaneous altitude, ambient temperature, airspeed, and throttle setting every tick. The residual isolates the true physical anomaly from normal operational shifts.
+$$z_i(t) = \frac{r_i(t) - \text{learned offset}_i}{\sigma_i}$$
 
 ```mermaid
 flowchart LR
-    OP["Operating Point: Altitude, OAT, Throttle, Airspeed"] --> Model["0D/1D Physics Model"]
-    Model --> Expected["Expected Thermodynamic Baseline"]
-    Sensor["Observed Telemetry Vector"] --> Diff((minus))
+    OP["Lever, rpm, altitude, air temperature, airspeed"] --> Model["Nominal engine model"]
+    Model --> Expected["Expected readings"]
+    Sensor["Measured readings"] --> Diff((minus))
     Expected --> Diff
-    Diff --> Residual["Physics Residual r(t)"]
-    Residual --> Detect["Novelty Coding & Bayesian Diagnosis"]
+    Diff --> Cal["This engine's learned offset and scatter"]
+    Cal --> Residual["Residual z"]
+    Residual --> Detect["Detection and diagnosis"]
 ```
 
----
-
-## Continuous-Discrete State Observer Formulation
-
-The digital twin maintains a continuous state vector $\mathbf{x}(t) \in \mathbb{R}^{12}$ tracking high-frequency aerothermodynamic states and slowly drifting wear parameters:
-
-$$\mathbf{x}(t) = \begin{bmatrix}
-P_{\text{im}} & \text{Intake Manifold Absolute Pressure [Pa]} \\
-T_{\text{im}} & \text{Intake Manifold Temperature [K]} \\
-\omega_e & \text{Crankshaft Angular Velocity [rad/s]} \\
-N_{\text{tc}} & \text{Turbocharger Rotor Velocity [rad/s]} \\
-T_{\text{tit}} & \text{Turbine Inlet Temperature [K]} \\
-T_{\text{oil}} & \text{Oil Sump Temperature [K]} \\
-T_{\text{cht}, 1..4} & \text{Cylinder Head Temperatures 1 to 4 [K]} \\
-\theta_{\text{blowby}} & \text{Piston Ring Pack Blow-by Degradation Parameter [nom = 1.0]} \\
-\theta_{\text{fouling}} & \text{Compressor / Intercooler Fouling Parameter [nom = 1.0]}
-\end{bmatrix}^T$$
-
-**Input Vector $\mathbf{u}(t) \in \mathbb{R}^6$:**
-$$\mathbf{u}(t) = \begin{bmatrix} \alpha_{\text{th}} & \dot{m}_{\text{fuel}} & u_{\text{wg}} & z_{\text{alt}} & T_0 & v_{\text{ias}} \end{bmatrix}^T$$
-
-**Measurement Vector $\mathbf{y}(t) \in \mathbb{R}^8$:**
-$$\mathbf{y}(t) = \begin{bmatrix} P_{\text{im,meas}} & \text{RPM}_{\text{meas}} & T_{\text{egt,meas}} & T_{\text{oil,meas}} & P_{\text{oil,meas}} & T_{\text{cht,meas}}^{\max} & \dot{m}_{f,\text{meas}} & \text{MAP}_{\text{meas}} \end{bmatrix}^T$$
+The prediction covers the air path, fuel flow, power, head and exhaust temperatures, coolant, oil temperature and pressure, and speed. Slow temperatures are integrated in time, so a head that is still warming up after a lever change is not mistaken for a fault. The certified limits stay in force beside all this: the twin adds an earlier warning and never replaces a red line. Details: [Residual Analysis](08-residual-analysis.md).
 
 ---
 
-## Virtual Sensors: In-Flight Unmeasured Quantities
+## Learning one particular engine
 
-A cornerstone capability of the genuine Digital Twin is synthesizing critical engineering quantities that are physically impossible or economically unviable to measure with production in-flight instrumentation:
+Two engines from the same production line are never identical. Before monitoring starts, the twin learns from healthy running of its own engine:
 
-| Virtual Sensor | Physics Synthesis Formulation | Operational Target |
+- how well this engine breathes (volumetric efficiency) and how its fuel is metered;
+- the small remaining offset of every sensor, as a smooth function of the operating point;
+- the normal scatter of every sensor.
+
+In simulation, every engine gets its own build variation, drawn once: 2 % in breathing, 6 % in friction, 4.5 % in head cooling, 1.8 % in injector flow and 3.5 % in compressor efficiency (one standard deviation each, assumed values). The twin is never told these numbers. It has to learn them from the readings, as it would on a real engine. The same step runs on frames from an external engine that is connected over the CAN bus.
+
+---
+
+## The state observer
+
+Behind the residuals runs an unscented Kalman filter on the engine's heat balance. For an engine with $n$ cylinders its state is
+
+$$
+\mathbf{x} = \big[\, T_{\text{head},1..n},\ T_{\text{coolant}},\ T_{\text{oil}},\ k_{\text{head},1..n},\ k_{\text{radiator}},\ k_{\text{oil cooler}} \,\big]
+$$
+
+The temperatures follow the heat balances described in [Engine Physics](06-engine-physics.md). The factors $k$ are health parameters: 1 means "cools as calibrated". The filter estimates them together with the temperatures, so a cooling problem appears as *"head 2 cools at 0.7 of normal"* with an uncertainty, and not only as a hot reading.
+
+- **Inputs:** measured rpm, lever, altitude, air temperature, airspeed and fuel flow.
+- **Measurements:** head temperatures, coolant temperature where it is fitted, and oil temperature. A sensor that has been taken out of use is skipped.
+- **Pace:** the observer updates every fifth step, with the real elapsed time.
+
+---
+
+## Virtual sensors
+
+Some quantities matter for engine life but have no sensor in service. The twin calculates them from the measured readings. If an input is missing, the result is "no data" and never a substitute number.
+
+| Quantity | How it is obtained | Why it matters |
 | :--- | :--- | :--- |
-| **Peak Cylinder Pressure ($P_{\max}$)** | Dual-combustion Seiliger constant-volume peak formula | Detonation margin & structural fatigue tracking |
-| **Turbine Inlet Temperature ($TIT$)** | Exhaust manifold enthalpy balance ($1050^\circ\text{C}$ pre-turbine) | Turbocharger thermal limit & blade creep |
-| **Hydrodynamic Oil Film ($h_{\min}$)** | Sommerfeld bearing lubrication equation ($S_0$) | Bearing scuffing & boundary friction warning |
-| **Indicated Engine Power ($P_{\text{ind}}$)** | $\text{IMEP} \cdot V_d \cdot \omega_e / (4\pi)$ | True shaft power & aerodynamic thrust margin |
-| **Compressor Surge Margin ($SM$)** | $(\Pi_c / \dot{m}_c)_{\text{surge}} / (\Pi_c / \dot{m}_c)$ | High-altitude compressor stall & flameout |
+| Peak cylinder pressure | Compression of the measured charge plus the pressure rise from the fuel burnt | Load on pistons, bearings and head bolts |
+| Turbine inlet temperature | Mean exhaust temperature minus the heat lost in the manifold (turbocharged engines) | Turbine life |
+| Minimum oil-film thickness | Short journal-bearing equation (Ocvirk) with the oil viscosity at the measured temperature | Bearing wear |
+| Indicated power | Fuel burnt × heating value × calibrated efficiency | Power margin |
 
-1. **Peak Cylinder Pressure ($P_{\max}$):** Production UAV engines cannot carry piezoelectric quartz pressure transducers in every cylinder head due to thermal cycling and short lifespans ($< 100\text{ hours}$). The twin provides continuous real-time $\hat{P}_{\max}(t)$, enabling knock detection and structural fatigue tracking without specialized hardware.
-2. **Turbine Inlet Temperature ($TIT$):** Pre-turbine gas temperatures can exceed $1050^\circ\text{C}$ on full-power climb, destroying standard Type K thermocouples. The twin estimates TIT using the turbine expansion enthalpy balance.
-3. **Hydrodynamic Oil Film Thickness ($h_{\min}$):** Minimum oil film thickness on crankshaft main journals (typically $1.8 - 3.2\ \mu\text{m}$). If $h_{\min} < 0.8\ \mu\text{m}$, an alert of imminent boundary friction is issued before bearing wipe occurs.
+These values are labelled **VIRTUAL** on screen. The bearing dimensions behind the oil-film value are assumed until the manufacturer's drawings are available.
 
 ---
 
-## The Independent Plant Model (G01)
+## A twin that checks itself
 
-The honesty of a residual depends entirely on where the "expected" baseline originates. If the model predicting expected behavior and the model generating observed telemetry share the same code, assumptions, and random seeds, the residual only measures the twin agreeing with itself: a tautology.
+A model that has drifted away from its engine still produces confident numbers. ANUMAAN therefore tests its own twin all the time with standard tools from estimation theory:
 
-ANUMAAN resolves this with an independent plant model, `backend/plant/VirtualEngine` (internally designated G01). Setting `ANUMAAN_USE_INDEPENDENT_PLANT=1` routes telemetry and fault modes through this model instead of the default generator. G01 is built with:
-- Independent build-to-build manufacturing tolerances ($\pm 2\%$ volumetric efficiency, $\pm 6\%$ mechanical friction).
-- Sensor transfer functions exhibiting first-order thermal lag ($\tau_{\text{sensor}}$) and stochastic calibration drift.
-- Hidden multi-fault injections that the detection layer has no advance knowledge of.
+- **Innovation consistency:** are the prediction errors as large as the twin says they should be?
+- **Whiteness:** do the errors still contain a pattern, which would mean missing physics?
+- **Bias:** is the mean error zero?
+- **Envelope:** is the engine flying where the twin was validated?
 
-```mermaid
-flowchart TB
-    subgraph Default["Default Mode (Baseline Validation)"]
-        Gen["Calibrated HIL Generator"] --> Exp1["Expected"]
-        Gen --> Obs1["Observed"]
-    end
-    subgraph Independent["Independent Plant Mode (G01 Real-World Mismatch)"]
-        VE["VirtualEngine (Independent Physics, Own Bias, Lag, Noise)"] --> Obs2["Observed Telemetry"]
-        Physics["0D/1D MVEM State Observer"] --> Exp2["Expected Baseline"]
-        Obs2 --> R2((Minus))
-        Exp2 --> R2
-        R2 --> Res["Genuine Physics Residual r*(t)"]
-    end
-```
-
-Running against G01 ensures that residuals reflect true physical model mismatch, identical to what an operational twin encounters when deployed on physical aircraft engines.
+The answer separates three situations that need opposite reactions: the *model* has drifted (calibrate again), the *engine* has changed (maintain it), or a *sensor* is wrong (replace it).
 
 ---
 
-## Integration & Operational Execution
+## Keeping the test honest
 
-- **Update Rates:** The inner dynamic state observer executes at **20 Hz** ($50\text{ ms}$ deterministic step) synchronized with CAN telemetry frames, while slow wear parameters ($\theta_{\text{blowby}}, \theta_{\text{fouling}}$) update at **1 Hz**.
-- **Downstream Feed:** The validated residual vector feeds directly into [Bio-Inspired Sparse Novelty Coding](10-bio-inspired-sparse-novelty-coding.md) and [Fault Diagnosis](11-fault-diagnosis.md).
-- **Physics Equations:** Detailed mathematical formulations for manifold dynamics, Seiliger combustion, and bearing lubrication are covered in [Engine Physics and Thermodynamics](06-engine-physics.md).
+If the simulated engine and the twin were the same calculation with the same numbers, the residual would only show the twin agreeing with itself. Four rules prevent that:
+
+- The simulated engine has its own build variation, sensor noise and wear. The twin sees only its readings.
+- Faults change physical parameters of the simulated engine, such as pump wear or injector flow. No reading is edited.
+- The code that detects and diagnoses cannot reach the simulator's internal truth. An automatic test scans for it on every change.
+- Engines used for testing are never the ones used for training.
+
+The twin has also been run on recorded NASA flights of a Rotax 914. The results are in [Validation and Experiments](21-validation-and-experiments.md).
 
 ---
 

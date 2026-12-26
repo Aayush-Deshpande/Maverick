@@ -25,33 +25,30 @@ export const HomePage: React.FC<HomePageProps> = ({
     onOpenModelViewer,
 }) => {
     const coreArchitectureMermaid = `flowchart TB
-    subgraph Layer0["Layer 1: Sensor and Propulsion Ingest"]
-        T1["Rotax 912 iS, 914, 915 iS"] --> DAQ["20 Hz Synchronous Frame Ingest"]
-        T2["Austro AE300 and VRDE Jayem"] --> DAQ
-        DAQ --> SV["Sensor Validation and Shielding"]
+    subgraph Layer0["1. Readings"]
+        T1["Simulator, recorded flight or CAN bus"] --> SV["Sensor check"]
     end
 
-    subgraph Layer1["Layer 2: Digital Twin Physics Core"]
-        SV --> RES["State Estimation and Residual Engine"]
-        CK["Slider-Crank and Wiebe Combustion"] --> RES
-        PL["Independent Plant Model G01"] --> RES
+    subgraph Layer1["2. Digital twin"]
+        SV --> RES["Expected values and residuals"]
+        PM["Engine model, tuned to this engine"] --> RES
+        SV --> OBS["State observer and virtual sensors"]
     end
 
-    subgraph Layer2["Layer 3: Sparse Novelty Detection"]
-        RES --> FH["Bio-Inspired Sparse Novelty Coding"]
-        FH -->|Novelty Trigger| DIAG["Layer 4: Bayesian Fault Diagnosis"]
+    subgraph Layer2["3. Detection and diagnosis"]
+        RES --> FH["Three detectors, drift and novelty channels"]
+        FH --> DIAG["Bayesian diagnosis"]
     end
 
-    subgraph Layer3["Layer 5 and 6: Prognostics and Mission Executive"]
-        DIAG --> RUL["Rainflow, Miner and Conformal RUL"]
-        RUL --> ME["Authoritative Mission Executive"]
-        ME --> MC["Monte Carlo Hazard Reliability R[t]"]
+    subgraph Layer3["4. Remaining life and mission"]
+        RES --> RUL["Time to limit, remaining life with 95 % range"]
+        DIAG --> ME["Mission outlook, glide and divert"]
+        RUL --> ME
     end
 
-    subgraph Layer4["Operator Interface and 3D Twin"]
-        MC --> GCS["Operator Ground Control Station"]
-        ME --> GCS
-        GCS --> TWIN["Three.js 5-Engine Draco Twin and Blender Master"]
+    subgraph Layer4["5. Screens"]
+        ME --> GCS["Operator ground station"]
+        DIAG --> TWIN["3D twin of five engines"]
     end`;
 
     return (
@@ -111,10 +108,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         {/* Technical Abstract */}
                         <p className="max-w-3xl text-sm sm:text-base md:text-lg text-stone-600 font-normal leading-relaxed">
                             A physics-grounded virtual engine framework that
-                            couples crank-angle thermodynamics, Bio-Inspired
-                            Sparse Novelty Coding, and Bayesian fault isolation
-                            with Monte Carlo mission reliability forecasting
-                            across a five-engine UAV propulsion family.
+                            predicts every engine reading from physics, finds what does not fit, names the likely cause and says what it means for the mission. One system for five UAV piston engines.
                         </p>
 
                         {/* Tactile Action Buttons */}
@@ -148,7 +142,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <ShieldCheck className="size-5 text-emerald-700 shrink-0 mt-0.5" />
                             <div className="space-y-0.5">
                                 <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-900 font-bold block">
-                                    Aero-Engine State Estimation Guarantee · Zero Ground-Truth Leaking
+                                    The diagnosis works blind: it never sees which fault was started
                                 </span>
                                 <p className="text-xs text-stone-700 leading-relaxed font-sans">
                                     Injected faults only alter mechanical and thermodynamic variables (fuel flow, friction, air leaks). The 20 Hz Unscented Kalman Filter and Bayesian classifier receive <strong>only noisy simulated sensor telemetry</strong>. Component highlights and root-cause diagnoses are derived mathematically from sensor residual z-scores (<code className="text-stone-900 font-mono text-[11px] bg-white px-1 py-0.5 rounded border border-stone-300">r = y - ŷ</code>), guarded by automated AST test scans (<code className="text-stone-900 font-mono text-[11px] bg-white px-1 py-0.5 rounded border border-stone-300">test_no_truth_leak.py</code>).
@@ -194,7 +188,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                         SPECIFICATION
                                     </span>
                                     <span className="font-mono text-[10px] text-stone-400 font-medium">
-                                        23 ARTICLES
+                                        25 ARTICLES
                                     </span>
                                 </div>
 
@@ -206,7 +200,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                         Physics Models · Telemetry Ingest · Fault Diagnostics · Prognostics
                                     </p>
                                     <p className="text-sm text-stone-600 leading-relaxed pt-1">
-                                        Complete architectural reference covering thermodynamic ODE solvers, 20 Hz CAN bus telemetry ingestion, Bayesian fault isolation, RUL estimation, and mission reliability.
+                                        Complete architectural reference covering the engine physics, telemetry over the CAN bus, fault diagnosis, remaining life and mission reliability.
                                     </p>
                                 </div>
 
@@ -215,19 +209,19 @@ export const HomePage: React.FC<HomePageProps> = ({
                                     <div className="flex items-center gap-2">
                                         <span className="size-1.5 rounded-full bg-stone-900" />
                                         <span>
-                                            Thermodynamics: Slider-crank kinematics and Wiebe combustion
+                                            Physics: air path, combustion, propeller, heat and oil for five engines
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span className="size-1.5 rounded-full bg-stone-900" />
                                         <span>
-                                            Telemetry: 20 Hz synchronous multi-sensor state estimation
+                                            Telemetry: sensor checks, CAN bus and state estimation
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-2">
                                         <span className="size-1.5 rounded-full bg-stone-900" />
                                         <span>
-                                            Diagnostics: Bayesian fault isolation and conformal RUL bounds
+                                            Diagnosis: Bayesian fault isolation, remaining life with a 95 % range
                                         </span>
                                     </div>
                                 </div>
@@ -396,9 +390,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 </h2>
                             </div>
                             <p className="text-xs text-stone-500 font-mono max-w-md">
-                                Every value is verified against active
-                                repository code, tests, and manufacturer engine
-                                manuals. Zero fabricated metrics.
+                                Taken from the running code, its tests, engine manuals and type certificates.
                             </p>
                         </div>
 
@@ -406,9 +398,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 divide-y lg:divide-y-0 lg:divide-x divide-stone-200 border border-stone-200 bg-white rounded-[2px] overflow-hidden">
                             {[
                                 {
-                                    label: "TELEMETRY RATE",
-                                    val: "20 Hz",
-                                    sub: "Synchronized wall loop",
+                                    label: "UPDATE RATE", val: "20 Hz", sub: "All screens from one state",
                                 },
                                 {
                                     label: "FLEET PROFILES",
@@ -416,24 +406,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                                     sub: "Rotax 912/914/915, AE300, VRDE",
                                 },
                                 {
-                                    label: "PS FAULT MODES",
-                                    val: "8 Faults",
-                                    sub: "Physics-derived signatures",
+                                    label: "FAULT LIBRARY", val: "44 Faults", sub: "37 engine, 7 sensor",
                                 },
                                 {
-                                    label: "FMECA TAXONOMY",
-                                    val: "20 Modes",
-                                    sub: "Critical failure effects",
+                                    label: "REMAINING LIFE", val: "95 % range", sub: "Never a single figure",
                                 },
                                 {
-                                    label: "MISSION RISK",
-                                    val: "P(Mission)",
-                                    sub: "Monte Carlo hazard rate",
+                                    label: "MISSION OUTLOOK", val: "Limit reached?", sub: "4,000 simulated missions",
                                 },
                                 {
-                                    label: "DATA INGEST",
-                                    val: "20 Hz Real-Time",
-                                    sub: "Synchronous CAN bus stream",
+                                    label: "ENGINE LINK", val: "CAN bus", sub: "Simulator or external engine",
                                 },
                             ].map((stat, i) => (
                                 <div
@@ -458,16 +440,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <div className="flex items-center gap-3">
                                 <span className="size-2 rounded-full bg-emerald-600"></span>
                                 <span className="font-mono font-semibold uppercase text-stone-900">
-                                    Coordinated Runtime Architecture:
+                                    One engine state for every screen:
                                 </span>
                                 <span className="text-stone-600">
-                                    Multi-engine <strong>RuntimeHub</strong> (5
-                                    selectable profiles, tier-0 FlyHash novelty
-                                    per tick) runs in coordinated partnership
-                                    with the{" "}
-                                    <strong>Rotax 912 iS Diagnostic GCS</strong>{" "}
-                                    workspace (Bayesian network, RUL, voice
-                                    copilot).
+                                    The server calculates each engine once. The console, the ground station, the 3D twin and Blender all read the same result.
                                 </span>
                             </div>
                             <button
@@ -508,25 +484,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 </span>
                                 <span className="text-stone-300">|</span>
                                 <span className="font-mono text-[10px] text-stone-500 uppercase">
-                                    ROTAX 912 iS SPECIFICATION
+                                    FIVE ENGINES, ONE MODEL
                                 </span>
                             </div>
 
                             <h3 className="text-2xl sm:text-3xl font-bold text-stone-950 tracking-tight leading-snug">
-                                Crank-Angle Combustion Dynamics &amp;
-                                Torque-Deficit Misfire Detection
+                                Engine Physics: Why a Simulated Fault Looks Like a Real One
                             </h3>
 
                             <p className="text-sm text-stone-600 leading-relaxed">
-                                Rather than asserting hand-drawn synthetic
-                                signatures, ANUMAAN derives cylinder pressure
-                                from slider-crank kinematics and a Wiebe heat
-                                release function, propagating gas and
-                                reciprocating inertial torque into instantaneous
-                                crankshaft angular velocity &omega;(&theta;). A
-                                single cylinder misfire produces genuine
-                                physical coupling across vibration, torque, and
-                                exhaust gas temperatures.
+                                A fault changes a physical parameter, never a reading. Weak combustion in one cylinder makes its exhaust colder, costs power and raises the half-order vibration, because the equations of the engine say so. Readings that move together are what lets the diagnosis tell causes apart.
                             </p>
 
                             <dl className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
@@ -554,13 +521,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 </div>
                                 <div className="p-3 border border-stone-200 rounded-[2px] bg-stone-50">
                                     <dt className="font-mono text-[9px] uppercase tracking-wider text-stone-500">
-                                        Misfire Metric
+                                        Take-off Power
                                     </dt>
                                     <dd className="font-mono text-lg font-bold text-stone-900 mt-1">
-                                        Δω(θ) Deficit
+                                        73.5 kW
                                     </dd>
                                     <dd className="text-[10px] text-stone-500">
-                                        Per-cylinder attribution
+                                        at 5,800 rpm
                                     </dd>
                                 </div>
                             </dl>
@@ -639,7 +606,7 @@ export const HomePage: React.FC<HomePageProps> = ({
 
                         <MermaidDiagram
                             chart={coreArchitectureMermaid}
-                            caption="Figure 1: ANUMAAN seven-layer runtime architecture, illustrating deterministic low-latency detection vs cognitive diagnostic split."
+                            caption="Figure 1: From a reading to a decision."
                         />
                     </div>
                 </section>
@@ -661,7 +628,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             }
                             className="btn-extend-tactile"
                         >
-                            <span>View All 23 Articles</span>
+                            <span>View All 25 Articles</span>
                             <ArrowRight size={13} />
                         </button>
                     </div>
@@ -671,7 +638,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <ArticleCard
                             category="AI / ML NOVELTY"
                             title="Bio-Inspired Sparse Novelty Coding (FlyHash)"
-                            description="Continuous per-tick expand-and-sparsify random projection modeled on the fruit fly olfactory circuit. Detects departures from nominal engine behavior without requiring labeled fault datasets."
+                            description="One of three detectors, modelled on how a fruit fly recognises a new smell. It learns from healthy running only and matches a standard statistical detector."
                             slug="technical/10-bio-inspired-sparse-novelty-coding"
                             metrics={[
                                 {
@@ -705,8 +672,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                     meta: "Per-tick detector",
                                 },
                                 {
-                                    title: "docs/study/20_novelty_and_research.md",
-                                    meta: "Published research correction",
+                                    title: "Science 2017, PNAS 2018", meta: "The published method",
                                 },
                             ]}
                             onNavigate={onNavigate}
@@ -716,18 +682,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <ArticleCard
                             category="DIAGNOSTICS"
                             title="Bayesian Fault Diagnosis &amp; Isolability"
-                            description="Dual diagnostic engine: deterministic ATA-chapter rule-based agent combined with an exact Bayesian network reasoning over 20 FMECA failure modes and isolability signatures."
+                            description="Compares the pattern of all residuals with every known fault and gives probabilities, the cylinder, the severity and the alternatives. The recommended action comes from a fixed table, never from generated text."
                             slug="technical/11-fault-diagnosis"
                             metrics={[
                                 {
-                                    label: "FAULT TARGETS",
-                                    value: "8 Modes",
-                                    subtext: "DRDO PS matrix",
+                                    label: "FAULT LIBRARY", value: "44 Faults", subtext: "37 engine, 7 sensor",
                                 },
                                 {
-                                    label: "DIAGNOSTIC AGENT",
-                                    value: "Deterministic",
-                                    subtext: "Zero hallucination risk",
+                                    label: "RECOMMENDED ACTION", value: "Fixed table", subtext: "Each with its source",
                                 },
                             ]}
                             specs={[
@@ -746,12 +708,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                             ]}
                             sources={[
                                 {
-                                    title: "backend/diagnose/bn.py",
-                                    meta: "Bayesian isolability engine",
+                                    title: "backend/diagnose/isolator.py", meta: "Bayesian diagnosis",
                                 },
                                 {
-                                    title: "backend/agent/diagnostic_agent.py",
-                                    meta: "ATA-chapter generator",
+                                    title: "backend/diagnose/directive.py", meta: "Action and ATA chapter",
                                 },
                             ]}
                             onNavigate={onNavigate}
@@ -760,39 +720,33 @@ export const HomePage: React.FC<HomePageProps> = ({
                         {/* Card 3: Vibration Order Tracking */}
                         <ArticleCard
                             category="SIGNAL PROCESSING"
-                            title="Tach-Synchronous Vibration Order Tracking"
-                            description="Angular resampling of vibration signals synchronized to shaft RPM, converting fixed-frequency smearing into invariant engine orders, with Hilbert envelope demodulation for bearings."
+                            title="Vibration Orders"
+                            description="Vibration counted per crankshaft turn instead of per second. A weak cylinder, a worn bearing, the propeller and the gearbox each have their own order."
                             slug="technical/12-vibration-analysis"
                             metrics={[
                                 {
-                                    label: "RESAMPLING",
-                                    value: "Tach-Sync",
-                                    subtext: "Order-domain angle",
+                                    label: "UNIT", value: "mm/s per order", subtext: "Independent of speed",
                                 },
                                 {
-                                    label: "DEMODULATION",
-                                    value: "Hilbert",
-                                    subtext: "Bearing fault envelopes",
+                                    label: "USED FOR", value: "Alarms, diagnosis", subtext: "Like every other reading",
                                 },
                             ]}
                             specs={[
                                 {
                                     label: "Harmonics",
-                                    value: "Half-order combustion, 1X, 2X, 3X mesh",
+                                    value: "Half order, 1X, firing order, propeller, gear mesh",
                                 },
                                 {
                                     label: "Differentiator",
-                                    value: "Speed-invariant under UAV throttle sweeps",
+                                    value: "An order stays in place when the speed changes",
                                 },
                             ]}
                             sources={[
                                 {
-                                    title: "docs/study/26_order_tracking_and_envelope.md",
-                                    meta: "Formulation",
+                                    title: "backend/sim/vibration.py", meta: "Vibration model",
                                 },
                                 {
-                                    title: "docs/audit/05_expanded_survey.md",
-                                    meta: "Competitive benchmark",
+                                    title: "backend/dsp/order_tracker.py", meta: "Orders from a waveform",
                                 },
                             ]}
                             onNavigate={onNavigate}
@@ -801,35 +755,30 @@ export const HomePage: React.FC<HomePageProps> = ({
                         {/* Card 4: Degradation & Conformal RUL */}
                         <ArticleCard
                             category="PROGNOSTICS"
-                            title="Degradation Modeling &amp; Split Conformal RUL"
-                            description="Thermal and mechanical stress accumulation via Rainflow cycle counting and Miner linear damage rule, paired with split conformal prediction providing a calibrated lower confidence bound."
+                            title="Remaining Useful Life"
+                            description="Two answers: when a reading will reach its limit if the trend goes on, and how many flight hours are left, as a range with 95 % target coverage."
                             slug="technical/14-remaining-useful-life"
                             metrics={[
                                 {
-                                    label: "DAMAGE RULE",
-                                    value: "Miner's Rule",
-                                    subtext: "Rainflow stress cycles",
+                                    label: "FIRST ANSWER", value: "Time to limit", subtext: "From the present trend",
                                 },
                                 {
-                                    label: "BOUND TYPE",
-                                    value: "Conformal",
-                                    subtext: "Guaranteed finite coverage",
+                                    label: "SECOND ANSWER", value: "Hours left", subtext: "Conformal 95 % range",
                                 },
                             ]}
                             specs={[
                                 {
                                     label: "Components",
-                                    value: "Cylinder heads, bearings, turbocharger",
+                                    value: "Temperatures, pressures and wear processes",
                                 },
                                 {
                                     label: "Output",
-                                    value: "Lower RUL bound at specified (1 - α) coverage",
+                                    value: "A range; planning uses its lower end",
                                 },
                             ]}
                             sources={[
                                 {
-                                    title: "backend/prognose/rul.py",
-                                    meta: "Prognostic estimators",
+                                    title: "backend/prognose/rul_service.py", meta: "Remaining life",
                                 },
                                 {
                                     title: "backend/evaluation/conformal.py",
@@ -842,43 +791,37 @@ export const HomePage: React.FC<HomePageProps> = ({
                         {/* Card 5: Monte Carlo Mission Reliability */}
                         <ArticleCard
                             category="MISSION RELIABILITY"
-                            title="Mission Executive &amp; Monte Carlo Hazard R(t)"
-                            description="Computes mission reliability R = P(mission completes without abort | health, profile, environment) via Monte Carlo integration over per-component hazard rates across 10 flight phases."
+                            title="Mission Outlook"
+                            description="Will a limit be reached before the mission ends, which parts carry extra load, and which airfield is in glide range if the engine stops."
                             slug="technical/17-mission-reliability"
                             metrics={[
                                 {
-                                    label: "RISK INTEGRATION",
-                                    value: "Monte Carlo",
-                                    subtext: "Hazard rate composition",
+                                    label: "METHOD", value: "Monte Carlo", subtext: "4,000 simulated missions",
                                 },
                                 {
-                                    label: "MISSION PHASES",
-                                    value: "10 Phases",
-                                    subtext: "Taxi to descent/landing",
+                                    label: "TERRAIN", value: "Copernicus", subtext: "30 m elevation data",
                                 },
                             ]}
                             specs={[
                                 {
-                                    label: "Executive Rate",
-                                    value: "20 Hz Kinematics State Machine",
+                                    label: "Failure rate", value: "Published in-flight statistics (ATSB)",
                                 },
                                 {
                                     label: "Atmosphere Model",
-                                    value: "ISA Temperature Lapse & Density",
+                                    value: "Standard atmosphere, hot and cold days",
                                 },
                                 {
                                     label: "Action",
-                                    value: "Throttle derate & profile replan advisory",
+                                    value: "Continue, reduce power, replan or divert",
                                 },
                             ]}
                             sources={[
                                 {
-                                    title: "backend/mission/reliability.py",
-                                    meta: "Hazard model logic",
+                                    title: "backend/mission/outlook.py", meta: "Limit and failure outlook",
                                 },
                                 {
                                     title: "backend/mission/executive.py",
-                                    meta: "Authoritative state machine",
+                                    meta: "Flies the mission profile",
                                 },
                             ]}
                             onNavigate={onNavigate}
@@ -887,8 +830,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                         {/* Card 6: 3D Twin & Simulation */}
                         <ArticleCard
                             category="3D TWIN &amp; SIMULATION"
-                            title="The 3D Digital Twin: WebGL &amp; Blender Master"
-                            description="Three visualization tracks consuming one authoritative runtime state: Draco-compressed Three.js browser twin for 5 engines, Blender master twin, and Ladakh canyon simulation."
+                            title="The 3D Digital Twin"
+                            description="Five engines in the browser, with four views and live temperatures. The part named by the diagnosis lights up. Blender holds the master models."
                             slug="technical/18-3d-digital-twin"
                             metrics={[
                                 {
@@ -914,12 +857,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                             ]}
                             sources={[
                                 {
-                                    title: "apps/threejs_twin/index.html",
-                                    meta: "WebGL frontend",
+                                    title: "frontend/src/components/viewer3d/", meta: "3D viewer",
                                 },
                                 {
-                                    title: "assets/models/draco/",
-                                    meta: "Verified GLB assets",
+                                    title: "assets/web/engines/", meta: "Engine models",
                                 },
                             ]}
                             onNavigate={onNavigate}
@@ -975,7 +916,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                     },
                                     {
                                         step: "04. MODEL INFERENCE",
-                                        desc: "Bayesian network and conformal bounds",
+                                        desc: "Bayesian comparison and conformal ranges",
                                         label: "Diagnosis and Life",
                                     },
                                     {
@@ -1067,7 +1008,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                             NASA ACES
                                         </td>
                                         <td className="p-3.5 text-stone-600">
-                                            Altus II UAV (Rotax 914), healthy flights
+                                            Altus II UAV (Rotax 914), real flights
                                         </td>
                                         <td className="p-3.5 text-stone-600">
                                             Checks engine limits and false alarms on real sensors
