@@ -7,7 +7,7 @@ ANUMAAN is a working system with measured results. Two papers can come out of it
 | Paper | Claim | Evidence we have | Main risk |
 |---|---|---|---|
 | **Survey** | A structured review of AI-enabled digital twins for engine health monitoring and predictive maintenance, organised by the four modules (platform and data pipeline, anomaly detection, fault diagnosis and explainability, RUL and mission reliability) | The 20 verified papers plus 20 to 60 more found with the PRISMA protocol | Existing digital-twin and predictive-maintenance reviews; we must show what they leave out (small piston engines, UAV missions, evaluation honesty) |
-| **Implementation** | An engine-agnostic applied AI pipeline (residual detection with conformal thresholds, Bayesian fault isolation, conformal RUL, mission reliability) evaluated on five engine types, a public prognostics benchmark and real flight data, with inference provably blind to the injected fault | inject-anywhere 142 faults, C-MAPSS FD001-FD004, NASA ACES 39.2 h, latency and memory probes | All fault results are SIMULATION; reviewers will ask for real faulty-engine data |
+| **Implementation** | An engine-agnostic applied AI pipeline (residual detection with conformal thresholds, Bayesian fault isolation, conformal RUL, mission reliability) evaluated on five engine types, a public prognostics benchmark and real flight data, with inference provably blind to the injected fault | inject-anywhere 142 faults, C-MAPSS FD001-FD004, NASA ACES 36.0 h, latency and memory probes | All fault results are SIMULATION; reviewers will ask for real faulty-engine data |
 
 ## 2. What the implementation paper can claim today (each with its file)
 

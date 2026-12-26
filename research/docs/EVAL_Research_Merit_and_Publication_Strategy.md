@@ -36,7 +36,7 @@ The team is a CS (CSBS) B.Tech group working in applied AI/ML, GenAI and agentic
 |---|---|---|
 | Inject-anywhere acceptance (142 injections, 5 engines) | Top-3 diagnosis 92.3 %, top-1 71.8 %, median detection 13-21 simulated s | SIMULATION |
 | C-MAPSS FD001 RUL (5 seeds) | RMSE 21.9 vs 43.0 for a constant-mean baseline; 95 % interval coverage 91.0 % | PUBLIC_PROXY |
-| NASA ACES, real Rotax 914 flights (39.2 h) | Limit check only; found one wrong status rule | REAL_FLIGHT, healthy data only |
+| NASA ACES, real Rotax 914 flights (36.0 h) | Limit check only; found one wrong status rule | REAL_FLIGHT, healthy data only |
 | Copilot retrieval (9 questions) | recall@5 0.78 | Small pilot |
 
 ### 1.3 What is not built or not measured
@@ -135,7 +135,7 @@ The team is a CS (CSBS) B.Tech group working in applied AI/ML, GenAI and agentic
 **Gap 1. False-alarm-controlled detection for UAV piston engines has never been evaluated on real flight data. Feasibility: HIGH.**
 - What is missing: the piston-engine AD papers (Khattak 2024; Li 2026; Grigore-Müler 2026) report detection accuracy, but not a controlled false-alarm rate on long healthy real flights. Conformal AD papers (RBC-AD 2026) work on process plants, not aircraft. [Analysis from the abstracts; confirm in the full texts.]
 - Why it matters: in a single-engine UAV, nuisance alarms cause aborted sorties, and operators learn to ignore alarms.
-- What we do: run the detector on the 39.2 h of real ACES Rotax 914 flight. Report false alarms per flight hour against the conformal target, for our detector and for the baselines.
+- What we do: run the detector on the 36.0 h of real ACES Rotax 914 flight. Report false alarms per flight hour against the conformal target, for our detector and for the baselines.
 - Proof it is addressed: alarms per hour vs alpha, per seed and per calibration split (train days vs test days).
 
 **Gap 2. Detection and isolation transfer from simulation to real data in piston engines is unmeasured. Feasibility: MEDIUM-HIGH.**

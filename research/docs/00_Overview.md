@@ -30,7 +30,7 @@ A web application (React) shows each engine's live readings, the status, the ala
 |---|---|---|
 | 142 faults injected across 5 engines | the true fault was in the top 3 suggestions 131 times (92.3 %), first 102 times (71.8 %) | simulator test, docs/verification/inject_anywhere_2026-12-18.csv |
 | Time to detect | median 13 to 21 simulated seconds per engine | same file |
-| 39 hours of real Rotax 914 flight | no false alarm from the engine limits | NASA ACES, docs/verification/bench_aces_2026-12-16.md |
+| 36 hours of real Rotax 914 flight | no false alarm from the engine limits | NASA ACES, docs/verification/bench_aces_2026-12-16.md |
 | Remaining life on NASA C-MAPSS FD001 | error 21.9 cycles vs 43.0 for a naive guess; the 95 % range held the truth 91 % of the time | docs/verification/bench_cmapss_2026-12-16.md |
 | Copilot finds the right manual page | 78 % of questions in the top 5 results, vs 4 % at random | docs/verification/rag_eval_2026-12-16.md |
 | Speed | 2.4 ms from new data to screen (95th percentile) | docs/verification/perf_2026-12-16.md |

@@ -63,7 +63,7 @@ The repository history starts on 20 Sep 2026; Beta has 391 commits up to 18 Dec 
 
 ## 4. What remains (ordered)
 
-1. ACES beyond the limit check: calibrate the Rotax 914 twin on real flights, measure detector false alarms on the 39 h of healthy flight, replay a real flight in the console (Beta).
+1. ACES beyond the limit check: calibrate the Rotax 914 twin on real flights, measure detector false alarms on the 36 h of healthy flight, replay a real flight in the console (Beta).
 2. Baselines for the detector and the isolator on the inject-anywhere set (gaps G1, G2 in [01](01_Paper_Enhancement_Strategy.md)).
 3. Long healthy runs per engine for alarms per hour (G3).
 4. Phase 6 realism and the deferred features.

@@ -12,7 +12,7 @@ Filled in from the verified 20-paper roster after Checkpoint 2 (Phase 3). Nothin
 1. **Evaluation-first and blind.** Inference never reads the injected fault or the simulator's truth (enforced by tests/test_no_truth_leak.py). Results are reported with evidence classes, null baselines and several seeds.
 2. **One engine-agnostic pipeline, five engines.** Two Rotax spark engines with and without turbo, a turbo spark engine, and two common-rail diesels, with no engine names in the code (enforced by a ratchet test).
 3. **Calibrated decisions end to end.** Split-conformal alarm thresholds with a stated false-alarm bound, Bayesian isolation with severity integrated out and explicit ambiguity groups, conformal RUL intervals with measured coverage.
-4. **Real-data sanity checks.** No false alarms against limits on 39.2 h of real Rotax 914 flight (NASA ACES); C-MAPSS RUL benchmarked against a null model.
+4. **Real-data sanity checks.** No false alarms against limits on 36.0 h of real Rotax 914 flight (NASA ACES); C-MAPSS RUL benchmarked against a null model.
 5. **Operator-facing integration.** Status grading, 3D part highlight and a manual-grounded copilot that never makes the decision.
 
 **Recommended framing for both papers:** "an evaluation-first, engine-agnostic applied AI pipeline for health monitoring of small aero piston engines, with calibrated uncertainty at every decision". Not "the first digital twin for UAV engines".

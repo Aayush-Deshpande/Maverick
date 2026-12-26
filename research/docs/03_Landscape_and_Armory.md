@@ -17,7 +17,7 @@
 ### Everyone
 **Q: What is a digital twin, in one sentence?** A software copy of the engine that receives the same inputs and live readings as the real engine, so we can compare what happens with what should happen.
 
-**Q: Your data is simulated. Why should we believe the results?** We say clearly which results are SIMULATION. Two checks use real or public data: 39 h of real Rotax 914 flight (no false alarms from limits) and NASA C-MAPSS (RUL error half of a naive baseline). The inference code never sees the injected fault; a test enforces it.
+**Q: Your data is simulated. Why should we believe the results?** We say clearly which results are SIMULATION. Two checks use real or public data: 36 h of real Rotax 914 flight (no false alarms from limits) and NASA C-MAPSS (RUL error half of a naive baseline). The inference code never sees the injected fault; a test enforces it.
 
 **Q: What is new compared with the many hackathon prototypes?** Measured evaluation across five engines with one engine-agnostic code path, calibrated thresholds and intervals with stated error rates, and a strict separation between simulator truth and inference.
 
