@@ -67,7 +67,7 @@ def main():
     v = np.concatenate(acc["rpm"])
     over = np.mean(v > mcr)
     lines = [f"# Rotax 914 limits on real flights: NASA ACES ({dt.date.today()})", "",
-             f"Evidence class: **{evidence_class('aces')}**, nominal flights only (no faults in ACES). Script: "
+             f"Evidence class: **{evidence_class('aces')}**, no recorded faults (four stretches without combustion are included, see backend/datasets/real/aces.py). Script: "
              f"`scripts/verify/bench_aces.py`. {n_files} one-hour engine files; {n_air} airborne engine-running "
              f"seconds ({n_air / 3600:.1f} h). Limits: `configs/engines/rotax_914.json` (BRP-Rotax 914 OM). Units and "
              "channel matching ASSUMED (configs/datasets.json aces.channels). The ACES engine had an extra HP turbo "

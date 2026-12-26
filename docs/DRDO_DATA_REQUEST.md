@@ -2,7 +2,7 @@
 
 For: the DRDO engineers who hold engine test, flight and maintenance records. From: the ANUMAAN team, PS-26054. Status: 26 December 2026.
 
-ANUMAAN watches a UAV piston engine, names faults and says which parts are being used up. It is built on a simulator and has been tested on 17.9 hours of healthy flight of a real Rotax 914 (NASA). The records below decide what it can be trusted to do on your engines.
+ANUMAAN watches a UAV piston engine, names faults and says which parts are being used up. It is built on a simulator and has been tested on 17.1 hours of healthy flight of a real Rotax 914 (NASA). The records below decide what it can be trusted to do on your engines.
 
 ## In order of value
 
@@ -21,9 +21,10 @@ If only one can be shared, please choose number 1. If two, add number 2.
 - **Readings:** engine speed, throttle or lever position, manifold pressure, every cylinder-head and exhaust temperature, coolant, oil temperature and pressure, fuel flow, fuel pressure, bus voltage, outside air temperature, pressure altitude, airspeed. Vibration, if there is an accelerometer.
 - **Rate:** once per second or faster, with the original time stamps. Please do not smooth, fill gaps or remove odd values.
 - **Coverage:** climb, cruise, descent, hot and cold days, the highest altitude flown.
+- **Everything that was not normal:** an engine that stopped or was shut down, even if it was restarted. In the NASA flights we found four such events that no document mentioned.
 - **With each flight:** engine serial number (a code is enough), engine hours, and whether anything was found afterwards.
 
-**Why this much.** Our target is 0.1 false alarms per flight hour. To show it with 95 % confidence takes at least 30 healthy flight hours without a single false alarm, on flights the system has not learned from. On the NASA flights we measured 0.34 per hour (95 % range 0.12 to 0.73).
+**Why this much.** Our target is 0.1 false alarms per flight hour. To show it with 95 % confidence takes at least 30 healthy flight hours without a single false alarm, on flights the system has not learned from. On the NASA flights we measured 0.53 per hour (95 % range 0.24 to 1.00).
 
 ## 2. Confirmed faults
 

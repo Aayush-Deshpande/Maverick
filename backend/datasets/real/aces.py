@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Dict, Iterator, List
+from typing import Dict, Iterator, List, Tuple
 
 import numpy as np
 import scipy.io as sio
@@ -17,6 +17,8 @@ PSI_TO_BAR = 0.0689476        # 1 psi in bar
 INHG_TO_KPA = 3.38639         # 1 inch of mercury in kPa
 LB_TO_KG = 0.45359237
 S_PER_H = 3600.0
+NO_COMBUSTION_C = 400.0       # every exhaust port colder than this with the engine turning: nothing burns (idle reads above 480)
+EVENT_JOIN_S, EVENT_BEFORE_S, EVENT_AFTER_S = 120.0, 120.0, 600.0       # one event; lead-in; time for the engine to warm up again
 STANDARD_NAME = re.compile(r"^M(\d{3})(\d{3})$")             # M<day><hour>: one hour of the engine recorder
 
 
@@ -72,3 +74,23 @@ def flight_frames(idle_rpm: float, airborne_ft: float = 100.0) -> Dict[str, List
                 cht=[v["cht"]] * 4, egt=[v[f"egt_{k}"] for k in (1, 2, 3, 4)], alt=v["alt_msl_ft"],
                 **{c: v[c] for c in ("throttle", "rpm", "map_kpa", "oat", "fuel_flow", "oil_p", "tas", "oil_t", "coolant_t")}))
     return days
+
+
+def combustion_losses(frames: List[Frame]) -> List[Tuple[float, float]]:
+    """(first, last) second of every stretch in which the turning engine shows no combustion. ACES was used as "healthy
+    flights only" until 26 Dec 2026; days 085, 088, 090 and 091 each have one such stretch of 3 to 13 minutes at the start
+    of the descent from above 44,000 ft, with exhaust down to 78 to 168 C. Why is not documented (NASA describes the engine as
+    one of a kind with relatively low reliability, NTRS 20030069011), so they are neither called healthy nor given a fault name."""
+    out: List[List[float]] = []
+    for f in frames:
+        if max(f.egt) < NO_COMBUSTION_C:
+            if out and f.t - out[-1][1] <= EVENT_JOIN_S:
+                out[-1][1] = f.t
+            else:
+                out.append([f.t, f.t])
+    return [(a, b) for a, b in out]
+
+
+def is_healthy(t: float, losses: List[Tuple[float, float]]) -> bool:
+    """Outside every loss of combustion, its lead-in and the warm-up after it."""
+    return all(t < a - EVENT_BEFORE_S or t > b + EVENT_AFTER_S for a, b in losses)

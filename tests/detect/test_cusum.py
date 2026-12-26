@@ -95,3 +95,12 @@ def test_sampling_rate_does_not_change_the_statistic():
     for _ in range(20):
         sb = b.update(np.array([1.5]), dt=3.0)
     assert abs(sa - sb) < 1e-9
+
+
+def test_one_event_in_the_record_does_not_switch_the_drift_alarm_off():
+    """NASA ACES day 087/088: one block with collapsed exhaust and coolant raised the allowance to 10.5 while the residual is
+    clipped at 10, so the drift alarm could never fire for those readings."""
+    Z = wandering(np.random.default_rng(0), 36000, 0.8)
+    clean = drift_allowance(Z, K)
+    Z[12000:12400, 4] = -10.0
+    assert np.allclose(drift_allowance(Z, K), clean, atol=0.35) and drift_allowance(Z, K)[4] < 3.0

@@ -75,7 +75,7 @@ def run(subset):
         cal_u = set(rng.choice(units, size=len(units) // 5, replace=False))
         cal = np.array([u in cal_u for u in tr[:, 0]])
         m = ConformalRUL(alpha=0.05, random_state=seed).fit(Xtr[~cal], y[~cal])
-        m.calibrate(Xtr[cal], y[cal])
+        m.calibrate(Xtr[cal], y[cal], tr[cal, 0])
         p = m.predict(Xte[last])
         cap_truth = np.minimum(truth, RUL_CAP)
         base = np.full(len(truth), y[~cal].mean())

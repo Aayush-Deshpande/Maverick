@@ -43,13 +43,13 @@ Evidence is marked **SIM** (our simulator), **PROXY** (public data from another 
 
 ## Part 2. What real flights taught us
 
-In December 2026 the whole application was run on healthy flights of a real Rotax 914, recorded by NASA. It had passed every simulator test. On the real engine it was in alarm 69 % of the time.
+In December 2026 the whole application was run on flights of a real Rotax 914, recorded by NASA. It had passed every simulator test. On the real engine it was in alarm 69 % of the time.
 
-| Measure (FLIGHT) | Before (11.1 h) | After (17.9 h) | Target |
+| Measure (FLIGHT) | Before (11.1 h) | After (17.1 h) | Target |
 |---|---|---|---|
-| False alarms per hour | 5.5 | **0.34** (95 % range 0.12 to 0.73) | 0.1 |
-| Time in a confirmed alarm | 69 % | 0.4 % | 1 % |
-| Time at CAUTION | 99.8 % | 2.2 % | |
+| False alarms per hour | 5.5 | **0.53** (95 % range 0.24 to 1.00) | 0.1 |
+| Time in a confirmed alarm | 69 % | 0.8 % | 1 % |
+| Time at CAUTION | 99.8 % | 2.4 % | |
 
 The fixes were designed after looking at these flights, so other flights are needed to confirm the result.
 
@@ -68,13 +68,15 @@ The fixes were designed after looking at these flights, so other flights are nee
 ### 9. Count alarms, not seconds (D95)
 **Problem.** The alarm level allowed 1 % of *seconds*. That is 36 seconds of alarm in every hour, while an operator counts *alarms*.
 **Choice.** The level is raised until the held-out healthy flights contain no more alarm *events* than 0.1 per hour. Alarms less than a minute apart are one event.
-**Cost.** Higher levels miss more small faults. A slow 20 °C rise in coolant temperature was found on 2 of 7 days, against 5 of 7 before this change.
+**Cost.** Higher levels miss more small faults. A 1 bar loss of oil pressure over 30 minutes is found on 3 of 7 days.
 **Why not an adaptive threshold?** We tested the published method (Gibbs and Candès, 2021) on a real marine diesel. It kept single alarms at 1 % during faults too, because nobody tells it which alarms were real. With our 3-of-5 rule it found nothing (PROXY).
 
 ### 10. A drift alarm must know what normal drift is (D95)
 **Problem.** The slow-drift detector (CUSUM) adds up small deviations. Healthy engines wander over tens of minutes, so the sum always grew.
 **Choice.** Each reading gets an allowance as large as its largest healthy five-minute average. The sum is capped, so the alarm ends soon after the drift does.
-**Result.** From 99.8 % of the time to 5 % (FLIGHT). Still above the 1 % target.
+**Our mistake.** The first version looked better: the alarm was on for only 5 % of the time. But one engine event in the learning data (decision 12a) had raised the allowance above anything a reading can reach, so for temperatures the alarm was simply off. A slow coolant rise was found on 2 of 7 days.
+**Result.** With such events left out: 9 % of the time, and the same coolant rise is found on 6 of 7 days (FLIGHT). The target of 1 % is not met.
+**Lesson.** Fewer alarms is not better detection. Measure both.
 
 ### 11. Recalibrate after each healthy flight
 **Problem.** By the later test days the engine ran two to three noise widths warmer than in the first week.
@@ -85,6 +87,12 @@ The fixes were designed after looking at these flights, so other flights are nee
 **Problem.** Oil below 50 °C gave NO-GO and the advice to reduce power, which cools the oil further.
 **Choice.** The Rotax manuals give 50 °C as the condition for applying power after a start. It is an advisory at warm-up speed, NO-GO only when power is applied too early, and a caution when oil cools in a long descent. Low oil *pressure* stays NO-GO.
 **Lesson.** The number was right and its meaning was wrong. Read the procedure, not only the table.
+
+### 12a. "Healthy flights" were not all healthy (D100)
+**Problem.** We, and our documents, called the NASA flights healthy. While looking for the source of a strange threshold we found an engine turning without combustion: at 44,000 ft the exhaust fell from 710 to 146 °C, the coolant to 22 °C, and both recovered lower down. A search found the same on four flights, each at the start of the descent, for 3 to 13 minutes.
+**What we know.** NASA's report calls this engine one of a kind with relatively low reliability. It does not say whether these stops were intended.
+**Choice.** They are left out of the learning data and of the healthy hours, and are not given a fault name. The two on test days became the only real engine events we can test on: the application raised an alarm on both, 48 and 39 seconds before the exhaust fell below 400 °C.
+**Lesson.** A label like "healthy" is a claim. Check it like any other.
 
 ---
 
@@ -103,7 +111,8 @@ The fixes were designed after looking at these flights, so other flights are nee
 
 ### 15. Remaining life: the engine is the unit (D99)
 **Problem.** The 95 % interval was calibrated on samples. Fifteen samples of one engine are not fifteen engines.
-**Choice.** Hierarchical conformal prediction (Lee, Barber and Willett, 2023): each calibration engine has the same weight, however many samples it has. The method is built and tested; the models in the application are being retrained with it.
+**Choice.** Hierarchical conformal prediction (Lee, Barber and Willett, 2023): each calibration engine has the same weight, however many samples it has. All 120 engines are used, each scored by a model that never saw it.
+**Result.** On 100 unseen simulated engines, 94 to 97 % for each engine type. Setting 24 engines aside for calibration also worked, but made the interval 40 to 60 % wider.
 **What stays open.** The engines that wear out are simulated, with assumed wear speeds. The interval is honest about the simulator, not about a real engine.
 
 ---
@@ -119,7 +128,7 @@ The fixes were designed after looking at these flights, so other flights are nee
 1. Reproduce the failure before fixing it.
 2. Write the target down before looking at the result.
 3. A number has a source, or it is not shown.
-4. Check the source against itself. Two published tables turned out to be unusable.
+4. Check the source against itself. Two published tables turned out to be unusable, and one "healthy" dataset was not.
 5. Passing tests on your own simulator says the code does what you meant, not that you meant the right thing.
 
 ## Related Systems

@@ -95,7 +95,7 @@ Every module in the architecture traces directly to explicit requirements in DRD
 | :--- | :--- | :--- |
 | **A digital twin of the engine** | A thermodynamic model of the healthy engine follows the same lever, altitude and air temperature | [Residual Analysis](08-residual-analysis.md) |
 | **Real-time telemetry** | A simulated engine, a virtual CAN bus, or a recorded flight. No hardware bus yet | 2.4 ms from state to screen (95th percentile) |
-| **Monitoring** | Sensor check, alarms, slow-drift detection | 0.34 false alarms per hour on real healthy flights; target 0.1 |
+| **Monitoring** | Sensor check, alarms, slow-drift detection | 0.53 false alarms per hour on real healthy flights; target 0.1 |
 | **Fault prediction** | Ranked faults with probabilities; time to each engine limit | 123 of 142 faults in the first three (simulation) |
 | **Degradation and remaining life** | Rate of use per part from published laws; remaining life from simulated engines | [Degradation](13-degradation-modeling.md), [Remaining life](14-remaining-useful-life.md) |
 | **Mission reliability** | Chance of reaching no engine limit; chance of no power loss for Rotax engines from a published rate; glide range | [Mission reliability](17-mission-reliability.md) |

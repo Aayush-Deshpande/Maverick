@@ -1,8 +1,12 @@
-"""The whole app on real flights: NASA ACES, a modified Rotax 914 (REAL_FLIGHT, healthy only).
+"""The whole app on real flights: NASA ACES, a modified Rotax 914 (REAL_FLIGHT).
 
 Test days 089-096 go through EngineRuntime.ingest, the function the live app calls for every frame. Before each test day the
 app is calibrated (EngineRuntime.calibrate_from) on every EARLIER day, as an operator would after each healthy flight:
-080-088 for the first test day, 080-095 for the last. Every alarm on the test days is false.
+080-088 for the first test day, 080-095 for the last.
+
+Four flights hold a stretch in which the turning engine shows no combustion (backend/datasets/real/aces.combustion_losses).
+Those stretches, two minutes before and ten after, are left out of calibration and of the healthy hours. On the test days
+they are the only real engine events, and the report says whether the app noticed. Every other alarm is counted as false.
 
 One false alarm = one EPISODE: confirmed alarms less than JOIN_S apart are the same event. The rate per flight hour has an
 exact 95 % Poisson interval; zero alarms in T hours would still only show a rate below 3 / T.
@@ -29,7 +33,7 @@ warnings.filterwarnings("ignore")
 import numpy as np  # noqa: E402
 from scipy.stats import chi2  # noqa: E402
 
-from backend.datasets.real.aces import flight_frames  # noqa: E402
+from backend.datasets.real.aces import combustion_losses, flight_frames, is_healthy  # noqa: E402
 from backend.physics.engine_config import load_engine_config  # noqa: E402
 
 ENGINE = "rotax_914"
@@ -60,7 +64,8 @@ def calibrate(a):
     from backend.runtime.engine_runtime import EngineRuntime
     rt, seq, shift = EngineRuntime(ENGINE, tail_id="ALTUS-II"), [], 0.0
     for _, v in sorted((d, v) for d, v in flight_frames(load_engine_config(ENGINE).idle_rpm).items() if d < day):
-        for f in v[::THIN]:
+        lost = combustion_losses(v)
+        for f in [f for f in v if is_healthy(f.t, lost)][::THIN]:
             f.t += shift
             f.engine_config_id = ENGINE
             seq.append(f)
@@ -83,26 +88,38 @@ def fly(a):
     path, day = a
     rt, F = runtime(path, day), frames("test")[day]
     conf, drift, level, names, off, why = [], [], Counter(), Counter(), Counter(), Counter()
+    gone = combustion_losses(F)
     for f in F:
         f.engine_config_id = ENGINE
         k = rt.ingest(f)
         conf.append(k.detection.confirmed)
         drift.append(bool(k.detection.drift["alarm"]))
+        if not is_healthy(f.t, gone):
+            continue                             # the shares below describe healthy flight only
         level[k.status["level"]] += 1
         off.update(k.sanity["failed_channels"])
         why.update({f"{r['code']} {r.get('channel') or r.get('fault_id') or ''}".strip() for r in k.status["reasons"] if r["level"] in ("CAUTION", "NO-GO")})
         top = next((h for h in k.hypotheses if h["name"] != "NOMINAL"), None)
         if top and top["posterior"] >= rt.status_evaluator.posterior_min:
             names[top["name"]] += 1
-    t = np.array([f.t for f in F])
-    return day, {"n": len(F), "confirmed": np.sum(conf), "drift": np.sum(drift), "ep": episodes(np.array(conf), t), "drift_ep": episodes(np.array(drift), t),
-                 "level": level, "names": names, "off": off, "why": why}
+    t, conf, drift = np.array([f.t for f in F]), np.array(conf), np.array(drift)
+    lost = combustion_losses(F)
+    ok = np.array([is_healthy(x, lost) for x in t])
+    starts = [a[0] for a in np.split(t[conf], np.flatnonzero(np.diff(t[conf]) > JOIN_S) + 1)] if conf.any() else []
+    noticed = []
+    for a, b in lost:
+        near = t[(conf | drift) & (t >= a - 120) & (t <= b)]
+        noticed.append((a, b - a + 1, near[0] - a if len(near) else None))
+    return day, {"n": int(ok.sum()), "all": len(F), "confirmed": np.sum(conf & ok), "drift": np.sum(drift & ok), "ep": sum(is_healthy(x, lost) for x in starts),
+                 "ep_all": len(starts), "drift_ep": episodes(drift & ok, t), "level": level, "names": names, "off": off, "why": why, "lost": noticed}
 
 
 def changed(a):
     """One reading of one flight day changes slowly from the middle of the day on. Detector and sensor check only."""
     path, day, channel = a
     F, size = frames("test")[day], CHANGES[channel]
+    gone = combustion_losses(F)
+    F = [f for f in F if is_healthy(f.t, gone)]
     start = len(F) // 2
     F = F[max(0, start - 1800): start + 2 * RAMP_S]
     det, fdi = pickle.load(open(f"{path}{day}", "rb"))
@@ -141,8 +158,8 @@ def main():
     lo, hi = poisson_95(ep, h)
     dlo, dhi = poisson_95(dep, h)
     L = [f"# The whole app on real flights: NASA ACES ({dt.date.today()})", "",
-         f"Evidence class: **REAL_FLIGHT**, healthy flights only. Script: `scripts/verify/bench_aces_app.py`. Calibrated before each test day on all earlier days ({min(n_cal)} to {max(n_cal)} readings), "
-         f"tested on {len(R)} later days, {h:.1f} airborne hours, all altitudes (up to 50,000 ft). The engine is a modified Rotax 914 (extra turbo, fuel injection).", "",
+         f"Evidence class: **REAL_FLIGHT**. Script: `scripts/verify/bench_aces_app.py`. Calibrated before each test day on all earlier days ({min(n_cal)} to {max(n_cal)} readings), "
+         f"tested on {len(R)} later days, {h:.1f} healthy airborne hours, all altitudes (up to 50,000 ft). The engine is a modified Rotax 914 (extra turbo, fuel injection).", "",
          "| Measure | Result | Target |", "|---|---|---|",
          f"| False alarm episodes per flight hour | **{ep / h:.2f}** ({ep} in {h:.1f} h, 95 % range {lo:.2f} to {hi:.2f}) | {TARGET_PER_H} |",
          f"| Time in a confirmed alarm | {100 * sum(r['confirmed'] for r in R) / n:.2f} % | 1 % |",
@@ -157,7 +174,13 @@ def main():
     for c, size in CHANGES.items():
         v = [x for ch, _, x in hits if ch == c and x]
         L.append(f"| {c} | {size:+g} | {len(v)} of {len(days)} | {f'{np.median([x[0] for x in v]):.0f} min | {np.median([x[1] for x in v]):+.1f}' if v else '- | -'} |")
-    L += ["", "| Day | Hours | Episodes | In alarm | Drift alarm |", "|---|---|---|---|---|"] + [
+    L += ["", "## Real engine events in these flights", "",
+          "At the start of two descents from above 44,000 ft the exhaust of every cylinder fell below 400 C while the engine kept turning, then recovered. "
+          "The cause is not documented. These stretches are not counted as healthy flight.", "", "| Day | Lasted | First alarm, seconds after the exhaust passed 400 C |", "|---|---|---|"] + [
+          f"| {d} | {x[1]:.0f} s | {'none' if x[2] is None else f'{x[2]:+.0f}'} |" for d, r in sorted(res.items()) for x in r["lost"]]
+    all_h, all_ep = sum(r["all"] for r in R) / 3600, sum(r["ep_all"] for r in R)
+    L += ["", f"Counting everything as healthy, as before this was found: {all_ep} alarms in {all_h:.1f} h, {all_ep / all_h:.2f} per hour.", "",
+          "| Day | Healthy hours | False alarms | In alarm | Drift alarm |", "|---|---|---|---|---|"] + [
         f"| {d} | {r['n'] / 3600:.1f} | {r['ep']} | {100 * r['confirmed'] / r['n']:.1f} % | {100 * r['drift'] / r['n']:.1f} % |" for d, r in sorted(res.items())]
     out.write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))

@@ -27,7 +27,7 @@ A fixed limit alone would have spoken at 22 minutes. The fault was named 19 minu
 ## What went less well
 
 - **The time to the limit was too short.** At 11 min 46 s it said about 4 minutes, with a range of 3.7 to 9.9. It took 10.8. The fault stopped growing after 10 minutes, and the trend could not know that. An early warning is the safer error, but it is an error.
-- **This is our own simulator.** On real healthy flights the software still gives 0.34 false alarms per hour, and it has not been tested on a real radiator blockage.
+- **This is our own simulator.** On real healthy flights the software still gives 0.53 false alarms per hour, and it has not been tested on a real radiator blockage.
 - **The first version of this run found two bugs.** After the limit had been passed, the outlook went back to "no limit will be reached". And there was no caution before the limit unless a mission was planned. Both are fixed and have tests.
 
 ## See it yourself

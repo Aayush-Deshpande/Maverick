@@ -8,7 +8,7 @@ What has been tested, on what, and with what result. ANUMAAN is a research proto
 |---|---|---|
 | SIMULATION | Our own simulated engines | The code does what we meant |
 | PUBLIC_PROXY | Real or benchmark data from another machine | The method works outside our simulator |
-| REAL_FLIGHT | Recorded flights of a real aircraft | Behaviour on real sensors, here on healthy flights only |
+| REAL_FLIGHT | Recorded flights of a real aircraft | Behaviour on real sensors, mostly healthy flights |
 
 A result keeps its label wherever it is quoted. Simulator accuracy is never presented as field performance.
 
@@ -16,12 +16,14 @@ A result keeps its label wherever it is quoted. Simulator accuracy is never pres
 
 | Question | Evidence | Result | Report |
 |---|---|---|---|
-| How often is a healthy real engine called faulty? | REAL_FLIGHT, 17.9 h | **0.34 false alarms per hour** (95 % range 0.12 to 0.73). Target 0.1: **not met** | `docs/verification/bench_aces_app_2026-12-26.md` |
+| How often is a healthy real engine called faulty? | REAL_FLIGHT, 17.1 h | **0.53 false alarms per hour** (95 % range 0.24 to 1.00). Target 0.1: **not met** | `docs/verification/bench_aces_app_2026-12-26.md` |
 | Are the manual's limits crossed in normal flight? | REAL_FLIGHT, 36.0 h | No temperature or speed limit was crossed | `docs/verification/bench_aces_2026-12-26.md` |
-| Is a slow change in one reading found? | Real flights with an added change | Oil temperature +20 °C: 5 of 7 days. Coolant +20 °C: 2 of 7. Oil pressure -1 bar: 1 of 7 | same report |
+| Is a slow change in one reading found? | Real flights with an added change | Oil and coolant temperature +20 °C: 6 of 7 days each. Head temperature +20 °C: 4 of 7. Oil pressure -1 bar: 3 of 7 | same report |
+| Is a real engine event noticed? | REAL_FLIGHT, two stretches without combustion | **Both,** 48 and 39 s before the exhaust fell below 400 °C. Two events are too few for a rate | same report |
 | Is the right fault named? | SIMULATION, 142 engine-fault pairs | In the first three for 123, first for 111 | run of 25 December 2026, `PROGRESS_2.txt` |
 | Is a stated confidence true on real faults? | PUBLIC_PROXY, marine diesel | **No:** claimed 93 %, right 57 % | branch `research`, `experiments/real_faults` |
-| Does the remaining-life method work? | PUBLIC_PROXY, C-MAPSS | Better than always guessing the average; the 95 % interval held 91 to 95 % | `docs/verification/bench_cmapss_2026-12-16.md` |
+| Is the remaining-life interval true? | SIMULATION, 100 unseen engines | 94 to 97 % per engine type at a 95 % target | [Remaining life](14-remaining-useful-life.md) |
+| Does the remaining-life method work on other data? | PUBLIC_PROXY, C-MAPSS | Better than always guessing the average; the 95 % interval held 91 to 95 % | `docs/verification/bench_cmapss_2026-12-16.md` |
 | Is it fast enough? | Measured on a PC | 2.4 ms from state to screen (95th percentile), 209 MB at start | `docs/verification/perf_2026-12-16.md` |
 
 ## How it is tested
