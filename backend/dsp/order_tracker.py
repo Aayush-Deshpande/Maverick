@@ -12,7 +12,7 @@ from typing import Dict, Optional
 import numpy as np
 
 from backend.physics.engine_config import EngineConfig, load_engine_config
-from backend.physics.structure import StructuralAcoustics, BearingGeometry
+from backend.physics.structure import BearingGeometry
 
 
 @dataclass
@@ -48,17 +48,13 @@ class OrderTracker:
     Bridges the 51.2 kHz acoustic/structural domain with the 20 Hz Frame telemetry contract.
     """
 
-    def __init__(self, engine_config_or_id: EngineConfig | str = "rotax_912is", seed: int = 42) -> None:
+    def __init__(self, engine_config_or_id: EngineConfig | str = "rotax_912is") -> None:
         if isinstance(engine_config_or_id, str):
             self.cfg = load_engine_config(engine_config_or_id)
         else:
             self.cfg = engine_config_or_id
-        self.seed = seed
         self.reduction_ratio = 2.43
         self.bearing_geom = BearingGeometry()
-        self.acoustics = StructuralAcoustics(self.cfg, seed=seed)
-        self._call_count = 0
-        self._last_fft_orders: Optional[Dict[str, float]] = None
 
     def extract_orders_from_waveform(
         self,
@@ -121,58 +117,9 @@ class OrderTracker:
         report.orders_dict = report.to_dict()
         return report
 
-    def track(
-        self,
-        rpm: float,
-        throttle_pct: float = 70.0,
-        raw_accel: Optional[np.ndarray] = None,
-        fs_hz: float = 51200.0,
-        bearing_severity: float = 0.0,
-        turbo_whirl_severity: float = 0.0,
-        gear_fault_severity: float = 0.0,
-    ) -> Dict[str, float]:
-        """
-        Track orders and return downsampled orders dict for Frame.vibration_orders.
-        
-        Always computes spectral orders from physical 51.2 kHz structural vibration waveforms
-        via Hann-windowed FFT.
-        """
-        if raw_accel is not None and len(raw_accel) > 0:
-            return self.extract_orders_from_waveform(raw_accel, rpm=rpm, fs_hz=fs_hz).orders_dict
-
-        # Compute from 51.2 kHz acoustic & kinematic waveform
-        if (self._call_count % 3 == 0) or (self._last_fft_orders is None):
-            self._call_count += 1
-            n_cyl = self.cfg.cylinder_count
-            dp_arrays = []
-            angles = []
-            for i in range(n_cyl):
-                theta = np.linspace(0, 720, 180, endpoint=False)
-                dp = 12.0 * (throttle_pct / 100.0) * np.exp(-((theta - 10.0) / 20.0) ** 2)
-                dp_arrays.append(dp)
-                angles.append((720.0 / n_cyl) * i)
-
-            _, _, accel = self.acoustics.synthesize_cycle_vibration(
-                rpm=rpm,
-                dp_dtheta_per_cyl=dp_arrays,
-                firing_angles_deg=angles,
-                fs_hz=fs_hz,
-                bearing_fault="BPFO" if bearing_severity > 0.0 else None,
-                bearing_severity=bearing_severity,
-                turbo_whirl_severity=turbo_whirl_severity,
-            )
-            # Add shaft unbalance and firing components into high-rate structural waveform
-            t_sec = np.linspace(0.0, len(accel) / fs_hz, len(accel), endpoint=False)
-            f0 = max(1.0, rpm / 60.0)
-            prop_f0 = f0 / self.reduction_ratio
-            accel += (0.10 * np.sin(2.0 * np.pi * f0 * t_sec)).astype(np.float32)
-            accel += (0.28 * (throttle_pct / 100.0) * np.sin(2.0 * np.pi * 2.0 * f0 * t_sec)).astype(np.float32)
-            accel += ((0.035 + 0.25 * gear_fault_severity) * np.sin(2.0 * np.pi * 3.0 * prop_f0 * t_sec)).astype(np.float32)
-            gear_mesh_freq = self.reduction_ratio * f0 * 18.0 / 2.43
-            accel += ((0.06 + 0.2 * gear_fault_severity) * np.sin(2.0 * np.pi * gear_mesh_freq * t_sec)).astype(np.float32)
-
-            self._last_fft_orders = self.extract_orders_from_waveform(accel, rpm=rpm, fs_hz=fs_hz).orders_dict
-            return self._last_fft_orders
-
-        self._call_count += 1
-        return self._last_fft_orders
+    def track(self, raw_accel: Optional[np.ndarray], rpm: float, fs_hz: float) -> Dict[str, float]:
+        """Order amplitudes of a RECORDED accelerometer waveform. No waveform means no orders: they are never made up
+        from the engine speed (until Dec 2026 they were, and the runtime published them as readings)."""
+        if raw_accel is None or len(raw_accel) == 0:
+            return {}
+        return self.extract_orders_from_waveform(raw_accel, rpm=rpm, fs_hz=fs_hz).orders_dict

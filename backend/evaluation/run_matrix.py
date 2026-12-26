@@ -30,6 +30,7 @@ from backend.diagnose.isolator import BayesianIsolator
 from backend.evaluation.tail import calibrated
 from backend.faults.registry import load_fault_registry
 from backend.physics.engine_config import available_engines, load_engine_config
+from backend.sim.atmosphere import isa_temperature_c
 from backend.status.evaluator import StatusEvaluator
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,8 +44,6 @@ LEG_S = 600
 ENVELOPE = {"throttle": (45.0, 95.0), "altitude_ft": (1000.0, 18000.0), "isa_dev_c": (-15.0, 15.0)}
 VARIANT_NOISE = 1.5
 ALARM_LEVELS = ("CAUTION", "NO-GO")
-ISA_LAPSE_C_PER_FT = 0.0019812           # 1.98 C per 1000 ft (ISA troposphere)
-ISA_SL_C = 15.0
 
 
 def _score(r) -> float:
@@ -55,7 +54,7 @@ def _legs(seed: int, hours: float):
     rng = np.random.default_rng(seed + 777)
     for _ in range(int(hours * 3600 // LEG_S)):
         alt = rng.uniform(*ENVELOPE["altitude_ft"])
-        yield (rng.uniform(*ENVELOPE["throttle"]), alt, ISA_SL_C - ISA_LAPSE_C_PER_FT * alt + rng.uniform(*ENVELOPE["isa_dev_c"]))
+        yield (rng.uniform(*ENVELOPE["throttle"]), alt, isa_temperature_c(alt) + rng.uniform(*ENVELOPE["isa_dev_c"]))
 
 
 def nominal(engine: str, seed: int, hours: float = NOMINAL_HOURS, variant: bool = False) -> Dict:

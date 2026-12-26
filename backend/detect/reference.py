@@ -33,7 +33,7 @@ from typing import Dict, List, Optional, Sequence
 import numpy as np
 
 from backend.core.frame import Frame
-from backend.sim.atmosphere import Atmosphere
+from backend.sim.atmosphere import Atmosphere, covers
 from backend.sim.params import physics_values
 from backend.sim.plant import MECHANICAL_FUEL_SYSTEM, knock_controlled_point
 
@@ -129,7 +129,7 @@ class ModelReference:
         n = self.n_cyl
         out = np.full(2 * n + len(self.scalars), np.nan)
         reg = np.full(self.N_REGRESSORS, np.nan)
-        if f.throttle is None or f.alt is None or f.oat is None:
+        if f.throttle is None or not covers(f.alt) or f.oat is None:
             self.last_t = None
             return out, reg
         core, th = self.core, self.thermal

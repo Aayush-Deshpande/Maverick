@@ -16,12 +16,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from backend.sim.atmosphere import isa_temperature_c
 from backend.mission.reliability import MissionPhase as ReliabilityPhase, MissionProfile as ReliabilityProfile
 
 ROOT = Path(__file__).resolve().parents[2]
 MISSIONS = ROOT / "configs" / "missions"
-ISA_SL_C = 15.0                                  # ISA sea-level temperature
-ISA_LAPSE_C_PER_FT = 0.0019812                   # ISA troposphere lapse, 1.98 C per 1000 ft
 S_PER_H = 3600.0
 
 
@@ -84,7 +83,7 @@ class MissionExecutive:
         p = self.phases[i]
         oat = p.get("oat_c")
         if oat is None:
-            oat = ISA_SL_C - ISA_LAPSE_C_PER_FT * runtime.levers.altitude_ft + p.get("isa_dev_c", 0.0)
+            oat = isa_temperature_c(runtime.levers.altitude_ft) + p.get("isa_dev_c", 0.0)
         runtime.set_levers(throttle_pct=p["throttle_pct"], altitude_ft=p["altitude_ft"], oat_c=oat)
         if self._last_throttle is not None and p["throttle_pct"] != self._last_throttle:
             self.throttle_cycles += 1                 # a commanded throttle transition (phase boundary)
@@ -112,7 +111,7 @@ class MissionExecutive:
             dur = p["duration_s"] - (t_in if k == i else 0.0)
             oat = p.get("oat_c")
             if oat is None:
-                oat = ISA_SL_C - ISA_LAPSE_C_PER_FT * p["altitude_ft"] + p.get("isa_dev_c", 0.0)
+                oat = isa_temperature_c(p["altitude_ft"]) + p.get("isa_dev_c", 0.0)
             phases.append(ReliabilityPhase(p["name"], dur / S_PER_H, p["altitude_ft"], p["throttle_pct"] / 100.0, oat))
         return ReliabilityProfile(self.mission["id"], phases) if phases else None
 

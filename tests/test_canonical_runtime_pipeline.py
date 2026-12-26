@@ -37,11 +37,7 @@ def test_canonical_runtime_pipeline_end_to_end():
     # 1. Vibration Order DSP
     assert f.vibration_orders is not None
     assert "1X" in f.vibration_orders
-    assert "2X" in f.vibration_orders
-    assert "3X_prop" in f.vibration_orders
-    assert "sub_whirl" in f.vibration_orders
-    assert "gear_mesh" in f.vibration_orders
-    assert "bpfo" in f.vibration_orders
+    assert set(f.vibration_orders) == set(runtime.source.last.vibration)      # exactly what the accelerometer measures
     assert f.vibration_orders["1X"] > 0.0
 
     # 2. Synthesized Virtual Sensors

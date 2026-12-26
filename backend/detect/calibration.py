@@ -88,6 +88,15 @@ THERMAL_SETTLE_FRAMES = 60                       # the reference starts at the m
 OWN_SCALE = 100.0                                # brings the per-channel regressor to O(1) like the others
 
 
+def _sigma_floor(Y: np.ndarray, M: np.ndarray) -> np.ndarray:
+    """Smallest residual width a channel may have: a thousandth of its level (at least 0.001 in its own unit), or the
+    rounding of the recorder, whose error is uniform over one step (standard deviation step / sqrt(12)). The step is the
+    smallest difference between two values in the record M; for an unrounded reading it is practically zero."""
+    step = np.array([np.min(np.diff(np.unique(np.round(c, 9))), initial=np.inf) for c in M.T])
+    step = np.where(np.isfinite(step), step, 0.0)                # one single value: no step to see
+    return np.maximum(1e-3 * np.maximum(np.abs(Y.mean(0)), 1.0), step / 12 ** 0.5)
+
+
 def _own(P: np.ndarray, oat: np.ndarray, names: Sequence[str]) -> np.ndarray:
     """Per-channel regressor: the reference prediction (temperatures: rise above OAT), scaled."""
     own = np.array(P, dtype=float, copy=True).reshape(len(oat), len(names))
@@ -170,6 +179,7 @@ class TailCalibration:
         self.n_frames = n_frames
         self.tail = dict(tail or {})            # identified tail parameters applied to the reference model
         self.reference = ModelReference(engine_config_id, n_cyl, self.scalars, self.tail)
+        self.last_pred: np.ndarray | None = None    # expected readings of the frame scored last (channel_names order)
 
     # ---- fit -----------------------------------------------------------------------------
     @classmethod
@@ -187,7 +197,8 @@ class TailCalibration:
         P = np.vstack([p for p, _ in preds])
         X = _design(*[np.array(c) for c in zip(*cmds)], np.vstack([r for _, r in preds]))
         own = _own(P, np.array([c[2] for c in cmds]), ref.channels())
-        Y = np.vstack([_measure(f, n_cyl, scalars) for f in frames]) - P
+        M = np.vstack([_measure(f, n_cyl, scalars) for f in frames])
+        Y = M - P
         keep = np.all(np.isfinite(Y), 1) & np.all(np.isfinite(X), 1) & np.all(np.isfinite(own), 1)
         if keep.sum() < 50:
             raise ValueError("nominal calibration frames need every channel and a running engine (model prediction)")
@@ -196,16 +207,18 @@ class TailCalibration:
             coef, intercept = _fit_channels(X[keep], own[keep], Y[keep], alpha)
             res = Y - _apply(X, own, coef, intercept)
             scale = MAD_TO_SIGMA * np.median(np.abs(res[keep] - np.median(res[keep], 0)), 0)
-            keep = finite & np.all(np.abs(np.nan_to_num(res, nan=np.inf)) <= OUTLIER_SIGMA * np.maximum(scale, 1e-12), axis=1)
+            # a reading that is almost constant (a coarse recorder) has no spread of its own: same floor as sigma below
+            scale = np.maximum(scale, _sigma_floor(Y[keep], M[keep]))
+            keep = finite & np.all(np.abs(np.nan_to_num(res, nan=np.inf)) <= OUTLIER_SIGMA * scale, axis=1)
         res = res[keep]
-        sigma = np.maximum(res.std(0), 1e-3 * np.maximum(np.abs(Y[keep].mean(0)), 1.0))
+        sigma = np.maximum(res.std(0), _sigma_floor(Y[keep], M[keep]))
         return cls(f0.engine_config_id, f0.tail_id, n_cyl, scalars, coef, intercept, sigma, len(frames), tail)
 
     # ---- apply ---------------------------------------------------------------------------
     def z(self, frame: Frame, shielded_channels: Sequence[str] | None = None, clip: bool = True) -> np.ndarray:
         """Per-channel z-scored residual, order: cht[0..n), egt[0..n), *scalars. clip=False keeps the magnitude
         (fault signatures, isolation); the detector scores the clipped value."""
-        pred = self._predict(self.reference, frame)
+        pred = self.last_pred = self._predict(self.reference, frame)
         meas = _measure(frame, self.n_cyl, self.scalars, strict=False)
         z = np.nan_to_num((meas - pred) / self.sigma, nan=0.0)
         names = self.channel_names()

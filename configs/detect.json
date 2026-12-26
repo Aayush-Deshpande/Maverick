@@ -89,6 +89,9 @@
       "status": "ASSUMED",
       "ref": "stuck when the window variance is below this share of the sender's noise variance"
     },
+    "still_margin": {"value": 3.0, "status": "CALIBRATED", "ref": "a reading that stood still on healthy frames is frozen after this multiple of its longest healthy stand-still. NASA ACES, calibration days 080-088 (26 Dec 2026): one day's longest against the longest of all other days, worst ratio 2.58 over 11 readings"},
+    "still_moved_sigma": {"value": 6.0, "status": "ASSUMED", "ref": "... or when the twin's expected value has moved by this many residual sigmas since the stand-still began, for freeze_window frames (same width as the calibration's outlier limit)"},
+    "gap_reset_s": {"value": 5.0, "status": "ASSUMED", "ref": "a longer gap between frames restarts the per-sensor checks"},
     "noise_window": {
       "value": 10,
       "status": "ASSUMED",

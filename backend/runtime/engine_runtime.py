@@ -29,10 +29,10 @@ from backend.runtime.levers import Levers
 from backend.runtime.registry import FAULT_REGISTRY, faults_for, thermal_visible_faults
 from backend.runtime.sensor_levers import SensorLevers
 from backend.sources import PlantSource
+from backend.sim.atmosphere import covers
 from backend.sim.source import registry as sim_registry
 
 from backend.detect.sensor_fdi import SensorFDI
-from backend.dsp.order_tracker import OrderTracker
 from backend.twin.sim_ukf import SimThermalUKF
 from backend.twin.virtual_sensors import VirtualSensorSynthesizer
 from backend.twin.validity import TwinValidityMonitor
@@ -167,7 +167,6 @@ class EngineRuntime:
 
         # Scientific, DSP, and State Estimation Modules
         self.sensor_fdi = SensorFDI(engine_config_id)     # M3-03 sensor validation (replaces the legacy validator)
-        self.order_tracker = OrderTracker(self.cfg, seed=seed)
         self.ukf = SimThermalUKF(self.cfg)
         # observer cadence: every UKF_EVERY ticks, phase-shifted per engine so five engines never update together
         self._ukf_phase = sum(map(ord, engine_config_id)) % UKF_EVERY
@@ -204,7 +203,6 @@ class EngineRuntime:
         self.alert_manager = AlertManager()
 
         self._tick_count = 0
-        self._cached_orders: Optional[Dict[str, float]] = None
         self._cached_ukf: Optional[Tuple[float, Any]] = None
         self._cached_validity: Optional[Dict[str, Any]] = None
         self._cached_prognostics: Optional[Dict[str, Any]] = None
@@ -251,8 +249,15 @@ class EngineRuntime:
             f, _ = self.source.step(DT, throttle_pct=op[0], altitude_ft=op[1], oat_c=op[2])
             if i >= 24:
                 frames.append(f)
+        self.calibrate_from(frames)
+
+    def calibrate_from(self, frames: List[Frame]) -> None:
+        """Learn this tail from HEALTHY frames in time order: a ground run-up (calibrate) or recorded healthy flights of a
+        real engine. The caller vouches for the engine being healthy; nothing here can check it."""
+        detector = ResidualDetector.calibrate(frames, alpha=0.01)
         with self._lock:
-            self.detector = ResidualDetector.calibrate(frames, alpha=0.01)
+            self.detector = detector
+            self.sensor_fdi.learn(frames)
             self.isolator = BayesianIsolator(self.engine_id, self.detector.cal.channel_names())
             self.fly_memory = FlyMemory(self.isolator)
             self.ticks_since_calibration = 0
@@ -461,13 +466,7 @@ class EngineRuntime:
                 if (v & Q_SHIELDED) != 0 and k.lower() not in _quarantined_lower:
                     _quarantined_lower.append(k.lower())
 
-            # 2. Vibration Order Tracking (DSP) - 10 Hz cadence
-            if frame.rpm is not None and frame.throttle is not None and (
-                    (self._tick_count % 2 == 1) or (self._cached_orders is None)):
-                self._cached_orders = self.order_tracker.track(rpm=float(frame.rpm), throttle_pct=float(frame.throttle))
-            # measured orders (the plant's accelerometer, faults included) win; the tracker only adds the extra
-            # keys legacy consumers read until the DSP stage is rebuilt on measured data (M3)
-            frame.vibration_orders = {**(self._cached_orders or {}), **(frame.vibration_orders or {})}
+            # 2. Vibration: only the orders the source measured. No accelerometer means no vibration readings.
 
             # 3. State observer (M3-01: UKF on the M1 thermal model, measured inputs only)
             if self.ukf.ready(frame) and ((self._tick_count % UKF_EVERY == self._ukf_phase)
@@ -515,6 +514,8 @@ class EngineRuntime:
                 if top_chans and all(c in _quarantined_lower for c in top_chans):
                     det.raw_alarm = False
                     det.confirmed = False
+            if det is not None:                                 # lets the sensor check notice a reading that stands still
+                self.sensor_fdi.expect(self.detector.cal)       # while the twin says it should have moved
             settling = frame.t < self._settle_until             # start-up transient after START/RESET
             if det is not None and self.isolator is not None and det.z_raw is not None and not settling:
                 self.isolator.update(det.z_raw)
@@ -623,7 +624,8 @@ class EngineRuntime:
                     },
                     "damaged_components": sorted(name for name, frac in _cyl_dmg.items() if frac > 0.01),
                 }
-                if frame.alt is not None:                  # engine-out glide from the current position (M5-09)
+                self._cached_glide = None
+                if covers(frame.alt):                      # engine-out glide from the current position (M5-09)
                     self._cached_glide = self.glide_polar.assess_glide(
                         alt_ft=float(frame.alt), uav_lat=self.position["lat"], uav_lon=self.position["lon"]).as_dict()
 
