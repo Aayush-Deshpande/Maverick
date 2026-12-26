@@ -1,6 +1,6 @@
 # The whole app on real flights: not ready
 
-**Evidence: REAL_FLIGHT, healthy flights only.** 26 Dec 2026. NASA ACES, Altus II unmanned aircraft with a modified Rotax 914 (extra turbo, fuel injection). Rules and three recorded changes: [PLAN.md](PLAN.md). Calibrated on 13.3 h (days 080 to 088), tested on 11.1 h from seven later days, all at or below 36,000 ft. Every alarm here counts as false.
+**Evidence: REAL_FLIGHT, no recorded faults.** 26 Dec 2026. NASA ACES, Altus II unmanned aircraft with a modified Rotax 914 (extra turbo, fuel injection). Rules and three recorded changes: [PLAN.md](PLAN.md). Calibrated on 13.3 h (days 080 to 088), tested on 11.1 h from seven later days, all at or below 36,000 ft. Every alarm here counts as false.
 
 | Version | Confirmed alarm, share of time | Alarm episodes per hour | GO | CAUTION | NO-GO |
 |---|---|---|---|---|---|
@@ -13,18 +13,22 @@
 
 The remaining time is ADVISORY. **No version meets the target.** The app never showed GO.
 
-## After the fixes on Beta (26 Dec 2026, D93 to D96)
+## After the fixes on Beta (26 Dec 2026, D93 to D100)
 
-Same aircraft and test days, now at **all altitudes** (17.9 h), with a new calibration after each healthy day. Report on Beta: `docs/verification/bench_aces_app_2026-12-26.md`.
+Same aircraft and test days, now at **all altitudes** (17.1 h without the engine events below), with a new calibration after each healthy day. Report on Beta: `docs/verification/bench_aces_app_2026-12-26.md`.
 
-| Measure | Shipped (11.1 h) | Fixed (17.9 h) | Target |
+| Measure | Shipped (11.1 h) | Fixed (17.1 h) | Target |
 |---|---|---|---|
-| False alarm episodes per hour | 5.5 | **0.34** (95 % range 0.12 to 0.73) | 0.1 |
-| Time in a confirmed alarm | 68.6 % | 0.44 % | 1 % |
-| Slow-drift alarm, share of time | 99.8 % | 4.95 % | 1 % |
-| CAUTION / NO-GO | 99.8 % / 0 % | 2.2 % / 0 % | |
+| False alarm episodes per hour | 5.5 | **0.53** (95 % range 0.24 to 1.00) | 0.1 |
+| Time in a confirmed alarm | 68.6 % | 0.82 % | 1 % |
+| Slow-drift alarm, share of time | 99.8 % | 9.5 % | 1 % |
+| CAUTION / NO-GO | 99.8 % / 0 % | 2.4 % / 0 % | |
 
-**The cost:** slow changes added to one reading are found less often than before the alarm levels were raised (coolant +20 C: 2 of 7 days, before 5 of 7; oil +20 C: 5 of 7 in both). **These test days are no longer untouched:** the fixes were designed after looking at them. A fair confirmation needs other flights.
+**Slow changes added to one reading** are found on 6 of 7 days (coolant and oil +20 C), 4 of 7 (head +20 C), 3 of 7 (oil pressure -1 bar).
+
+**These flights are not all healthy.** Four of them (days 085, 088, 090, 091) hold 3 to 13 minutes in which the engine turns without combustion, at the start of the descent from above 44,000 ft: exhaust down to 78 to 168 C, coolant to 27 C or lower, then recovery. NASA describes the engine as one of a kind with relatively low reliability (NTRS 20030069011); whether these stops were intended is not documented. The first part of this study counted them as healthy. The application raised an alarm on both that lie on test days, 48 and 39 s before the exhaust fell below 400 C. An intermediate version showed 0.34 false alarms per hour, partly because one of these events had switched the drift alarm off for temperatures.
+
+**These test days are no longer untouched:** the fixes were designed after looking at them. A fair confirmation needs other flights.
 
 ## What we learned
 1. **The "frozen sensor" check blinds the app.** Recorded readings are rounded and stay still in steady flight; the check expects our simulator's jitter. It switched off fuel flow 99.8 % of the time and exhaust temperatures over 91 %. The first three rows are therefore results of a half-blind app. Learning normal stillness from healthy flights fixes most of it.

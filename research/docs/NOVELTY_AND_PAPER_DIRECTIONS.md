@@ -18,7 +18,7 @@
 
 ## Second real result: healthy flights (26 Dec, evening)
 
-The whole application on a real Rotax 914: 5.5 false alarms per hour as built on the simulator, 0.34 after four fixes ([../experiments/aces_app](../experiments/aces_app/README.md)). For the implementation paper this gives the story its middle part: **which simulator assumptions broke, and what each repair gained and cost.** A fair test needs flights we have not looked at.
+The whole application on a real Rotax 914: 5.5 false alarms per hour as built on the simulator, 0.53 after four fixes ([../experiments/aces_app](../experiments/aces_app/README.md)). For the implementation paper this gives the story its middle part: **which simulator assumptions broke, and what each repair gained and cost.** Two findings strengthen it: a public dataset used as healthy holds four losses of combustion, and an alarm that looked better was partly switched off. A fair test needs flights we have not looked at.
 
 ## Directions, ranked for this team
 
