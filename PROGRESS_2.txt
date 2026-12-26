@@ -14,6 +14,12 @@ TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGI
               - 914: two lumped objects.
               - 912: look only, geometry untouched.
               Not started; research paper task comes first.
+Latest (27 Dec): HELD FAULTS KEEP THEIR NAME, SERVER IMAGE, MEASURED SPEED (D101, D102).
+              - Bug report from the ARM server fixed: F23 on the 912 no longer turns into "bad speed sensor". Signatures now hold
+                several phases with size; a stopped engine keeps its last diagnosis. Check: scripts/verify/held_faults.py.
+              - time_scale is simulated / wall time over 5 s. Docker image 0.86 GB, one maths thread, amd64 + arm64 built in CI.
+              - Backend suite 857 passed, 0 failed; the accepted host-timing test (5 engines under 20 ms) gives 28 ms on this PC,
+                the same as without this change.
 Latest (26 Dec, late): REAL-FLIGHT FIXES, INVENTED NUMBERS REPLACED, DOCS REWRITTEN (D93-D100).
               - Whole app on NASA flights (scripts/verify/bench_aces_app.py): false alarms 5.5 -> 0.53 per hour (95 % range 0.24-1.00;
                 target 0.1 not met), no NO-GO, healthy sensors stay on, both real engine events on the test days noticed.

@@ -16,9 +16,13 @@ For one engine, the isolator compares:
 
 $\bar z$ is an exponential average of the per-frame residual over about ten frames.
 
-**Signatures** $m_{f,\ell}$ are measured, not written by hand. For each engine and fault, a training tail is calibrated, the fault is injected at half severity at three cruise points on two tails, and the settled residual is averaged and stored per unit severity. A cylinder fault is measured on one cylinder; for the others the cylinder channels are swapped. A run in which the engine fails stops averaging at the failure, so the signature describes the developing fault, not the wreck. The signatures are stored as CALIBRATED configuration (`configs/diagnose/signatures/`).
+**Signatures** $m_{f,\ell}$ are measured, not written by hand. For each engine and fault, two training tails are calibrated and the fault is injected at half and at full strength. The residual is recorded until the engine fails or settles. A cylinder fault is measured on one cylinder; for the others the cylinder channels are swapped. The signatures are stored as CALIBRATED configuration (`configs/diagnose/signatures/`).
 
-**Sensor offsets on model inputs.** Engine speed and oil temperature are also *inputs* of the nominal model. A biased oil-temperature sender therefore shifts the predicted oil pressure too, and that coupled pattern is computed for each frame by finite difference. A genuinely hotter oil does not shift the oil-pressure residual, and this is what separates the two.
+**One fault has several faces.** Lost oil pressure first shows as low pressure, then as hot oil, then as a slowing engine. Each clearly different pattern, in direction or in size, is stored as a *phase* of the same fault. The phases share one prior, and their probabilities are added, so a fault does not gain by having many faces.
+
+**A stopped engine is not diagnosed.** Its readings describe a stopped engine, not the fault. The last diagnosis made while it ran stays on the screen.
+
+**Sensor offsets on model inputs.** Engine speed and oil temperature are also *inputs* of the nominal model. A biased oil-temperature sender therefore shifts the predicted oil pressure too, and that coupled pattern is computed for each frame by finite difference. A genuinely hotter oil does not shift the oil-pressure residual, and this is what separates the two. When one sender offset explains every reading, a fault that is known by that one reading alone (a blocked oil cooler) gives way to it.
 
 ---
 

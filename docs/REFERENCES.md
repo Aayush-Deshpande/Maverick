@@ -54,6 +54,13 @@ The VRDE engine has no public manual. Its values are marked as public brochure d
 | NASA C-MAPSS | Simulated turbofans | Check of the remaining-life method |
 | Copernicus GLO-30 | Terrain | Glide and route checks |
 
+## 6. Software practice
+
+| Source | Used for |
+|---|---|
+| Docker documentation: building best practices, cache optimisation, Dockerfile reference (read 26 December 2026) | Order and independence of the image layers |
+| Astral documentation: uv in Docker (read 26 December 2026) | Installing the packages |
+
 ## How to cite honestly
 
 - Say what a source was used for, not only that it exists.

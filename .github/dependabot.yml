@@ -1,0 +1,9 @@
+# The base image is pinned to a digest, which also means: no security fixes unless someone moves the pin. This proposes it.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    target-branch: Beta
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1

@@ -515,7 +515,10 @@ class EngineRuntime:
             if det is not None:                                 # lets the sensor check notice a reading that stands still
                 self.sensor_fdi.expect(self.detector.cal)       # while the twin says it should have moved
             settling = frame.t < self._settle_until             # start-up transient after START/RESET
-            if det is not None and self.isolator is not None and det.z_raw is not None and not settling:
+            # once the engine has stopped by itself, every reading describes a stopped engine, not the cause: the diagnosis
+            # made while it ran is kept, and nothing is learned from the run-down
+            stopped = frame.engine_state == "FAILED" or (frame.engine_state in (None, "RUNNING") and self.status_evaluator.not_turning(frame))
+            if det is not None and self.isolator is not None and det.z_raw is not None and not settling and not stopped:
                 self.isolator.update(det.z_raw)
             if det is not None and self.trends is not None:
                 self.trends.update(frame.t, det.z_raw, frame_readings(frame))
@@ -551,7 +554,9 @@ class EngineRuntime:
                 # 6b. Isolation (M3-05): Bayesian posterior over registry faults and sensor offsets while any
                 # detection channel is alarming; evidence only, never the injected list (M3-07, T-DYN-4)
                 alarm = bool(det and (det.confirmed or (det.drift or {}).get("alarm") or (det.novelty or {}).get("alarm")))
-                if alarm and self.isolator is not None and not settling:
+                if stopped:
+                    pass                                           # keep the last diagnosis made on a running engine
+                elif alarm and self.isolator is not None and not settling:
                     hyps = self.isolator.posterior(self.detector.cal.sensor_coupling(frame), t=frame.t)
                     self._cached_hypotheses = [h.to_dict() for h in hyps]
                     self._second_opinion = self._ask_memory()

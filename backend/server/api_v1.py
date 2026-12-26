@@ -25,6 +25,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSock
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.server.speed import SpeedMeter
 from backend.faults.manager import FaultManager, RuntimeAdapter
 from backend.sim.maps import maps_for
 from backend.faults.registry import FaultRejected, load_fault_registry
@@ -59,9 +60,7 @@ class EngineChannel:
     manager: FaultManager
     seq: int = 0
     last_t: Optional[float] = None
-    last_wall: Optional[float] = None
-    rate_hz: Optional[float] = None
-    time_scale: Optional[float] = None       # measured simulated seconds per wall second (M5-03)
+    speed: SpeedMeter = field(default_factory=SpeedMeter)      # measured, never the configured value (M5-03, D80)
     last_message: Optional[str] = None
     pending_events: List[Any] = field(default_factory=list)
     highlight_hold: Set[Any] = field(default_factory=set)      # 3D highlight hysteresis state (state_builder)
@@ -95,20 +94,16 @@ class Services:
         if tick is None or tick.frame.t == ch.last_t:
             return None
         now = time.perf_counter()
-        if ch.last_t is not None and ch.last_wall is not None and now > ch.last_wall:
-            inst = 1.0 / (now - ch.last_wall)
-            ch.rate_hz = inst if ch.rate_hz is None else 0.9 * ch.rate_hz + 0.1 * inst
-            scale = (tick.frame.t - ch.last_t) * inst
-            ch.time_scale = scale if ch.time_scale is None else 0.9 * ch.time_scale + 0.1 * scale
-        ch.last_t, ch.last_wall = tick.frame.t, now
+        ch.speed.update(tick.frame.t, now)
+        ch.last_t = tick.frame.t
         ch.seq += 1
         events, ch.pending_events[:] = list(ch.pending_events), []
         lv = getattr(self.hub.runtimes.get(engine_id), "levers", None)
         levers = None if lv is None else {"throttle": tick.frame.throttle, "throttle_target": lv.throttle_target,
                                           "altitude_target_ft": lv.altitude_target, "oat_target_c": lv.oat_target}
         msg = build_state(tick, ch.seq, registry=REGISTRY, active_faults=ch.manager.active(), fault_events=events,
-                          rate_hz_actual=None if ch.rate_hz is None else round(ch.rate_hz, 2), levers=levers,
-                          time_scale=None if ch.time_scale is None else round(ch.time_scale, 2),
+                          rate_hz_actual=None if ch.speed.rate_hz is None else round(ch.speed.rate_hz, 2), levers=levers,
+                          time_scale=None if ch.speed.time_scale is None else round(ch.speed.time_scale, 2),
                           maintenance=self.work_orders.open_orders(engine_id), highlight_hold=ch.highlight_hold)
         ch.last_message = msg.model_dump_json()
         rec = getattr(self.hub.runtimes.get(engine_id), "recorder", None)

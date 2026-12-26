@@ -63,3 +63,18 @@ jobs:
         working-directory: frontend
         env:
           CI: "true"
+  image:
+    # the server image, built and started on both processor types it is deployed on
+    strategy:
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t anumaan-server .
+      - name: Start it and wait until every engine is calibrated
+        run: |
+          docker run -d --name server -p 8000:8000 -e ANUMAAN_ISOLATION=shared anumaan-server
+          for i in $(seq 60); do curl -sf http://127.0.0.1:8000/ready && exit 0; sleep 5; done
+          docker logs server
+          exit 1

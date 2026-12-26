@@ -133,7 +133,7 @@ class StatusEvaluator:
             return "ADVISORY"
         return full
 
-    def _not_turning(self, frame: Any) -> bool:
+    def not_turning(self, frame: Any) -> bool:
         """Crankshaft and propeller speed agree that nothing turns; one dead speed sensor alone does not count."""
         speeds = [getattr(frame, "rpm", None), getattr(frame, "prop_rpm", None)]
         return all(v is not None and v < self.stopped_fraction * self.idle_rpm for v in speeds)
@@ -149,7 +149,7 @@ class StatusEvaluator:
         found: List[Tuple[Reason, Optional[float], Optional[float]]] = []
         if engine_state == "FAILED":
             found.append((Reason("ENGINE_FAILED", "NO-GO", "Engine has stopped running (ECU state FAILED)"), None, None))
-        elif engine_state == "RUNNING" and self._not_turning(frame):
+        elif engine_state == "RUNNING" and self.not_turning(frame):
             found.append((Reason("ENGINE_FAILED", "NO-GO", "Engine has stopped: both speed readings are at zero"), None, None))
         q = {canonical_channel(c) for c in quarantined}
         found += self._limit_reasons(t, frame_readings(frame), q)

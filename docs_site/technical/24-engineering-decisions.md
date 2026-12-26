@@ -39,6 +39,45 @@ Evidence is marked **SIM** (our simulator), **PROXY** (public data from another 
 **Choice.** The 3D view measures its own frame time and lowers its resolution, then rests between frames.
 **Result.** A fault click went from 4.3 s to 0.07 s without a graphics card, with no change where there is one.
 
+### 6a. The server image: build each part separately, change as little as possible (D101)
+**Problem.** The server runs on small machines, and every update has to be built, uploaded and started there. In the first image, any code change read all manuals again, because that step came last.
+**Choice.** One stage per part: packages, manual index, our code. Each sees only the files it needs. The final image is a stack of independent layers (`COPY --link`), from rarely to often changed.
+**Result (measured, amd64).**
+
+| | Before | After |
+|---|---|---|
+| Image size | 1.03 GB | 0.86 GB |
+| Build from nothing | 193 s | 139 s |
+| After changing one line of code | | 6 s, about 7 MB to upload |
+| After changing a config | | 3 s, 1 of 15 layers |
+| CPU while running | 90 to 890 % | **33 %** |
+
+**The CPU line was a surprise.** The mathematics library started one thread per processor core for tiny matrices, and the cores mostly waited for each other. One thread does the same work.
+**Two trade-offs.** The base image is pinned to an exact fingerprint, so every build is the same; Docker's own guide warns that this also stops security fixes, so a monthly proposal to update it is automatic. And we do not count on a download cache: on fresh build machines it is empty, so we use a faster installer instead.
+**Sources.** Docker: [building best practices](https://docs.docker.com/build/building/best-practices/), [cache optimisation](https://docs.docker.com/build/cache/optimize/), [Dockerfile reference](https://docs.docker.com/reference/dockerfile/); Astral: [uv in Docker](https://docs.astral.sh/uv/guides/integration/docker/).
+
+### 6b. A measured speed must be measured over time (D101)
+**Problem.** The screen said 22 to 28 times real time on a server that ran at 18 to 20.
+**Cause.** It averaged the speed of single ticks. With uneven ticks, short intervals count too much: 10 ms and 90 ms in turn give 55 instead of 20.
+**Choice.** Simulated time divided by wall time over the last five seconds.
+
+### 6c. A fault must keep its name while it lasts (D102)
+**Problem.** On a server, a loss of oil pressure was named correctly and turned into "bad speed sensor" four simulated minutes later. Our tests had only checked the first detection.
+**Cause.** A lasting fault changes its face: first low pressure, then hot oil, then a slowing engine. We had stored the late face only if the engine survived for 30 minutes, so the faults that destroy an engine had none. And after the engine stopped, the program went on naming faults.
+**Options.** Freeze the first name (then a wrong first name can never be corrected), or teach the later faces.
+**Choice.** Teach them, at half and at full strength, as phases of one fault. After a stop, the last name made while running stays.
+**Result (SIM, engines not used for learning).**
+
+| | Before | After |
+|---|---|---|
+| Once found, the right name stays (568 held faults) | 87.8 % of the time | **91.8 %** |
+| A wrong name with 70 % confidence or more | 10.2 % of the time | **4.4 %** |
+| Right first guess (284 single faults) | 197 | **223** |
+| In the first three | 222 | **255** |
+
+**A side effect, and how it was solved.** With its larger pattern, a blocked oil cooler could also explain a drifting oil-temperature sensor. The twin separates them: it predicts oil pressure from oil temperature, so a wrong sensor makes the pressure look wrong too, and really hot oil does not.
+**Still confused.** Some faults look the same in the readings we have, for example unstable combustion and an exhaust leak at the same cylinder (F02 and F31).
+
 ---
 
 ## Part 2. What real flights taught us

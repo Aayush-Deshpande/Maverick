@@ -112,9 +112,9 @@ class BayesianIsolator:
         for fid, entry in sig["faults"].items():
             spec = reg.get(fid)
             self.names[fid] = spec.name
-            # a held fault has a developing and (when it differs) a settled pattern: two phases of ONE hypothesis,
-            # each with half its prior; posterior() adds them back together
-            phases = [entry["z"]] + ([entry["z_settled"]] if entry.get("z_settled") else [])
+            # a held fault changes its face as the engine heats up, slows or saturates: every distinct pattern is a phase
+            # of ONE hypothesis and shares its prior; posterior() adds them back together
+            phases = [entry["z"], *entry.get("phases", [])]
             prior = math.log(occ.get(fm_map.get(fid) or "", default_occ)) - math.log(len(phases))
             for zv in phases:
                 base = np.zeros(len(self.channels))
@@ -127,6 +127,7 @@ class BayesianIsolator:
                                          prior - math.log(n_cyl)))
                 else:
                     self.hyp.append((fid, "PROCESS", None, None, base, prior))
+        self.one_channel = self._one_channel_faults()
         s_prior = math.log(occ.get(fm_map.get(SENSOR_FAULT_ID) or "", default_occ)) - math.log(max(len(self.channels), 1))
         self.names[SENSOR_FAULT_ID] = reg.get(SENSOR_FAULT_ID).name
         self.names[self.trend["fault_id"]] = reg.get(self.trend["fault_id"]).name
@@ -159,6 +160,17 @@ class BayesianIsolator:
             a, b = block + src - 1, block + dst - 1
             out[a], out[b] = v[b], v[a]
         return out
+
+    def _one_channel_faults(self) -> Dict[str, str]:
+        """Fault -> its channel, for faults whose every pattern moves that channel and leaves all others within
+        hazard_corroboration_z."""
+        found: Dict[str, set] = {}
+        for fid, _kind, _cyl, _ch, m, _prior in self.hyp:
+            i = int(np.argmax(np.abs(m)))
+            rest = float(np.max(np.abs(np.delete(m, i)), initial=0.0))
+            clear = rest <= self.corroborate_z < abs(float(m[i]))
+            found.setdefault(fid, set()).add(self.channels[i] if clear else None)
+        return {fid: next(iter(chs)) for fid, chs in found.items() if len(chs) == 1 and None not in chs}
 
     def _ambiguity_groups(self) -> List[str]:
         """Group id per hypothesis: collinear signatures (|cos| >= ambiguity cosine) share the first one's id."""
@@ -196,14 +208,32 @@ class BayesianIsolator:
             wide = self._rank(coupling, t, lone_sensor=True)
             if wide[0].kind == "SENSOR":
                 return wide
+        # a fault known by one channel only (oil cooler blockage: the oil temperature) looks like that channel's sender. The
+        # twin tells them apart: a wrong sender also shifts what is predicted FROM it, a real change does not
+        lone = self.one_channel.get(out[0].fault_id or "")
+        if lone is not None and self._sender_explains(coupling, lone):
+            sender = self._rank(coupling, t, lone_sensor=True, without=out[0].fault_id)
+            if sender[0].kind == "SENSOR" and sender[0].channel == lone:
+                return sender
         return out
+
+    def _sender_explains(self, coupling: Optional[np.ndarray], ch: str) -> bool:
+        """One offset of ch's sender leaves every channel within hazard_corroboration_z, and the test means something: the
+        offset should have moved another channel by twice that (without a coupling nothing is predicted from ch)."""
+        i = self.channels.index(ch)
+        m = np.eye(len(self.channels))[i] if coupling is None else coupling[:, i]
+        shift = float(self.zbar @ m) / max(float(m @ m), 1e-12) * m
+        if float(np.max(np.abs(self.zbar - shift))) > self.corroborate_z:
+            return False
+        return coupling is None or float(np.max(np.abs(np.delete(shift, i)))) > 2.0 * self.corroborate_z
 
     def _bias_bound(self, z: np.ndarray, m: np.ndarray) -> float:
         b = abs(float(z @ m)) / max(float(m @ m), 1e-12)
         rest = z - float(z @ m) / max(float(m @ m), 1e-12) * m
         return max(self.b_max, b * LONE_SENSOR_HEADROOM) if float(np.max(np.abs(rest))) <= self.corroborate_z else self.b_max
 
-    def _rank(self, coupling: Optional[np.ndarray], t: Optional[float], lone_sensor: bool = False) -> List[IsolationHypothesis]:
+    def _rank(self, coupling: Optional[np.ndarray], t: Optional[float], lone_sensor: bool = False,
+              without: Optional[str] = None) -> List[IsolationHypothesis]:
         z = self.zbar
         logs = [self.nominal_prior - 0.5 * float(z @ z) / self.var]
         sev = [None]
@@ -216,7 +246,7 @@ class BayesianIsolator:
             else:
                 hi = self._bias_bound(z, m) if lone_sensor else self.b_max
                 lo = -hi
-            ll, s = _log_marginal(z, m, self.var, lo, hi)
+            ll, s = _log_marginal(z, m, self.var, lo, hi) if fid != without else (-math.inf, None)
             logs.append(prior + ll)
             sev.append(s)
         logs = np.array(logs)
