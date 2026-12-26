@@ -14,6 +14,12 @@
 | Spi-Fly (2026), Neuromorphic Computing and Engineering (seen in news only) | Few-shot, continual fly-inspired learning for smells | Fly few-shot learning is taken; use on machine faults not found |
 | Shen, Dasgupta, Navlakha (2021), FlyModel, arXiv 2107.07617 | Why fly circuits forget less | Background |
 
+| Erdem et al. (2026), Aerospace 13, 1156, 10.3390/aerospace13121156 | Seven models of fuel flow and exhaust temperature on **four real Boeing 747 flights**, leaving one flight out. Intervals calibrated for 90 % cover 86 to 90 % on average, 57 % at worst | "Intervals fail on unseen real flights" is shown for turbofans. Ours adds a diagnosis, a system trained only in simulation, and piston engines |
+
+## Second real result: healthy flights (26 Dec, evening)
+
+The whole application on a real Rotax 914: 5.5 false alarms per hour as built on the simulator, 0.34 after four fixes ([../experiments/aces_app](../experiments/aces_app/README.md)). For the implementation paper this gives the story its middle part: **which simulator assumptions broke, and what each repair gained and cost.** A fair test needs flights we have not looked at.
+
 ## Directions, ranked for this team
 
 ### 1. Does agreement survive contact with reality? (recommended implementation paper)
