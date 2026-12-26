@@ -10,6 +10,7 @@ interface MissionReadinessCardProps {
 
 const fmt = (v: number | null | undefined, d = 1) => (v != null && Number.isFinite(v) ? v.toFixed(d) : '--');
 const hours = (s: number) => s / 3600;
+const fmtPct = (p: number | null) => (p == null ? 'NO DATA' : `${(p * 100).toFixed(1)}%`);
 
 export const MissionReadinessCard: React.FC<MissionReadinessCardProps> = ({ state }) => {
   const a = state.analytics;
@@ -159,7 +160,7 @@ Mission outlook: P = (1/N) Σ 1[no limit crossing in trial n]`}
               <span className="text-xs text-slate-500 block">No power loss, average healthy engine</span>
               <span className="text-xs font-semibold text-slate-200 mt-1 block" title={rel.mission_reliability_basis ?? undefined}>
                 {rel.mission_reliability != null
-                  ? `${(rel.mission_reliability * 100).toFixed(1)}% (${fmt((rel.mission_reliability_low ?? 0) * 100, 1)} to ${fmt((rel.mission_reliability_high ?? 0) * 100, 1)}%), published fleet rate`
+                  ? `${fmtPct(rel.mission_reliability)} (${fmtPct(rel.mission_reliability_low)} to ${fmtPct(rel.mission_reliability_high)}), published fleet rate`
                   : (rel.mission_reliability_basis?.split(/[.(]/)[0].trim() ?? 'NO DATA')}
               </span>
             </div>
