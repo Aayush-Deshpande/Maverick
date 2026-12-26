@@ -13,11 +13,24 @@
 
 The remaining time is ADVISORY. **No version meets the target.** The app never showed GO.
 
+## After the fixes on Beta (26 Dec 2026, D93 to D96)
+
+Same aircraft and test days, now at **all altitudes** (17.9 h), with a new calibration after each healthy day. Report on Beta: `docs/verification/bench_aces_app_2026-12-26.md`.
+
+| Measure | Shipped (11.1 h) | Fixed (17.9 h) | Target |
+|---|---|---|---|
+| False alarm episodes per hour | 5.5 | **0.34** (95 % range 0.12 to 0.73) | 0.1 |
+| Time in a confirmed alarm | 68.6 % | 0.44 % | 1 % |
+| Slow-drift alarm, share of time | 99.8 % | 4.95 % | 1 % |
+| CAUTION / NO-GO | 99.8 % / 0 % | 2.2 % / 0 % | |
+
+**The cost:** slow changes added to one reading are found less often than before the alarm levels were raised (coolant +20 C: 2 of 7 days, before 5 of 7; oil +20 C: 5 of 7 in both). **These test days are no longer untouched:** the fixes were designed after looking at them. A fair confirmation needs other flights.
+
 ## What we learned
 1. **The "frozen sensor" check blinds the app.** Recorded readings are rounded and stay still in steady flight; the check expects our simulator's jitter. It switched off fuel flow 99.8 % of the time and exhaust temperatures over 91 %. The first three rows are therefore results of a half-blind app. Learning normal stillness from healthy flights fixes most of it.
 2. **Calibrating on the real aircraft matters most** (68.6 % to 22.7 %, same app).
 3. **The physics model did not help on this aircraft.** With stillness learned, the typical errors are about the same with and without it (head temperature 8.6 and 8.8 C, exhaust 1 59.9 and 59.2 C, oil 8.2 and 8.4 C). The alarm counts, 10 and 6 episodes, are too few to rank the two. The model describes a standard 914 and this engine is modified, so this does not show that physics is useless on a standard one.
-4. **NO-GO for 10 % of the time comes from cold oil.** Oil fell below the manual's 50 C minimum (3.2 % of the time) and the warning then stayed latched (6.8 %). The limit was really crossed, yet the aircraft kept flying. Whether that should mean NO-GO in flight is a question for DRDO.
+4. **NO-GO for 10 % of the time comes from cold oil.** Oil fell below the manual's 50 C minimum (3.2 % of the time) and the warning then stayed latched (6.8 %). The manuals give 50 C as the condition for applying power after a start, not as a reason to land, so the rule was wrong (fixed, D94).
 5. **The slow-drift alarm is on 60 to 66 % of the time** in three of the four calibrated versions (99.8 % as shipped, 0 % without physics while half-blind). It is not part of the confirmed alarms above. It is not usable on real data as it is.
 6. **Wrong fault names on a healthy engine.** Best version: radiator blockage 14.3 % of the time, sensor bias 8.6 %, coolant loss 2.9 %.
 

@@ -45,5 +45,8 @@ Parts a fault does not heat stay at 1.0. F14 boost leak changes nothing at this 
 - That damage of different kinds adds up linearly (Miner's rule is a known simplification).
 - Anything about a real engine.
 
+## In the application
+Since 26 Dec 2026 on Beta (D97): `backend/prognose/life_use.py`, with rules 1, 3 and the per-cylinder heads. Rule 2 (bearing margin with oil pressure) is not built.
+
 ## Reproduce
 `python check_laws.py` (seconds) and `python fault_response.py` (about 4 minutes, 10 processes). Results: `results/`.
