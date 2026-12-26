@@ -24,8 +24,8 @@ RELEASE PLAN (27 Dec, agreed with Prasad; no optional ideas in this version). Ti
                     camera / rotation / engine switching / view modes / landing film / transitions / frame rate, screenshots looked at
               [x] 6 Final numbers measured on the frozen code and put into the docs site; site builds; links and images checked
               [x] 7 Docker image rebuilt and run; memory and start time; real-flight benchmark repeated
-              [ ] 8 Beta merged into research; both committed; Prasad pushes; GitHub checks green (amd64 and arm64)
-              [ ] 9 main only on Prasad's explicit word; Render settings first; smoke test of the live site; rollback commit noted
+              [x] 8 Beta merged into research; both committed; Prasad pushes; GitHub checks green (amd64 and arm64)
+              [x] 9 main only on Prasad's explicit word; Render settings first; smoke test of the live site; rollback commit noted
 Latest (27 Dec, release checks): results on the final code.
               - Backend suite: 893 passed, 0 failed, 4 parts; 111 slow physics tests passed; Playwright 24 of 24; Vitest 76.
               - Browser matrix, 177 faults on five engines with real clicks: all active, shown in three windows, cleared, no page
@@ -36,8 +36,15 @@ Latest (27 Dec, release checks): results on the final code.
               - D109: covered parts glow through; docs pages 03, 05, 06, 18, 19 and the home page rewritten from the code.
               - A 3D view closed while still starting raised a page error (seen once in the browser suite): fixed with
                 safePointerEvents; 60 quick tab changes without an error; Playwright 24 of 24, Vitest 76.
-              - Next: GitHub checks, Beta into research, main (Prasad authorised it on 27 Dec), Render, Vercel by CLI with a local
-                prebuilt build (engine models are not in git under public/), test of both live sites. Rollback: main 2b4af4e.
+              - RELEASED 27 Dec 05:12 IST: main 2b4af4e -> 0bf79ec (all GitHub checks green on that commit). Render ready at once.
+                Main site and docs site deployed by CLI (vercel build --prod, vercel deploy --prebuilt --prod in frontend/ and
+                docs_site/; the engine models are not in git under public/, so a plain upload would miss them).
+              - Live test: docs 29 pages on desktop and phone without a problem; five engines work. One failed model download left
+                the 3D view empty: fixed (D110) and released again.
+              - Known: on the 912 a partial misfire (F01) keeps clogged injector (F05) as first guess, F01 behind it; on the 914
+                and 915 F01 leads after about 60 s of engine time.
+              - Rollback: main 2b4af4e; Vercel dashboard, previous production deployment.
+
 Latest (27 Dec): HELD FAULTS KEEP THEIR NAME, SERVER IMAGE, MEASURED SPEED (D101, D102).
               - Bug report from the ARM server fixed: F23 on the 912 no longer turns into "bad speed sensor". Signatures now hold
                 several phases with size; a stopped engine keeps its last diagnosis. Check: scripts/verify/held_faults.py.

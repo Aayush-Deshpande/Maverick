@@ -429,14 +429,37 @@ function FramePacer({ level, onLevel }: { level: DrawLevel; onLevel: (l: DrawLev
   return null;
 }
 
-class ModelBoundary extends Component<{ children: ReactNode; resetKey: string }, { error: string | null }> {
-  state = { error: null as string | null };
+/** Waits before a failed download is tried again: a short network gap, or a server that is still waking up. */
+const RETRY_MS = [1000, 3000, 8000, 20000];
+
+class ModelBoundary extends Component<{ children: ReactNode; resetKey: string }, { error: string | null; tries: number }> {
+  state = { error: null as string | null, tries: 0 };
+  timer: number | undefined;
   static getDerivedStateFromError(e: Error) { return { error: e.message }; }
-  componentDidUpdate(prev: { resetKey: string }) { if (prev.resetKey !== this.props.resetKey && this.state.error) this.setState({ error: null }); }
+  componentDidCatch() {
+    const wait = RETRY_MS[this.state.tries];
+    window.clearTimeout(this.timer);
+    if (wait !== undefined) this.timer = window.setTimeout(() => this.again(this.state.tries + 1), wait);
+  }
+  componentDidUpdate(prev: { resetKey: string }) {
+    if (prev.resetKey === this.props.resetKey) return;
+    window.clearTimeout(this.timer);
+    if (this.state.error || this.state.tries) this.setState({ error: null, tries: 0 });
+  }
+  componentWillUnmount() { window.clearTimeout(this.timer); }
+  again(tries: number) {
+    useGLTF.clear(modelUrl(this.props.resetKey));          // the loader remembers failures too
+    this.setState({ error: null, tries });
+  }
   render() {
-    return this.state.error
-      ? <div className="p-4 text-xs font-mono text-slate-300">3D model unavailable: {this.state.error}. Readings and alerts are unaffected.</div>
-      : this.props.children;
+    if (!this.state.error) return this.props.children;
+    if (RETRY_MS[this.state.tries] !== undefined) return <div className="p-4 text-xs font-mono text-slate-300">The 3D model did not arrive. Trying again...</div>;
+    return (
+      <div className="p-4 text-xs font-mono text-slate-300">
+        3D model unavailable: {this.state.error}. Readings and alerts are unaffected.{' '}
+        <button type="button" className="underline" onClick={() => this.again(0)}>Try again</button>
+      </div>
+    );
   }
 }
 
@@ -503,10 +526,16 @@ export default function EngineViewer3D({
     setManifest(null); setError(''); setLit([]);
     if (!engineId) return;
     let current = true;                                     // a slow answer for the previous engine must not win
-    api(`/api/v1/engines/${encodeURIComponent(engineId)}/components`, 'GET')
-      .then((m) => { if (current) setManifest(m as Manifest); })
-      .catch((e) => { if (current) setError(String(e?.message ?? e)); });
-    return () => { current = false; };
+    let timer: number | undefined;
+    const load = (tries: number) => api(`/api/v1/engines/${encodeURIComponent(engineId)}/components`, 'GET')
+      .then((m) => { if (current) { setError(''); setManifest(m as Manifest); } })
+      .catch((e) => {
+        if (!current) return;
+        setError(String(e?.message ?? e));
+        timer = window.setTimeout(() => { void load(tries + 1); }, RETRY_MS[Math.min(tries, RETRY_MS.length - 1)]);
+      });
+    void load(0);
+    return () => { current = false; window.clearTimeout(timer); };
   }, [engineId, api]);
 
   const missing = (highlights ?? []).filter((h) => !h.nodes?.length);
