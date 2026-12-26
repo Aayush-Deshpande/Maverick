@@ -18,7 +18,7 @@ import {
 } from '../../utils/engineShaders';
 import { classifyNode, findCylinderNumber } from '../../utils/engineComponents';
 import { DPR, FrameBudget, restAfter, type DrawLevel } from './frameBudget';
-import ThermalLegend, { getReadingVal, type RawReadingValue } from './ThermalLegend';
+import ThermalLegend, { cylinderReading, hottest, type RawReadingValue } from './ThermalLegend';
 import InfoTooltip from '../InfoTooltip';
 
 type Manifest = {
@@ -28,6 +28,8 @@ type Manifest = {
 };
 
 export type InjectedPart = { component_id: string; reason: string };
+const EGT_COLD = 200;                   // lower end of the exhaust colour scale, deg C (a diesel cruises near 400)
+
 export type EngineViewMode = 'solid' | 'glass' | 'thermal' | 'ghost';
 
 type Props = {
@@ -90,12 +92,10 @@ function prepare(root: Object3D): void {
   prepareEngineMaterials(root);
 }
 
-/** The cylinder's own CHT/EGT, else the engine-level reading (EGT may come as TIT); null = NO DATA. */
+/** The cylinder's own CHT/EGT, else the hottest cylinder; null = NO DATA. */
 function thermalTemp(readings: Record<string, RawReadingValue> | null | undefined, exhaust: boolean, cyl: number | null): number | null {
-  const own = cyl ? getReadingVal(readings?.[`${exhaust ? 'EGT' : 'CHT'}_${cyl}`]) : null;
-  if (own !== null) return own;
-  if (!exhaust) return getReadingVal(readings?.['CHT']);
-  return getReadingVal(readings?.['EGT']) ?? getReadingVal(readings?.['TIT']);
+  const kind = exhaust ? 'egt' : 'cht';
+  return (cyl ? cylinderReading(readings, kind, cyl) : null) ?? hottest(readings, kind);
 }
 
 type ThermalMeshTarget = {
@@ -181,8 +181,8 @@ function applyMaterialsAndHighlights(
         } else if (category === 'exhaust') {
           const temp = thermalTemp(readings, true, cyl);
           if (temp === null) { obj.material = base; obj.children.forEach((c) => paint(c, here)); return; }
-          const mat = (obj.userData.thermalMat ??= createThermalHeatmapMaterial(temp, 400, 950, true));
-          updateThermalMaterial(mat, temp, 400, 950, true);
+          const mat = (obj.userData.thermalMat ??= createThermalHeatmapMaterial(temp, EGT_COLD, 950, true));
+          updateThermalMaterial(mat, temp, EGT_COLD, 950, true);
           obj.material = mat;
           thermalTargets.push({ mesh: obj, mat, isExhaust: true, cyl });
         } else {
@@ -250,7 +250,7 @@ function Model({
       const temp = thermalTemp(readings, t.isExhaust, t.cyl);
       if (temp === null) { t.mesh.material = (t.mesh.userData.baseMaterial as Material) ?? t.mesh.material; continue; }
       t.mesh.material = t.mat;
-      updateThermalMaterial(t.mat, temp, t.isExhaust ? 400 : 50, t.isExhaust ? 950 : 140, t.isExhaust);
+      updateThermalMaterial(t.mat, temp, t.isExhaust ? EGT_COLD : 50, t.isExhaust ? 950 : 140, t.isExhaust);
     }
   }, [readings, viewMode]);
 
@@ -566,7 +566,7 @@ export default function EngineViewer3D({
 
         {/* Dynamic Thermal FLIR Overlay */}
         {viewMode === 'thermal' && (
-          <div className="absolute left-2 sm:left-3 bottom-2 sm:bottom-3 z-10 max-w-[calc(100%-1rem)] sm:max-w-md pointer-events-auto">
+          <div className={`absolute left-2 sm:left-3 ${bare ? 'bottom-24' : 'bottom-2 sm:bottom-3'} z-10 max-w-[calc(100%-1rem)] sm:max-w-md pointer-events-auto`}>
             <ThermalLegend readings={readings} />
           </div>
         )}

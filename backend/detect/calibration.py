@@ -211,6 +211,7 @@ class TailCalibration:
         self.n_frames = n_frames
         self.tail = dict(tail or {})            # identified tail parameters applied to the reference model
         self.reference = ModelReference(engine_config_id, n_cyl, self.scalars, self.tail)
+        self._resync = False
         self.last_pred: np.ndarray | None = None    # expected readings of the frame scored last (channel_names order)
 
     # ---- fit -----------------------------------------------------------------------------
@@ -250,6 +251,8 @@ class TailCalibration:
     def z(self, frame: Frame, shielded_channels: Sequence[str] | None = None, clip: bool = True) -> np.ndarray:
         """Per-channel z-scored residual, order: cht[0..n), egt[0..n), *scalars. clip=False keeps the magnitude
         (fault signatures, isolation); the detector scores the clipped value."""
+        if self._resync:
+            self._start_from(frame)
         pred = self.last_pred = self._predict(self.reference, frame)
         meas = _measure(frame, self.n_cyl, self.scalars, strict=False)
         z = np.nan_to_num((meas - pred) / self.sigma, nan=0.0)
@@ -263,6 +266,26 @@ class TailCalibration:
                 (q.get(ch_low, 0) & Q_SHIELDED != 0)):
                 z[i] = 0.0
         return np.clip(z, -Z_CLIP, Z_CLIP) if clip else z
+
+    def resync(self) -> None:
+        """The next frame starts the twin from the engine's temperatures: after a repair both return to normal together."""
+        self._resync = True
+
+    def _start_from(self, frame: Frame) -> None:
+        """Twin temperatures such that prediction + this tail's learned offset equals the reading."""
+        self._resync = False
+        self.reference.last_t = None
+        first = self._predict(self.reference, frame)
+        if not np.all(np.isfinite(first)):
+            return                                       # engine stopped or an input missing: it starts at the next good frame
+        th, n = self.reference.thermal, self.n_cyl
+        off = first - _measure(frame, n, self.scalars, strict=False)
+        ok = np.isfinite(off)
+        th.cht = [t - o if k else t for t, o, k in zip(th.cht, off[:n], ok[:n])]
+        th.egt = [t - o if k else t for t, o, k in zip(th.egt, off[n:2 * n], ok[n:2 * n])]
+        for name, attr in (("coolant_t", "coolant_c"), ("oil_t", "oil_c"), ("gearbox_t", "gearbox_c")):
+            if name in self.scalars and ok[2 * n + self.scalars.index(name)]:
+                setattr(th, attr, getattr(th, attr) - float(off[2 * n + self.scalars.index(name)]))
 
     def _predict(self, reference: ModelReference, frame: Frame) -> np.ndarray:
         thr, alt, oat = _command(frame)

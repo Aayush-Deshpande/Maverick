@@ -425,6 +425,8 @@ class EngineRuntime:
         if self.trends is not None:
             self.trends.reset()
         if self.detector:
+            # the twin starts again from the temperatures the engine has now, so both cool down (or warm up) together
+            self.detector.cal.resync()
             self.detector.gate.reset()
             if self.detector.cusum is not None:
                 self.detector.cusum.reset()
