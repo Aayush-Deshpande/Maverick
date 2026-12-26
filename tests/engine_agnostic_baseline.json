@@ -159,6 +159,11 @@
     "cyl": 0,
     "model": 0
   },
+  "backend/runtime/prepared.py": {
+    "brand": 0,
+    "cyl": 0,
+    "model": 0
+  },
   "backend/runtime/singleton.py": {
     "brand": 0,
     "cyl": 0,

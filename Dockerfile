@@ -50,9 +50,20 @@ COPY backend/ backend/
 # checked by content never, by date never: the files in the image do not change after this
 RUN python -m compileall -q --invalidation-mode unchecked-hash backend
 
+# ---- calibrated engines: a fixed calculation, minutes on a small CPU, so it is made here (D108) ----------------------
+FROM base AS calibration
+ENV ANUMAAN_PREPARED_DIR=/prepared ANUMAAN_VAR_DIR=/tmp/var ANUMAAN_LLM_PROVIDER=none
+COPY --link --from=packages /opt/venv /opt/venv
+COPY --link docs/reliability/ /app/docs/reliability/
+COPY --link data/models/ /app/data/models/
+COPY --link configs/ /app/configs/
+COPY --link --from=code /app/backend/ /app/backend/
+RUN python -m backend.runtime.prepared && test "$(ls /prepared | wc -l)" -ge 5
+
 # ---- server ---------------------------------------------------------------------------------------------------------
 FROM base
 ENV ANUMAAN_LLM_PROVIDER=none \
+    ANUMAAN_PREPARED_DIR=/app/prepared \
     ANUMAAN_VAR_DIR=/app/var
 RUN useradd --no-create-home --uid 10001 anumaan && install -d -o 10001 -g 10001 /app/var
 COPY --link --from=packages /opt/venv /opt/venv
@@ -64,10 +75,12 @@ COPY --link --from=manuals --chown=10001:10001 /app/var/rag/ /app/var/rag/
 COPY --link data/models/ /app/data/models/
 COPY --link configs/ /app/configs/
 COPY --link --from=code /app/backend/ /app/backend/
+# owned by root: the server only reads them
+COPY --link --from=calibration /prepared/ /app/prepared/
 USER 10001
 
 EXPOSE 8000
-# /health answers as soon as the server runs; /ready only when every engine is calibrated (minutes on a small CPU)
+# /health answers as soon as the server runs; /ready when every engine is loaded or calibrated
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5m --start-interval=5s --retries=3 \
     CMD ["python", "-c", "import os, urllib.request; urllib.request.urlopen(f\"http://127.0.0.1:{os.environ.get('PORT', '8000')}/health\", timeout=4)"]
 # exec: the server itself is process 1 and gets the stop signal, so it can shut down cleanly

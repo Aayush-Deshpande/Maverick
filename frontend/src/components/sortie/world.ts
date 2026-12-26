@@ -8,6 +8,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { CHAPTERS, STARTS, TOTAL, T_TOUCH, T_GLIDE, T_TURN, T_ASSESS, T_DECIDE, FLASH, startOf } from './story';
 import { T_CONFIRM, readout } from './timeline';
 import { EngineBay, type BayFrame, type ComponentMap } from './bay';
+import { modelUrl } from '../../utils/modelUrl';
 import { preloader } from './preload';
 
 /* ------------------------------------------------------------------ noise */
@@ -490,8 +491,8 @@ export class SortieWorld {
     draco.setDecoderPath('/draco/');
     const loader = new GLTFLoader(); loader.setDRACOLoader(draco);
     // the bytes come from the preloader (already downloaded, with progress); fetch only if it failed
-    const buf = await preloader.bytes('/models/uav_predator.glb');
-    const gltf = buf ? await loader.parseAsync(buf, '/models/') : await loader.loadAsync('/models/uav_predator.glb');
+    const buf = await preloader.bytes(modelUrl('/models/uav_predator.glb'));
+    const gltf = buf ? await loader.parseAsync(buf, '/models/') : await loader.loadAsync(modelUrl('/models/uav_predator.glb'));
     draco.dispose();
     const model = gltf.scene;
     // normalise: centre it, nose to +Z, ~30 units span

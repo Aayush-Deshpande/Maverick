@@ -61,6 +61,7 @@ GUARDED = [
     "backend/faults/manager.py",
     "backend/faults/registry.py",
     "backend/runtime/hub.py",
+    "backend/runtime/prepared.py",
     # M1 physics package (cards M1-01..M1-14): engine-agnostic by construction
     "backend/sim/__init__.py",
     "backend/sim/atmosphere.py",

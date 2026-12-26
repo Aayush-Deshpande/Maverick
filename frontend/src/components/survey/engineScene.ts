@@ -2,14 +2,15 @@
 // and the live full-CAD model are lit and framed identically and the swap is invisible.
 import type * as THREE_NS from 'three';
 import { ENGINE_ENV_INTENSITY, disposeEnvironment, studioEnvironment } from '../../utils/engineMaterials';
+import { modelUrl } from '../../utils/modelUrl';
 import { preloader } from '../sortie/preload';
 
 export const ENGINE_MODELS: Record<string, string> = {
-  rotax_912is: '/models/rotax_912is.glb',
-  rotax_914: '/models/rotax_914.glb',
-  rotax_915is: '/models/rotax_915is.glb',
-  austro_ae300: '/models/austro_ae300.glb',
-  vrde_jayem_2_2l: '/models/vrde_jayem_2_2l.glb',
+  rotax_912is: modelUrl('/models/rotax_912is.glb'),
+  rotax_914: modelUrl('/models/rotax_914.glb'),
+  rotax_915is: modelUrl('/models/rotax_915is.glb'),
+  austro_ae300: modelUrl('/models/austro_ae300.glb'),
+  vrde_jayem_2_2l: modelUrl('/models/vrde_jayem_2_2l.glb'),
 };
 
 export const posterFor = (id: string) => `/survey/posters/${id}.webp`;

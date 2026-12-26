@@ -8,6 +8,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RotateCcw, Image as ImageIcon, Box } from 'lucide-react';
 
 import { AERO_LINEUP } from './aeroLineup';
+import { modelUrl } from '../../utils/modelUrl';
 
 interface LandingHero3DProps {
   onSelectAsset?: (index: number) => void;
@@ -117,7 +118,7 @@ export const LandingHero3D: React.FC<LandingHero3DProps> = ({
 
 
     gltfLoader.load(
-      item.modelPath,
+      modelUrl(item.modelPath),
       (gltf) => {
         const model = gltf.scene;
         const group = new THREE.Group();

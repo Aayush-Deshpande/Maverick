@@ -12,6 +12,7 @@ from typing import Any, Dict, Iterable, List, Optional, Set
 
 from backend.physics.engine_config import available_engines
 from backend.runtime.engine_runtime import EngineRuntime, Tick
+from backend.runtime.prepared import load, prepared_dir
 
 RUNTIME_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "runtime.json"
 
@@ -55,12 +56,15 @@ class RuntimeHub:
         self.latest: Dict[str, Tick] = {}
         self.tick_count = 0
 
-    def calibrate_all(self, parallel: bool = True) -> None:
-        if parallel:
-            with ThreadPoolExecutor(max_workers=min(4, len(self.runtimes))) as ex:
-                list(ex.map(lambda r: r.calibrate(), self.runtimes.values()))
+    def calibrate_all(self, parallel: bool = True, prepared: bool = True) -> None:
+        """Make every engine ready: from the calibration the server image was built with (D108), else calibrated now."""
+        folder = prepared_dir() if prepared else None
+        todo = [r for r in self.runtimes.values() if type(r) is not EngineRuntime or folder is None or not load(r, folder)]
+        if parallel and todo:
+            with ThreadPoolExecutor(max_workers=min(4, len(todo))) as ex:
+                list(ex.map(lambda r: r.calibrate(), todo))
         else:
-            for r in self.runtimes.values():
+            for r in todo:
                 r.calibrate()
 
     def select(self, engine_id: str, warm_heavy: bool = True) -> None:

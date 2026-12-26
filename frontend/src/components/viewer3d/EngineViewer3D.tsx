@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Box, Flame, Radio, ScanLine } from 'lucide-react';
 import type { Highlight } from '../../api/state';
 import { LEVEL_COLOUR, focusNodes, highlightMap, type HighlightLevel } from './highlights';
+import { modelUrl } from '../../utils/modelUrl';
 import { componentLabel, useLabels } from '../../utils/labels';
 import { ENGINE_ENV_INTENSITY, disposeEnvironment, prepareEngineMaterials, studioEnvironment } from '../../utils/engineMaterials';
 import {
@@ -584,7 +585,7 @@ export default function EngineViewer3D({
               <Suspense fallback={null}>
                 <Bounds maxDuration={0.9}>
                   <Model
-                    url={manifest.model_url}
+                    url={modelUrl(manifest.model_url)}
                     levels={levels}
                     onLit={setLit}
                     focusRequest={focusRequest + focusSignal}

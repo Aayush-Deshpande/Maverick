@@ -3,6 +3,8 @@
 // Work that is not a download (building the terrain, compiling shaders, training the reservoir readout)
 // is tracked as steps reported by the film.
 
+import { modelUrl } from '../../utils/modelUrl';
+
 export interface Task {
   id: string;
   label: string;
@@ -16,8 +18,8 @@ export interface Task {
 
 /** Downloads, with the size each is expected to be (used for the estimate until the server says). */
 const DOWNLOADS: Array<{ id: string; url: string; label: string; bytes: number }> = [
-  { id: 'airframe', url: '/models/uav_predator.glb', label: 'Airframe', bytes: 1_045_396 },
-  { id: 'engine', url: '/models/rotax_912is.glb', label: 'Rotax 912 iS CAD, 109 components', bytes: 10_775_628 },
+  { id: 'airframe', url: modelUrl('/models/uav_predator.glb'), label: 'Airframe', bytes: 1_045_396 },
+  { id: 'engine', url: modelUrl('/models/rotax_912is.glb'), label: 'Rotax 912 iS CAD, 109 components', bytes: 10_775_628 },
   { id: 'draco', url: '/draco/draco_decoder.wasm', label: 'Geometry decoder', bytes: 283_091 },
   { id: 'dracojs', url: '/draco/draco_wasm_wrapper.js', label: 'Geometry decoder runtime', bytes: 59_033 },
   { id: 'map', url: '/twin/component_map.json', label: 'Component map', bytes: 13_983 },
@@ -49,7 +51,7 @@ class Preloader {
 
   constructor() {
     this.tasks = [
-      ...DOWNLOADS.map((d) => ({ id: d.id, label: d.label, detail: d.url.split('/').pop() ?? d.url, kind: 'bytes' as const, loaded: 0, total: d.bytes, done: false, failed: false })),
+      ...DOWNLOADS.map((d) => ({ id: d.id, label: d.label, detail: d.url.split('?')[0].split('/').pop() ?? d.url, kind: 'bytes' as const, loaded: 0, total: d.bytes, done: false, failed: false })),
       ...STEPS.map((s) => ({ id: s.id, label: s.label, detail: '', kind: 'step' as const, loaded: 0, total: 1, done: false, failed: false })),
     ];
   }
