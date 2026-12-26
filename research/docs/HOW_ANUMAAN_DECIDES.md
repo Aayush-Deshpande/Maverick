@@ -20,6 +20,16 @@ readings -> what a healthy engine would read -> gap -> is it abnormal? -> which 
 
 A correct interval on simulated engines (6b) shows that the model predicts **our simulator**. It says nothing about real life.
 
+## First test on real faults (marine diesel, not our engine)
+
+| Step | On our simulator | On real faults |
+|---|---|---|
+| False alarms | near the 1 % target | **13 to 20 %** |
+| Fault sections detected | 40.8 % at 1 % false alarms | 69 to 71 %, at the higher false-alarm rate |
+| Right fault, claimed confidence | claims 70 % or more: right in 84 to 93 % | **claims 93 %, right in 57 %** |
+
+The tests differ in engine, faults and readings, so the columns show a gap, not its exact size. Details: [../experiments/real_faults/README.md](../experiments/real_faults/README.md). Until a real engine has been used to calibrate them, neither the false-alarm rate nor the confidence may be promised.
+
 ## Correction to our own documentation
 `docs_site/technical/13-degradation-modeling.md` describes Arrhenius, Paris, Archard and ISO 281 models as part of the system. We found none of them in the running damage code. It has to be rewritten to match what is built.
 

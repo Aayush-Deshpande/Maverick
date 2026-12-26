@@ -1,0 +1,86 @@
+{
+ "all readings": {
+  "right": [
+   0.57,
+   0.34,
+   0.78
+  ],
+  "claimed": [
+   0.93,
+   0.87,
+   0.98
+  ],
+  "fly: agree minus differ": [
+   0.41,
+   -0.05,
+   0.74
+  ],
+  "fly: agree minus own confidence": [
+   -0.01,
+   -0.29,
+   0.26
+  ],
+  "nearest: agree minus differ": [
+   0.44,
+   0.04,
+   0.76
+  ],
+  "nearest: agree minus own confidence": [
+   0.03,
+   -0.18,
+   0.23
+  ],
+  "forest: agree minus differ": [
+   0.6,
+   0.21,
+   0.86
+  ],
+  "forest: agree minus own confidence": [
+   0.08,
+   -0.06,
+   0.33
+  ]
+ },
+ "without direct readings": {
+  "right": [
+   0.33,
+   0.1,
+   0.57
+  ],
+  "claimed": [
+   0.95,
+   0.92,
+   0.98
+  ],
+  "fly: agree minus differ": [
+   0.67,
+   0.23,
+   0.9
+  ],
+  "fly: agree minus own confidence": [
+   0.49,
+   0.05,
+   0.79
+  ],
+  "nearest: agree minus differ": [
+   0.65,
+   0.24,
+   0.87
+  ],
+  "nearest: agree minus own confidence": [
+   0.44,
+   0.03,
+   0.77
+  ],
+  "forest: agree minus differ": [
+   0.52,
+   -0.02,
+   0.84
+  ],
+  "forest: agree minus own confidence": [
+   0.39,
+   -0.15,
+   0.81
+  ]
+ }
+}

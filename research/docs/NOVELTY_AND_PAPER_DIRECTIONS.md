@@ -21,6 +21,7 @@
 - **Why it fits:** machine learning evaluation, no engine expertise needed, and it answers what DRDO would ask first.
 - **Possible contribution:** a pre-registered comparison of trust signals under a growing gap between simulator and reality, on aero piston engines, with healthy real UAV flights as the false-alarm test. The parts exist; we did not find this comparison.
 - **Have:** the simulator, 142 fault cases, the first result (agree 95 to 98 %, differ 40 to 81 %), NASA ACES flights.
+- **First real evidence (26 Dec, [../experiments/real_faults](../experiments/real_faults/README.md)):** on real marine diesel faults the diagnosis formula claims 93 % confidence and is right in 57 %. False alarms are 13 to 20 % against a 1 % target. Agreement with a second method beats own confidence in one of two settings, so the question is open, which is what a paper needs.
 - **Need:** a "different engine" simulator with changed physics; the marine engine dataset with real labelled faults; bootstrap intervals; baselines (posterior, entropy, conformal sets, nearest neighbour, ensemble).
 - **Fails if** the advantage over the isolator's own confidence disappears. It already does on mild faults, so this is a real risk. A negative result is still publishable if the test is fair.
 
