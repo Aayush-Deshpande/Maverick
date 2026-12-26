@@ -277,7 +277,8 @@ export const technicalNavGroups: NavGroup[] = [
     items: [
       { title: 'Validation, Characterization & Tests', slug: 'technical/21-validation-and-experiments' },
       { title: 'End-to-End Demonstration Methodology', slug: 'technical/22-end-to-end-demonstration' },
-      { title: 'Technology Stack & Architecture Anchor', slug: 'technical/23-technology-stack' },
+      { title: 'Technology Stack', slug: 'technical/23-technology-stack' },
+      { title: 'Engineering Decisions and What They Cost', slug: 'technical/24-engineering-decisions' },
     ],
   },
 ];

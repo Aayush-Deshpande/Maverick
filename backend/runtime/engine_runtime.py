@@ -180,7 +180,7 @@ class EngineRuntime:
         self.adaptive: Optional[AdaptiveBaseline] = None   # M4-06 guarded per-tail baseline learning
         self.rul = RULService(engine_config_id)              # M4-03 fleet-trained conformal RUL (or UNAVAILABLE)
 
-        self.outlook = MissionOutlook(self.cfg.ignition_mode, seed=seed)
+        self.outlook = MissionOutlook(self.cfg.manufacturer, seed=seed)
         self.glide_polar = UAVGlidePolar()
         from backend.planning.performance import planning_config
         _start = planning_config()["start_position"]                 # simulation start position (config, PUBLIC)
@@ -579,9 +579,11 @@ class EngineRuntime:
                 # RELIABILITY_EVERY_S simulated seconds, or at once when the suspected parts change
                 profile = (self.mission.remaining_profile(frame.t) if self.mission is not None else None) or ISR_18H_PROFILE
                 stressed = stressed_parts(self._cached_hypotheses, self.cfg.cylinder_count, self.status_evaluator.posterior_min)
+                over = self.status_evaluator.limits_exceeded()      # a limit already passed is a crossing at once
+                crossings = [{"channel": c, "time_to_limit_s": 0.0} for c in over] + self._cached_prognostics["time_to_limit"]
                 if (self._cached_reliability is None or frame.t - self._mc_at >= RELIABILITY_EVERY_S
                         or [x["part"] for x in stressed] != [x["part"] for x in self._cached_reliability["stressed_parts"]]):
-                    self._cached_reliability = self.outlook.assess(profile, self._cached_prognostics["time_to_limit"], stressed, MC_TRIALS)
+                    self._cached_reliability = self.outlook.assess(profile, crossings, stressed, MC_TRIALS)
                     self._mc_at = frame.t
                 self._cached_glide = None
                 if covers(frame.alt):                      # engine-out glide from the current position (M5-09)
@@ -652,11 +654,14 @@ class EngineRuntime:
         return self.fly_memory.opinion(self.isolator.zbar, lead)
 
     def _ttl_for_status(self, t: float) -> List[Dict[str, Any]]:
-        """Time-to-limit items with the remaining mission time (status CAUTION when a limit falls inside it)."""
+        """Time-to-limit items with the time that matters (status CAUTION when a limit falls inside it): the rest of the
+        mission, or without one the next limit_soon_s, and then only when the whole predicted interval lies inside."""
+        items = (self._cached_prognostics or {}).get("time_to_limit", [])
         if self.mission is None or self.mission.state != "RUNNING":
-            return []
+            soon = self.status_evaluator.limit_soon_s
+            return [{**p, "mission_remaining_s": soon} for p in items if p["high_s"] <= soon]
         rem = self.mission.remaining_s(t)
-        return [{**p, "mission_remaining_s": rem} for p in (self._cached_prognostics or {}).get("time_to_limit", [])]
+        return [{**p, "mission_remaining_s": rem} for p in items]
 
     def start_mission(self, mission_id: str) -> Dict[str, Any]:
         m = load_mission(mission_id)

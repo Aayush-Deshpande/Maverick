@@ -36,7 +36,7 @@ export const MissionReadinessCard: React.FC<MissionReadinessCardProps> = ({ stat
             <PanelInfoModal
               title="Pre-Flight Mission Readiness & Go/No-Go Gate"
               subtitle="Status, remaining life and mission outlook"
-              description="The Go/No-Go is the status evaluator's level: certified limits, engine state and confident fault hypotheses (configs/status.json), graded by severity (D60). Remaining useful life comes from a gradient-boosting model trained on simulated run-to-failure tails, with a split-conformal interval. Time-to-limit extrapolates each drifting residual to its limit. The mission outlook is the chance that no limit is reached before the planned mission ends, from those crossings. No survival probability is given: no failure rate has been published for this engine."
+              description="The Go/No-Go is the status evaluator's level: certified limits, engine state and confident fault hypotheses (configs/status.json), graded by severity (D60). Remaining useful life comes from a gradient-boosting model trained on simulated run-to-failure tails, with a split-conformal interval. Time-to-limit extrapolates each drifting residual to its limit. The mission outlook is the chance that no limit is reached before the planned mission ends, from those crossings. The chance of no power loss is shown only for engines with a published in-flight failure rate (ATSB AR-2013-107 for Rotax), as an average for a healthy engine."
               formula={`Status: max over rules (limits, engine state, hypotheses graded by severity)
 RUL: point = model(x);  interval = point ± conformal quantile (coverage target shown)
 Time to limit: Theil-Sen / quadratic fit of the residual trend, extrapolated to the limit
@@ -156,9 +156,11 @@ Mission outlook: P = (1/N) Σ 1[no limit crossing in trial n]`}
               </span>
             </div>
             <div className="bg-surface-card p-2.5 rounded border border-surface-border">
-              <span className="text-xs text-slate-500 block">Survival probability</span>
-              <span className="text-xs font-semibold text-slate-200 mt-1 block">
-                {rel.mission_reliability != null ? `${(rel.mission_reliability * 100).toFixed(1)}%` : 'NO DATA: no published failure rate for this engine'}
+              <span className="text-xs text-slate-500 block">No power loss, average healthy engine</span>
+              <span className="text-xs font-semibold text-slate-200 mt-1 block" title={rel.mission_reliability_basis ?? undefined}>
+                {rel.mission_reliability != null
+                  ? `${(rel.mission_reliability * 100).toFixed(1)}% (${fmt((rel.mission_reliability_low ?? 0) * 100, 1)} to ${fmt((rel.mission_reliability_high ?? 0) * 100, 1)}%), published fleet rate`
+                  : (rel.mission_reliability_basis?.split(/[.(]/)[0].trim() ?? 'NO DATA')}
               </span>
             </div>
           </div>

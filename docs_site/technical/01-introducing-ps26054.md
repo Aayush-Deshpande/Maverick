@@ -68,7 +68,7 @@ graph TD
         P1["Pillar 1: Real-Time Synchronization<br/>Not an offline CAD animation, but an active UKF state observer<br/>mirroring thermodynamic lag and fluid pressures via live CAN telemetry."]
         P2["Pillar 2: True Multi-Physics Modeling<br/>0D/1D thermodynamics, mass/energy conservation, and lubrication physics<br/>acting as the deterministic baseline that constrains and guides AI."]
         P3["Pillar 3: Honest AI/ML<br/>Unsupervised anomaly detection with dynamic EVT thresholds;<br/>RUL stated with conformal 95% intervals whose coverage is measured, not assumed."]
-        P4["Pillar 4: Tactical Mission Reliability<br/>Translating thermodynamic degradation into operational pilot guidance:<br/>throttle derating, cooling descent, RTB reachability cones, and glide optimization."]
+        P4["Pillar 4: Tactical Mission Reliability<br/>Translating thermodynamic degradation into operational pilot guidance:<br/>time to a limit, mission outlook, reachable airfields."]
         P5["Pillar 5: Defence Sovereignty & Modularity<br/>Self-contained, offline execution; a DO-178C-style certification path (roadmap);<br/>plug-and-play modularity supporting VRDE test benches and indigenous engines."]
 
         P1 <--> P2
@@ -82,7 +82,7 @@ graph TD
 1. **Pillar 1: Real-Time Synchronization.** An active Unscented Kalman Filter (UKF) running at $20\text{ Hz}$ that estimates internal unmeasured states ($P_{\max}$, Turbine Inlet Temperature, hydrodynamic oil film thickness) synchronously with CAN/MAVLink telemetry.
 2. **Pillar 2: True Multi-Physics Modeling.** 0D/1D thermodynamics (modified Seiliger combustion, intake manifold filling/emptying, turbocharger compressor-turbine matching) providing an invariant physical baseline that normalizes flight envelopes.
 3. **Pillar 3: Honest AI/ML.** Machine learning models that ingest **normalized physics residuals** rather than raw temperatures, utilizing Extreme Value Theory (EVT) and Conformal Prediction intervals targeting 95% coverage (measured: 91-97% by engine on the simulator, 91-95% on NASA C-MAPSS) instead of bare point estimates.
-4. **Pillar 4: Tactical Mission Reliability.** Closing the loop between propulsion health and flight operations: calculating Remaining Mission Endurance ($RME$), dynamic ceiling derating, and aerodynamic glide reachability cones ($L/D_{\max}$) for emergency divert airfield selection.
+4. **Pillar 4: Tactical Mission Reliability.** Turning engine condition into flight decisions: whether a limit is reached before the mission ends, and which airfield can be reached if the engine stops.
 5. **Pillar 5: Defence Sovereignty & Modularity.** Offline-capable architecture (local LLM optional); a certification path along CEMILAC DDPMAS / DO-178C and an ASTM F3269-style run-time monitor are roadmap, not built or certified.
 
 ---
@@ -91,18 +91,17 @@ graph TD
 
 Every module in the architecture traces directly to explicit requirements in DRDO PS-26054:
 
-| PS Requirement Clause | Real-World Engineering Capability | Architectural Subsystem | Algorithmic Mechanism | Scientific Acceptance Metric |
-| :--- | :--- | :--- | :--- | :--- |
-| **"Digital Twin of UAV Engine"** | Real-time state-space synchronization and virtual sensing | `DigitalTwinObserver` | 0D/1D MVEM + 12-state Continuous-Discrete UKF | Residual innovation whiteness ($p > 0.05$); state error $< 2.5\%$ |
-| **"Real-time Telemetry Ingestion"** | Avionics bus capture, frame decoding, and clock alignment | `AvionicsIngestion` | SAE J1939-style CAN frames with DBC decoding on a virtual bus (SocketCAN, MAVLink, ARINC 429: roadmap) | Measured: state build-to-screen p95 2.6 ms, 0 dropped messages |
-| **"Monitor Engine Parameters"** | Analytical redundancy & sensor fault isolation | `SensorValidator` | Parity space matrix ($\mathbf{V}_p \mathbf{C}_s = \mathbf{0}$) + Mahalanobis distance | Sensor isolation $> 99\%$; False Alarm Rate $< 0.1\%$ |
-| **"Predict Degradation & RUL"** | Prognostic wear tracking under stochastic flight loading | `ConformalPrognostics` | Physics-informed Wiener drift + Conformal Prediction | Empirical coverage $1 - \alpha \ge 95\%$; finite-sample validity |
-| **"Correlate Health to Reliability"** | Tactical flight envelope derating & margin projection | `MissionReliabilityEngine` | Monte Carlo phase integration + Aerodynamic glide polar | Margin error $< 3\%$; zero false non-reachability alarms |
-| **"Historical & Flight Data Replay"** | Deterministic post-incident state reconstruction | `BlackboxReplayEngine` | Deterministic UKF re-execution over cryptographically signed Parquet logs | Replay fidelity $\equiv 100\%$ bit-identical to live run |
-| **"Fleet-Level Analytics"** | Population wear benchmarking across airbases | `FleetIntelligenceHub` | Functional Principal Component Analysis (FPCA) + Cox hazards | Cluster silhouette $> 0.75$; fleet anomaly recall $> 98\%$ |
-| **"Federated Learning"** | Cross-depot model training without data centralization | `DepotFederatedAggregator` | FedRand / FedProx with LoRA + Local Differential Privacy | Convergence $\le 15$ rounds; leakage bound $\epsilon \le 1.0$ |
-| **"GCS Dashboard & HMI"** | Dual-role situation awareness (Pilot HUD vs. Test Engineer) | `OperatorGCS` | MIL-STD-1472H / EEMUA 191 Alarm Hierarchy | Pilot reaction time $< 2.0\text{ s}$; 3-click drilldown rule |
-| **"Sim-to-Real / Airworthiness"** | Verification, robustness, and certification pathway | `AirworthinessMonitor` | 10-Level V&V Pyramid + ASTM F3269-17 Simplex Monitor | DO-178C DAL-C traceability; failover $< 10\text{ ms}$ |
+| The problem statement asks for | What ANUMAAN does | Measured |
+| :--- | :--- | :--- |
+| **A digital twin of the engine** | A thermodynamic model of the healthy engine follows the same lever, altitude and air temperature | [Residual Analysis](08-residual-analysis.md) |
+| **Real-time telemetry** | A simulated engine, a virtual CAN bus, or a recorded flight. No hardware bus yet | 2.4 ms from state to screen (95th percentile) |
+| **Monitoring** | Sensor check, alarms, slow-drift detection | 0.34 false alarms per hour on real healthy flights; target 0.1 |
+| **Fault prediction** | Ranked faults with probabilities; time to each engine limit | 123 of 142 faults in the first three (simulation) |
+| **Degradation and remaining life** | Rate of use per part from published laws; remaining life from simulated engines | [Degradation](13-degradation-modeling.md), [Remaining life](14-remaining-useful-life.md) |
+| **Mission reliability** | Chance of reaching no engine limit; chance of no power loss for Rotax engines from a published rate; glide range | [Mission reliability](17-mission-reliability.md) |
+| **Historical replay** | Recordings with a hash manifest, played back and analysed again | [Operator station](20-operator-gcs.md) |
+| **Dashboard** | Runtime console, 3D twin, tactical workspace | [Operator station](20-operator-gcs.md) |
+| **Fleet learning across bases** | Not in the application; experiments only | |
 
 ---
 

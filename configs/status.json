@@ -28,6 +28,11 @@
     "status": "ASSUMED",
     "ref": "an engine whose crankshaft and propeller both turn slower than this share of idle speed has stopped"
   },
+  "limit_soon_s": {
+    "value": 600.0,
+    "status": "ASSUMED",
+    "ref": "without a planned mission: CAUTION when the whole predicted interval to an engine limit ends within this time (with a mission: when the limit falls inside it)"
+  },
   "hypothesis_posterior_min": {
     "value": 0.7,
     "status": "ASSUMED",

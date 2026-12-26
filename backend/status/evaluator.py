@@ -101,6 +101,7 @@ class StatusEvaluator:
         self.margin = float(sc["exit_margin_fraction_of_band"]["value"])
         self.hold_s = float(sc["exit_hold_s"]["value"])
         self.stopped_fraction = float(sc["stopped_below_idle_fraction"]["value"])
+        self.limit_soon_s = float(sc["limit_soon_s"]["value"])
         self.posterior_min = float(sc["hypothesis_posterior_min"]["value"])
         grading = sc["hypothesis_grading"]["value"]
         self.no_go_at_severity = float(grading["no_go_at_severity"])
@@ -117,6 +118,10 @@ class StatusEvaluator:
     def acknowledge(self) -> None:
         """Acknowledge a latched NO-GO; it clears once its cause has also cleared."""
         self._acknowledged = True
+
+    def limits_exceeded(self) -> List[str]:
+        """Channels beyond a warning limit now (or not yet clearly back inside)."""
+        return [a.reason.channel for a in self._active.values() if a.reason.code in ("LIMIT_WARNING_HIGH", "LIMIT_WARNING_LOW")]
 
     # -- evaluation -----------------------------------------------------------------------------------------
     def graded_level(self, h: Dict[str, Any]) -> str:

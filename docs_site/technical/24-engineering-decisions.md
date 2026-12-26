@@ -1,0 +1,129 @@
+# Engineering Decisions and What They Cost
+
+This page explains the design choices behind ANUMAAN: the problem, the options, what was chosen, and the price. The full log with dates is in `DECISIONS.md` and `DECISIONS_2.md`; the numbers in brackets (D93) point there.
+
+Evidence is marked **SIM** (our simulator), **PROXY** (public data from another machine) or **FLIGHT** (real flights).
+
+---
+
+## Part 1. System design
+
+### 1. One simulation owner, many viewers (D3, D52)
+**Problem.** If every browser started its own simulation, ten viewers would cost ten simulations and see ten different engines.
+**Choice.** One process owns the engines. Browsers subscribe over one WebSocket. Each client has a queue that keeps only the newest message.
+**Why it works.** For a live display an old reading is worthless, so a slow client skips messages instead of slowing the others.
+**Cost.** A client on a poor connection does not see every frame. The recorder keeps them.
+
+### 2. The monitoring code cannot see the truth (D17)
+**Problem.** In a simulator the injected fault is known. If the detector could read it, even by accident, every accuracy figure would be worthless.
+**Choice.** Two separate objects: a `Frame` holds only what a sensor could measure, a `TruthRecord` holds what the simulator knows. A test scans the monitoring packages and fails if one of them mentions the truth.
+**Cost.** More plumbing. In return the same code runs on a real engine, because it only ever needed a `Frame`.
+
+### 3. Engines are data, not code
+**Problem.** Five engines with different cylinders, fuels, turbos and limits.
+**Choice.** One JSON file per engine. Every value carries where it came from: a manual, public data, a calibration, or an assumption. A test counts engine names in the code, and the count may only go down.
+**Cost.** The configuration files are long, and a wrong value there is as harmful as a bug. That is why each has a source.
+
+### 4. Detection, diagnosis, status and advice are separate steps
+**Problem.** One model that goes from readings to "do not fly" cannot be checked or argued with.
+**Choice.** Residual, alarm, ranked faults, status, action: each step has its own module and tests, and shows its evidence. A language model may explain the result; it never decides (D31).
+**Cost.** An error early in the chain travels down it, so each step must be able to say "no evidence".
+
+### 5. Missing means missing
+**Problem.** The easy way to handle an absent reading is a default value. A default looks exactly like a measurement.
+**Choice.** Missing data stays empty, and the screen shows NO DATA. A quarantined sensor gives no evidence to any step.
+**Cost.** Every consumer has to handle "no value". See decision 8 for what happens when this rule is broken.
+
+### 6. Graphics must not freeze the page (D90)
+**Problem.** Without a graphics card one 3D frame took 2 to 6 seconds, and every click waited for it.
+**Choice.** The 3D view measures its own frame time and lowers its resolution, then rests between frames.
+**Result.** A fault click went from 4.3 s to 0.07 s without a graphics card, with no change where there is one.
+
+---
+
+## Part 2. What real flights taught us
+
+In December 2026 the whole application was run on healthy flights of a real Rotax 914, recorded by NASA. It had passed every simulator test. On the real engine it was in alarm 69 % of the time.
+
+| Measure (FLIGHT) | Before (11.1 h) | After (17.9 h) | Target |
+|---|---|---|---|
+| False alarms per hour | 5.5 | **0.34** (95 % range 0.12 to 0.73) | 0.1 |
+| Time in a confirmed alarm | 69 % | 0.4 % | 1 % |
+| Time at CAUTION | 99.8 % | 2.2 % | |
+
+The fixes were designed after looking at these flights, so other flights are needed to confirm the result.
+
+### 7. A steady reading is not a broken sensor (D93)
+**Problem.** The sensor check called a reading frozen when it did not move for 10 seconds. Our simulated sensors always jitter. A real recorder rounds, so in steady flight healthy readings stand still. Fuel flow was switched off 99.8 % of the time.
+**Options.** Loosen the limit (then real failures are missed), remove the check, or learn what is normal for this engine.
+**Choice.** Learn, for each sensor, its longest stand-still on healthy flights. It is frozen after three times that. It is also frozen when the twin expects the value to have moved and it has not.
+**Why three.** On the calibration days, one day's longest stand-still was at most 2.58 times that of all the other days.
+**Cost.** A sensor that sticks in calm flight can go unnoticed for minutes, until the engine changes.
+
+### 8. No invented vibration (D93)
+**Problem.** With no vibration sensor, the application generated a waveform from the engine speed and showed its spectrum as readings.
+**Choice.** Vibration appears only when the source measured it.
+**Lesson.** The code was written so that a panel would never be empty. An empty panel is information.
+
+### 9. Count alarms, not seconds (D95)
+**Problem.** The alarm level allowed 1 % of *seconds*. That is 36 seconds of alarm in every hour, while an operator counts *alarms*.
+**Choice.** The level is raised until the held-out healthy flights contain no more alarm *events* than 0.1 per hour. Alarms less than a minute apart are one event.
+**Cost.** Higher levels miss more small faults. A slow 20 °C rise in coolant temperature was found on 2 of 7 days, against 5 of 7 before this change.
+**Why not an adaptive threshold?** We tested the published method (Gibbs and Candès, 2021) on a real marine diesel. It kept single alarms at 1 % during faults too, because nobody tells it which alarms were real. With our 3-of-5 rule it found nothing (PROXY).
+
+### 10. A drift alarm must know what normal drift is (D95)
+**Problem.** The slow-drift detector (CUSUM) adds up small deviations. Healthy engines wander over tens of minutes, so the sum always grew.
+**Choice.** Each reading gets an allowance as large as its largest healthy five-minute average. The sum is capped, so the alarm ends soon after the drift does.
+**Result.** From 99.8 % of the time to 5 % (FLIGHT). Still above the 1 % target.
+
+### 11. Recalibrate after each healthy flight
+**Problem.** By the later test days the engine ran two to three noise widths warmer than in the first week.
+**Choice.** `EngineRuntime.calibrate_from` learns from all earlier flights that ended without a finding.
+**Risk.** A slow fault could be learned as normal. A flight may therefore be used only after someone has signed the aircraft off as healthy.
+
+### 12. Cold oil is not an emergency (D94)
+**Problem.** Oil below 50 °C gave NO-GO and the advice to reduce power, which cools the oil further.
+**Choice.** The Rotax manuals give 50 °C as the condition for applying power after a start. It is an advisory at warm-up speed, NO-GO only when power is applied too early, and a caution when oil cools in a long descent. Low oil *pressure* stays NO-GO.
+**Lesson.** The number was right and its meaning was wrong. Read the procedure, not only the table.
+
+---
+
+## Part 3. Replacing numbers we had made up
+
+### 13. Mission reliability (D97)
+**Problem.** The screen showed a survival percentage computed carefully from failure rates we had chosen ourselves.
+**What we found.** NASA/CR-2001-210647 publishes a Weibull curve for light-aircraft engines. Its plot shows 864 events from 33 aircraft: part repairs, each treated as a separate engine's life. Used as a failure probability it would make engines look far too safe. **Rejected.** The Australian Transport Safety Bureau counted real in-flight failures against hours flown: for Rotax, 87 in six years, 1.56 per 10,000 hours. **Used,** for Rotax only.
+**Choice.** Two separate answers. The chance that no engine limit is reached, from this engine's own trends. And the chance of no power loss for an average healthy engine, where a rate is published. The second disappears when a fault is suspected, because an average no longer describes this engine.
+**Cost.** The two diesel engines have no survival figure.
+
+### 14. How fast each part is used up (D97)
+**Problem.** Damage was computed for cylinder 1 and copied to the others, with a fixed 120 °C limit for all engines. A healthy head was "used up" in about 29 hours.
+**Choice.** Published material laws, as a *rate* against the healthy engine in the same flight condition. A ratio cancels what nobody has published for these engines: stress, geometry and absolute life.
+**Cost.** We can say "nine times faster", not "40 hours left".
+
+### 15. Remaining life: the engine is the unit (D99)
+**Problem.** The 95 % interval was calibrated on samples. Fifteen samples of one engine are not fifteen engines.
+**Choice.** Hierarchical conformal prediction (Lee, Barber and Willett, 2023): each calibration engine has the same weight, however many samples it has. The method is built and tested; the models in the application are being retrained with it.
+**What stays open.** The engines that wear out are simulated, with assumed wear speeds. The interval is honest about the simulator, not about a real engine.
+
+---
+
+## Part 4. Things we tried that did not help
+
+- **The fly-inspired detector** ties with simple statistical methods; it does not beat them (SIM). It stays as a second opinion: when it disagrees with a confident diagnosis, that diagnosis is right much less often (D92).
+- **The physics model on the NASA aircraft** did not reduce false alarms compared with a plain regression. That engine has an extra turbo and fuel injection, so our model describes a different one (FLIGHT).
+- **Softening the diagnosis confidence with one number** made it honest, not more often right. Learning the noise of each reading from recorded faults did both: from 57 % to 82 % right on a real marine diesel (PROXY). It needs recorded faults.
+
+## Rules we would keep on any project
+
+1. Reproduce the failure before fixing it.
+2. Write the target down before looking at the result.
+3. A number has a source, or it is not shown.
+4. Check the source against itself. Two published tables turned out to be unusable.
+5. Passing tests on your own simulator says the code does what you meant, not that you meant the right thing.
+
+## Related Systems
+
+- [Validation and Experiments](21-validation-and-experiments.md)
+- [Residual Analysis](08-residual-analysis.md)
+- [Mission Reliability Enhancement](17-mission-reliability.md)

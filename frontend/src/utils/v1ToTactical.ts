@@ -48,6 +48,9 @@ function missionOutlook(rel: Record<string, unknown> | null): MissionOutlook | u
   return {
     no_limit_probability: rel.no_limit_probability as number,
     mission_reliability: num(rel.mission_reliability),
+    mission_reliability_low: num(rel.mission_reliability_low),
+    mission_reliability_high: num(rel.mission_reliability_high),
+    mission_reliability_basis: str(rel.mission_reliability_basis) ?? null,
     limiting_component: str(rel.limiting_component) ?? null,
     stressed_parts: (rel.stressed_parts ?? []) as MissionOutlook['stressed_parts'],
     mission_hours: rel.mission_hours as number,

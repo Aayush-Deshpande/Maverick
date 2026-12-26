@@ -56,7 +56,8 @@ Technical Documentation
 └── Validation and reference
     ├── 21  Validation and Experiments                 technical/21-validation-and-experiments.md
     ├── 22  End to End Demonstration                    technical/22-end-to-end-demonstration.md
-    └── 23  Technology Stack                            technical/23-technology-stack.md
+    ├── 23  Technology Stack                            technical/23-technology-stack.md
+    └── 24  Engineering Decisions and What They Cost    technical/24-engineering-decisions.md
 ```
 
 ## Sidebar: Our SIH Journey

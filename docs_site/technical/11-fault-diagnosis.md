@@ -51,7 +51,7 @@ The leading hypothesis is turned into a directive from the fault registry only (
 - the **status level** the registry assigns at full severity. The status evaluator uses it: an engine fault raises its registry level, while a sensor offset raises ADVISORY, because the engine itself is not implicated;
 - **alternatives** in the same ambiguity group or with a comparable posterior.
 
-The mission-reliability estimate attributes damage to the components of the isolated faults, weighted by posterior × estimated severity. Nothing downstream reads which fault was injected in the simulator.
+Each fault also names the parts it loads and why (`configs/reliability.json`). Nothing downstream reads which fault was injected in the simulator.
 
 ---
 
@@ -88,7 +88,7 @@ The full per-fault table (detection time, limits-only detection time, ROC AUC of
 
 **What the numbers mean.** Some registry faults leave no trace in the channels the residual covers today:
 - oil quantity (F24) has no sensor;
-- vibration-borne faults (propeller imbalance F28, mount F29, gearbox F27) show in the vibration orders, which are not yet residual channels;
+- vibration-borne faults (propeller imbalance F28, mount F29, gearbox F27) show only in the vibration orders, so an engine without an accelerometer cannot show them;
 - an electrical fault with a healthy alternator (F34) is masked on the bus voltage.
 
 The table reports them as missed rather than hiding them.

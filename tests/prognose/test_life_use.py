@@ -99,11 +99,25 @@ def test_a_cylinder_fault_names_only_its_own_cylinder():
     assert stressed_parts([{**h, "kind": "SENSOR", "fault_id": "S02"}], 4, 0.7) == []
 
 
-def test_outlook_follows_evidence_and_shows_no_invented_survival():
-    o = MissionOutlook("SPARK_IGNITION", seed=1)
-    calm = o.assess(ISR_18H_PROFILE, [], [], 2000)
-    assert calm["no_limit_probability"] == 1.0 and calm["mission_reliability"] is None and calm["mission_reliability_source"]
+def test_outlook_follows_evidence():
+    o = MissionOutlook("BRP-Rotax", seed=1)
+    assert o.assess(ISR_18H_PROFILE, [], [], 2000)["no_limit_probability"] == 1.0
     near = o.assess(ISR_18H_PROFILE, [{"channel": "oil_t", "time_to_limit_s": 7200, "low_s": 5400, "high_s": 10800}], [], 2000)
     assert near["no_limit_probability"] < 0.05 and near["limiting_component"] == "limit:oil_t"
-    o.rate = {"value": 1e-4, "ref": "test"}                                   # once a published rate exists it is applied
-    assert o.assess(ISR_18H_PROFILE, [], [], 2000)["mission_reliability"] == pytest.approx(0.9982, abs=1e-4)
+    assert near["mission_reliability"] is None                                # the average engine is not heading for a limit
+
+
+def test_survival_uses_the_published_rotax_rate_and_nothing_else():
+    """ATSB AR-2013-107: 87 events, 1.56 per 10,000 h. 18 h: exp(-0.002808) = 0.9972; Poisson range of 87 events."""
+    r = MissionOutlook("BRP-Rotax").assess(ISR_18H_PROFILE, [], [], 500)
+    assert r["mission_reliability"] == pytest.approx(0.9972, abs=1e-4) and "ATSB" in r["mission_reliability_basis"]
+    assert r["mission_reliability_low"] == pytest.approx(0.99654, abs=1e-4) and r["mission_reliability_high"] == pytest.approx(0.99775, abs=1e-4)
+    fault = [{"part": "radiator", "fault_id": "F21", "mechanism": "x", "posterior": 0.9, "severity": 1.0}]
+    assert MissionOutlook("BRP-Rotax").assess(ISR_18H_PROFILE, [], fault, 500)["mission_reliability"] is None
+
+
+@pytest.mark.parametrize("engine_id", available_engines())
+def test_a_rate_is_only_used_for_the_engines_it_was_published_for(engine_id):
+    m = load_engine_config(engine_id).manufacturer
+    r = MissionOutlook(m).assess(ISR_18H_PROFILE, [], [], 500)
+    assert (r["mission_reliability"] is not None) == (m == "BRP-Rotax") and r["mission_reliability_basis"]

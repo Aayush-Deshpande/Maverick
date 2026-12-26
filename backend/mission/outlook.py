@@ -2,9 +2,10 @@
 
 1. Chance that no engine limit is reached before the end: Monte Carlo over the twin's time-to-limit predictions. It reacts
    to every fault that moves a reading toward a limit, and it is evidence from this engine.
-2. Chance of no power loss: 1 multiplied by exp(-rate x hours), only when a published rate for this kind of engine exists
-   (configs/reliability.json). Without one it is None, with the reason. Until Dec 2026 invented part failure rates filled
-   this place.
+2. Chance of no power loss: exp(-rate x hours) from the published in-flight failure rate of this engine's manufacturer
+   (configs/reliability.json), with the 95 % Poisson range of the number of events behind it. It is a fleet average for a
+   healthy engine: None when no rate is published, and None while a fault is suspected or a limit is being approached,
+   because the average then no longer describes this engine.
 3. Parts under extra stress: from the suspected faults and the physical path of each fault, never from the injected list.
 """
 from __future__ import annotations
@@ -14,6 +15,8 @@ import math
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+from scipy.stats import chi2
 
 from backend.mission.reliability import MissionProfile, MissionReliabilityEngine
 
@@ -48,19 +51,29 @@ def stressed_parts(hypotheses: List[Dict[str, Any]], n_cyl: int, posterior_min: 
 
 
 class MissionOutlook:
-    def __init__(self, ignition_mode: str, seed: int = 0) -> None:
-        self.rate = settings()["power_loss_rate_per_h"][ignition_mode]
+    def __init__(self, manufacturer: str, seed: int = 0) -> None:
+        self.rate: Optional[Dict[str, Any]] = settings()["power_loss_rate"].get(manufacturer)
         self._mc = MissionReliabilityEngine(components=[], seed=seed)
 
     def assess(self, profile: MissionProfile, crossings: List[Dict[str, Any]], stressed: List[Dict[str, Any]], n_trials: int) -> Dict[str, Any]:
         mc = self._mc.simulate_with_limits(profile, n_trials=n_trials, limit_crossings=crossings)
-        rate: Optional[float] = self.rate["value"]
-        survival = None if rate is None else mc["reliability"] * math.exp(-rate * profile.total_hours)
+        survival, low, high, basis = self._survival(profile.total_hours, crossings, stressed)
         limiting = mc["limiting_component"] or (stressed[0]["part"] if stressed else None)
         return {"no_limit_probability": mc["reliability"], "ci_lower": mc["ci_lower"], "ci_upper": mc["ci_upper"], "n_trials": mc["n_trials"],
                 "method": "Monte Carlo over the predicted times to each engine limit",
-                "mission_reliability": None if survival is None else round(survival, 5),
-                "mission_reliability_source": self.rate["ref"],
+                "mission_reliability": survival, "mission_reliability_low": low, "mission_reliability_high": high,
+                "mission_reliability_basis": basis,
                 "limiting_component": limiting, "stressed_parts": stressed, "failure_attribution": mc["failure_attribution"],
                 "failure_phase_distribution": mc["failure_phase_distribution"], "median_abort_hours": mc["median_abort_hours"],
                 "mission_hours": mc["mission_hours"], "mission_profile": profile.name}
+
+    def _survival(self, hours: float, crossings: List[Dict[str, Any]], stressed: List[Dict[str, Any]]):
+        """(chance of no power loss, low, high, what it rests on)."""
+        if self.rate is None:
+            return None, None, None, settings()["no_rate_ref"]
+        if stressed or crossings:
+            return None, None, None, "A fault is suspected or a limit is being approached: a fleet average no longer describes this engine."
+        n, rate = self.rate["events"], self.rate["per_hour"]["value"]
+        flown = n / rate                                              # hours behind the published rate
+        lo, hi = chi2.ppf(0.025, 2 * n) / 2 / flown, chi2.ppf(0.975, 2 * n + 2) / 2 / flown
+        return (*(round(math.exp(-r * hours), 5) for r in (rate, hi, lo)), self.rate["per_hour"]["ref"] + " " + self.rate["population"])

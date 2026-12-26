@@ -9,17 +9,17 @@ PS-26054's title names three specific outcomes: health monitoring, fault predict
 | Will an engine limit be reached before the mission ends? | A probability with a 95 % range | The twin's predicted time to each limit |
 | What gives way first? | The reading that reaches its limit first; without one, the part most loaded by the suspected fault | The same prediction, and the diagnosis |
 | Which parts carry extra load? | A list with the physical reason | The diagnosed fault and its path through the engine (`configs/reliability.json`) |
-| Will the engine keep running? | **No data** | Needs a published failure rate for this kind of engine |
+| Will the engine keep running? | For Rotax engines, 99.7 % over 18 hours (99.7 to 99.8 %): an average healthy engine. For the two diesels, **no data** | 87 in-flight failures at 1.56 per 10,000 hours, ATSB report AR-2013-107 |
 
 **How the probability is computed.** Each predicted limit crossing ([Remaining Useful Life](14-remaining-useful-life.md)) becomes a lognormal time: its median is the prediction, its 95 % range is the predicted interval. 4,000 simulated missions draw a time for each. A crossing inside the mission ends that trial. The share of trials without one is the result, with a Wilson score interval. It reacts to every fault that moves a reading toward a limit.
 
-**Why there is no survival percentage.** Until December 2026 the application showed one. It came from failure rates we had chosen ourselves, so it was removed. We looked for a replacement:
+**Where the failure rate comes from.** Until December 2026 the application used failure rates we had chosen ourselves. The search for a published one:
 
 - NASA/CR-2001-210647 publishes Weibull ages from the logbooks of 33 light aircraft. Its engine curve is fitted to 864 logged part repairs as if each were a separate engine's life. Used as a failure probability it would make engines look far safer than they are, so it is not used.
-- The Australian Transport Safety Bureau's report AR-2013-107 counts engine failures and malfunctions of light aeroplanes by manufacturer, Rotax included. Its rate per flight hour is what this model needs.
+- The Australian Transport Safety Bureau's report AR-2013-107 counts total engine failures, losses of power and rough running in flight, against hours flown, for light aeroplanes from 2009 to 2014. Rotax: 87 events, 1.56 per 10,000 hours. **Used.** It covers all Rotax engines including two-strokes, and no unmanned aircraft.
 - No independent rate was found for the two diesel engines.
 
-When a published rate is entered with its source, the chance of no power loss appears beside the outlook: outlook x exp(-rate x hours).
+The chance of no power loss is exp(-rate x hours), with the 95 % range of a count of 87. It is an average for a healthy engine, so it **disappears as soon as a fault is suspected or a limit is being approached**.
 
 ## How fast each part is being used up
 

@@ -117,7 +117,10 @@ export interface TwinValidity {
 /** backend/mission/outlook.py: what is known about finishing the mission. */
 export interface MissionOutlook {
   no_limit_probability: number;                // no engine limit reached before the end, from the present trends
-  mission_reliability: number | null;          // chance of no power loss; null = no published failure rate for this engine
+  mission_reliability: number | null;          // chance of no power loss for an average healthy engine; null = see the basis
+  mission_reliability_low: number | null;
+  mission_reliability_high: number | null;
+  mission_reliability_basis: string | null;
   limiting_component: string | null;
   stressed_parts: Array<{ part: string; fault_id: string; mechanism: string }>;
   mission_hours: number;

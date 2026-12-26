@@ -60,7 +60,7 @@ flowchart LR
 ```
 
 - **Sensor validation first.** A quarantined channel gets $z_c = 0$ (no evidence) and is published as a virtual value from the state observer.
-- **Detection** uses three scorers on a 13-feature summary of $z$ (cylinder blocks are summarised by mean, max, min and spread, so four- and six-cylinder engines share one detector): FlyHash familiarity, Mahalanobis distance with Ledoit–Wolf shrinkage, and the largest $|z|$. Each has a split-conformal threshold from held-out nominal frames and must persist 3 of 5 frames. See [The AI and ML Architecture](09-ai-ml-architecture.md).
+- **Detection** uses three scorers on a 13-feature summary of $z$ (cylinder blocks are summarised by mean, max, min and spread, so four- and six-cylinder engines share one detector): FlyHash familiarity, Mahalanobis distance with Ledoit–Wolf shrinkage, and the largest $|z|$. Each has a split-conformal threshold from held-out nominal frames and must persist 3 of 5 frames. When the healthy record is an hour or longer, the threshold also limits the number of alarm *events* to 0.1 per hour. See [The AI and ML Architecture](09-ai-ml-architecture.md).
 - **Isolation** uses the unclipped $z$ vector. See [Fault Diagnosis](11-fault-diagnosis.md).
 
 ---
@@ -69,5 +69,5 @@ flowchart LR
 
 A failed sender moves one channel. A real fault moves its physically coupled channels together. ANUMAAN uses both facts:
 
-- One-channel checks (dropout, impossible value, impossible rate, frozen, excess noise, lane disagreement) catch the obvious sender failures within 0–9 s at about 0.3 ms per frame.
+- One-channel checks (dropout, impossible value, impossible rate, frozen, excess noise, lane disagreement) catch the obvious sender failures of the simulated engine within 0–9 s at about 0.3 ms per frame. On a real recorder, which rounds, "frozen" and "noisy" are judged by the engine's own healthy flights: three times its longest stand-still, twice its largest noise. A reading that stands still while the twin expects it to move is caught sooner.
 - A bias or slow drift looks like a real change on one channel, so it is left to the isolator. There it competes as a "sensor offset" hypothesis against every process fault. The isolator also knows which sensors are model **inputs**. A biased oil-temperature sender shifts the *predicted* oil pressure, while a genuinely hotter oil does not, and that difference separates the two.

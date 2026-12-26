@@ -79,7 +79,8 @@ def test_canonical_runtime_pipeline_end_to_end():
     # 6. Mission Reliability & Glide Polar Reachability
     assert last_tick.reliability is not None
     assert 0.0 <= last_tick.reliability["no_limit_probability"] <= 1.0
-    assert last_tick.reliability["mission_reliability"] is None and last_tick.reliability["mission_reliability_source"]     # no invented rate
+    r = last_tick.reliability                                                 # a published rate or no figure, always with its basis
+    assert r["mission_reliability_basis"] and (r["mission_reliability"] is None or 0.0 < r["mission_reliability_low"] < r["mission_reliability"] < 1.0)
 
     assert last_tick.glide is not None
     assert "glide_ratio" in last_tick.glide

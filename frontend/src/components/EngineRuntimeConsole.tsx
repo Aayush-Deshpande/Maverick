@@ -383,7 +383,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
             <span>Mission outlook</span>
             <InfoTooltip
               title="Mission outlook"
-              content="Chance that no engine reading reaches its limit before the mission ends, if the present trends go on. It is not a survival probability: nobody has published failure rates for this engine."
+              content="Chance that no engine reading reaches its limit before the mission ends, if the present trends go on. It is not the chance that the engine keeps running."
               width={280}
             />
           </div>

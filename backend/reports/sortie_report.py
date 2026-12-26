@@ -150,7 +150,7 @@ def build_report(sortie_dir: Path) -> str:
         "<ul>" + "".join(f"<li>{e(x['channel'])} reaches {x['limit']} in about {x['time_to_limit_s'] / 60:.0f} min "
                           f"({x['low_s'] / 60:.0f}-{x['high_s'] / 60:.0f})</li>" for x in ttl) + "</ul>" if ttl else "<p>No significant trend toward a limit at the end of the sortie.</p>")
         + (f"<p>Chance of reaching no engine limit in the next {e(str(rel.get('mission_hours')))} h: {rel.get('no_limit_probability')} "
-           f"[{rel.get('ci_lower')}, {rel.get('ci_upper')}] ({e(str(rel.get('method', '')))}). Survival probability: "
+           f"[{rel.get('ci_lower')}, {rel.get('ci_upper')}] ({e(str(rel.get('method', '')))}). Chance of no power loss, average healthy engine: "
            f"{'no data' if rel.get('mission_reliability') is None else rel.get('mission_reliability')}.</p>" if rel else ""))
 
     orders = {w["id"]: w for s in states for w in s.get("maintenance", [])}

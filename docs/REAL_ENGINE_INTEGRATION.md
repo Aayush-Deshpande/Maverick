@@ -20,7 +20,7 @@ adapter that fills the same frame.
 | CAN decoding | `backend/sources/can_link.py` decodes frames with a DBC file and a channel map, and checks for lost, unknown and out-of-range messages. It runs on a virtual bus. | The engine's real DBC (or message list), a new channel map, and a receive-only source |
 | MAVLink | A parser for EFI_STATUS (#225) in `backend/telemetry/mavlink_efi.py`, tested on its own | Connecting it to the live application |
 | Live source | The runtime owns a simulated engine (`PlantSource`) and steps it | A source that waits for bus data, uses its timestamps, and reports stale or missing data. **Not built.** |
-| Healthy baseline | Each simulated tail is calibrated on a healthy ground run at start-up | The same calibration from recorded healthy flights of the real tail. **Not built.** |
+| Healthy baseline | `EngineRuntime.calibrate_from` learns a tail from recorded healthy flights: expected readings, alarm levels, normal stand-still and noise of each sensor. Used on NASA flights | Flights of the real tail, and someone who signs that they were healthy |
 | Engine data | `configs/engines/<engine>.json`, every value with its source | Values from the manufacturer in place of those marked ASSUMED |
 | Remaining life | Trained on simulated engines | Retraining, or at least re-calibration, on the operator's overhaul and wear records |
 | Controls | The screens can start faults and move levers of the simulated engine | Switched off when a real engine is the source |
@@ -53,6 +53,8 @@ healthy engine.
 The bus connection should be receive-only in hardware, so ANUMAAN cannot send anything to the engine.
 
 ## What the public data can tell us before that
+
+**Done, 26 December 2026:** steps 1 and 2 on NASA ACES. 0.34 false alarms per hour on 17.9 hours of flight the application had not learned from (`docs/verification/bench_aces_app_2026-12-26.md`). See `docs/DRDO_DATA_REQUEST.md` for the records we need.
 
 NASA ACES has flights of the Altus II, a real UAV with a Rotax 914 (one of our five engines). It is the rehearsal for steps 1
 and 2. Its flights are all healthy.
