@@ -221,6 +221,7 @@ def build_state(tick: Any, seq: int, *, registry: Any = None, active_faults: Ite
                                              "drift": det.drift,                 # M3-02 CUSUM slow-drift channel
                                              "novelty": det.novelty},            # M3-04 autoencoder + EVT channel
         hypotheses=[Hypothesis(**h) for h in getattr(tick, "hypotheses", None) or []],   # M3-05 isolator
+        second_opinion=getattr(tick, "second_opinion", None),                           # D92 fly memory: advice only
         status=_status(getattr(tick, "status", None)),
         alerts=[AlertOut(**a) for a in (getattr(tick, "status", None) or {}).get("alerts", [])],
         master=(getattr(tick, "status", None) or {}).get("master", {}),

@@ -46,6 +46,7 @@ from backend.mission.reliability import (
 )
 from backend.mission.glide import UAVGlidePolar
 from backend.diagnose.directive import directive, status_hypotheses
+from backend.diagnose.fly_memory import FlyMemory
 from backend.diagnose.isolator import BayesianIsolator
 from backend.mission.executive import MissionExecutive, applies, load_mission
 from backend.recording.recorder import SortieRecorder
@@ -83,6 +84,8 @@ class Tick:
     diagnosis: Optional[Dict[str, Any]] = None
     # M3-05 ranked isolation hypotheses (IsolationHypothesis.to_dict), published while an alarm is active
     hypotheses: List[Dict[str, Any]] = field(default_factory=list)
+    # D92 fly-inspired fault memory beside the isolator: advice only, nothing else in the pipeline reads it
+    second_opinion: Optional[Dict[str, Any]] = None
     mission: Optional[Dict[str, Any]] = None          # M5-01 mission progress (None = manual flight)
     status: Optional[Dict[str, Any]] = None           # backend/status evaluator (M2-01)
     # Transitions raised on this tick only (usually empty). The client appends them
@@ -189,6 +192,9 @@ class EngineRuntime:
         _start = planning_config()["start_position"]                 # simulation start position (config, PUBLIC)
         self.position: Dict[str, float] = {"lat": float(_start["lat"]), "lon": float(_start["lon"])}
         self.isolator: Optional[BayesianIsolator] = None          # built on the detector's channels at calibration
+        self.fly_memory: Optional[FlyMemory] = None               # D92: second opinion on the same residual
+        self._second_opinion: Optional[Dict[str, Any]] = None
+        self._cases: Dict[str, tuple] = {}                        # fault id -> (memory key, averaged residual) last diagnosed
         self._cached_hypotheses: List[Dict[str, Any]] = []
         self.work_orders: Optional[Any] = None             # shared WorkOrderStore, attached by the API services (M4-05)
         self.mission: Optional[MissionExecutive] = None     # M5-01: drives the levers when a mission runs
@@ -248,6 +254,7 @@ class EngineRuntime:
         with self._lock:
             self.detector = ResidualDetector.calibrate(frames, alpha=0.01)
             self.isolator = BayesianIsolator(self.engine_id, self.detector.cal.channel_names())
+            self.fly_memory = FlyMemory(self.isolator)
             self.ticks_since_calibration = 0
             self.trends = TrendTracker(self.cfg.limits or {}, self.detector.cal.channel_names(), self.detector.cal.sigma)
             self.adaptive = AdaptiveBaseline(self.detector.cal, self.tail_id)
@@ -388,6 +395,9 @@ class EngineRuntime:
         Returns the number of plant faults removed. Operator command path, not inference."""
         with self._lock:
             before = len(self.source.faults)
+            case = self._cases.pop(fault_id, None) if fault_id else None
+            if case is not None and self.fly_memory is not None:
+                self.fly_memory.learn(*case)               # the sign-off confirms the diagnosis: one more lesson (D92)
             if fault_id:
                 self.source.faults[:] = [f for f in self.source.faults if f.fault_id != fault_id]
                 self.injected[:] = [f for f in self.injected if f.get("mode") != fault_id]
@@ -401,6 +411,7 @@ class EngineRuntime:
         self._cached_validity = None
         self._cached_diagnosis = None
         self._cached_hypotheses = []
+        self._second_opinion = None
         if self.isolator is not None:
             self.isolator.reset()
         self._cached_prognostics = None
@@ -544,8 +555,10 @@ class EngineRuntime:
                 if alarm and self.isolator is not None and not settling:
                     hyps = self.isolator.posterior(self.detector.cal.sensor_coupling(frame), t=frame.t)
                     self._cached_hypotheses = [h.to_dict() for h in hyps]
+                    self._second_opinion = self._ask_memory()
                 else:
                     self._cached_hypotheses = []
+                    self._second_opinion = None
                 reported = self._ecu_reported(frame)               # 6c. ECU self-test reports (D62)
                 if reported:
                     ids = {r["fault_id"] for r in reported}
@@ -659,12 +672,23 @@ class EngineRuntime:
                 glide=glide_dict,
                 diagnosis=diagnosis_dict,
                 hypotheses=list(self._cached_hypotheses),
+                second_opinion=self._second_opinion,
                 mission=None if self.mission is None else self.mission.progress(frame.t),
                 status=status,
                 events=tick_events,
             )
             self.buffer.append(t)
             return t
+
+    def _ask_memory(self) -> Optional[Dict[str, Any]]:
+        """The fly memory's view of the residual the isolator has just ranked; keeps the case for a later sign-off."""
+        lead = self._cached_hypotheses[0] if self._cached_hypotheses else None
+        if self.fly_memory is None or self.isolator.zbar is None or lead is None or not lead.get("fault_id"):
+            return None                                       # "nothing is wrong" leads: no fault to have an opinion on
+        if lead["posterior"] >= self.status_evaluator.posterior_min:
+            self._cases[lead["fault_id"]] = ((lead["fault_id"], lead["kind"], lead["cylinder"], lead["channel"]),
+                                             self.isolator.zbar.copy())
+        return self.fly_memory.opinion(self.isolator.zbar, lead)
 
     def _rul_crossing(self) -> List[Dict[str, Any]]:
         """The fleet RUL interval as an end-of-life crossing for the mission Monte Carlo (M4-04)."""

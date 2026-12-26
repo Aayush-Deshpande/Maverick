@@ -14,6 +14,12 @@ TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGI
               - 914: two lumped objects.
               - 912: look only, geometry untouched.
               Not started; research paper task comes first.
+Latest (26 Dec): FLY-INSPIRED SECOND OPINION (D92), advice only, shown under the diagnosis in the console. Reproduce its first
+              lessons with scripts/diagnose/gen_fly_lessons.py. Also: the remaining-life card says "collecting readings"
+              instead of "no trained RUL model" during the first seconds; docs page 13 now says what is not built.
+              FOUND, NOT YET FIXED: the wear speeds behind the hours of life and the failure rates behind the mission
+              reliability are assumptions (branch research, research/docs/HOW_ANUMAAN_DECIDES.md). Do not quote either as fact.
+              NEXT: life-use rates per part from published laws, remove the survival percentage, then dataset benchmarks.
 Latest (25 Dec, evening): PRE-DEPLOY AUDIT CLOSED (D89-D91). NEXT: GitHub checks on Beta, then main only on Prasad's word.
               - Remaining life: models retrained on settled engines (D89). 20 unseen tails: 95.8 % inside the 95 % interval
                 (before 51.9 %), mean error 83 h (before 170 h). The 915 iS is below target on held-out splits (90.6 %).

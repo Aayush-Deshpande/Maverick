@@ -1,8 +1,10 @@
 # Degradation Modeling and Wear Kinetics
 
+> **Built vs planned.** What runs today is rainflow counting with Miner's rule on the cylinder-head temperature, with placeholder material constants, and wear processes in the simulator whose speeds are assumptions. The Arrhenius, Paris, Archard, ISO 281 and Wiener-process models below describe the planned design and are **not** in the running system. A first test of published material laws is on the research branch (research/experiments/life_physics).
+
 A fault diagnosis tells the operator what component is abnormal right now. Degradation modeling answers a different, more fundamental question: **how is the powerplant accumulating irreversible physical damage across operational hours, well before an overt threshold is crossed?**
 
-Without a first-principles damage accumulation model, any Remaining Useful Life (RUL) figure is an ungrounded guess. ANUMAAN combines **thermodynamic damage physics kinetics** (Arrhenius aging, Paris-Erdogan mechanical fatigue, Archard wear, and ISO 281 bearing fatigue) with **Rainflow cycle counting** and a **continuous-time stochastic Wiener drift process**.
+Without a first-principles damage accumulation model, any Remaining Useful Life (RUL) figure is an ungrounded guess. The planned design combines **thermodynamic damage physics kinetics** (Arrhenius aging, Paris-Erdogan mechanical fatigue, Archard wear, and ISO 281 bearing fatigue) with **Rainflow cycle counting** and a **continuous-time stochastic Wiener drift process**.
 
 ---
 

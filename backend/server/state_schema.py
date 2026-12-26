@@ -82,6 +82,24 @@ class Hypothesis(_M):
     contradicting: List[Evidence] = []
 
 
+class MemoryMatch(_M):
+    fault_id: str
+    name: str
+    kind: Literal["PROCESS", "SENSOR"]
+    cylinder: Optional[int] = None
+    channel: Optional[str] = None
+    similarity: float
+
+
+class SecondOpinion(_M):
+    """Fly-inspired fault memory (D92): advice beside the hypotheses; status, alarms and work orders ignore it."""
+    method: str
+    familiar: bool = Field(description="false: the pattern resembles no remembered fault closely enough")
+    agrees: Optional[bool] = Field(None, description="same answer as the leading hypothesis; null when unfamiliar or nothing leads")
+    matches: List[MemoryMatch] = []
+    learned_examples: int = Field(0, description="examples learned from signed-off repairs since start-up")
+
+
 class Highlight(_M):
     component_id: str
     nodes: List[str]
@@ -133,6 +151,7 @@ class StateMessage(_M):
     residuals: Dict[str, float] = {}
     detections: Optional[Dict[str, Any]] = None
     hypotheses: List[Hypothesis] = []
+    second_opinion: Optional[SecondOpinion] = None
     status: Status
     alerts: List[AlertOut] = []
     master: Dict[str, bool] = Field(default_factory=dict, description="master warning / caution (unacknowledged)")

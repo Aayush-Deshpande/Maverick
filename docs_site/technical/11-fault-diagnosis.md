@@ -95,6 +95,31 @@ The table reports them as missed rather than hiding them.
 
 ---
 
+## 5. Second opinion: a fly-inspired memory
+
+A fruit fly recognises a smell by letting a small, sparse set of neurons fire and comparing that set with remembered
+smells. ANUMAAN uses the same published circuit on the residuals of an alarm
+([Dasgupta, Stevens, Navlakha 2017](https://doi.org/10.1126/science.aam9868)):
+
+- The size of the deviation is divided out, so a mild and a severe case of one fault look alike.
+- 2,000 simulated neurons each sample about 10 % of the inputs, and the most active 5 % fire.
+- Every fault has its own memory. It starts from recorded simulator alarms and learns one more example each time a
+  technician signs off a repair, without retraining and without changing the other memories.
+
+The console then says *agrees with the diagnosis*, *check before acting*, or *not a familiar pattern*. This is advice:
+it never changes the status, the alarms or the work orders.
+
+**Measured (SIMULATION, 665 alarms on three simulated tails the memory never saw, five engine types).**
+
+| When the main diagnosis is confident and the memory... | the diagnosis is right |
+|---|---|
+| agrees | 95 to 98 % |
+| differs, or finds nothing familiar | 40 to 81 % |
+
+**What it does not do.** On its own it is not better than the main diagnosis: 108, 89 and 93 correct first guesses out of
+142 for strong faults, half-strength faults and another flight condition, against 101, 110 and 97. Simple
+nearest-neighbour matching gives a similar agreement signal. It notices about half of the faults it was never taught.
+
 ## Related Systems
 
 - [Residual Analysis](08-residual-analysis.md)

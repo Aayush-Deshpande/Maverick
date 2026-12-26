@@ -10,6 +10,7 @@ import StatusBanner from './StatusBanner';
 import EngineerPanel from './EngineerPanel';
 import CopilotPanel from './CopilotPanel';
 import InfoTooltip from './InfoTooltip';
+import { SecondOpinionCard } from './SecondOpinionCard';
 import RuntimeGuideModal from './RuntimeGuideModal';
 import CanBusInspector from './CanBusInspector';
 import CommandPalette from './CommandPalette';
@@ -444,6 +445,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
               {(support || h.severity != null) && <div className="mt-1 text-xs font-mono text-slate-500">{h.severity != null ? `est. severity ${num(h.severity, 2)}` : ''}{support ? ` · evidence: ${support}` : ''}</div>}
             </div>;
           })}</div>
+          {state?.second_opinion && <SecondOpinionCard opinion={state.second_opinion} />}
         </div>}
         {det?.candidate && <div className="mt-4 rounded-sm border border-accent/40 bg-accent/5 p-3"><div className="flex items-center justify-between"><div className="flex items-center gap-1.5 text-xs font-medium font-mono text-accent"><span>Selected-engine reservoir · tier 1 <span className="font-normal opacity-70">(readout scores, not probabilities)</span></span><InfoTooltip title="Dynamic Pattern Classifier" content="An AI neural network trained to recognize complex vibration and temperature wave patterns to classify tricky, developing faults." width={260} /></div><span className="text-xs font-mono text-accent font-semibold">Candidate: {title(det.candidate.label)}</span></div><div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">{det.candidate.classes.map((label, i) => <div key={label} className="rounded-sm bg-black/30 border border-surface-border p-2"><div className="truncate text-xs font-mono text-slate-400">{title(label)}</div><div className="mt-1 text-xs font-mono font-medium text-white tabular-nums">{num(det.candidate?.scores[i], 3)}</div></div>)}</div></div>}
       </section>}

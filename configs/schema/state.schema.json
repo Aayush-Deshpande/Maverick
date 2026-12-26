@@ -435,6 +435,63 @@
       "title": "Hypothesis",
       "type": "object"
     },
+    "MemoryMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Channel"
+        },
+        "cylinder": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cylinder"
+        },
+        "fault_id": {
+          "title": "Fault Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "PROCESS",
+            "SENSOR"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "similarity": {
+          "title": "Similarity",
+          "type": "number"
+        }
+      },
+      "required": [
+        "fault_id",
+        "name",
+        "kind",
+        "similarity"
+      ],
+      "title": "MemoryMatch",
+      "type": "object"
+    },
     "Reading": {
       "additionalProperties": false,
       "properties": {
@@ -551,6 +608,54 @@
         "text"
       ],
       "title": "Reason",
+      "type": "object"
+    },
+    "SecondOpinion": {
+      "additionalProperties": false,
+      "description": "Fly-inspired fault memory (D92): advice beside the hypotheses; status, alarms and work orders ignore it.",
+      "properties": {
+        "agrees": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "same answer as the leading hypothesis; null when unfamiliar or nothing leads",
+          "title": "Agrees"
+        },
+        "familiar": {
+          "description": "false: the pattern resembles no remembered fault closely enough",
+          "title": "Familiar",
+          "type": "boolean"
+        },
+        "learned_examples": {
+          "default": 0,
+          "description": "examples learned from signed-off repairs since start-up",
+          "title": "Learned Examples",
+          "type": "integer"
+        },
+        "matches": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MemoryMatch"
+          },
+          "title": "Matches",
+          "type": "array"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "familiar"
+      ],
+      "title": "SecondOpinion",
       "type": "object"
     },
     "Status": {
@@ -834,6 +939,17 @@
       "default": 1,
       "title": "Schema Version",
       "type": "integer"
+    },
+    "second_opinion": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SecondOpinion"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "seq": {
       "title": "Seq",

@@ -105,6 +105,26 @@ export type Reliability = {
   [k: string]: unknown;
 } | null;
 export type SchemaVersion = 1;
+/**
+ * same answer as the leading hypothesis; null when unfamiliar or nothing leads
+ */
+export type Agrees = boolean | null;
+/**
+ * false: the pattern resembles no remembered fault closely enough
+ */
+export type Familiar = boolean;
+/**
+ * examples learned from signed-off repairs since start-up
+ */
+export type LearnedExamples = number;
+export type Channel4 = string | null;
+export type Cylinder2 = number | null;
+export type FaultId3 = string;
+export type Kind2 = "PROCESS" | "SENSOR";
+export type Name2 = string;
+export type Similarity = number;
+export type Matches = MemoryMatch[];
+export type Method = string;
 export type Seq1 = number;
 export type SimTimeS = number;
 export type Source2 = "SIM" | "REPLAY" | "CAN" | "MAVLINK";
@@ -114,9 +134,9 @@ export type Latched = boolean;
  * UNKNOWN until the status evaluator (card M2-01) runs
  */
 export type Level2 = "ENGINE_OFF" | "GO" | "ADVISORY" | "CAUTION" | "NO-GO" | "UNKNOWN";
-export type Channel4 = string | null;
+export type Channel5 = string | null;
 export type Code1 = string;
-export type FaultId3 = string | null;
+export type FaultId4 = string | null;
 export type Limit = number | null;
 export type Text2 = string;
 export type Value1 = number | null;
@@ -150,6 +170,7 @@ export interface StateMessage {
   reliability?: Reliability;
   residuals?: Residuals;
   schema_version?: SchemaVersion;
+  second_opinion?: SecondOpinion | null;
   seq: Seq1;
   sim_time_s: SimTimeS;
   source?: Source2;
@@ -248,6 +269,24 @@ export interface Reading {
 export interface Residuals {
   [k: string]: number;
 }
+/**
+ * Fly-inspired fault memory (D92): advice beside the hypotheses; status, alarms and work orders ignore it.
+ */
+export interface SecondOpinion {
+  agrees?: Agrees;
+  familiar: Familiar;
+  learned_examples?: LearnedExamples;
+  matches?: Matches;
+  method: Method;
+}
+export interface MemoryMatch {
+  channel?: Channel4;
+  cylinder?: Cylinder2;
+  fault_id: FaultId3;
+  kind: Kind2;
+  name: Name2;
+  similarity: Similarity;
+}
 export interface Status {
   acknowledged?: Acknowledged1;
   latched?: Latched;
@@ -255,9 +294,9 @@ export interface Status {
   reasons?: Reasons;
 }
 export interface Reason1 {
-  channel?: Channel4;
+  channel?: Channel5;
   code: Code1;
-  fault_id?: FaultId3;
+  fault_id?: FaultId4;
   limit?: Limit;
   text: Text2;
   value?: Value1;

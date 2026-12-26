@@ -50,7 +50,8 @@ def clone_runtime(base: EngineRuntime, work_orders: Any) -> EngineRuntime:
     memo: Dict[int, Any] = {id(base._lock): threading.RLock(), id(base._heavy_lock): threading.Lock()}
     if getattr(base, "work_orders", None) is not None:
         memo[id(base.work_orders)] = work_orders
-    for shared in (base.cfg, getattr(base, "glide_polar", None), getattr(getattr(base, "rul", None), "bundle", None)):
+    for shared in (base.cfg, getattr(base, "glide_polar", None), getattr(getattr(base, "rul", None), "bundle", None),
+                   getattr(getattr(base, "fly_memory", None), "wiring", None)):
         if shared is not None:
             memo[id(shared)] = shared
     rt = copy.deepcopy(base, memo)
