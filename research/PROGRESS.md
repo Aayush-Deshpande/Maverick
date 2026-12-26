@@ -2,7 +2,7 @@
 
 Branch `research` only. Update this block at every commit and at the end of every session. Rules: [AGENTS.md](AGENTS.md). Project state and results: [context.md](context.md). Instructions: handoff/RESEARCH_PACK_PLAYBOOK.md (local, gitignored).
 
-## Resume here (last updated 19 Dec 2026)
+## Resume here (last updated 26 Dec 2026)
 
 | Field | Value |
 |---|---|
@@ -15,6 +15,7 @@ Branch `research` only. Update this block at every commit and at the end of ever
 | Fly experiment | DONE 23 Dec (experiments/fly_detector/README.md): improved FlyHash 8.8 -> 40.8 % caught, ties Mahalanobis, slightly behind kNN; real ACES false alarms measured |
 | Extra sources | papers/Extra_Credible_Sources/ (23 Dec): 25 papers from leading labs, Scopus not required (Prasad); A1 PDF must be saved by hand. Seminar picks stay Scopus-only |
 | Datasets | docs/DATASETS_What_To_Use.md: use ACES (many more channels), NGAFID, Marine Engine Fault; skip bearings, ALFA, SKAB. First step after the Beta deploy: run the app on ACES with the simulator off |
+| Remaining life | 26 Dec: invented wear speeds and failure rates found in the app. Redesign with published laws tested in experiments/life_physics (faults shorten the right part's life, SIM). Logic and validation of every step: docs/HOW_ANUMAAN_DECIDES.md. Sources: papers/Life_Physics_Sources. Next: settle the open points there, then build on Beta |
 | Fly brain | Improved detector is in the app on Beta (D83), full-app results unchanged. Open: fly wiring with little training data (E19 follow-up) |
 | Then | Phase 4: study notes, dossiers, deck outlines, figure crops for the 20 picks; then Phases 5-6 deliverables; Checkpoint 3 (venues); Phase 7 papers |
 
