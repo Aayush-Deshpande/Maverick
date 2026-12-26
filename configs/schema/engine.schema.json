@@ -80,7 +80,14 @@
           "ref": {"type": "string", "minLength": 5},
           "warning_low": {"type": "number"},
           "warning_high": {"type": "number"},
-          "normal": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2}
+          "normal": {"type": "array", "items": {"type": "number"}, "minItems": 2, "maxItems": 2},
+          "warm_up": {
+            "type": "object",
+            "required": ["ref"],
+            "description": "warning_low is a condition for applying power, not a flight limit; max_rpm = the manual's warm-up speed",
+            "properties": {"max_rpm": {"type": "number", "exclusiveMinimum": 0}, "ref": {"type": "string", "minLength": 5}},
+            "additionalProperties": false
+          }
         }
       }
     },

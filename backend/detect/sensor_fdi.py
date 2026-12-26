@@ -9,7 +9,8 @@ Per channel, every frame, from the measured Frame only:
                 stand still too, so the check learns from healthy frames how long each reading of THIS engine stays
                 still (learn). A still reading is then frozen when it lasts much longer than that, or when the twin's
                 expected value has moved away while the reading has not (expect)
-  NOISY         successive-difference variance far above the sender's noise (S04). Per-cylinder channels (cht_N,
+  NOISY         successive-difference variance far above the sender's noise (S04), or, once an hour or more of healthy
+                record is learned, twice the largest noise seen there. Per-cylinder channels (cht_N,
                 egt_N) are tested as the reading minus the mean of the other cylinders: a load step moves every
                 cylinder together and cancels, one sender's own noise does not
   LANE_DISAGREE lane A and lane B differ by more than the lane tolerance (S07)
@@ -28,7 +29,7 @@ from collections import deque
 from dataclasses import dataclass, field
 from typing import Any, Deque, Dict, Iterable, List, Optional, Set
 
-from backend.detect.cusum import load_detect_config
+from backend.detect.cusum import LONG_RECORD_S, load_detect_config
 from backend.sim.params import physics_values
 
 MAD_TO_SIGMA = 0.6745          # median |x| of a unit normal
@@ -84,6 +85,7 @@ class SensorFDI:
         self.noise_n = int(c["noise_window"]["value"])
         self.noise_factor = float(c["noise_var_factor"]["value"])
         self.still_margin = float(c["still_margin"]["value"])
+        self.noise_margin = float(c["noise_margin"]["value"])
         self.moved_sigma = float(c["still_moved_sigma"]["value"])
         self.gap_s = float(c["gap_reset_s"]["value"])
         self.lane_sigma = float(c["lane_sigma"]["value"])
@@ -95,6 +97,8 @@ class SensorFDI:
         self._auto: Dict[str, int] = {}          # channel -> clean frames since quarantine
         self._manual: Set[str] = set()
         self.longest_still: Dict[str, float] = {}     # s, per channel, on this engine's healthy record (learn)
+        self.healthy_noise: Dict[str, float] = {}     # largest noise estimate per channel on that record (records of an hour or more)
+        self._noise_seen: Dict[str, float] = {}
         self._still_since: Dict[str, float] = {}
         self._expected: Dict[str, tuple] = {}         # channel -> (expected value, its residual sigma), from the twin
         self._expected_then: Dict[str, float] = {}    # expected value when the reading came to a stand
@@ -139,13 +143,17 @@ class SensorFDI:
         """Longest time each reading stands still on healthy frames (time order; a gap in time ends a stand-still)."""
         probe = SensorFDI.__new__(SensorFDI)
         probe.__dict__.update({**self.__dict__, "_hist": {}, "_nhist": {}, "_prev": {}, "_auto": {}, "_manual": set(),
-                               "longest_still": {}, "_still_since": {}, "_expected": {}, "_expected_then": {}, "_moved": {}})
+                               "longest_still": {}, "healthy_noise": {}, "_noise_seen": {}, "_still_since": {}, "_expected": {}, "_expected_then": {}, "_moved": {}})
         longest: Dict[str, float] = {}
+        first = last = None
         for f in frames:
+            first, last = float(f.t) if first is None else first, float(f.t)
             probe.validate(f)
             for ch, t0 in probe._still_since.items():
                 longest[ch] = max(longest.get(ch, 0.0), float(f.t) - t0)
         self.longest_still = longest
+        # a short ground run-up is mostly lever steps and says little about a sender's noise: keep the datasheet figure
+        self.healthy_noise = dict(probe._noise_seen) if first is not None and last - first >= LONG_RECORD_S else {}
 
     def expect(self, calibration: Any) -> None:
         """The twin's expected readings for the frame just scored, for the next frame's check."""
@@ -260,6 +268,7 @@ class SensorFDI:
             w = list(nhist)
             d2 = sorted(abs(c - 2 * b + a) for a, b, c in zip(w, w[1:], w[2:]))   # cancels ramps
             sigma_est = d2[len(d2) // 2] / MAD_TO_SIGMA / SQRT6     # robust: one throttle step does not count
-            if sigma_est * sigma_est > self.noise_factor * s_n * s_n:
+            self._noise_seen[ch] = max(self._noise_seen.get(ch, 0.0), sigma_est)
+            if sigma_est > max(self.noise_factor ** 0.5 * s_n, self.noise_margin * self.healthy_noise.get(ch, 0.0)):
                 return "NOISY", f"{ch} noise far above the sender's {s:.3g}"
         return None

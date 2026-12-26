@@ -3,8 +3,10 @@ stand still in steady flight, no vibration sensor, and altitudes above the tropo
 import copy
 import math
 
+import numpy as np
 import pytest
 
+from backend.detect.detector import PersistenceGate, alarm_events, conformal_threshold, event_threshold
 from backend.detect.sensor_fdi import SensorFDI
 from backend.runtime.engine_runtime import EngineRuntime
 from backend.sources import PlantSource
@@ -116,3 +118,43 @@ def test_an_impossible_altitude_is_no_evidence_not_a_crash():
         t = rt.ingest(f)
     assert t.glide is None
     assert all(z == 0.0 for z, c in zip(t.detection.z_raw, t.detection.channel_names) if c.startswith(("cht", "egt", "map")))
+
+
+def test_a_coarse_speed_sensor_is_not_called_noisy_but_a_failing_one_is():
+    """The recorder's speed reading jumps by tens of rpm in healthy flight (NASA ACES); the simulator's sender by 5."""
+    rng = np.random.default_rng(0)
+
+    def rough(n, sigma, seed):
+        src = PlantSource(ENGINE, seed=seed)
+        for _ in range(n):
+            f, _ = src.step(1.0, throttle_pct=70, altitude_ft=8000, oat_c=5)
+            f.rpm += float(rng.normal(0, sigma))
+            yield f
+
+    fdi = SensorFDI(ENGINE)
+    fdi.learn(list(rough(4000, 45.0, 4)))
+    assert not any(v.channel == "rpm" for f in rough(1500, 45.0, 5) for v in fdi.validate(f).verdicts)
+    fdi.reset()
+    assert any(v.channel == "rpm" and v.fault == "NOISY" for f in rough(300, 400.0, 6) for v in fdi.validate(f).verdicts)
+
+
+def test_alarm_level_is_set_on_alarm_events_per_hour():
+    """1 % of seconds is 36 s of alarm in every hour. The level must keep the number of alarm EVENTS at the target."""
+    rng = np.random.default_rng(0)
+
+    def healthy(hours):                                   # quiet, with a rough minute about twice an hour
+        s = np.abs(rng.normal(size=int(hours * 3600)))
+        for i in rng.integers(0, len(s) - 60, int(2 * hours)):
+            s[i:i + 60] += 4 * rng.random()
+        return s
+
+    s, new = healthy(20), healthy(100)
+    t_event = event_threshold(s, 1.0, PersistenceGate(), 0.1)
+    t_share = conformal_threshold(s, 0.01)
+    assert alarm_events(s, t_event, 1.0, PersistenceGate()) <= 2
+    assert alarm_events(new, t_event, 1.0, PersistenceGate()) / 100 < 0.3
+    assert alarm_events(new, t_share, 1.0, PersistenceGate()) / 100 > 5 * 0.1
+
+
+def test_event_level_needs_a_record_of_at_least_an_hour():
+    assert event_threshold(np.arange(270.0), 1.0, PersistenceGate(), 0.1) is None

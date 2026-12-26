@@ -12,6 +12,10 @@ autoencoder novelty channel with an EVT threshold (M3-04, backend/detect/autoenc
 persistence gate. On a nominal hour the novelty channel still fires on the diesels (PROGRESS M3-04), so it is
 reported as evidence only until the M3-08 evaluation harness shows it adds detection without false alarms.
 
+A healthy record of an hour or more also sets the alarm EVENTS: 1 % of seconds would be 36 s of alarm in every hour, while
+operators count alarms. event_threshold then raises each level until the held-out record has no more events than
+false_alarms_per_hour allows.
+
 Thresholds are split-conformal quantiles of scores on held-out NOMINAL calibration frames: for a
 per-scorer target false-alarm rate ``alpha`` the raw false-alarm rate on exchangeable nominal frames is
 <= alpha (finite-sample quantile ceil((n+1)(1-alpha))/n).  This is a guarantee about nominal frames of the
@@ -30,7 +34,8 @@ import numpy as np
 from backend.core.frame import Frame
 from backend.detect.autoencoder import AutoencoderScorer
 from backend.detect.calibration import Z_CLIP, TailCalibration
-from backend.detect.cusum import TwoSidedCusum, load_detect_config
+from backend.detect.cusum import BLOCK_S, CAP_FACTOR, H_MIN, LONG_RECORD_S, TwoSidedCusum, drift_allowance, load_detect_config
+from backend.detect.reference import MAX_GAP_S
 from backend.detect.scorers import FlyMagnitudeScorer, MaxAbsZ, Mahalanobis
 
 
@@ -91,6 +96,7 @@ class ResidualDetector:
                  novelty: AutoencoderScorer | None = None) -> None:
         self.cal = calibration
         self.cusum = cusum                       # M3-02: slow-drift accumulator (None on old saved detectors)
+        self._last_t: Optional[float] = None
         self.novelty = novelty                   # M3-04: autoencoder novelty scorer (None on old saved detectors)
         self.novelty_gate = PersistenceGate(gate.k, gate.n) if gate is not None else PersistenceGate()
         self.scorers = {s.name: s for s in scorers}
@@ -117,12 +123,19 @@ class ResidualDetector:
         scorers = [FlyMagnitudeScorer(Ztr.shape[1]).fit(Ztr), Mahalanobis().fit(Ztr), MaxAbsZ().fit(Ztr)]
         thr = {s.name: conformal_threshold(s.score(Zho), alpha) for s in scorers}
         dc = load_detect_config()
-        cusum = TwoSidedCusum(len(cal.channel_names()), dc["cusum_k_sigma"]["value"])
-        thr[cusum.name] = max(conformal_threshold(cusum.run(raw_ho), alpha), 1e-6)
-        ae = AutoencoderScorer(dc["autoencoder"]).fit(Ztr)
-        thr[ae.name] = ae.evt_threshold(ae.score(Zho), float(dc["autoencoder"]["evt_alpha"]["value"]))
         if gate is None:
             gate = PersistenceGate(int(dc["persistence_k"]["value"]), int(dc["persistence_n"]["value"]))
+        dt = float(np.median(np.diff([f.t for f in frames])))              # the record may be thinned
+        rate, join = float(dc["false_alarms_per_hour"]["value"]), float(dc["alarm_join_s"]["value"])
+        for s in scorers:                                                  # a long record: limit alarm EVENTS, not seconds
+            level = event_threshold(s.score(Zho), dt, gate, rate, join)
+            thr[s.name] = max(thr[s.name], level or 0.0)
+        z_ho = np.clip(raw_ho, -Z_CLIP, Z_CLIP)                            # scored the same way in service
+        cusum = TwoSidedCusum(len(cal.channel_names()), drift_allowance(z_ho, dc["cusum_k_sigma"]["value"], max(1, round(BLOCK_S / dt))))
+        thr[cusum.name] = max(conformal_threshold(cusum.run(z_ho, dt), alpha), H_MIN)
+        cusum.cap = CAP_FACTOR * thr[cusum.name]
+        ae = AutoencoderScorer(dc["autoencoder"]).fit(Ztr)
+        thr[ae.name] = ae.evt_threshold(ae.score(Zho), float(dc["autoencoder"]["evt_alpha"]["value"]))
         return cls(cal, scorers, thr, alpha, gate, cusum, ae)
 
     # ---- inference -----------------------------------------------------------------------
@@ -137,7 +150,9 @@ class ResidualDetector:
         order = np.argsort(-np.abs(z))[:top_k]
         drift = None
         if self.cusum is not None:
-            stat = self.cusum.update(z)
+            gap = 1.0 if self._last_t is None else frame.t - self._last_t
+            stat = self.cusum.update(z, gap if 0.0 < gap <= MAX_GAP_S else 1.0)
+            self._last_t = frame.t
             ratio = stat / max(self.thresholds[self.cusum.name], 1e-12)
             drift = {"stat": stat, "ratio": ratio, "alarm": ratio > 1.0, "top": self.cusum.top(names)}
         novelty = None
@@ -148,6 +163,37 @@ class ResidualDetector:
         return DetectionResult(frame.t, scores, ratios, raw, self.gate.update(raw),
                                [(names[i], float(z[i])) for i in order], drift=drift, novelty=novelty, z_raw=z_raw,
                                channel_names=list(names))
+
+
+def _gate_statistic(scores: np.ndarray, gate: PersistenceGate) -> np.ndarray:
+    """k-th largest of the last n scores: the gate confirms exactly when this exceeds the threshold."""
+    padded = np.r_[np.full(gate.n - 1, -np.inf), np.asarray(scores, dtype=float)]
+    w = np.lib.stride_tricks.sliding_window_view(padded, gate.n)
+    return np.partition(w, gate.n - gate.k, axis=1)[:, gate.n - gate.k]
+
+
+def alarm_events(scores: np.ndarray, threshold: float, dt: float, gate: PersistenceGate, join_s: float = 60.0) -> int:
+    """Number of separate confirmed alarms: confirmed frames less than join_s apart belong to one event."""
+    at = np.flatnonzero(_gate_statistic(scores, gate) > threshold) * dt
+    return 0 if len(at) == 0 else 1 + int((np.diff(at) > join_s).sum())
+
+
+def event_threshold(scores: np.ndarray, dt: float, gate: PersistenceGate, per_hour: float, join_s: float = 60.0) -> Optional[float]:
+    """Lowest level at which a healthy record has no more alarm events than per_hour allows (rounded down, so a record
+    shorter than 1 / per_hour must be free of them). None for a record under an hour: it cannot speak about a rate."""
+    seconds = len(scores) * dt
+    if seconds < LONG_RECORD_S:
+        return None
+    allowed = int(per_hour * seconds / 3600.0)
+    levels = np.unique(_gate_statistic(scores, gate))
+    lo, hi = 0, len(levels) - 1                              # events(levels[-1]) = 0
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if alarm_events(scores, levels[mid], dt, gate, join_s) <= allowed:
+            hi = mid
+        else:
+            lo = mid + 1
+    return float(levels[hi])
 
 
 def conformal_threshold(nominal_scores: np.ndarray, alpha: float) -> float:

@@ -254,10 +254,14 @@ class EngineRuntime:
     def calibrate_from(self, frames: List[Frame]) -> None:
         """Learn this tail from HEALTHY frames in time order: a ground run-up (calibrate) or recorded healthy flights of a
         real engine. The caller vouches for the engine being healthy; nothing here can check it."""
-        detector = ResidualDetector.calibrate(frames, alpha=0.01)
+        fdi = SensorFDI(self.engine_id)
+        fdi.learn(frames)
+        self.install_calibration(ResidualDetector.calibrate(frames, alpha=0.01), fdi)
+
+    def install_calibration(self, detector: ResidualDetector, sensor_fdi: SensorFDI) -> None:
+        """Start monitoring with a tail's calibration (just learned, or stored from an earlier day)."""
         with self._lock:
-            self.detector = detector
-            self.sensor_fdi.learn(frames)
+            self.detector, self.sensor_fdi = detector, sensor_fdi
             self.isolator = BayesianIsolator(self.engine_id, self.detector.cal.channel_names())
             self.fly_memory = FlyMemory(self.isolator)
             self.ticks_since_calibration = 0

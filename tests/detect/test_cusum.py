@@ -1,7 +1,7 @@
 """M3-02 two-sided CUSUM on residual z-scores: slow drifts that never cross a one-frame threshold are caught."""
 import numpy as np
 
-from backend.detect.cusum import TwoSidedCusum
+from backend.detect.cusum import H_MIN, TwoSidedCusum, drift_allowance
 from backend.detect.detector import conformal_threshold
 
 K = 0.5
@@ -50,3 +50,48 @@ def test_shielded_channel_adds_nothing():
     for _ in range(100):
         stat = c.update(np.array([0.0, 0.0, 0.0]))
     assert stat == 0.0
+
+
+def wandering(rng, n, amp):
+    """Healthy residual of a real engine: white noise plus a slow wander over tens of minutes, both ways."""
+    knots = np.arange(0, n + 1200, 1200)
+    slow = np.column_stack([np.interp(np.arange(n), knots, rng.uniform(-amp, amp, len(knots))) for _ in range(N_CH)])
+    return 0.6 * rng.normal(size=(n, N_CH)) + slow
+
+
+def test_healthy_wander_is_learned_and_a_larger_slow_drift_is_still_found():
+    """NASA ACES (Dec 2026): with the textbook allowance the drift alarm was on for over 60 % of healthy flight."""
+    k = drift_allowance(wandering(np.random.default_rng(0), 36000, 0.8), K)
+    assert (k > K).all()
+    c = TwoSidedCusum(N_CH, k)
+    h = max(conformal_threshold(c.run(wandering(np.random.default_rng(1), 14400, 0.8)), 0.01), H_MIN)
+    fresh = wandering(np.random.default_rng(2), 14400, 0.8)
+    assert np.mean(c.run(fresh) > h) < 0.01
+    old = TwoSidedCusum(N_CH, K)
+    assert np.mean(old.run(fresh) > h) > 0.5                        # what the textbook allowance does on the same data
+    fresh[7200:, 3] += np.linspace(0, 5.0, 7200)                    # a real fault: 5 sigma over two hours
+    s = c.run(fresh) > h
+    assert s[7200:].any() and np.argmax(s[7200:]) < 5400
+
+
+def test_a_short_record_keeps_the_textbook_allowance():
+    assert np.all(drift_allowance(nominal(np.random.default_rng(0), 600), K) == K)
+
+
+def test_the_alarm_clears_soon_after_the_shift_ends():
+    c = TwoSidedCusum(N_CH, K, cap=20.0)
+    for _ in range(5000):
+        c.update(np.full(N_CH, 3.0))
+    n = 0
+    while c.update(np.zeros(N_CH)) > 10.0:
+        n += 1
+    assert n <= 20                                                  # (cap - threshold) / k frames, not hours
+
+
+def test_sampling_rate_does_not_change_the_statistic():
+    a, b = TwoSidedCusum(1, K), TwoSidedCusum(1, K)
+    for _ in range(60):
+        sa = a.update(np.array([1.5]))
+    for _ in range(20):
+        sb = b.update(np.array([1.5]), dt=3.0)
+    assert abs(sa - sb) < 1e-9

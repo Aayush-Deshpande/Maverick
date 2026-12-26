@@ -109,6 +109,7 @@ class StatusEvaluator:
         self._active: Dict[str, _Active] = {}
         self._band: Dict[str, tuple] = {}
         self._over_since: Dict[str, float] = {}
+        self._warm: set = set()                                # channels that reached their warm-up minimum since the start
         self._latched: Optional[Reason] = None
         self._acknowledged = False
 
@@ -135,6 +136,8 @@ class StatusEvaluator:
     def evaluate(self, t: float, frame: Any, engine_state: Optional[str] = None,
                  quarantined: Iterable[str] = (), hypotheses: Iterable[Dict[str, Any]] = (),
                  time_to_limit: Iterable[Dict[str, Any]] = ()) -> StatusResult:
+        if engine_state in ("OFF", "CRANKING"):
+            self._warm.clear()                                 # the next run starts cold again
         if engine_state == "OFF":
             self._active.clear()
             return StatusResult("ENGINE_OFF")
@@ -192,6 +195,12 @@ class StatusEvaluator:
         if wh is not None and v > wh:
             return [(Reason("LIMIT_WARNING_HIGH", "NO-GO", f"{name} {v:.1f} {unit} above warning {wh:.4g} {unit}",
                            channel=name, value=v, limit=wh), None, wh)]
+        warm_up = lim.get("warm_up")
+        if warm_up is not None and wl is not None:
+            if v >= wl:
+                self._warm.add(name)
+            else:
+                return [(self._below_warm_up(name, v, wl, unit, warm_up, rpm), wl, None)]
         if wl is not None and v < wl:
             return [(Reason("LIMIT_WARNING_LOW", "NO-GO", f"{name} {v:.1f} {unit} below warning {wl:.4g} {unit}",
                            channel=name, value=v, limit=wl), wl, None)]
@@ -222,6 +231,23 @@ class StatusEvaluator:
                 return [(Reason("LIMIT_CAUTION_LOW", level, f"{name} {v:.1f} {unit} below normal {lo:.4g} {unit}",
                                channel=name, value=v, limit=lo), lo, hi)]
         return []
+
+    def _below_warm_up(self, name: str, v: float, wl: float, unit: str, warm_up: Dict[str, Any], rpm: Optional[float]) -> Reason:
+        """A minimum that is a condition for applying power (engine config limits.<channel>.warm_up), not a flight limit.
+        Not yet warm since the start: normal at the manual's warm-up speed, NO-GO above it; without a published speed a
+        CAUTION. Warm before and cooled since (a long descent): a CAUTION that clears by itself."""
+        top = warm_up.get("max_rpm")
+        said = f"{name} {v:.1f} {unit} below its minimum for power, {wl:.4g} {unit}"
+        if name in self._warm:
+            code, level = "COOLED_BELOW_MINIMUM", "CAUTION"
+        elif top is None or rpm is None:
+            code, level = "WARM_UP", "CAUTION"
+        elif rpm <= top:
+            code, level = "WARM_UP", "ADVISORY"
+        else:
+            code, level = "LIMIT_WARNING_LOW", "NO-GO"
+            said += f": keep to {top:.0f} rpm until it is warm"
+        return Reason(code, level, said, channel=name, value=v, limit=wl)
 
     def _sensor_reasons(self, quarantined: set):
         out, per_sub = [], {}

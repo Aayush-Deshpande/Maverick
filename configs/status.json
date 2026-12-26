@@ -65,6 +65,8 @@
     "ENGINE_FAILED": "Engine not running: follow the engine-failure / restart checklist; select a landing site.",
     "LIMIT_WARNING_HIGH": "Above the operating limit: reduce power now and land as soon as practicable.",
     "LIMIT_WARNING_LOW": "Below the operating limit: reduce power now and land as soon as practicable.",
+    "WARM_UP": "Oil not warm yet: stay at warm-up speed and do not apply power until the minimum is reached.",
+    "COOLED_BELOW_MINIMUM": "Oil has cooled below its minimum for power: do not reduce power further; add power gently until it is warm, avoid high power until then, and watch oil pressure.",
     "LIMIT_CAUTION_HIGH": "Outside the normal range: reduce power or increase cooling airflow and watch the trend.",
     "LIMIT_CAUTION_LOW": "Outside the normal range: check the trend and the related readings; adjust power.",
     "TIME_LIMIT": "Time-limited power exceeded: reduce to maximum continuous power.",
