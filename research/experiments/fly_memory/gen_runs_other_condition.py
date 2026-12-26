@@ -1,10 +1,9 @@
-import sys,pickle,warnings,logging; warnings.filterwarnings("ignore"); logging.disable(50); sys.path.insert(0,"D:/Programming/PS054-beta")
+import sys; import pickle; import warnings; import logging; warnings.filterwarnings("ignore"); logging.disable(50); sys.path.insert(0,"D:/Programming/PS054-beta")
 from backend.runtime.engine_runtime import EngineRuntime
 from backend.sim.source import registry
 e,seed,part=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]); out=[]
 def fresh():
     rt=EngineRuntime(e,seed=seed,warmup_ticks=900); rt.calibrate(); [rt.tick(1.0) for _ in range(60)]; return rt
-import copy
 base=EngineRuntime(e,seed=seed,warmup_ticks=600); chans=None
 jobs=[]
 for s in registry().applicable(base.cfg):

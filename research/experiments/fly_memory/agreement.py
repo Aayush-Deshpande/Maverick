@@ -1,4 +1,5 @@
-import numpy as np, lab_test as F
+import numpy as np
+import lab_test as F
 from backend.diagnose.isolator import BayesianIsolator
 from backend.diagnose.fly_memory import FlyMemory
 O=F.O; nm=lambda x: x["fault_id"] if x["kind"]=="PROCESS" else x["channel"]

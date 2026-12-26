@@ -1,4 +1,5 @@
-import numpy as np, lab_test as F, os, sys
+import numpy as np
+import lab_test as F
 O=F.O; T0=F.load(O,0); sets={}
 for d,s,l in((f"{O}/sev100",2001,"unseen tail 2001, full strength"),(f"{O}/sev50",2002,"unseen tail 2002, HALF strength"),(f"{O}/opB",2003,"unseen tail 2003, OTHER FLIGHT CONDITION (80 %, 4000 ft, 25 C)")):
     r=F.load(d,s)

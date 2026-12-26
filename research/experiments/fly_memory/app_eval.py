@@ -1,4 +1,6 @@
-import numpy as np, lab_test as F, json, sys, time
+import numpy as np
+import lab_test as F
+import time
 from backend.diagnose.isolator import BayesianIsolator
 from backend.diagnose.fly_memory import FlyMemory
 O=F.O; dev=F.load(O,1000)
@@ -13,7 +15,7 @@ def go(rows,label,th=None,hide=False):
         z,C,t=q[-1]; i.reset(); i.zbar=z; h=[x.to_dict() for x in i.posterior(C,t=t) if x.fault_id]; k=(f if proc else ch.replace("[","_").replace("]",""))
         nm=lambda x: x["fault_id"] if x["kind"]=="PROCESS" else x["channel"]
         r=m.recall(z); B=nm(h[0])==k if h else False; Y=nm(r[0])==k
-        if proc: b1+=B; f1+=Y; f3+=any(nm(x)==k for x in r); 
+        if proc: b1+=B; f1+=Y; f3+=any(nm(x)==k for x in r) 
         else: S[1]+=B; S[2]+=Y
         op=m.opinion(z,h[0] if h else None)
         if proc and op["agrees"]: ag+=1; agr+=B

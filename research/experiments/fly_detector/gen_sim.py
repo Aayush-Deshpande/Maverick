@@ -5,7 +5,6 @@ unseen healthy runs and every applicable registry fault at three severities are 
 design; test tails (seed >= 1000) are touched only by the final run. The injected fault is used only as the label.
 Usage: python research/experiments/fly_detector/gen_sim.py [workers]
 """
-import json
 import os
 import sys
 import time

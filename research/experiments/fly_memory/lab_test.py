@@ -1,4 +1,4 @@
-import sys,glob,pickle; sys.path.insert(0,"D:/Programming/PS054-beta")
+import sys; import glob; import pickle; sys.path.insert(0,"D:/Programming/PS054-beta")
 import numpy as np
 from collections import defaultdict
 from backend.diagnose.isolator import BayesianIsolator
