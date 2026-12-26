@@ -7,6 +7,7 @@ import { LabelsContext, channelLabel, componentLabel, useFetchLabels } from '../
 import { consumeDemoRequest } from '../demoIntent';
 import RoutePlannerPanel from './RoutePlannerPanel';
 import StatusBanner from './StatusBanner';
+import { EfficiencyTrend, TimingReadout } from './EfficiencyTrend';
 import EngineerPanel from './EngineerPanel';
 import CopilotPanel from './CopilotPanel';
 import InfoTooltip from './InfoTooltip';
@@ -467,6 +468,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           </div>
           <SlidersHorizontal className="w-4 h-4 text-accent" />
         </div>
+        <fieldset disabled={state?.link != null} className="min-w-0 disabled:opacity-60">
         <div className="mt-4 space-y-3">
           {!levers && <div className="text-xs font-mono text-slate-500">Waiting for the server's lever targets…</div>}
           {levers && leverFields.map((field) => <label key={field.key} className="block"><span className="flex justify-between text-xs font-mono text-slate-400"><span>{field.label}</span><span className="tabular-nums text-slate-200 font-semibold">{Math.round(levers[field.key])}{field.unit}</span></span><input className="mt-2 w-full" type="range" min={field.min} max={field.max} value={levers[field.key]} onChange={(e) => setLevers({ ...levers, [field.key]: Number(e.target.value) })} onPointerUp={applyLevers} onKeyUp={(e) => { if (e.key.startsWith('Arrow')) applyLevers(); }} /></label>)}
@@ -511,6 +513,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           <button disabled={!fault || !live} onClick={inject} className="mt-2 w-full rounded-sm bg-accent text-white px-3 py-2 text-xs font-mono font-medium disabled:opacity-40 hover:bg-accent/90 transition-colors shadow-sm"><Zap className="inline w-3.5 h-3.5 mr-1.5" />Inject scenario</button>
           {activeFaults.length > 0 && <div className="mt-3 rounded-sm border border-surface-border bg-white/[0.03] p-2.5"><div className="flex items-center justify-between text-xs font-mono text-slate-200"><span>Injected scenarios (training display)</span><button title="Clear injected faults" onClick={() => void run(() => runtime.command('/faults?source=console', 'DELETE'), 'Injected scenarios cleared')} className="flex items-center gap-1 text-slate-200 hover:underline"><RotateCcw className="w-3 h-3" /> Clear all</button></div><div className="mt-1 text-xs font-mono text-slate-300">{activeFaults.map((f) => `${f.fault_id} ${title(f.name)}${f.cylinder ? ` · cyl ${f.cylinder}` : ''} · ${f.source}${f.simulated ? '' : ' · not yet simulated'}`).join('  /  ')}</div></div>}
         </div>
+        </fieldset>
       </section>}
     </div>
 
@@ -533,6 +536,13 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           <div className="mt-1 text-lg font-mono tabular-nums text-white">{value == null ? NO_DATA
             : key.startsWith('thermal_eff') ? `${num(value * 100, 1)} %` : key.startsWith('bsfc') ? `${num(value, 0)} g/kWh` : `${num(value, 1)} kW`}</div>
         </div>)}
+      </div>
+      <div className="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div className="lg:col-span-2">
+          <div className="text-xs text-slate-400 mb-1">Thermal efficiency, last simulated hour</div>
+          {runtime.engineId && <EfficiencyTrend engineId={runtime.engineId} />}
+        </div>
+        <div className="rounded-sm border border-surface-border p-3"><TimingReadout timing={state?.timing} /></div>
       </div>
     </section>}
     {show('ENGINEER') && <EngineerPanel residuals={state?.residuals} twin={state?.twin}

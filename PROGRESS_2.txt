@@ -14,6 +14,18 @@ TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGI
               - 914: two lumped objects.
               - 912: look only, geometry untouched.
               Not started; research paper task comes first.
+RELEASE PLAN (27 Dec, agreed with Prasad; no optional ideas in this version). Tick here as each step is committed.
+              [x] 1 Cold-day calibration + diesel breathing learned (D103); fault patterns measured again; suite green; commit
+              [x] 2 Injection/ignition timing on screen; efficiency trend over time
+              [x] 3 Live engine link: the simulator as a separate engine on the CAN bus, the app only listens (own timestamps, late and
+                    missing data flagged, no fault or lever commands). The present simulator mode stays the default and unchanged
+              [x] 4 Deployment roadmap (one document); problem-statement page; public docs in a positive, accurate tone
+              [ ] 5 Code freeze, then: backend suite, slow physics tests, frontend checks, Playwright, 177-fault browser matrix,
+                    camera / rotation / engine switching / view modes / landing film / transitions / frame rate, screenshots looked at
+              [ ] 6 Final numbers measured on the frozen code and put into the docs site; site builds; links and images checked
+              [ ] 7 Docker image rebuilt and run; memory and start time; real-flight benchmark repeated
+              [ ] 8 Beta merged into research; both committed; Prasad pushes; GitHub checks green (amd64 and arm64)
+              [ ] 9 main only on Prasad's explicit word; Render settings first; smoke test of the live site; rollback commit noted
 Latest (27 Dec): HELD FAULTS KEEP THEIR NAME, SERVER IMAGE, MEASURED SPEED (D101, D102).
               - Bug report from the ARM server fixed: F23 on the 912 no longer turns into "bad speed sensor". Signatures now hold
                 several phases with size; a stopped engine keeps its last diagnosis. Check: scripts/verify/held_faults.py.

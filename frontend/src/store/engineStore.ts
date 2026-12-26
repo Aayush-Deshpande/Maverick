@@ -3,6 +3,7 @@
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import type { StateMessage } from '../api/state';
+import { recordEfficiency } from '../utils/efficiencyTrend';
 
 /* Data-age thresholds for the connection badge (R 19.3: STALE after 2 s, DISCONNECTED after 10 s; T-UI-3). */
 export const STALE_AFTER_MS = 2000;
@@ -51,6 +52,7 @@ export const createEngineStore = () =>
           dropped += msg.seq - prev.state.seq - 1;
         }
       }
+      recordEfficiency(msg);
       set({
         engines: { ...get().engines, [msg.engine_id]: { state: msg, receivedAt: now, dropped, restarted } },
         connection: 'LIVE',

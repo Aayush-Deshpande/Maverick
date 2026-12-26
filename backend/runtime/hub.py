@@ -34,8 +34,16 @@ class RuntimeHub:
         self.runtimes: Dict[str, EngineRuntime] = {
             e: EngineRuntime(e, seed=seed + i, warmup_ticks=warmup_ticks) for i, e in enumerate(self.engines)}
         settings = load_runtime_settings()
+        from backend.runtime.live_runtime import LiveEngineRuntime, live_engine
+        live = live_engine(settings)                         # D104: off unless the environment names an engine
+        if live is not None:
+            if live not in self.runtimes:
+                raise ValueError(f"{settings['live_link']['engine_env']}={live!r}: not one of {self.engines}")
+            self.runtimes[live] = LiveEngineRuntime(live, seed=seed + self.engines.index(live), warmup_ticks=warmup_ticks, settings=settings)
         # the engine a first-time visitor opens on (configs/runtime.json default_engine_id), else the first one running
         default = settings.get("default_engine_id")
+        if live is not None:
+            default = live
         self.default_engine: str = default if default in self.runtimes else self.engines[0]
         self.selected: str = self.default_engine
         # engines some client is subscribed to (set by the /ws/v1 broadcaster); they tick at full rate

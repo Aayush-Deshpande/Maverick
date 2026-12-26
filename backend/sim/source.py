@@ -159,7 +159,8 @@ class SimSource:
                       oil_t=m["oil_t"], fuel_flow=m["fuel_flow"], rail_p=m.get("rail_p"), fuel_p=m.get("fuel_p"),
                       gearbox_t=m["gearbox_t"], engine_state=o.state,
                       ecu_lanes_ok=(self._ecu_lanes - o.lanes_failed) if self._ecu_lanes else None,
-                      ign_cmd=o.ign_timing_btdc, bus_v=m["bus_v"], bus_i=m["alt_i"], batt_i=m["batt_i"],
+                      ign_cmd=o.ign_timing_btdc,
+                      soi_cmd=[o.inj_timing_btdc] * n if self.ci and o.inj_timing_btdc is not None else [], bus_v=m["bus_v"], bus_i=m["alt_i"], batt_i=m["batt_i"],
                       alt=o.altitude_ft, oat=o.oat_c, tas=o.tas_kt,
                       vibration_orders={k: m[f"vib[{k}]"] for k in o.vibration if m[f"vib[{k}]"] is not None},
                       lane_b={k[:-len(".lane_b")].replace("[", "_").replace("]", ""): v for k, v in m.items()

@@ -1,0 +1,86 @@
+VERSION "anumaan_engine_live"
+
+NS_ :
+
+BS_:
+
+BU_: FADEC ANUMAAN_TWIN GCS
+
+BO_ 2566852608 ANU_SPEED: 8 FADEC
+ SG_ EngineSpeed : 0|16@1+ (0.25,0) [0|8000] "rpm" ANUMAAN_TWIN
+ SG_ PropSpeed : 16|16@1+ (0.25,0) [0|4000] "rpm" ANUMAAN_TWIN
+ SG_ ManifoldPressure : 32|16@1+ (0.01,0) [0|400] "kPa" ANUMAAN_TWIN
+ SG_ Throttle : 48|8@1+ (0.5,0) [0|115] "%" ANUMAAN_TWIN
+ SG_ Counter : 56|4@1+ (1,0) [0|15] "" ANUMAAN_TWIN
+
+BO_ 2566852609 ANU_CHT: 8 FADEC
+ SG_ Cht1 : 0|14@1+ (0.1,-40) [-40|300] "degC" ANUMAAN_TWIN
+ SG_ Cht2 : 14|14@1+ (0.1,-40) [-40|300] "degC" ANUMAAN_TWIN
+ SG_ Cht3 : 28|14@1+ (0.1,-40) [-40|300] "degC" ANUMAAN_TWIN
+ SG_ Cht4 : 42|14@1+ (0.1,-40) [-40|300] "degC" ANUMAAN_TWIN
+ SG_ Counter : 56|4@1+ (1,0) [0|15] "" ANUMAAN_TWIN
+
+BO_ 2566852610 ANU_EGT: 8 FADEC
+ SG_ Egt1 : 0|14@1+ (0.1,-40) [-40|1200] "degC" ANUMAAN_TWIN
+ SG_ Egt2 : 14|14@1+ (0.1,-40) [-40|1200] "degC" ANUMAAN_TWIN
+ SG_ Egt3 : 28|14@1+ (0.1,-40) [-40|1200] "degC" ANUMAAN_TWIN
+ SG_ Egt4 : 42|14@1+ (0.1,-40) [-40|1200] "degC" ANUMAAN_TWIN
+ SG_ Counter : 56|4@1+ (1,0) [0|15] "" ANUMAAN_TWIN
+
+BO_ 2566852611 ANU_FLUID: 8 FADEC
+ SG_ OilPressure : 0|12@1+ (0.01,0) [0|15] "bar" ANUMAAN_TWIN
+ SG_ OilTemperature : 12|12@1+ (0.1,-40) [-40|200] "degC" ANUMAAN_TWIN
+ SG_ CoolantTemperature : 24|12@1+ (0.1,-40) [-40|200] "degC" ANUMAAN_TWIN
+ SG_ FuelFlow : 36|16@1+ (0.01,0) [0|200] "kg/h" ANUMAAN_TWIN
+ SG_ Counter : 56|4@1+ (1,0) [0|15] "" ANUMAAN_TWIN
+
+BO_ 2566852612 ANU_FUEL_ELEC: 8 FADEC
+ SG_ FuelPressure : 0|12@1+ (0.01,0) [0|20] "bar" ANUMAAN_TWIN
+ SG_ RailPressure : 12|16@1+ (0.05,0) [0|2500] "bar" ANUMAAN_TWIN
+ SG_ BusVoltage : 28|12@1+ (0.01,0) [0|40] "V" ANUMAAN_TWIN
+ SG_ BusCurrent : 40|8@1+ (0.5,0) [0|127] "A" ANUMAAN_TWIN
+ SG_ BatteryCurrent : 48|8@1- (0.5,0) [-64|63] "A" ANUMAAN_TWIN
+ SG_ Counter : 56|4@1+ (1,0) [0|15] "" ANUMAAN_TWIN
+
+BO_ 2566852613 ANU_VIB_STATUS: 8 FADEC
+ SG_ VibHalfOrder : 0|12@1+ (0.005,0) [0|20] "mm/s" ANUMAAN_TWIN
+ SG_ VibFirstOrder : 12|12@1+ (0.005,0) [0|20] "mm/s" ANUMAAN_TWIN
+ SG_ VibFiringOrder : 24|12@1+ (0.005,0) [0|20] "mm/s" ANUMAAN_TWIN
+ SG_ GearboxTemperature : 36|12@1+ (0.1,-40) [-40|200] "degC" ANUMAAN_TWIN
+ SG_ Counter : 56|4@1+ (1,0) [0|15] "" ANUMAAN_TWIN
+
+BO_ 2566852614 ANU_ENVIRONMENT: 8 FADEC
+ SG_ PressureAltitude : 0|16@1+ (1,-2000) [-2000|60000] "ft" ANUMAAN_TWIN
+ SG_ OutsideAirTemperature : 16|12@1+ (0.1,-100) [-100|80] "degC" ANUMAAN_TWIN
+ SG_ TrueAirspeed : 28|12@1+ (0.1,0) [0|400] "kt" ANUMAAN_TWIN
+ SG_ EngineCode : 40|5@1+ (1,0) [0|30] "" ANUMAAN_TWIN
+ SG_ SimulatedSource : 45|2@1+ (1,0) [0|1] "" ANUMAAN_TWIN
+ SG_ Counter : 56|4@1+ (1,0) [0|15] "" ANUMAAN_TWIN
+
+BO_ 2566852615 ANU_VIB_ORDERS: 8 FADEC
+ SG_ VibPropOrder : 0|12@1+ (0.005,0) [0|20] "mm/s" ANUMAAN_TWIN
+ SG_ VibGearMesh : 12|12@1+ (0.005,0) [0|20] "mm/s" ANUMAAN_TWIN
+ SG_ VibTurbo : 24|12@1+ (0.005,0) [0|20] "mm/s" ANUMAAN_TWIN
+ SG_ VibKnock : 36|12@1+ (0.005,0) [0|20] "mm/s" ANUMAAN_TWIN
+ SG_ Counter : 56|4@1+ (1,0) [0|15] "" ANUMAAN_TWIN
+
+BO_ 2566852616 ANU_ENGINE_STATUS: 8 FADEC
+ SG_ EngineClock : 0|32@1+ (0.01,0) [0|40000000] "s" ANUMAAN_TWIN
+ SG_ IgnitionTiming : 32|10@1+ (0.1,-20) [-20|80] "deg BTDC" ANUMAAN_TWIN
+ SG_ InjectionTiming : 42|10@1+ (0.1,-20) [-20|80] "deg BTDC" ANUMAAN_TWIN
+ SG_ EngineState : 52|3@1+ (1,0) [0|3] "" ANUMAAN_TWIN
+ SG_ Counter : 56|4@1+ (1,0) [0|15] "" ANUMAAN_TWIN
+ SG_ EcuLanesHealthy : 60|3@1+ (1,0) [0|4] "" ANUMAAN_TWIN
+
+CM_ "ANUMAAN live engine link (D104): the v2 messages plus flight condition, the remaining vibration orders and the engine status with the engine's own clock. ANU_ENGINE_STATUS is sent last and closes a set; all messages of one set carry the same Counter. The all-ones raw value means NOT AVAILABLE. EngineCode and EngineState are listed in configs/can/channel_map_live.json.";
+BA_DEF_ BO_ "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_ "GenMsgCycleTime" 1000;
+BA_ "GenMsgCycleTime" BO_ 2566852608 1000;
+BA_ "GenMsgCycleTime" BO_ 2566852609 1000;
+BA_ "GenMsgCycleTime" BO_ 2566852610 1000;
+BA_ "GenMsgCycleTime" BO_ 2566852611 1000;
+BA_ "GenMsgCycleTime" BO_ 2566852612 1000;
+BA_ "GenMsgCycleTime" BO_ 2566852613 1000;
+BA_ "GenMsgCycleTime" BO_ 2566852614 1000;
+BA_ "GenMsgCycleTime" BO_ 2566852615 1000;
+BA_ "GenMsgCycleTime" BO_ 2566852616 1000;

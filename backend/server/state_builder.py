@@ -18,7 +18,8 @@ from backend.faults.registry import FaultRejected
 from backend.status.evaluator import plain_name
 from backend.core.frame import Q_FROZEN, Q_INTERPOLATED, Q_LANE_DISAGREE, Q_OUT_OF_RANGE, Q_SHIELDED, Q_STALE
 from backend.server.state_schema import (ActiveFaultOut, AlertOut, EventOut, Highlight, Hypothesis, Reading, Reason, StateMessage,
-                                         Status)
+                                         Status, Timing,
+                                         LinkState)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -160,6 +161,26 @@ def _derived(f: Any, engine_id: str) -> Dict[str, Optional[float]]:
             "thermal_eff_ind_est": p_ind * 1000.0 / (ff / KJ_PER_KWH_S * lhv) if ok and lhv else None}
 
 
+def _timing(f: Any, engine_id: str) -> Optional[Timing]:
+    """Injection start on a diesel, ignition on a spark engine, as the ECU reports it, beside the nominal value."""
+    cfg = _config(engine_id)
+    if cfg is None:
+        return None
+    if cfg.is_compression_ignition:
+        soi = [v for v in f.soi_cmd or [] if v is not None]
+        return Timing(kind="INJECTION", value_btdc=sum(soi) / len(soi) if soi else None, nominal_btdc=cfg.nominal_inj_timing_btdc)
+    return Timing(kind="IGNITION", value_btdc=f.ign_cmd, nominal_btdc=cfg.nominal_ign_timing_btdc)
+
+
+@lru_cache(maxsize=None)
+def _config(engine_id: str) -> Any:
+    from backend.physics.engine_config import load_engine_config
+    try:
+        return load_engine_config(engine_id)
+    except (KeyError, FileNotFoundError):
+        return None
+
+
 def build_state(tick: Any, seq: int, *, registry: Any = None, active_faults: Iterable[Any] = (),
                 fault_events: Iterable[Any] = (), rate_hz_actual: Optional[float] = None, time_scale: Optional[float] = None,
                 levers: Optional[Dict[str, Optional[float]]] = None, training_mode: bool = False,
@@ -204,6 +225,7 @@ def build_state(tick: Any, seq: int, *, registry: Any = None, active_faults: Ite
                                source="runtime"))
 
     det = tick.detection
+    link = getattr(tick, "link", None)
     return StateMessage(
         engine_id=engine_id, seq=seq, sim_time_s=float(f.t),
         wall_time_iso=_dt.datetime.now(_dt.timezone.utc).isoformat(timespec="milliseconds"),
@@ -234,4 +256,8 @@ def build_state(tick: Any, seq: int, *, registry: Any = None, active_faults: Ite
         vibration_orders={k: float(v) for k, v in (f.vibration_orders or {}).items()},
         virtual_sensors={k: float(v) for k, v in (f.virtual_sensors or {}).items() if v is not None},
         derived=_derived(f, engine_id),
+        timing=_timing(f, engine_id),
+        link=None if link is None else LinkState(**link),
+        # a sender that does not declare itself a simulator is taken for a real engine
+        evidence_class="REAL_FLIGHT" if link is not None and link["simulated_engine"] is False else "SIMULATION",
     )

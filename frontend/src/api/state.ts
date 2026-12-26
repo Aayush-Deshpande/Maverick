@@ -81,6 +81,24 @@ export type Posterior = number | null;
 export type Severity1 = number | null;
 export type Supporting = Evidence[];
 export type Hypotheses = Hypothesis[];
+/**
+ * wall seconds since the last complete message set; null = none yet
+ */
+export type AgeS = number | null;
+export type BusAlerts = number;
+export type Error = string | null;
+export type Frames = number;
+/**
+ * message sets with a missing message
+ */
+export type Incomplete = number;
+export type LearnedFrames = number;
+export type NeededFrames = number;
+/**
+ * what the sender says about itself; null = it does not say
+ */
+export type SimulatedEngine = boolean | null;
+export type State = "WAITING" | "LEARNING" | "LIVE" | "STALE";
 export type Maintenance = {
   [k: string]: unknown;
 }[];
@@ -142,6 +160,15 @@ export type Text2 = string;
 export type Value1 = number | null;
 export type Reasons = Reason1[];
 export type TimeScale = number | null;
+export type Kind3 = "IGNITION" | "INJECTION";
+/**
+ * the engine's nominal timing (configs/engines); null when unknown
+ */
+export type NominalBtdc = number | null;
+/**
+ * degrees before top dead centre; null when the ECU does not report it
+ */
+export type ValueBtdc = number | null;
 export type Twin = {
   [k: string]: unknown;
 } | null;
@@ -161,6 +188,7 @@ export interface StateMessage {
   highlights?: Highlights;
   hypotheses?: Hypotheses;
   levers?: Levers;
+  link?: LinkState | null;
   maintenance?: Maintenance;
   master?: Master;
   mission?: Mission;
@@ -176,6 +204,7 @@ export interface StateMessage {
   source?: Source2;
   status: Status;
   time_scale?: TimeScale;
+  timing?: Timing | null;
   twin?: Twin;
   vibration_orders?: VibrationOrders;
   virtual_sensors?: VirtualSensors;
@@ -252,6 +281,20 @@ export interface Levers {
   [k: string]: number | null;
 }
 /**
+ * An engine that is only listened to on a bus (D104). Null for the simulator inside the server.
+ */
+export interface LinkState {
+  age_s: AgeS;
+  bus_alerts: BusAlerts;
+  error?: Error;
+  frames: Frames;
+  incomplete: Incomplete;
+  learned_frames: LearnedFrames;
+  needed_frames: NeededFrames;
+  simulated_engine: SimulatedEngine;
+  state: State;
+}
+/**
  * master warning / caution (unacknowledged)
  */
 export interface Master {
@@ -300,6 +343,14 @@ export interface Reason1 {
   limit?: Limit;
   text: Text2;
   value?: Value1;
+}
+/**
+ * Combustion timing the engine control unit reports: ignition on spark engines, start of injection on diesels.
+ */
+export interface Timing {
+  kind: Kind3;
+  nominal_btdc: NominalBtdc;
+  value_btdc: ValueBtdc;
 }
 export interface VibrationOrders {
   [k: string]: number;

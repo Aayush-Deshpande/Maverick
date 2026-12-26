@@ -4,6 +4,7 @@ import { UnifiedTelemetryState } from '../types/telemetry';
 import { useEngineConfig, limitStatus } from '../hooks/useEngineConfig';
 import { channelLabel, componentLabel, useLabels } from '../utils/labels';
 import { PanelInfoModal } from './PanelInfoModal';
+import { EfficiencyTrend, TimingReadout } from './EfficiencyTrend';
 
 /* Propulsion engineer view of the focus engine (Phase 2): power and efficiency from the twin's estimates, the UKF's
    health parameters, the virtual sensors, how early the twin detects compared with the published limits, and the
@@ -128,6 +129,9 @@ BSFC_ind = fuel_flow / P_ind
           <Row label="Thermal efficiency (indicated)" value={t.THERMAL_EFFICIENCY != null ? `${fmt(t.THERMAL_EFFICIENCY * 100)}%` : 'NO DATA'} />
           <Row label="Fuel flow" value={t.FUEL_FLOW != null ? `${fmt(t.FUEL_FLOW, 2)} kg/h` : 'NO DATA'} />
           <Row label="Manifold pressure" value={t.MAP != null ? `${fmt(t.MAP)} kPa` : 'NO DATA'} />
+          <div className="pt-2 text-xs text-slate-400">Thermal efficiency, last simulated hour</div>
+          {state.engine_id && <EfficiencyTrend engineId={state.engine_id} />}
+          <TimingReadout timing={m?.timing} />
         </Section>
 
         <Section icon={<Flame className="w-3.5 h-3.5" />} title="Virtual Sensors" info={

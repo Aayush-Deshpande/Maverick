@@ -31,6 +31,26 @@ class Reading(_M):
     age_ms: Optional[float] = None
 
 
+class Timing(_M):
+    """Combustion timing the engine control unit reports: ignition on spark engines, start of injection on diesels."""
+    kind: Literal["IGNITION", "INJECTION"]
+    value_btdc: Optional[float] = Field(description="degrees before top dead centre; null when the ECU does not report it")
+    nominal_btdc: Optional[float] = Field(description="the engine's nominal timing (configs/engines); null when unknown")
+
+
+class LinkState(_M):
+    """An engine that is only listened to on a bus (D104). Null for the simulator inside the server."""
+    state: Literal["WAITING", "LEARNING", "LIVE", "STALE"]
+    age_s: Optional[float] = Field(description="wall seconds since the last complete message set; null = none yet")
+    frames: int
+    incomplete: int = Field(description="message sets with a missing message")
+    learned_frames: int
+    needed_frames: int
+    simulated_engine: Optional[bool] = Field(description="what the sender says about itself; null = it does not say")
+    bus_alerts: int
+    error: Optional[str] = None
+
+
 class Reason(_M):
     code: str
     text: str
@@ -147,6 +167,8 @@ class StateMessage(_M):
     environment: Dict[str, Optional[float]] = {}
     readings: Dict[str, Reading] = {}
     derived: Dict[str, Optional[float]] = {}
+    timing: Optional[Timing] = None
+    link: Optional[LinkState] = None
     twin: Optional[Dict[str, Any]] = None
     residuals: Dict[str, float] = {}
     detections: Optional[Dict[str, Any]] = None

@@ -84,6 +84,8 @@ def _measure(frame: Frame, n_cyl: int, scalars: Sequence[str], strict: bool = Tr
 TEMPERATURE_PREFIXES = ("cht", "egt", "oil_t", "coolant_t", "gearbox_t")
 FRICTION_PROBES = (0.9, 1.0, 1.1)                # friction factors tried for the oil-temperature fit
 FRICTION_RANGE = (0.7, 1.3)
+BREATHING_PROBES = np.round(np.arange(0.90, 1.1001, 0.002), 3)   # volumetric-efficiency factors tried for a diesel
+BREATHING_CLIP = 0.05                            # a fuel ratio further off than this counts as an outlier
 THERMAL_SETTLE_FRAMES = 60                       # the reference starts at the measured temperatures; skip the start
 OWN_SCALE = 100.0                                # brings the per-channel regressor to O(1) like the others
 
@@ -128,11 +130,35 @@ def _ridge(X: np.ndarray, Y: np.ndarray, alpha: float) -> tuple[np.ndarray, np.n
     return coef, Y.mean(0) - Xm @ coef
 
 
+def _diesel_breathing(ref: ModelReference, frames: Sequence[Frame], k: int) -> float | None:
+    """Volumetric-efficiency factor of a diesel tail: with x = the nominal air share of full-load fuel (ModelReference.air_share),
+    measured / predicted fuel = c * min(1, v x) / min(1, x). c is this tail's fuel metering, v its breathing; least squares over
+    BREATHING_PROBES. None when the record never reaches air-limited fuelling: then v cannot be seen."""
+    x, y = [], []
+    for f in frames:
+        p, _ = ref.predict(f)
+        if f.fuel_flow and np.isfinite(p[k]) and p[k] > 0 and ref.air_share:
+            x.append(ref.air_share)
+            y.append(f.fuel_flow / p[k])
+    if not x or min(x) >= 1.0:
+        return None
+    share, ratio = np.array(x), np.array(y)
+    best, err = None, np.inf
+    for v in BREATHING_PROBES:
+        shape = np.minimum(1.0, v * share) / np.minimum(1.0, share)
+        c = np.median(ratio / shape)                             # robust to frames during a lever change
+        e = float(np.mean(np.minimum(np.abs(ratio - c * shape), BREATHING_CLIP) ** 2))
+        if e < err:
+            best, err = float(v), e
+    return best
+
+
 def _identify_tail(engine_config_id: str, n_cyl: int, scalars: Sequence[str], frames: Sequence[Frame]) -> Dict[str, float]:
     """Tail parameters observable in nominal data.
     - Volumetric efficiency: fuel follows the air on a mixture-controlled (spark-ignition) engine, so measured /
       predicted fuel flow is this tail's air-path factor (median: robust to limiter events). A quality-governed
-      diesel meters fuel by the lever, so it is not identified there.
+      diesel meters fuel by the lever, up to a full-load quantity that is the smaller of the injectors' (cold, dense air) and
+      what the air allows (warm air). Where it changes from one to the other shows how this tail breathes (_diesel_breathing).
     - Friction: friction heat goes to the oil, so the friction factor is the one that best explains the measured oil
       temperature (parabola through FRICTION_PROBES, clipped to FRICTION_RANGE). The oil thermostat hides it on cold
       days, which is why a cold-day calibration alone misses hot-day oil temperatures."""
@@ -141,13 +167,19 @@ def _identify_tail(engine_config_id: str, n_cyl: int, scalars: Sequence[str], fr
     ref = ModelReference(engine_config_id, n_cyl, scalars)
     if "fuel_flow" in names and ref.core.combustion.spark_ignition:
         k = 2 * n_cyl + names.index("fuel_flow")
-        ratios = []
+        ratios, levers = [], []
         for f in frames:
             p, _ = ref.predict(f)
             if f.fuel_flow and np.isfinite(p[k]) and p[k] > 0:
                 ratios.append(f.fuel_flow / p[k])
-        if ratios:
-            tail["volumetric_efficiency"] = float(np.median(ratios))
+                levers.append(f.throttle)
+        if ratios:            # upper half of the lever positions: a nearly closed throttle sets the air flow, not the breathing
+            open_air = np.array(levers) >= np.median(levers)
+            tail["volumetric_efficiency"] = float(np.median(np.array(ratios)[open_air]))
+    if "fuel_flow" in names and ref.core.ci:
+        breathing = _diesel_breathing(ref, frames, 2 * n_cyl + names.index("fuel_flow"))
+        if breathing is not None:
+            tail["volumetric_efficiency"] = breathing
     if "oil_t" in names:
         k = 2 * n_cyl + names.index("oil_t")
         meas = np.array([np.nan if f.oil_t is None else f.oil_t for f in frames])

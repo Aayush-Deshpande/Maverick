@@ -1,0 +1,177 @@
+{
+  "_comment": "D104: the live engine link. Which Frame field travels in which signal of anumaan_engine_live.dbc. For a real engine this file and the DBC are replaced by the manufacturer's message list; the code stays.",
+  "dbc": "configs/can/anumaan_engine_live.dbc",
+  "counter_signal": "Counter",
+  "closing_message": "ANU_ENGINE_STATUS",
+  "engine_signal": [
+    "ANU_ENVIRONMENT",
+    "EngineCode"
+  ],
+  "engines": [
+    "rotax_912is",
+    "rotax_914",
+    "rotax_915is",
+    "austro_ae300",
+    "vrde_jayem_2_2l"
+  ],
+  "state_signal": [
+    "ANU_ENGINE_STATUS",
+    "EngineState"
+  ],
+  "states": [
+    "OFF",
+    "CRANKING",
+    "RUNNING",
+    "FAILED"
+  ],
+  "simulated_signal": [
+    "ANU_ENVIRONMENT",
+    "SimulatedSource"
+  ],
+  "signals": {
+    "rpm": [
+      "ANU_SPEED",
+      "EngineSpeed"
+    ],
+    "prop_rpm": [
+      "ANU_SPEED",
+      "PropSpeed"
+    ],
+    "map_kpa": [
+      "ANU_SPEED",
+      "ManifoldPressure"
+    ],
+    "throttle": [
+      "ANU_SPEED",
+      "Throttle"
+    ],
+    "cht.0": [
+      "ANU_CHT",
+      "Cht1"
+    ],
+    "cht.1": [
+      "ANU_CHT",
+      "Cht2"
+    ],
+    "cht.2": [
+      "ANU_CHT",
+      "Cht3"
+    ],
+    "cht.3": [
+      "ANU_CHT",
+      "Cht4"
+    ],
+    "egt.0": [
+      "ANU_EGT",
+      "Egt1"
+    ],
+    "egt.1": [
+      "ANU_EGT",
+      "Egt2"
+    ],
+    "egt.2": [
+      "ANU_EGT",
+      "Egt3"
+    ],
+    "egt.3": [
+      "ANU_EGT",
+      "Egt4"
+    ],
+    "oil_p": [
+      "ANU_FLUID",
+      "OilPressure"
+    ],
+    "oil_t": [
+      "ANU_FLUID",
+      "OilTemperature"
+    ],
+    "coolant_t": [
+      "ANU_FLUID",
+      "CoolantTemperature"
+    ],
+    "fuel_flow": [
+      "ANU_FLUID",
+      "FuelFlow"
+    ],
+    "fuel_p": [
+      "ANU_FUEL_ELEC",
+      "FuelPressure"
+    ],
+    "rail_p": [
+      "ANU_FUEL_ELEC",
+      "RailPressure"
+    ],
+    "bus_v": [
+      "ANU_FUEL_ELEC",
+      "BusVoltage"
+    ],
+    "bus_i": [
+      "ANU_FUEL_ELEC",
+      "BusCurrent"
+    ],
+    "batt_i": [
+      "ANU_FUEL_ELEC",
+      "BatteryCurrent"
+    ],
+    "vibration_orders.0.5X": [
+      "ANU_VIB_STATUS",
+      "VibHalfOrder"
+    ],
+    "vibration_orders.1X": [
+      "ANU_VIB_STATUS",
+      "VibFirstOrder"
+    ],
+    "gearbox_t": [
+      "ANU_VIB_STATUS",
+      "GearboxTemperature"
+    ],
+    "vibration_orders.firing": [
+      "ANU_VIB_STATUS",
+      "VibFiringOrder"
+    ],
+    "alt": [
+      "ANU_ENVIRONMENT",
+      "PressureAltitude"
+    ],
+    "oat": [
+      "ANU_ENVIRONMENT",
+      "OutsideAirTemperature"
+    ],
+    "tas": [
+      "ANU_ENVIRONMENT",
+      "TrueAirspeed"
+    ],
+    "vibration_orders.prop_1X": [
+      "ANU_VIB_ORDERS",
+      "VibPropOrder"
+    ],
+    "vibration_orders.gear_mesh": [
+      "ANU_VIB_ORDERS",
+      "VibGearMesh"
+    ],
+    "vibration_orders.turbo": [
+      "ANU_VIB_ORDERS",
+      "VibTurbo"
+    ],
+    "vibration_orders.knock": [
+      "ANU_VIB_ORDERS",
+      "VibKnock"
+    ],
+    "t": [
+      "ANU_ENGINE_STATUS",
+      "EngineClock"
+    ],
+    "ign_cmd": [
+      "ANU_ENGINE_STATUS",
+      "IgnitionTiming"
+    ],
+    "soi_cmd.0": [
+      "ANU_ENGINE_STATUS",
+      "InjectionTiming"
+    ],
+    "ecu_lanes_ok": [
+      "ANU_ENGINE_STATUS",
+      "EcuLanesHealthy"
+    ]
+  }
+}

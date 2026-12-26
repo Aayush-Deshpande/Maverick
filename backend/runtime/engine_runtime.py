@@ -58,11 +58,13 @@ UKF_EVERY = 5                  # observer update every 5 ticks (its own dt is th
 RELIABILITY_EVERY_S = 30.0       # simulated seconds between mission-reliability Monte Carlo reruns
 WARMUP_TICKS = 900            # ground run-up used to calibrate this tail
 EVENT_LOG_LEN = 200           # retained transitions per engine, served by /events
+# (lever %, altitude ft, outside air C): cold and hot days at every height, -15 to +20 C around the standard atmosphere. With warm days
+# only, the learned part extrapolates on a cold day and a healthy diesel is reported (D103, tests/detect/test_cold_day.py)
 _WARM_SCHEDULE = [
-    (45, 2000, 25), (60, 9000, 10), (75, 12000, 0), (95, 9000, 10),
-    (90, 18000, -15), (70, 5000, 25), (85, 15000, -5), (95, 22000, -25),
-    (50, 9000, 10), (80, 9000, 10), (95, 2000, 25), (60, 22000, -25),
-    (100, 9000, 10), (40, 5000, 20)
+    (45, 2000, 25), (60, 9000, -18), (75, 12000, 0), (95, 9000, -13),
+    (90, 18000, -36), (70, 5000, 25), (85, 15000, -5), (95, 22000, -25),
+    (50, 9000, 10), (80, 3000, -6), (95, 2000, 25), (60, 22000, -41),
+    (100, 9000, 10), (40, 5000, -7)
 ]
 
 
@@ -90,6 +92,7 @@ class Tick:
     # Transitions raised on this tick only (usually empty). The client appends them
     # to its timeline; /events backfills after a reconnect.
     events: List[Dict[str, Any]] = field(default_factory=list)
+    link: Optional[Dict[str, Any]] = None            # live engine link state (D104); None for the simulator
 
 
 _CYL_CHANNEL = re.compile(r"^(?:cht|egt)_(\d+)$", re.IGNORECASE)

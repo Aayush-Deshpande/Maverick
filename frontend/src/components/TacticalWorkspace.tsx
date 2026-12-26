@@ -130,7 +130,7 @@ export default function TacticalWorkspace({ serverUrl, activeTab, onTab, onConfi
         <>
           {activeTab === 'OPERATOR' && (
             <div className="space-y-4 animate-fade-in">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <fieldset disabled={runtime.state?.link != null} className="min-w-0 grid grid-cols-1 lg:grid-cols-2 gap-4 disabled:opacity-60">
                 <PanelErrorBoundary label="Engine controls">
                   <EngineControls state={state} onCommand={sendCommand} serverUrl={serverUrl}
                     mission={runtime.state?.mission ?? null} onMission={missionCommand}
@@ -139,7 +139,7 @@ export default function TacticalWorkspace({ serverUrl, activeTab, onTab, onConfi
                 <PanelErrorBoundary label="Fault matrix">
                   <FaultMatrix state={state} onCommand={sendCommand} serverUrl={serverUrl} />
                 </PanelErrorBoundary>
-              </div>
+              </fieldset>
               <PanelErrorBoundary label="Live readings">
                 <ReadingsPanel state={state} serverUrl={serverUrl} />
               </PanelErrorBoundary>
