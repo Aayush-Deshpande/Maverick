@@ -62,7 +62,7 @@ def evaluate(alpha: float = 0.05, seeds=SEEDS) -> Dict:
     for seed in seeds:
         tr, ca, te = split_groups(g, seed=seed)
         m = ConformalRUL(alpha=alpha).fit(X[np.isin(g, list(tr))], y[np.isin(g, list(tr))])
-        m.calibrate(X[np.isin(g, list(ca))], y[np.isin(g, list(ca))])
+        m.calibrate(X[np.isin(g, list(ca))], y[np.isin(g, list(ca))], g[np.isin(g, list(ca))])
         sel = np.isin(g, list(te))
         r = m.predict(X[sel])
         yt, gt = y[sel], g[sel]

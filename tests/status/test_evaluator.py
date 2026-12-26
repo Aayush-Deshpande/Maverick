@@ -135,7 +135,40 @@ def test_desert_heat_is_expected_not_diagnosed_as_a_fault():
 def test_cool_oil_in_flight_is_advisory_not_caution(ev):
     """Real Rotax 914 flights (NASA ACES 2002, docs/verification/bench_aces_*.md) run oil at about 71 C, below the OM's
     90-110 C normal band, 93 % of airborne time: that is an operating advisory (run warmer to boil off condensation),
-    not an alert. Below the 50 C minimum stays NO-GO; low OIL PRESSURE below its band stays CAUTION."""
+    not an alert. Below the 50 C minimum: see the warm-up tests; low OIL PRESSURE below its band stays CAUTION."""
     assert ev.evaluate(0, frame(oil_t=71.0), engine_state="RUNNING").level == "ADVISORY"
     assert ev.evaluate(1, frame(oil_p=1.5), engine_state="RUNNING").level == "CAUTION"
-    assert ev.evaluate(2, frame(oil_t=45.0), engine_state="RUNNING").level == "NO-GO"     # (NO-GO then holds)
+
+
+@pytest.mark.parametrize("engine_id", ["rotax_912is", "rotax_914"])
+def test_cold_oil_follows_the_manual(engine_id):
+    """OM 914 p.3-9 (OM 912 i the same): warm up at 2000 then 2500 rpm "until oil temperature reaches 50 C". The minimum is
+    a condition for applying power, not a reason to land: the in-flight procedures (OM 914 ch. 4) name oil that is too hot
+    and oil PRESSURE that is too low, and p.3-11 only says to avoid cool oil in cruise."""
+    ev = StatusEvaluator(load_engine_config(engine_id))
+    warming = ev.evaluate(0, frame(fuel_p=None, oil_t=20.0, rpm=2400.0), engine_state="RUNNING")
+    assert warming.level == "ADVISORY" and warming.reasons[0].code == "WARM_UP"
+    early = ev.evaluate(1, frame(fuel_p=None, oil_t=35.0, rpm=5000.0), engine_state="RUNNING")           # power before it is warm
+    assert early.level == "NO-GO" and early.reasons[0].limit == 50.0
+    ev = StatusEvaluator(load_engine_config(engine_id))
+    ev.evaluate(0, frame(fuel_p=None, oil_t=95.0), engine_state="RUNNING")
+    cooled = ev.evaluate(1, frame(fuel_p=None, oil_t=45.0), engine_state="RUNNING")                      # a long descent
+    assert cooled.level == "CAUTION" and cooled.reasons[0].code == "COOLED_BELOW_MINIMUM" and not cooled.latched
+    t = 2.0
+    while t < 30:
+        back = ev.evaluate(t, frame(fuel_p=None, oil_t=95.0), engine_state="RUNNING")
+        t += 1
+    assert back.level == "GO"                                                                # and it clears by itself
+    ev.evaluate(t, frame(fuel_p=None, oil_t=30.0, rpm=0.0), engine_state="OFF")
+    assert ev.evaluate(t + 1, frame(fuel_p=None, oil_t=30.0, rpm=5000.0), engine_state="RUNNING").level == "NO-GO"     # a new start is cold again
+
+
+def test_cold_oil_does_not_hide_low_oil_pressure(ev):
+    ev.evaluate(0, frame(oil_t=95.0), engine_state="RUNNING")
+    assert ev.evaluate(1, frame(oil_t=45.0, oil_p=0.5, rpm=3000.0), engine_state="RUNNING").level == "NO-GO"
+
+
+def test_a_minimum_without_a_warm_up_speed_is_a_caution(ev):
+    """The AE300 certificate gives the minimum oil temperature for applying power, but no warm-up speed."""
+    ev = StatusEvaluator(load_engine_config("austro_ae300"))
+    assert ev.evaluate(0, frame(oil_t=20.0, rpm=1500.0, fuel_p=5.0), engine_state="RUNNING").level == "CAUTION"

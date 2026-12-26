@@ -60,9 +60,9 @@ Precedence when documents disagree: `DECISIONS_2.md` > `DECISIONS.md` > course o
 - Write the acceptance test first and show it failing, then make it pass.
 - Never weaken a test: no raised tolerance, no skip, no deleted assert, no mocked physics in physics tests. If a test looks wrong, stop and ask.
 - Backend: `python -m pytest -q -p no:cacheprovider` (narrow to the relevant files while working; the full run takes about 13 minutes).
-- Baseline on Beta (17 Dec 2026, PH10): 763 passed in a clean venv. Two known failures are accepted and must not grow:
-  - `test_calibration_is_per_tail` (19.6 % vs 20 %; a criterion change needs Prasad, D60)
-  - `test_runtime_hub.py::test_all_five_engines_concurrent_load_and_isolation` (CPU timing, host-dependent)
+- Baseline on Beta (27 Dec 2026): every test passes. One timing test depends on the computer and must not grow:
+  `test_runtime_hub.py::test_all_five_engines_concurrent_load_and_isolation` (five engines in one tick under 20 ms).
+  `test_calibration_is_per_tail` passes since D103.
 
   Any other failure is a regression.
 - Frontend: `cd frontend && npx tsc --noEmit && npx eslint . && npx vitest run && npm run build`; browser tests `npm run e2e` (Playwright, 21: product + user walkthrough; uses the GPU on Windows). Zero `any`, zero ESLint problems.

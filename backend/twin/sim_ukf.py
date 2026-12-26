@@ -21,7 +21,7 @@ from typing import Any, Dict, Iterable, List, Optional
 import numpy as np
 
 from backend.physics.engine_config import EngineConfig
-from backend.sim.atmosphere import Atmosphere
+from backend.sim.atmosphere import Atmosphere, covers
 from backend.sim.engine import MeanValueEngine
 from backend.sim.params import physics_values
 from backend.twin.ukf import ParameterEstimate
@@ -103,7 +103,7 @@ class SimThermalUKF:
     def ready(self, frame: Any) -> bool:
         """The process model needs its measured inputs; temperatures may be partly missing (they are skipped)."""
         need = (frame.rpm, frame.throttle, frame.fuel_flow, frame.oat, frame.alt)
-        if not all(v is not None for v in need) or len(frame.cht) != self.n:
+        if not all(v is not None for v in need) or not covers(frame.alt) or len(frame.cht) != self.n:
             return False
         return self.initialised or (frame.oil_t is not None and all(v is not None for v in frame.cht))
 

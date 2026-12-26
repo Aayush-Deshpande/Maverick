@@ -33,7 +33,7 @@ from typing import Dict, List, Optional, Sequence
 import numpy as np
 
 from backend.core.frame import Frame
-from backend.sim.atmosphere import Atmosphere
+from backend.sim.atmosphere import Atmosphere, covers
 from backend.sim.params import physics_values
 from backend.sim.plant import MECHANICAL_FUEL_SYSTEM, knock_controlled_point
 
@@ -112,6 +112,7 @@ class ModelReference:
         self.fuel_rated_kg_s = core.steady_point(100.0, core.cfg.rated_rpm, Atmosphere.at(0.0)).mdot_fuel_kg_s
         self.last_t: Optional[float] = None
         self._bal_key, self._bal_rpm = None, 0.0
+        self.air_share: Optional[float] = None        # diesel: full-load fuel the air allows / the injectors' full quantity
 
     def _restart(self, f: Frame) -> None:
         th = self.thermal
@@ -129,7 +130,7 @@ class ModelReference:
         n = self.n_cyl
         out = np.full(2 * n + len(self.scalars), np.nan)
         reg = np.full(self.N_REGRESSORS, np.nan)
-        if f.throttle is None or f.alt is None or f.oat is None:
+        if f.throttle is None or not covers(f.alt) or f.oat is None:
             self.last_t = None
             return out, reg
         core, th = self.core, self.thermal
@@ -155,6 +156,9 @@ class ModelReference:
                 knock = 1.0 + max(0.0, retard) / self.ecu["knock_retard_deg_per_index"]
             else:
                 op, knock, _retard = knock_controlled_point(core, self.ecu, f.throttle, f.rpm, atm)
+            if core.ci:
+                air_cyl = op.mdot_air_kg_s * atm.dry_air_mass_fraction / (f.rpm / 120.0 * n)
+                self.air_share = air_cyl / (core.combustion.stoich_afr * core.nominal_lambda) / core.ci_full_fuel_cyl
             limiting = self.cut_rpm is not None and f.rpm >= self.cut_rpm * (1 - self.limiter_band)
             if limiting:                                  # rev limiter: fuel on for the share that holds the rpm
                 n_prop = f.rpm / self.rotor.gear_ratio / 60.0

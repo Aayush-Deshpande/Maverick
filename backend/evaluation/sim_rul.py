@@ -11,9 +11,9 @@ service.
 
 Features at each sample (one per SAMPLE_H): the mean residual z-vector of the tail over the last
 SAMPLE_EVERY seconds (what the twin can see) and the flight hours so far. Label: flight hours to end of life (the plant knows it;
-labels are training data, never runtime inputs). RUL model: backend/prognose/rul_model.ConformalRUL, split by
-TRAJECTORY into train / calibration / test (disjoint seeds, D17), 95 % target (D18). Coverage is measured on the
-test trajectories and reported.
+labels are training data, never runtime inputs). RUL model: backend/prognose/rul_model.ConformalRUL,
+calibrated per ENGINE by five folds (D99); 95 % target (D18). Coverage is measured on engines no fold has seen, and
+reported per engine.
 Run: python -m backend.evaluation.sim_rul [engine_id] [n_trajectories]
 """
 from __future__ import annotations
@@ -27,7 +27,7 @@ from typing import Dict, Tuple
 import numpy as np
 
 from backend.evaluation.tail import calibrated
-from backend.prognose.rul_model import ConformalRUL, split_groups
+from backend.prognose.rul_model import ConformalRUL, coverage_by_engine, split_groups
 from backend.sim.wear import WearModel, load_wear_config
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -96,14 +96,16 @@ def evaluate_arrays(engine_id: str, X: np.ndarray, y: np.ndarray, g: np.ndarray,
     runs = []
     for s in seeds:
         tr, ca, te = split_groups(g, seed=s)
-        m = ConformalRUL(alpha=alpha).fit(X[np.isin(g, list(tr))], y[np.isin(g, list(tr))])
-        m.calibrate(X[np.isin(g, list(ca))], y[np.isin(g, list(ca))])
+        use = ~np.isin(g, list(te))                                 # test engines are never seen by any fold
+        m = ConformalRUL(alpha=alpha).fit_cross(X[use], y[use], g[use])
         sel = np.isin(g, list(te))
         r = m.predict(X[sel])
         yt = y[sel]
         runs.append({"split": s, "test_trajectories": int(len(np.unique(g[sel]))),
                      "rmse_h": float(np.sqrt(np.mean((r.point - yt) ** 2))),
                      "coverage": float(np.mean((yt >= r.lower) & (yt <= r.upper))),
+                     "coverage_by_engine": coverage_by_engine(r, yt, g[sel]),
+                     "coverage_whole_life": coverage_by_engine(m.predict(X[sel], whole_life=True), yt, g[sel])["whole_life"],
                      "mean_width_h": float(np.mean(r.upper - r.lower))})
     return {"engine_id": engine_id, "evidence_class": "SIMULATION", "trajectories": int(len(np.unique(g))),
             "samples": int(len(y)), "target_coverage": 1 - alpha, "hours_per_step": HOURS_PER_STEP,
@@ -112,16 +114,12 @@ def evaluate_arrays(engine_id: str, X: np.ndarray, y: np.ndarray, g: np.ndarray,
 
 
 def train_and_save(engine_id: str, X: np.ndarray, y: np.ndarray, g: np.ndarray, alpha: float = 0.05) -> Path:
-    """Final service model: fit on 80 % of the trajectories, conformal-calibrate on the other 20 % (by trajectory),
+    """Final service model: every engine is used, scored by a fold that did not see it (ConformalRUL.fit_cross),
     saved to var/models/rul_<engine>.pkl; the reviewed copy is tracked as data/models/rul_<engine>.seed.pkl."""
     import pickle
     from backend.runtime.paths import var_path
-    ids = np.array(sorted(set(g)))
-    rng = np.random.default_rng(0)
-    rng.shuffle(ids)
-    cal = set(ids[: max(1, len(ids) // 5)])
-    m = ConformalRUL(alpha=alpha).fit(X[~np.isin(g, list(cal))], y[~np.isin(g, list(cal))])
-    m.calibrate(X[np.isin(g, list(cal))], y[np.isin(g, list(cal))])
+    ids = np.unique(g)
+    m = ConformalRUL(alpha=alpha).fit_cross(X, y, g)
     path = var_path("models") / f"rul_{engine_id}.pkl"
     with path.open("wb") as fh:
         pickle.dump({"model": m, "sample_every": SAMPLE_EVERY, "hours_per_step": HOURS_PER_STEP,

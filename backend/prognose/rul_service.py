@@ -47,6 +47,8 @@ class RULService:
         self.latest: Dict[str, Any] = self._unavailable()
 
     def _unavailable(self) -> Dict[str, Any]:
+        if self.bundle is not None:                          # trained, but the first window of readings is not full yet
+            return {"status": "UNAVAILABLE", "reason": "collecting readings for the first estimate"}
         return {"status": "UNAVAILABLE",
                 "reason": f"no trained RUL model for {self.engine_id}: run python -m backend.evaluation.sim_rul "
                           f"{self.engine_id} 200"}

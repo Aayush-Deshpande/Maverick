@@ -15,7 +15,7 @@ def test_unavailable_without_a_model(tmp_path):
 def test_trained_model_predicts_with_interval(tmp_path, monkeypatch):
     monkeypatch.setenv("ANUMAAN_VAR_DIR", str(tmp_path))
     X, y, g = fleet("rotax_912is", 6, settle_s=60)
-    path = train_and_save("rotax_912is", X, y, g)
+    path = train_and_save("rotax_912is", X, y, g, alpha=0.5)      # one calibration engine cannot promise 95 %
     s = RULService("rotax_912is", path=path)
     for k in range(s.bundle["sample_every"]):
         s.update(float(k), X[0, :-1], True)

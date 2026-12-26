@@ -37,7 +37,7 @@ function ensureMermaidInit() {
         curve: 'basis',
         htmlLabels: true,
         padding: 16,
-        useMaxWidth: false,
+        useMaxWidth: true,      // shrink a wide diagram to the page; zoom and full screen show it larger
       },
       securityLevel: 'loose',
     });
@@ -69,7 +69,15 @@ export const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart, caption, 
         if (!cleanChart) return;
 
         const uniqueRenderId = `mmd-${Math.random().toString(36).substring(2, 9)}-${Date.now()}`;
-        const { svg } = await mermaid.render(uniqueRenderId, cleanChart);
+        // the boxes are measured while drawing: wait for the page font, or longer labels are cut off
+        await document.fonts.load('13px Inter').catch(() => undefined);
+        let { svg } = await mermaid.render(uniqueRenderId, cleanChart);
+        // a long left-to-right chart would shrink until nobody can read it: draw it top to bottom instead
+        const natural = Number(svg.match(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+)/)?.[1] ?? 0);
+        const room = (containerRef.current?.clientWidth ?? natural) - 48;
+        if (natural > room * 1.25 && /^(flowchart|graph) LR/.test(cleanChart)) {
+          svg = (await mermaid.render(`${uniqueRenderId}-tb`, cleanChart.replace(/^(flowchart|graph) LR/, '$1 TB'))).svg;
+        }
         if (isMounted) {
           setSvgContent(svg);
         }
@@ -166,7 +174,7 @@ export const MermaidDiagram: React.FC<MermaidDiagramProps> = ({ chart, caption, 
         <div
           style={{ transform: `scale(${zoom})`, transformOrigin: 'top center', transition: 'transform 0.15s ease' }}
           dangerouslySetInnerHTML={{ __html: svgContent }}
-          className="mermaid-wrapper max-w-full"
+          className="mermaid-wrapper w-full flex justify-center"
         />
       )}
     </div>

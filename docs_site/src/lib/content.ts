@@ -51,7 +51,7 @@ function parseMarkdownArticle(path: string, rawContent: string): DocArticle {
   let title = '';
   let abstract = '';
   const headings: DocHeading[] = [];
-  const contentLines: string[] = [];
+  const contentLines: string[] = [];           // the article without its title and intro, which the page draws itself
 
   let foundTitle = false;
   let collectingAbstract = false;
@@ -77,12 +77,11 @@ function parseMarkdownArticle(path: string, rawContent: string): DocArticle {
     }
 
     // First non-empty paragraph after H1 is the abstract
-    if (collectingAbstract && line.trim().length > 0 && !line.startsWith('#')) {
-      if (!abstract) {
-        abstract = line.trim();
-      } else {
-        abstract += ' ' + line.trim();
-      }
+    if (collectingAbstract && !line.startsWith('#')) {
+      const text = line.trim();
+      if (text) abstract = abstract ? `${abstract} ${text}` : text;
+      else if (abstract) collectingAbstract = false;
+      continue;                                   // shown in the box above the article, so not again in the text
     }
 
     contentLines.push(line);
@@ -168,7 +167,7 @@ function parseMarkdownArticle(path: string, rawContent: string): DocArticle {
     category,
     group,
     abstract,
-    content: rawContent,
+    content: contentLines.join('\n').replace(/^\s*(---\s*\n)?/, ''),
     headings,
     wordCount,
     readTime,
@@ -277,7 +276,9 @@ export const technicalNavGroups: NavGroup[] = [
     items: [
       { title: 'Validation, Characterization & Tests', slug: 'technical/21-validation-and-experiments' },
       { title: 'End-to-End Demonstration Methodology', slug: 'technical/22-end-to-end-demonstration' },
-      { title: 'Technology Stack & Architecture Anchor', slug: 'technical/23-technology-stack' },
+      { title: 'Technology Stack', slug: 'technical/23-technology-stack' },
+      { title: 'Deployment Roadmap', slug: 'technical/25-deployment-roadmap' },
+      { title: 'Engineering Decisions and What They Cost', slug: 'technical/24-engineering-decisions' },
     ],
   },
 ];

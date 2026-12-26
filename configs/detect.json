@@ -6,6 +6,8 @@
     "status": "ASSUMED",
     "ref": "CUSUM allowance in residual sigmas: tuned for the fastest detection of a sustained 1-sigma shift (Montgomery, Introduction to Statistical Quality Control, ch. 9: k = delta/2)"
   },
+  "false_alarms_per_hour": {"value": 0.1, "status": "OWNER", "ref": "project target (26 Dec 2026). Alarm levels are set so that a healthy held-out record of an hour or more has no more alarm events than this rate allows"},
+  "alarm_join_s": {"value": 60.0, "status": "ASSUMED", "ref": "alarms closer than this are one event"},
   "persistence_k": {
     "value": 3,
     "status": "ASSUMED",
@@ -89,6 +91,10 @@
       "status": "ASSUMED",
       "ref": "stuck when the window variance is below this share of the sender's noise variance"
     },
+    "still_margin": {"value": 3.0, "status": "CALIBRATED", "ref": "a reading that stood still on healthy frames is frozen after this multiple of its longest healthy stand-still. NASA ACES, calibration days 080-088 (26 Dec 2026): one day's longest against the longest of all other days, worst ratio 2.58 over 11 readings"},
+    "still_moved_sigma": {"value": 6.0, "status": "ASSUMED", "ref": "... or when the twin's expected value has moved by this many residual sigmas since the stand-still began, for freeze_window frames (same width as the calibration's outlier limit)"},
+    "gap_reset_s": {"value": 5.0, "status": "ASSUMED", "ref": "a longer gap between frames restarts the per-sensor checks"},
+    "noise_margin": {"value": 2.0, "status": "CALIBRATED", "ref": "noisy = this multiple of the largest noise estimate on the engine's healthy record. NASA ACES calibration days 080-088: one day's largest against all other days, worst ratio 1.6 over 10 readings"},
     "noise_window": {
       "value": 10,
       "status": "ASSUMED",

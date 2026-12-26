@@ -1,0 +1,11 @@
+{
+  "schema_version": "fly_memory/1",
+  "description": "Fly-inspired fault memory: a second opinion beside the Bayesian isolator (backend/diagnose/fly_memory.py, D92). It never changes status, alarms or work orders.",
+  "kenyon_cells": {"value": 2000, "status": "PUBLIC", "ref": "about the number of Kenyon cells per hemisphere of the fruit fly (Dasgupta et al. 2017, doi 10.1126/science.aam9868)"},
+  "connection_probability": {"value": 0.1, "status": "PUBLIC", "ref": "each Kenyon cell samples about 10 % of its inputs (same paper)"},
+  "active_fraction": {"value": 0.05, "status": "PUBLIC", "ref": "the most active 5 % of the Kenyon cells fire (same paper)"},
+  "wiring_seed": {"value": 0, "status": "ASSUMED", "ref": "fixed, so the same residual always gives the same tag"},
+  "familiar_similarity": {"value": 0.53, "status": "CALIBRATED", "ref": "2026-12-26, SIMULATION tail 1000: 90 % of known faults score above it. On three unseen tails it keeps 86 to 94 % of known faults and calls 46 to 51 % of hidden faults unfamiliar"},
+  "max_examples": {"value": 10, "status": "ASSUMED", "ref": "a memory is the running average of about this many examples: old lessons fade"},
+  "top_k": {"value": 3, "status": "ASSUMED", "ref": "matches published"}
+}

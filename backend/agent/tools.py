@@ -64,7 +64,7 @@ class CopilotTools:
                  "in-flight mitigation, maintenance action, ATA chapter, status at full severity, sources.",
                  {"type": "object", "properties": {"fault_id": {"type": "string"}}, "required": ["fault_id"]},
                  self.get_fault_knowledge),
-            Tool("get_prognosis", "Remaining useful life band, time-to-limit predictions and mission reliability.",
+            Tool("get_prognosis", "Remaining useful life band, time-to-limit predictions, life use per part and the chance of reaching no engine limit.",
                  _ENGINE, self.get_prognosis),
             Tool("get_work_orders", "Open and closed maintenance work orders for the engine.", _ENGINE,
                  self.get_work_orders),
@@ -121,6 +121,7 @@ class CopilotTools:
             return st
         prog = st.get("prognostics") or {}
         return _round({"engine_id": engine_id, "rul": prog.get("rul"), "time_to_limit": prog.get("time_to_limit"),
+                       "life_use": prog.get("life_use"),
                        "reliability": st.get("reliability")})
 
     def get_work_orders(self, engine_id: str) -> Dict[str, Any]:

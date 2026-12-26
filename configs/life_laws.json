@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "description": "Published life laws used as RATES against the healthy engine in the same flight condition (DECISIONS_2 D97; research/experiments/life_physics on branch research). 2 = used up twice as fast. No absolute life is claimed.",
+  "oil": {
+    "activation_energy_j_mol": {
+      "value": 110500.0,
+      "status": "PUBLIC",
+      "ref": "Zhao et al., Fire 7 (2024) 401, doi 10.3390/fire7110401: engine oil in air, average of three methods. Measured on fast heating; used near 100 C it is an extrapolation."
+    }
+  },
+  "turbine": {
+    "larson_miller": {
+      "value": {
+        "a0": 27388.08157983676,
+        "a1": 5246.955063185117,
+        "a2": -2590.9245499780723,
+        "c": 19.404709328505305
+      },
+      "status": "CALIBRATED",
+      "ref": "log10 t = (a0 + a1 s + a2 s^2)/T - C, s = log10(stress in MPa), least squares on the stress-rupture table of cast alloy 713C (Nickel Institute publication 337)"
+    },
+    "stress_mpa": {
+      "value": 200.0,
+      "status": "ASSUMED",
+      "ref": "blade stress is not published; between 100 and 300 MPa the RATIO changes by less than a fifth"
+    },
+    "valid_c": {
+      "value": [
+        732.0,
+        1093.0
+      ],
+      "status": "PUBLIC",
+      "ref": "range of test temperatures; outside it the answer is NO DATA"
+    }
+  },
+  "head": {
+    "coffin_manson": {
+      "value": {
+        "e_mpa": 70000.0,
+        "sf_mpa": 421.0,
+        "b": -0.096,
+        "ef": 0.3069,
+        "c": -0.681
+      },
+      "status": "PUBLIC",
+      "ref": "A356-T7 + 0.5 % Cu cut from cylinder heads, 150 C: Natesan et al., Materials 13 (2020) 1202, Table 6. The printed transition life does not follow from these constants: PROVISIONAL until a second source confirms them."
+    },
+    "expansion_per_k": {
+      "value": 2.55e-05,
+      "status": "PUBLIC",
+      "ref": "same paper, 25 to 26e-6 between 25 and 250 C"
+    },
+    "constraint": {
+      "value": 1.0,
+      "status": "ASSUMED",
+      "ref": "fully constrained metal, the safe side; the sensor also reads cooler than the valve bridge"
+    }
+  },
+  "normal_band_sigma": {
+    "value": 2.0,
+    "status": "ASSUMED",
+    "ref": "a temperature within this many residual widths of the expected one counts as normal: rate 1"
+  }
+}

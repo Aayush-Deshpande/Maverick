@@ -29,23 +29,23 @@ from backend.runtime.levers import Levers
 from backend.runtime.registry import FAULT_REGISTRY, faults_for, thermal_visible_faults
 from backend.runtime.sensor_levers import SensorLevers
 from backend.sources import PlantSource
+from backend.sim.atmosphere import covers
 from backend.sim.source import registry as sim_registry
 
 from backend.detect.sensor_fdi import SensorFDI
-from backend.dsp.order_tracker import OrderTracker
 from backend.twin.sim_ukf import SimThermalUKF
 from backend.twin.virtual_sensors import VirtualSensorSynthesizer
 from backend.twin.validity import TwinValidityMonitor
-from backend.evaluation.damage_accumulation import DamageAccumulator
 from backend.detect.adaptive import AdaptiveBaseline
+from backend.prognose.life_use import LifeUse
 from backend.prognose.rul_service import RULService
 from backend.prognose.trends import TrendTracker
 from backend.status.evaluator import frame_readings
-from backend.mission.reliability import (
-    MissionReliabilityEngine, ISR_18H_PROFILE, DEFAULT_COMPONENTS, components_for_fault,
-)
+from backend.mission.outlook import MissionOutlook, stressed_parts
+from backend.mission.reliability import ISR_18H_PROFILE
 from backend.mission.glide import UAVGlidePolar
 from backend.diagnose.directive import directive, status_hypotheses
+from backend.diagnose.fly_memory import FlyMemory
 from backend.diagnose.isolator import BayesianIsolator
 from backend.mission.executive import MissionExecutive, applies, load_mission
 from backend.recording.recorder import SortieRecorder
@@ -58,11 +58,13 @@ UKF_EVERY = 5                  # observer update every 5 ticks (its own dt is th
 RELIABILITY_EVERY_S = 30.0       # simulated seconds between mission-reliability Monte Carlo reruns
 WARMUP_TICKS = 900            # ground run-up used to calibrate this tail
 EVENT_LOG_LEN = 200           # retained transitions per engine, served by /events
+# (lever %, altitude ft, outside air C): cold and hot days at every height, -15 to +20 C around the standard atmosphere. With warm days
+# only, the learned part extrapolates on a cold day and a healthy diesel is reported (D103, tests/detect/test_cold_day.py)
 _WARM_SCHEDULE = [
-    (45, 2000, 25), (60, 9000, 10), (75, 12000, 0), (95, 9000, 10),
-    (90, 18000, -15), (70, 5000, 25), (85, 15000, -5), (95, 22000, -25),
-    (50, 9000, 10), (80, 9000, 10), (95, 2000, 25), (60, 22000, -25),
-    (100, 9000, 10), (40, 5000, 20)
+    (45, 2000, 25), (60, 9000, -18), (75, 12000, 0), (95, 9000, -13),
+    (90, 18000, -36), (70, 5000, 25), (85, 15000, -5), (95, 22000, -25),
+    (50, 9000, 10), (80, 3000, -6), (95, 2000, 25), (60, 22000, -41),
+    (100, 9000, 10), (40, 5000, -7)
 ]
 
 
@@ -83,11 +85,14 @@ class Tick:
     diagnosis: Optional[Dict[str, Any]] = None
     # M3-05 ranked isolation hypotheses (IsolationHypothesis.to_dict), published while an alarm is active
     hypotheses: List[Dict[str, Any]] = field(default_factory=list)
+    # D92 fly-inspired fault memory beside the isolator: advice only, nothing else in the pipeline reads it
+    second_opinion: Optional[Dict[str, Any]] = None
     mission: Optional[Dict[str, Any]] = None          # M5-01 mission progress (None = manual flight)
     status: Optional[Dict[str, Any]] = None           # backend/status evaluator (M2-01)
     # Transitions raised on this tick only (usually empty). The client appends them
     # to its timeline; /events backfills after a reconnect.
     events: List[Dict[str, Any]] = field(default_factory=list)
+    link: Optional[Dict[str, Any]] = None            # live engine link state (D104); None for the simulator
 
 
 _CYL_CHANNEL = re.compile(r"^(?:cht|egt)_(\d+)$", re.IGNORECASE)
@@ -155,7 +160,6 @@ class EngineRuntime:
             "quarantined": frozenset(), "suppressed": False, "fault_names": frozenset(),
         }
         self._lock = threading.RLock()
-        self._mc_last: Optional[Dict[str, Any]] = None   # last mission-reliability Monte Carlo result
         self._mc_at = 0.0
         self._heavy_lock = threading.Lock()
         self._warmup_ticks = warmup_ticks
@@ -164,7 +168,6 @@ class EngineRuntime:
 
         # Scientific, DSP, and State Estimation Modules
         self.sensor_fdi = SensorFDI(engine_config_id)     # M3-03 sensor validation (replaces the legacy validator)
-        self.order_tracker = OrderTracker(self.cfg, seed=seed)
         self.ukf = SimThermalUKF(self.cfg)
         # observer cadence: every UKF_EVERY ticks, phase-shifted per engine so five engines never update together
         self._ukf_phase = sum(map(ord, engine_config_id)) % UKF_EVERY
@@ -175,20 +178,20 @@ class EngineRuntime:
             channels=[f"cht_{i+1}" for i in range(self.cfg.cylinder_count)] + ["oil_t"],
             expected_sigma=sigma_map,
         )
-        self.damage_accumulator = DamageAccumulator(name=f"{self.engine_id}_cyl1_head")
+        self.life_use = LifeUse(self.cfg.cylinder_count)   # D97: rate of use per part and per cylinder
         self.trends: Optional[TrendTracker] = None        # M4-02, built on the detector's channels at calibration
         self.adaptive: Optional[AdaptiveBaseline] = None   # M4-06 guarded per-tail baseline learning
         self.rul = RULService(engine_config_id)              # M4-03 fleet-trained conformal RUL (or UNAVAILABLE)
 
-        components = DEFAULT_COMPONENTS()
-        if not self.cfg.is_turbocharged:
-            components = [c for c in components if c.name != "turbocharger"]
-        self.reliability_engine = MissionReliabilityEngine(components=components, seed=seed)
+        self.outlook = MissionOutlook(self.cfg.manufacturer, seed=seed)
         self.glide_polar = UAVGlidePolar()
         from backend.planning.performance import planning_config
         _start = planning_config()["start_position"]                 # simulation start position (config, PUBLIC)
         self.position: Dict[str, float] = {"lat": float(_start["lat"]), "lon": float(_start["lon"])}
         self.isolator: Optional[BayesianIsolator] = None          # built on the detector's channels at calibration
+        self.fly_memory: Optional[FlyMemory] = None               # D92: second opinion on the same residual
+        self._second_opinion: Optional[Dict[str, Any]] = None
+        self._cases: Dict[str, tuple] = {}                        # fault id -> (memory key, averaged residual) last diagnosed
         self._cached_hypotheses: List[Dict[str, Any]] = []
         self.work_orders: Optional[Any] = None             # shared WorkOrderStore, attached by the API services (M4-05)
         self.mission: Optional[MissionExecutive] = None     # M5-01: drives the levers when a mission runs
@@ -198,14 +201,12 @@ class EngineRuntime:
         self.alert_manager = AlertManager()
 
         self._tick_count = 0
-        self._cached_orders: Optional[Dict[str, float]] = None
         self._cached_ukf: Optional[Tuple[float, Any]] = None
         self._cached_validity: Optional[Dict[str, Any]] = None
         self._cached_prognostics: Optional[Dict[str, Any]] = None
         self._cached_reliability: Optional[Dict[str, Any]] = None
         self._cached_glide: Optional[Dict[str, Any]] = None
         self._cached_diagnosis: Optional[Dict[str, Any]] = None
-        self._dmg_finalise_counter: int = 0
 
 
 
@@ -245,9 +246,21 @@ class EngineRuntime:
             f, _ = self.source.step(DT, throttle_pct=op[0], altitude_ft=op[1], oat_c=op[2])
             if i >= 24:
                 frames.append(f)
+        self.calibrate_from(frames)
+
+    def calibrate_from(self, frames: List[Frame]) -> None:
+        """Learn this tail from HEALTHY frames in time order: a ground run-up (calibrate) or recorded healthy flights of a
+        real engine. The caller vouches for the engine being healthy; nothing here can check it."""
+        fdi = SensorFDI(self.engine_id)
+        fdi.learn(frames)
+        self.install_calibration(ResidualDetector.calibrate(frames, alpha=0.01), fdi)
+
+    def install_calibration(self, detector: ResidualDetector, sensor_fdi: SensorFDI) -> None:
+        """Start monitoring with a tail's calibration (just learned, or stored from an earlier day)."""
         with self._lock:
-            self.detector = ResidualDetector.calibrate(frames, alpha=0.01)
+            self.detector, self.sensor_fdi = detector, sensor_fdi
             self.isolator = BayesianIsolator(self.engine_id, self.detector.cal.channel_names())
+            self.fly_memory = FlyMemory(self.isolator)
             self.ticks_since_calibration = 0
             self.trends = TrendTracker(self.cfg.limits or {}, self.detector.cal.channel_names(), self.detector.cal.sigma)
             self.adaptive = AdaptiveBaseline(self.detector.cal, self.tail_id)
@@ -388,6 +401,9 @@ class EngineRuntime:
         Returns the number of plant faults removed. Operator command path, not inference."""
         with self._lock:
             before = len(self.source.faults)
+            case = self._cases.pop(fault_id, None) if fault_id else None
+            if case is not None and self.fly_memory is not None:
+                self.fly_memory.learn(*case)               # the sign-off confirms the diagnosis: one more lesson (D92)
             if fault_id:
                 self.source.faults[:] = [f for f in self.source.faults if f.fault_id != fault_id]
                 self.injected[:] = [f for f in self.injected if f.get("mode") != fault_id]
@@ -401,6 +417,7 @@ class EngineRuntime:
         self._cached_validity = None
         self._cached_diagnosis = None
         self._cached_hypotheses = []
+        self._second_opinion = None
         if self.isolator is not None:
             self.isolator.reset()
         self._cached_prognostics = None
@@ -408,6 +425,8 @@ class EngineRuntime:
         if self.trends is not None:
             self.trends.reset()
         if self.detector:
+            # the twin starts again from the temperatures the engine has now, so both cool down (or warm up) together
+            self.detector.cal.resync()
             self.detector.gate.reset()
             if self.detector.cusum is not None:
                 self.detector.cusum.reset()
@@ -450,13 +469,7 @@ class EngineRuntime:
                 if (v & Q_SHIELDED) != 0 and k.lower() not in _quarantined_lower:
                     _quarantined_lower.append(k.lower())
 
-            # 2. Vibration Order Tracking (DSP) - 10 Hz cadence
-            if frame.rpm is not None and frame.throttle is not None and (
-                    (self._tick_count % 2 == 1) or (self._cached_orders is None)):
-                self._cached_orders = self.order_tracker.track(rpm=float(frame.rpm), throttle_pct=float(frame.throttle))
-            # measured orders (the plant's accelerometer, faults included) win; the tracker only adds the extra
-            # keys legacy consumers read until the DSP stage is rebuilt on measured data (M3)
-            frame.vibration_orders = {**(self._cached_orders or {}), **(frame.vibration_orders or {})}
+            # 2. Vibration: only the orders the source measured. No accelerometer means no vibration readings.
 
             # 3. State observer (M3-01: UKF on the M1 thermal model, measured inputs only)
             if self.ukf.ready(frame) and ((self._tick_count % UKF_EVERY == self._ukf_phase)
@@ -504,8 +517,13 @@ class EngineRuntime:
                 if top_chans and all(c in _quarantined_lower for c in top_chans):
                     det.raw_alarm = False
                     det.confirmed = False
+            if det is not None:                                 # lets the sensor check notice a reading that stands still
+                self.sensor_fdi.expect(self.detector.cal)       # while the twin says it should have moved
             settling = frame.t < self._settle_until             # start-up transient after START/RESET
-            if det is not None and self.isolator is not None and det.z_raw is not None and not settling:
+            # once the engine has stopped by itself, every reading describes a stopped engine, not the cause: the diagnosis
+            # made while it ran is kept, and nothing is learned from the run-down
+            stopped = frame.engine_state == "FAILED" or (frame.engine_state in (None, "RUNNING") and self.status_evaluator.not_turning(frame))
+            if det is not None and self.isolator is not None and det.z_raw is not None and not settling and not stopped:
                 self.isolator.update(det.z_raw)
             if det is not None and self.trends is not None:
                 self.trends.update(frame.t, det.z_raw, frame_readings(frame))
@@ -541,76 +559,44 @@ class EngineRuntime:
                 # 6b. Isolation (M3-05): Bayesian posterior over registry faults and sensor offsets while any
                 # detection channel is alarming; evidence only, never the injected list (M3-07, T-DYN-4)
                 alarm = bool(det and (det.confirmed or (det.drift or {}).get("alarm") or (det.novelty or {}).get("alarm")))
-                if alarm and self.isolator is not None and not settling:
+                if stopped:
+                    pass                                           # keep the last diagnosis made on a running engine
+                elif alarm and self.isolator is not None and not settling:
                     hyps = self.isolator.posterior(self.detector.cal.sensor_coupling(frame), t=frame.t)
                     self._cached_hypotheses = [h.to_dict() for h in hyps]
+                    self._second_opinion = self._ask_memory()
                 else:
                     self._cached_hypotheses = []
+                    self._second_opinion = None
                 reported = self._ecu_reported(frame)               # 6c. ECU self-test reports (D62)
                 if reported:
                     ids = {r["fault_id"] for r in reported}
                     self._cached_hypotheses = reported + [h for h in self._cached_hypotheses if h.get("fault_id") not in ids]
 
-                # 7. Fatigue Damage Accumulation & Conformal RUL Intervals
-                head_t = float(frame.cht[0]) if frame.cht and frame.cht[0] is not None else None
-                if head_t is not None:
-                    self.damage_accumulator.update(frame.t, head_t)
-                self._dmg_finalise_counter += 1
-                if self._dmg_finalise_counter >= 100:
-                    self.damage_accumulator.finalise()
-                    self._dmg_finalise_counter = 0
-                dmg_state = self.damage_accumulator.current_state()
+                # 7. Life use per part (D97), against the healthy engine in this same flight condition
+                if self.detector is not None:
+                    self.life_use.update(frame, self.detector.cal, self.virtual_synthesizer.turbine_inlet if self.cfg.is_turbocharged else None, _quarantined_lower,
+                                         fault_suspected=bool(self._cached_hypotheses))
                 # Time-to-limit from residual trends (M4-02); RUL from the fleet-trained conformal model (M4-03)
                 self._cached_prognostics = {
-                    "damage": dmg_state.as_dict(),
+                    "life_use": self.life_use.as_list(),
                     "time_to_limit": self.trends.time_to_limit() if self.trends is not None else [],
                     "rul": {**self.rul.latest, "assumes_repair_of": self.rul.assumes_repair_of(
                         self._cached_hypotheses, self.status_evaluator.posterior_min)},
                 }
 
-                # 8. Mission Reliability & Glide Polar Reachability
-                _n_cyl = self.cfg.cylinder_count
-                _cyl_dmg = {f"cylinder_head_{i+1}": dmg_state.total for i in range(_n_cyl)}
-                # Attribute damage to the components of the ISOLATED faults (posterior x estimated severity), so the
-                # limiting component follows the evidence. The injected-fault list is never read (M3-07).
-                for h in self._cached_hypotheses:
-                    if h["kind"] != "PROCESS":
-                        continue
-                    weight = h["posterior"] * min(1.0, max(0.0, h.get("severity") or 0.0))
-                    for _comp in components_for_fault(h["name"], h.get("cylinder")):
-                        _dmg = min(0.90, weight * 0.75 + dmg_state.total)
-                        _cyl_dmg[_comp] = max(_cyl_dmg.get(_comp, 0.0), _dmg)
-                self.reliability_engine.set_damage(_cyl_dmg)
+                # 8. Mission outlook & Glide Polar Reachability: the Monte Carlo does not move in seconds, so it reruns every
+                # RELIABILITY_EVERY_S simulated seconds, or at once when the suspected parts change
                 profile = (self.mission.remaining_profile(frame.t) if self.mission is not None else None) or ISR_18H_PROFILE
-                rel_result = self.reliability_engine.analytic_reliability(profile=profile)
-                # forward Monte Carlo over the planned profile with component hazards and the twin's time-to-limit
-                # crossings (M4-04, I-09); the analytic per-component survival stays as the ranking for the UI
-                # the forward Monte Carlo is the costliest analytical step; mission reliability over hours does not move
-                # in seconds, so it reruns every RELIABILITY_EVERY_S simulated seconds and the last result is reused
-                if self._mc_last is None or frame.t - self._mc_at >= RELIABILITY_EVERY_S:
-                    self._mc_last = self.reliability_engine.simulate_with_limits(
-                        profile, n_trials=MC_TRIALS,
-                        limit_crossings=(self._cached_prognostics or {}).get("time_to_limit", []) + self._rul_crossing())
+                stressed = stressed_parts(self._cached_hypotheses, self.cfg.cylinder_count, self.status_evaluator.posterior_min)
+                over = self.status_evaluator.limits_exceeded()      # a limit already passed is a crossing at once
+                crossings = [{"channel": c, "time_to_limit_s": 0.0} for c in over] + self._cached_prognostics["time_to_limit"]
+                if (self._cached_reliability is None or frame.t - self._mc_at >= RELIABILITY_EVERY_S
+                        or [x["part"] for x in stressed] != [x["part"] for x in self._cached_reliability["stressed_parts"]]):
+                    self._cached_reliability = self.outlook.assess(profile, crossings, stressed, MC_TRIALS)
                     self._mc_at = frame.t
-                mc = self._mc_last
-                self._cached_reliability = {
-                    "mission_reliability": mc["reliability"],
-                    "ci_lower": mc["ci_lower"], "ci_upper": mc["ci_upper"], "n_trials": mc["n_trials"],
-                    "method": "Monte Carlo (component hazards + time-to-limit crossings)",
-                    "limiting_component": mc["limiting_component"],
-                    "failure_attribution": mc["failure_attribution"],
-                    "failure_phase_distribution": mc["failure_phase_distribution"],
-                    "median_abort_hours": mc["median_abort_hours"],
-                    "mission_hours": mc["mission_hours"],
-                    "mission_profile": profile.name,
-                    "hazard_source": "PLACEHOLDER component rates (backend/mission/reliability.py DEFAULT_COMPONENTS)",
-                    "per_component_survival": {
-                        name: round(value, 5)
-                        for name, value in sorted(rel_result["per_component_survival"].items(), key=lambda kv: kv[1])
-                    },
-                    "damaged_components": sorted(name for name, frac in _cyl_dmg.items() if frac > 0.01),
-                }
-                if frame.alt is not None:                  # engine-out glide from the current position (M5-09)
+                self._cached_glide = None
+                if covers(frame.alt):                      # engine-out glide from the current position (M5-09)
                     self._cached_glide = self.glide_polar.assess_glide(
                         alt_ft=float(frame.alt), uav_lat=self.position["lat"], uav_lon=self.position["lon"]).as_dict()
 
@@ -659,6 +645,7 @@ class EngineRuntime:
                 glide=glide_dict,
                 diagnosis=diagnosis_dict,
                 hypotheses=list(self._cached_hypotheses),
+                second_opinion=self._second_opinion,
                 mission=None if self.mission is None else self.mission.progress(frame.t),
                 status=status,
                 events=tick_events,
@@ -666,20 +653,25 @@ class EngineRuntime:
             self.buffer.append(t)
             return t
 
-    def _rul_crossing(self) -> List[Dict[str, Any]]:
-        """The fleet RUL interval as an end-of-life crossing for the mission Monte Carlo (M4-04)."""
-        r = self.rul.latest
-        if r.get("status") != "OK":
-            return []
-        return [{"channel": "end_of_life", "time_to_limit_s": r["rul_h"] * 3600.0,
-                 "low_s": max(r["rul_lower_h"], 1e-3) * 3600.0, "high_s": r["rul_upper_h"] * 3600.0}]
+    def _ask_memory(self) -> Optional[Dict[str, Any]]:
+        """The fly memory's view of the residual the isolator has just ranked; keeps the case for a later sign-off."""
+        lead = self._cached_hypotheses[0] if self._cached_hypotheses else None
+        if self.fly_memory is None or self.isolator.zbar is None or lead is None or not lead.get("fault_id"):
+            return None                                       # "nothing is wrong" leads: no fault to have an opinion on
+        if lead["posterior"] >= self.status_evaluator.posterior_min:
+            self._cases[lead["fault_id"]] = ((lead["fault_id"], lead["kind"], lead["cylinder"], lead["channel"]),
+                                             self.isolator.zbar.copy())
+        return self.fly_memory.opinion(self.isolator.zbar, lead)
 
     def _ttl_for_status(self, t: float) -> List[Dict[str, Any]]:
-        """Time-to-limit items with the remaining mission time (status CAUTION when a limit falls inside it)."""
+        """Time-to-limit items with the time that matters (status CAUTION when a limit falls inside it): the rest of the
+        mission, or without one the next limit_soon_s, and then only when the whole predicted interval lies inside."""
+        items = (self._cached_prognostics or {}).get("time_to_limit", [])
         if self.mission is None or self.mission.state != "RUNNING":
-            return []
+            soon = self.status_evaluator.limit_soon_s
+            return [{**p, "mission_remaining_s": soon} for p in items if p["high_s"] <= soon]
         rem = self.mission.remaining_s(t)
-        return [{**p, "mission_remaining_s": rem} for p in (self._cached_prognostics or {}).get("time_to_limit", [])]
+        return [{**p, "mission_remaining_s": rem} for p in items]
 
     def start_mission(self, mission_id: str) -> Dict[str, Any]:
         m = load_mission(mission_id)

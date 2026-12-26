@@ -37,11 +37,7 @@ def test_canonical_runtime_pipeline_end_to_end():
     # 1. Vibration Order DSP
     assert f.vibration_orders is not None
     assert "1X" in f.vibration_orders
-    assert "2X" in f.vibration_orders
-    assert "3X_prop" in f.vibration_orders
-    assert "sub_whirl" in f.vibration_orders
-    assert "gear_mesh" in f.vibration_orders
-    assert "bpfo" in f.vibration_orders
+    assert set(f.vibration_orders) == set(runtime.source.last.vibration)      # exactly what the accelerometer measures
     assert f.vibration_orders["1X"] > 0.0
 
     # 2. Synthesized Virtual Sensors
@@ -67,9 +63,8 @@ def test_canonical_runtime_pipeline_end_to_end():
 
     # 5. Damage Accumulation & Conformal RUL Intervals
     assert last_tick.prognostics is not None
-    dmg = last_tick.prognostics["damage"]
-    assert "damage_total" in dmg
-    assert "damage_thermal_lcf" in dmg
+    parts = {p["part"]: p for p in last_tick.prognostics["life_use"]}                  # D97: every cylinder on its own
+    assert {"oil", *(f"cylinder_head_{i + 1}" for i in range(len(f.cht)))} <= set(parts)
 
     # D38 port (M4-03, Prasad Q13 20 Nov): the fleet-trained conformal RUL replaces the sine-calibrated placeholder.
     # With a trained model it must give a finite interval around its point; without one, an honest UNAVAILABLE.
@@ -83,8 +78,9 @@ def test_canonical_runtime_pipeline_end_to_end():
 
     # 6. Mission Reliability & Glide Polar Reachability
     assert last_tick.reliability is not None
-    assert "mission_reliability" in last_tick.reliability
-    assert 0.0 <= last_tick.reliability["mission_reliability"] <= 1.0
+    assert 0.0 <= last_tick.reliability["no_limit_probability"] <= 1.0
+    r = last_tick.reliability                                                 # a published rate or no figure, always with its basis
+    assert r["mission_reliability_basis"] and (r["mission_reliability"] is None or 0.0 < r["mission_reliability_low"] < r["mission_reliability"] < 1.0)
 
     assert last_tick.glide is not None
     assert "glide_ratio" in last_tick.glide

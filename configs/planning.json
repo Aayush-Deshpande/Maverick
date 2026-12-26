@@ -41,5 +41,5 @@
     "path_step_m": {"value": 250.0, "status": "ASSUMED", "ref": "terrain sampling step along a glide path (DEM post spacing is about 30 m; ridges narrower than this step can be missed)"},
     "footprint_bearings": {"value": 36, "status": "ASSUMED", "ref": "number of radial directions in the reachability footprint"}
   },
-  "start_position": {"lat": 34.1359, "lon": 77.5465, "status": "PUBLIC", "ref": "simulation start position = Leh aerodrome reference point (airfield VILH above); the operator or a mission moves it"}
+  "start_position": {"lat": 26.8887, "lon": 70.865, "status": "PUBLIC", "ref": "simulation start position = Jaisalmer aerodrome reference point (airfield VIJR above). Leh until 27 Dec 2026: its ground (10,682 ft) is above the default flight altitude of 9,000 ft. The operator or a mission moves it"}
 }

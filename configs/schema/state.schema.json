@@ -435,6 +435,148 @@
       "title": "Hypothesis",
       "type": "object"
     },
+    "LinkState": {
+      "additionalProperties": false,
+      "description": "An engine that is only listened to on a bus (D104). Null for the simulator inside the server.",
+      "properties": {
+        "age_s": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "wall seconds since the last complete message set; null = none yet",
+          "title": "Age S"
+        },
+        "bus_alerts": {
+          "title": "Bus Alerts",
+          "type": "integer"
+        },
+        "error": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error"
+        },
+        "frames": {
+          "title": "Frames",
+          "type": "integer"
+        },
+        "incomplete": {
+          "description": "message sets with a missing message",
+          "title": "Incomplete",
+          "type": "integer"
+        },
+        "learned_frames": {
+          "title": "Learned Frames",
+          "type": "integer"
+        },
+        "needed_frames": {
+          "title": "Needed Frames",
+          "type": "integer"
+        },
+        "simulated_engine": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "what the sender says about itself; null = it does not say",
+          "title": "Simulated Engine"
+        },
+        "state": {
+          "enum": [
+            "WAITING",
+            "LEARNING",
+            "LIVE",
+            "STALE"
+          ],
+          "title": "State",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state",
+        "age_s",
+        "frames",
+        "incomplete",
+        "learned_frames",
+        "needed_frames",
+        "simulated_engine",
+        "bus_alerts"
+      ],
+      "title": "LinkState",
+      "type": "object"
+    },
+    "MemoryMatch": {
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Channel"
+        },
+        "cylinder": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cylinder"
+        },
+        "fault_id": {
+          "title": "Fault Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "PROCESS",
+            "SENSOR"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "similarity": {
+          "title": "Similarity",
+          "type": "number"
+        }
+      },
+      "required": [
+        "fault_id",
+        "name",
+        "kind",
+        "similarity"
+      ],
+      "title": "MemoryMatch",
+      "type": "object"
+    },
     "Reading": {
       "additionalProperties": false,
       "properties": {
@@ -553,6 +695,54 @@
       "title": "Reason",
       "type": "object"
     },
+    "SecondOpinion": {
+      "additionalProperties": false,
+      "description": "Fly-inspired fault memory (D92): advice beside the hypotheses; status, alarms and work orders ignore it.",
+      "properties": {
+        "agrees": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "same answer as the leading hypothesis; null when unfamiliar or nothing leads",
+          "title": "Agrees"
+        },
+        "familiar": {
+          "description": "false: the pattern resembles no remembered fault closely enough",
+          "title": "Familiar",
+          "type": "boolean"
+        },
+        "learned_examples": {
+          "default": 0,
+          "description": "examples learned from signed-off repairs since start-up",
+          "title": "Learned Examples",
+          "type": "integer"
+        },
+        "matches": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MemoryMatch"
+          },
+          "title": "Matches",
+          "type": "array"
+        },
+        "method": {
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "method",
+        "familiar"
+      ],
+      "title": "SecondOpinion",
+      "type": "object"
+    },
     "Status": {
       "additionalProperties": false,
       "properties": {
@@ -592,6 +782,51 @@
         "level"
       ],
       "title": "Status",
+      "type": "object"
+    },
+    "Timing": {
+      "additionalProperties": false,
+      "description": "Combustion timing the engine control unit reports: ignition on spark engines, start of injection on diesels.",
+      "properties": {
+        "kind": {
+          "enum": [
+            "IGNITION",
+            "INJECTION"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "nominal_btdc": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "the engine's nominal timing (configs/engines); null when unknown",
+          "title": "Nominal Btdc"
+        },
+        "value_btdc": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "degrees before top dead centre; null when the ECU does not report it",
+          "title": "Value Btdc"
+        }
+      },
+      "required": [
+        "kind",
+        "value_btdc",
+        "nominal_btdc"
+      ],
+      "title": "Timing",
       "type": "object"
     }
   },
@@ -744,6 +979,17 @@
       "title": "Levers",
       "type": "object"
     },
+    "link": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/LinkState"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "maintenance": {
       "default": [],
       "items": {
@@ -835,6 +1081,17 @@
       "title": "Schema Version",
       "type": "integer"
     },
+    "second_opinion": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SecondOpinion"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
     "seq": {
       "title": "Seq",
       "type": "integer"
@@ -868,6 +1125,17 @@
       ],
       "default": null,
       "title": "Time Scale"
+    },
+    "timing": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Timing"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
     },
     "twin": {
       "anyOf": [

@@ -56,7 +56,9 @@ Technical Documentation
 └── Validation and reference
     ├── 21  Validation and Experiments                 technical/21-validation-and-experiments.md
     ├── 22  End to End Demonstration                    technical/22-end-to-end-demonstration.md
-    └── 23  Technology Stack                            technical/23-technology-stack.md
+    ├── 23  Technology Stack                            technical/23-technology-stack.md
+    ├── 24  Engineering Decisions and What They Cost    technical/24-engineering-decisions.md
+    └── 25  Deployment Roadmap                      technical/25-deployment-roadmap.md
 ```
 
 ## Sidebar: Our SIH Journey
@@ -84,4 +86,4 @@ Every article already ends with its own "Related systems" links, hand-placed per
 
 ## Verified corpus state
 
-23 technical articles (01 through 23), 2 SIH Journey chapters plus a journey index, one homepage. Zero em dashes, zero dead internal links, confirmed by a full sweep of every Markdown file in this folder as of the most recent edit.
+25 technical articles (01 through 25), 2 SIH Journey chapters plus a journey index, one homepage. Zero em dashes, zero dead internal links, confirmed by a full sweep of every Markdown file in this folder as of the most recent edit.

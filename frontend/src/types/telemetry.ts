@@ -114,18 +114,30 @@ export interface TwinValidity {
   attribution: string;
 }
 
-export interface MissionReliability {
-  mission_reliability: number;
-  limiting_component: string;
-  limiting_component_survival: number | null;
+/** backend/mission/outlook.py: what is known about finishing the mission. */
+export interface MissionOutlook {
+  no_limit_probability: number;                // no engine limit reached before the end, from the present trends
+  mission_reliability: number | null;          // chance of no power loss for an average healthy engine; null = see the basis
+  mission_reliability_low: number | null;
+  mission_reliability_high: number | null;
+  mission_reliability_basis: string | null;
+  limiting_component: string | null;
+  stressed_parts: Array<{ part: string; fault_id: string; mechanism: string }>;
   mission_hours: number;
   ci_lower?: number;
   ci_upper?: number;
   n_trials?: number;
   method?: string;
   mission_profile?: string;
-  hazard_source?: string;
-  per_component_survival?: Record<string, number>;
+}
+
+/** backend/prognose/life_use.py: rate of use against the healthy engine in the same flight condition (1 = normal). */
+export interface PartLifeUse {
+  part: string;
+  rate: number | null;
+  equivalent_h: number;
+  observed_h: number;
+  provisional: boolean;
 }
 
 export interface AnalyticsState {
@@ -161,7 +173,8 @@ export interface AnalyticsState {
   early_warning_trend?: EarlyWarningTrend | null;
   twin_validity?: TwinValidity;
   glide_assessment?: GlideAssessment;
-  mission_reliability?: MissionReliability;
+  mission_outlook?: MissionOutlook;
+  life_use?: PartLifeUse[];
   threshold_baseline?: {
     conventional_breached: boolean;
     breached_parameters: string[];

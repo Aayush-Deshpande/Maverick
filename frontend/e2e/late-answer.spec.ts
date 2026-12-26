@@ -14,8 +14,11 @@ test('3D twin: a slow answer for the previous engine never replaces the engine o
     late = true;
   });
   const models: string[] = [];
-  page.on('request', (r) => { if (r.url().endsWith('.glb')) models.push(r.url()); });
+  page.on('request', (r) => { if (new URL(r.url()).pathname.endsWith('.glb')) models.push(r.url()); });
+  // the default engine's request must be under way before the switch, or there is no late answer to test
+  const asked = page.waitForRequest(`**/engines/${def}/components`);
   await page.goto('/?workspace=twin');
+  await asked;
   await page.locator('select[aria-label="Powerplant"]').selectOption(other);
   await expect.poll(() => models.some((u) => u.includes(other))).toBe(true);
   await expect.poll(() => late).toBe(true);

@@ -9,7 +9,7 @@ ON BRANCH `research`: this file is Beta's log. Do not follow the RESUME HERE bel
 resume point: research/PROGRESS.md (rules: research/AGENTS.md). Work stays in research/; the app is not changed here.
 
 =====================================================================================================================
-RESUME HERE  (last updated 25 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
+RESUME HERE  (last updated 27 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
 TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGINE_MODELS_PLAN_2026-12-18.md.
               - 915 iS: parts lumped (crankcase 1.04 M tris / 738 pieces).
@@ -17,6 +17,54 @@ TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGI
               - 914: two lumped objects.
               - 912: look only, geometry untouched.
               Not started; research paper task comes first.
+RELEASE PLAN (27 Dec, agreed with Prasad; no optional ideas in this version). Tick here as each step is committed.
+              [x] 1 Cold-day calibration + diesel breathing learned (D103); fault patterns measured again; suite green; commit
+              [x] 2 Injection/ignition timing on screen; efficiency trend over time
+              [x] 3 Live engine link: the simulator as a separate engine on the CAN bus, the app only listens (own timestamps, late and
+                    missing data flagged, no fault or lever commands). The present simulator mode stays the default and unchanged
+              [x] 4 Deployment roadmap (one document); problem-statement page; public docs in a positive, accurate tone
+              [x] 5 Code freeze, then: backend suite, slow physics tests, frontend checks, Playwright, 177-fault browser matrix,
+                    camera / rotation / engine switching / view modes / landing film / transitions / frame rate, screenshots looked at
+              [x] 6 Final numbers measured on the frozen code and put into the docs site; site builds; links and images checked
+              [x] 7 Docker image rebuilt and run; memory and start time; real-flight benchmark repeated
+              [ ] 8 Beta merged into research; both committed; Prasad pushes; GitHub checks green (amd64 and arm64)
+              [ ] 9 main only on Prasad's explicit word; Render settings first; smoke test of the live site; rollback commit noted
+Latest (27 Dec, release checks): results on the final code.
+              - Backend suite: 893 passed, 0 failed, 4 parts; 111 slow physics tests passed; Playwright 24 of 24; Vitest 76.
+              - Browser matrix, 177 faults on five engines with real clicks: all active, shown in three windows, cleared, no page
+                error, all 159 with a mapped part lit. The first pulse measure took two pictures and could miss the pulse; ten
+                pictures with a healthy control (0 pixels changed) show the pulse on the doubtful parts.
+              - D107: model addresses carry a hash (a returning browser kept last month's models for a year).
+              - D108: calibrated engines are part of the server image: 503 s -> 44 s until ready at 0.1 CPU.
+              - D109: covered parts glow through; docs pages 03, 05, 06, 18, 19 and the home page rewritten from the code.
+              - A 3D view closed while still starting raised a page error (seen once in the browser suite): fixed with
+                safePointerEvents; 60 quick tab changes without an error; Playwright 24 of 24, Vitest 76.
+              - Next: GitHub checks, Beta into research, main (Prasad authorised it on 27 Dec), Render, Vercel by CLI with a local
+                prebuilt build (engine models are not in git under public/), test of both live sites. Rollback: main 2b4af4e.
+Latest (27 Dec): HELD FAULTS KEEP THEIR NAME, SERVER IMAGE, MEASURED SPEED (D101, D102).
+              - Bug report from the ARM server fixed: F23 on the 912 no longer turns into "bad speed sensor". Signatures now hold
+                several phases with size; a stopped engine keeps its last diagnosis. Check: scripts/verify/held_faults.py.
+              - time_scale is simulated / wall time over 5 s. Docker image 0.86 GB, one maths thread, amd64 + arm64 built in CI.
+              - Backend suite 857 passed, 0 failed; the accepted host-timing test (5 engines under 20 ms) gives 28 ms on this PC,
+                the same as without this change.
+Latest (26 Dec, late): REAL-FLIGHT FIXES, INVENTED NUMBERS REPLACED, DOCS REWRITTEN (D93-D100).
+              - Whole app on NASA flights (scripts/verify/bench_aces_app.py): false alarms 5.5 -> 0.53 per hour (95 % range 0.24-1.00;
+                target 0.1 not met), no NO-GO, healthy sensors stay on, both real engine events on the test days noticed.
+                Slow-drift alarm 9.5 % of the time (target 1 %). Do not tune further on these flights: they have been looked at.
+              - NASA ACES is not all healthy: four stretches without combustion (D100).
+              - Remaining life calibrated per engine, models retrained (D99): 94-97 % on 100 unseen simulated engines. The wear
+                speeds are still assumptions; the screens say SIMULATION.
+              - Mission outlook, published Rotax failure rate (ATSB AR-2013-107), life use per part and cylinder (D97, D98).
+              - Docs: technical/24-engineering-decisions.md (new), 04, 12, 13, 14, 17, 21, 22, 23 rewritten, docs/REFERENCES.md,
+                docs/DRDO_DATA_REQUEST.md, docs/REAL_ENGINE_INTEGRATION.md.
+              - Browser tests reuse a server already on ports 8000/5173: run them with CI=1 or stop it first.
+              OPEN: false alarms and drift alarm above target (needs other healthy flights); reference life; failure rate for the diesels.
+Latest (26 Dec): FLY-INSPIRED SECOND OPINION (D92), advice only, shown under the diagnosis in the console. Reproduce its first
+              lessons with scripts/diagnose/gen_fly_lessons.py. Also: the remaining-life card says "collecting readings"
+              instead of "no trained RUL model" during the first seconds; docs page 13 now says what is not built.
+              FOUND, NOT YET FIXED: the wear speeds behind the hours of life and the failure rates behind the mission
+              reliability are assumptions (branch research, research/docs/HOW_ANUMAAN_DECIDES.md). Do not quote either as fact.
+              NEXT: life-use rates per part from published laws, remove the survival percentage, then dataset benchmarks.
 Latest (25 Dec, evening): PRE-DEPLOY AUDIT CLOSED (D89-D91). NEXT: GitHub checks on Beta, then main only on Prasad's word.
               - Remaining life: models retrained on settled engines (D89). 20 unseen tails: 95.8 % inside the 95 % interval
                 (before 51.9 %), mean error 83 h (before 170 h). The 915 iS is below target on held-out splits (90.6 %).

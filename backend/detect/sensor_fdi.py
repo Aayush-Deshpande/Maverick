@@ -5,8 +5,12 @@ Per channel, every frame, from the measured Frame only:
   DROPOUT       the reading is missing (S05)
   OUT_OF_RANGE  outside the sender's measuring range (S06)
   RATE_SPIKE    a jump faster than the physical process can move (open thermocouple, ADC glitch)
-  FROZEN        window variance far below the sender's own noise (S01 stuck)
-  NOISY         successive-difference variance far above the sender's noise (S04). Per-cylinder channels (cht_N,
+  FROZEN        window variance far below the sender's own noise (S01 stuck). A recorder that rounds makes healthy readings
+                stand still too, so the check learns from healthy frames how long each reading of THIS engine stays
+                still (learn). A still reading is then frozen when it lasts much longer than that, or when the twin's
+                expected value has moved away while the reading has not (expect)
+  NOISY         successive-difference variance far above the sender's noise (S04), or, once an hour or more of healthy
+                record is learned, twice the largest noise seen there. Per-cylinder channels (cht_N,
                 egt_N) are tested as the reading minus the mean of the other cylinders: a load step moves every
                 cylinder together and cancels, one sender's own noise does not
   LANE_DISAGREE lane A and lane B differ by more than the lane tolerance (S07)
@@ -23,9 +27,9 @@ from __future__ import annotations
 import time
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Any, Deque, Dict, List, Optional, Set
+from typing import Any, Deque, Dict, Iterable, List, Optional, Set
 
-from backend.detect.cusum import load_detect_config
+from backend.detect.cusum import LONG_RECORD_S, load_detect_config
 from backend.sim.params import physics_values
 
 MAD_TO_SIGMA = 0.6745          # median |x| of a unit normal
@@ -80,6 +84,10 @@ class SensorFDI:
         self.freeze_frac = float(c["freeze_var_fraction"]["value"])
         self.noise_n = int(c["noise_window"]["value"])
         self.noise_factor = float(c["noise_var_factor"]["value"])
+        self.still_margin = float(c["still_margin"]["value"])
+        self.noise_margin = float(c["noise_margin"]["value"])
+        self.moved_sigma = float(c["still_moved_sigma"]["value"])
+        self.gap_s = float(c["gap_reset_s"]["value"])
         self.lane_sigma = float(c["lane_sigma"]["value"])
         self.recover_n = int(c["recover_frames"]["value"])
         self.noise = physics_values(engine_id, "sensors")
@@ -88,6 +96,13 @@ class SensorFDI:
         self._prev: Dict[str, tuple] = {}
         self._auto: Dict[str, int] = {}          # channel -> clean frames since quarantine
         self._manual: Set[str] = set()
+        self.longest_still: Dict[str, float] = {}     # s, per channel, on this engine's healthy record (learn)
+        self.healthy_noise: Dict[str, float] = {}     # largest noise estimate per channel on that record (records of an hour or more)
+        self._noise_seen: Dict[str, float] = {}
+        self._still_since: Dict[str, float] = {}
+        self._expected: Dict[str, tuple] = {}         # channel -> (expected value, its residual sigma), from the twin
+        self._expected_then: Dict[str, float] = {}    # expected value when the reading came to a stand
+        self._moved: Dict[str, int] = {}              # frames in a row in which the expected value was far from then
 
     # -- sender model ---------------------------------------------------------------------------------------
     def kind(self, channel: str) -> Optional[str]:
@@ -118,6 +133,34 @@ class SensorFDI:
         self._prev.clear()
         self._auto.clear()
         self._manual.clear()
+        self._still_since.clear()
+        self._expected.clear()
+        self._expected_then.clear()
+        self._moved.clear()
+
+    # -- this engine's own healthy record --------------------------------------------------------------------
+    def learn(self, frames: Iterable[Any]) -> None:
+        """Longest time each reading stands still on healthy frames (time order; a gap in time ends a stand-still)."""
+        probe = SensorFDI.__new__(SensorFDI)
+        probe.__dict__.update({**self.__dict__, "_hist": {}, "_nhist": {}, "_prev": {}, "_auto": {}, "_manual": set(),
+                               "longest_still": {}, "healthy_noise": {}, "_noise_seen": {}, "_still_since": {}, "_expected": {}, "_expected_then": {}, "_moved": {}})
+        longest: Dict[str, float] = {}
+        first = last = None
+        for f in frames:
+            first, last = float(f.t) if first is None else first, float(f.t)
+            probe.validate(f)
+            for ch, t0 in probe._still_since.items():
+                longest[ch] = max(longest.get(ch, 0.0), float(f.t) - t0)
+        self.longest_still = longest
+        # a short ground run-up is mostly lever steps and says little about a sender's noise: keep the datasheet figure
+        self.healthy_noise = dict(probe._noise_seen) if first is not None and last - first >= LONG_RECORD_S else {}
+
+    def expect(self, calibration: Any) -> None:
+        """The twin's expected readings for the frame just scored, for the next frame's check."""
+        if calibration.last_pred is None:
+            return
+        self._expected = {c: (float(p), float(s)) for c, p, s in
+                          zip(calibration.channel_names(), calibration.last_pred, calibration.sigma) if p == p}
 
     # -- one frame ------------------------------------------------------------------------------------------
     def validate(self, frame: Any) -> FdiReport:
@@ -157,6 +200,27 @@ class SensorFDI:
             return None
         return v - sum(others) / len(others), (1.0 + 1.0 / len(others)) ** 0.5
 
+    def _move(self, ch: str) -> None:
+        self._still_since.pop(ch, None)
+        self._expected_then.pop(ch, None)
+        self._moved.pop(ch, None)
+
+    def _still(self, ch: str, t: float) -> Optional[str]:
+        """The reading stands still. Reason to call it frozen, or None while that is normal for this engine."""
+        since = self._still_since.setdefault(ch, t)
+        usual = self.longest_still.get(ch)
+        if usual is None:
+            return f"{ch} has not moved for {self.freeze_n} frames, never seen on this engine's healthy record"
+        if t - since > self.still_margin * usual:
+            return f"{ch} has not moved for {t - since:.0f} s, longest on this engine's healthy record {usual:.0f} s"
+        if ch in self._expected:
+            now, sigma = self._expected[ch]
+            then = self._expected_then.setdefault(ch, now)
+            self._moved[ch] = self._moved.get(ch, 0) + 1 if abs(now - then) > self.moved_sigma * sigma else 0
+            if self._moved[ch] >= self.freeze_n:            # a real reading follows within a few frames
+                return f"{ch} has not moved while its expected value went from {then:.4g} to {now:.4g}"
+        return None
+
     def _check(self, ch: str, k: str, v: Optional[float], t: float, lane_b: Optional[float], diff=None):
         hist = self._hist.setdefault(ch, deque(maxlen=max(self.freeze_n, self.noise_n)))
         prev = self._prev.get(ch)
@@ -164,6 +228,11 @@ class SensorFDI:
             if prev is not None:
                 return "DROPOUT", f"{ch}: no reading"
             return None
+        if prev is not None and t - prev[0] > self.gap_s:    # a gap in the record: start over, nothing is known about it
+            hist.clear()
+            self._nhist.pop(ch, None)
+            self._move(ch)
+            prev = None
         self._prev[ch] = (t, v)
         lo, hi = self.range[k]
         if not lo <= v <= hi:
@@ -173,6 +242,7 @@ class SensorFDI:
             if rate > self.rate[k]:
                 hist.clear()
                 self._nhist.pop(ch, None)
+                self._move(ch)
                 return "RATE_SPIKE", f"{ch} moved {rate:.3g}/s (physical max {self.rate[k]}/s)"
         if lane_b is not None:
             s = self.sigma(ch, v)
@@ -186,7 +256,11 @@ class SensorFDI:
             w = list(hist)[-self.freeze_n:]
             m = sum(w) / len(w)
             if sum((x - m) ** 2 for x in w) / len(w) < self.freeze_frac * s * s:
-                return "FROZEN", f"{ch} has not moved for {self.freeze_n} frames (sender noise {s:.3g})"
+                verdict = self._still(ch, t)
+                if verdict:
+                    return "FROZEN", verdict
+            else:
+                self._move(ch)
         nhist = self._nhist.setdefault(ch, deque(maxlen=self.noise_n))
         nhist.append(v if diff is None else diff[0])
         s_n = s if diff is None else s * diff[1]
@@ -194,6 +268,7 @@ class SensorFDI:
             w = list(nhist)
             d2 = sorted(abs(c - 2 * b + a) for a, b, c in zip(w, w[1:], w[2:]))   # cancels ramps
             sigma_est = d2[len(d2) // 2] / MAD_TO_SIGMA / SQRT6     # robust: one throttle step does not count
-            if sigma_est * sigma_est > self.noise_factor * s_n * s_n:
+            self._noise_seen[ch] = max(self._noise_seen.get(ch, 0.0), sigma_est)
+            if sigma_est > max(self.noise_factor ** 0.5 * s_n, self.noise_margin * self.healthy_noise.get(ch, 0.0)):
                 return "NOISY", f"{ch} noise far above the sender's {s:.3g}"
         return None

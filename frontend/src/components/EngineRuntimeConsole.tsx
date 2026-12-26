@@ -7,9 +7,11 @@ import { LabelsContext, channelLabel, componentLabel, useFetchLabels } from '../
 import { consumeDemoRequest } from '../demoIntent';
 import RoutePlannerPanel from './RoutePlannerPanel';
 import StatusBanner from './StatusBanner';
+import { EfficiencyTrend, TimingReadout } from './EfficiencyTrend';
 import EngineerPanel from './EngineerPanel';
 import CopilotPanel from './CopilotPanel';
 import InfoTooltip from './InfoTooltip';
+import { SecondOpinionCard } from './SecondOpinionCard';
 import RuntimeGuideModal from './RuntimeGuideModal';
 import CanBusInspector from './CanBusInspector';
 import CommandPalette from './CommandPalette';
@@ -84,11 +86,12 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
   const detectorEntries = Object.entries(det?.ratios ?? {}).sort((a, b) => b[1] - a[1]);
   const activeFaults = state?.active_faults ?? [];
   const hypotheses = state?.hypotheses ?? [];
-  const prog = (state?.prognostics ?? null) as { time_to_limit?: Array<{ channel: string; limit: number; time_to_limit_s: number; low_s: number; high_s: number }>; baseline?: { version: number; learning: boolean; reason: string }; rul?: { status: string; reason?: string; rul_h?: number; rul_lower_h?: number; rul_upper_h?: number; coverage_target?: number; trained_on?: string; assumes_repair_of?: string[] } } | null;
+  const prog = (state?.prognostics ?? null) as { life_use?: Array<{ part: string; rate: number | null }>; time_to_limit?: Array<{ channel: string; limit: number; time_to_limit_s: number; low_s: number; high_s: number }>; baseline?: { version: number; learning: boolean; reason: string }; rul?: { status: string; reason?: string; rul_h?: number; rul_lower_h?: number; rul_upper_h?: number; coverage_target?: number; trained_on?: string; assumes_repair_of?: string[] } } | null;
   const rul = prog?.rul ?? null;
   const ttl = prog?.time_to_limit ?? [];
+  const fastest = (prog?.life_use ?? []).find((x) => x.rate != null && x.rate > 1) ?? null;
   const baseline = prog?.baseline ?? null;
-  const rel = (state?.reliability ?? null) as { mission_reliability: number; ci_lower: number; ci_upper: number; mission_profile: string; limiting_component?: string } | null;
+  const rel = (state?.reliability ?? null) as { no_limit_probability: number; mission_hours: number; mission_profile: string; limiting_component?: string | null } | null;
   const orders = (state?.maintenance ?? []) as Array<{ id: string; title: string; ata_chapter?: string; status: string; action?: string }>;
   const fault = faults.find((f) => f.id === faultId);
   const age = dataAgeMs(runtime.slot, now);
@@ -372,20 +375,21 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           {rul?.status === 'OK'
             ? <><div className="mt-1 text-white tabular-nums">{num(rul.rul_h, 0)} h <span className="text-slate-500">({num(rul.rul_lower_h, 0)}–{num(rul.rul_upper_h, 0)} h, {rul.coverage_target == null ? NO_DATA : num(rul.coverage_target * 100, 0)} % band)</span></div>
                 {!!rul.assumes_repair_of?.length && <div className="text-warning">Wear life with {rul.assumes_repair_of.join(', ')} repaired first</div>}
-                <div className="text-slate-500">{rul.trained_on}</div></>
+                <div className="text-warning">SIMULATION estimate, not a measured engine life</div><div className="text-slate-500">{rul.trained_on}</div>
+              {fastest && <div className="text-slate-300">Used up fastest: {componentLabel(labels, fastest.part)}, {num(fastest.rate, 1)}x normal</div>}</>
             : <div className="mt-1 text-slate-500">{rul?.reason ?? NO_DATA}</div>}
         </div>
         <div className="rounded-sm border border-surface-border p-3">
           <div className="flex items-center justify-between text-slate-300">
-            <span>Mission reliability</span>
+            <span>Mission outlook</span>
             <InfoTooltip
-              title="Mission Success Probability"
-              content="Simulates several thousand flight scenarios (the trial count is shown with the result) based on current engine wear to calculate the statistical chance of finishing the mission without an engine failure."
+              title="Mission outlook"
+              content="Chance that no engine reading reaches its limit before the mission ends, if the present trends go on. It is not the chance that the engine keeps running."
               width={280}
             />
           </div>
-          {rel ? <><div className="mt-1 text-lg text-white tabular-nums">{num(rel.mission_reliability * 100, 2)}%</div>
-            <div className="text-slate-500">95 % CI {num(rel.ci_lower * 100, 2)}–{num(rel.ci_upper * 100, 2)} % · {rel.mission_profile}</div>
+          {rel ? <><div className="mt-1 text-lg text-white tabular-nums">{num(rel.no_limit_probability * 100, 0)}%</div>
+            <div className="text-slate-500">chance of no engine limit reached in {num(rel.mission_hours, 1)} h · {rel.mission_profile}</div>
             {rel.limiting_component && <div className="text-slate-400">Weakest part: {componentLabel(labels, rel.limiting_component)}</div>}</> : <div className="mt-1 text-slate-500">{NO_DATA}</div>}
         </div>
         <div className="rounded-sm border border-surface-border p-3">
@@ -444,6 +448,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
               {(support || h.severity != null) && <div className="mt-1 text-xs font-mono text-slate-500">{h.severity != null ? `est. severity ${num(h.severity, 2)}` : ''}{support ? ` · evidence: ${support}` : ''}</div>}
             </div>;
           })}</div>
+          {state?.second_opinion && <SecondOpinionCard opinion={state.second_opinion} />}
         </div>}
         {det?.candidate && <div className="mt-4 rounded-sm border border-accent/40 bg-accent/5 p-3"><div className="flex items-center justify-between"><div className="flex items-center gap-1.5 text-xs font-medium font-mono text-accent"><span>Selected-engine reservoir · tier 1 <span className="font-normal opacity-70">(readout scores, not probabilities)</span></span><InfoTooltip title="Dynamic Pattern Classifier" content="An AI neural network trained to recognize complex vibration and temperature wave patterns to classify tricky, developing faults." width={260} /></div><span className="text-xs font-mono text-accent font-semibold">Candidate: {title(det.candidate.label)}</span></div><div className="mt-3 grid grid-cols-2 sm:grid-cols-3 gap-2">{det.candidate.classes.map((label, i) => <div key={label} className="rounded-sm bg-black/30 border border-surface-border p-2"><div className="truncate text-xs font-mono text-slate-400">{title(label)}</div><div className="mt-1 text-xs font-mono font-medium text-white tabular-nums">{num(det.candidate?.scores[i], 3)}</div></div>)}</div></div>}
       </section>}
@@ -463,6 +468,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           </div>
           <SlidersHorizontal className="w-4 h-4 text-accent" />
         </div>
+        <fieldset disabled={state?.link != null} className="min-w-0 disabled:opacity-60">
         <div className="mt-4 space-y-3">
           {!levers && <div className="text-xs font-mono text-slate-500">Waiting for the server's lever targets…</div>}
           {levers && leverFields.map((field) => <label key={field.key} className="block"><span className="flex justify-between text-xs font-mono text-slate-400"><span>{field.label}</span><span className="tabular-nums text-slate-200 font-semibold">{Math.round(levers[field.key])}{field.unit}</span></span><input className="mt-2 w-full" type="range" min={field.min} max={field.max} value={levers[field.key]} onChange={(e) => setLevers({ ...levers, [field.key]: Number(e.target.value) })} onPointerUp={applyLevers} onKeyUp={(e) => { if (e.key.startsWith('Arrow')) applyLevers(); }} /></label>)}
@@ -507,6 +513,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           <button disabled={!fault || !live} onClick={inject} className="mt-2 w-full rounded-sm bg-accent text-white px-3 py-2 text-xs font-mono font-medium disabled:opacity-40 hover:bg-accent/90 transition-colors shadow-sm"><Zap className="inline w-3.5 h-3.5 mr-1.5" />Inject scenario</button>
           {activeFaults.length > 0 && <div className="mt-3 rounded-sm border border-surface-border bg-white/[0.03] p-2.5"><div className="flex items-center justify-between text-xs font-mono text-slate-200"><span>Injected scenarios (training display)</span><button title="Clear injected faults" onClick={() => void run(() => runtime.command('/faults?source=console', 'DELETE'), 'Injected scenarios cleared')} className="flex items-center gap-1 text-slate-200 hover:underline"><RotateCcw className="w-3 h-3" /> Clear all</button></div><div className="mt-1 text-xs font-mono text-slate-300">{activeFaults.map((f) => `${f.fault_id} ${title(f.name)}${f.cylinder ? ` · cyl ${f.cylinder}` : ''} · ${f.source}${f.simulated ? '' : ' · not yet simulated'}`).join('  /  ')}</div></div>}
         </div>
+        </fieldset>
       </section>}
     </div>
 
@@ -529,6 +536,13 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
           <div className="mt-1 text-lg font-mono tabular-nums text-white">{value == null ? NO_DATA
             : key.startsWith('thermal_eff') ? `${num(value * 100, 1)} %` : key.startsWith('bsfc') ? `${num(value, 0)} g/kWh` : `${num(value, 1)} kW`}</div>
         </div>)}
+      </div>
+      <div className="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-4 items-start">
+        <div className="lg:col-span-2">
+          <div className="text-xs text-slate-400 mb-1">Thermal efficiency, last simulated hour</div>
+          {runtime.engineId && <EfficiencyTrend engineId={runtime.engineId} />}
+        </div>
+        <div className="rounded-sm border border-surface-border p-3"><TimingReadout timing={state?.timing} /></div>
       </div>
     </section>}
     {show('ENGINEER') && <EngineerPanel residuals={state?.residuals} twin={state?.twin}

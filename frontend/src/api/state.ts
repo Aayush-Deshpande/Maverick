@@ -81,6 +81,24 @@ export type Posterior = number | null;
 export type Severity1 = number | null;
 export type Supporting = Evidence[];
 export type Hypotheses = Hypothesis[];
+/**
+ * wall seconds since the last complete message set; null = none yet
+ */
+export type AgeS = number | null;
+export type BusAlerts = number;
+export type Error = string | null;
+export type Frames = number;
+/**
+ * message sets with a missing message
+ */
+export type Incomplete = number;
+export type LearnedFrames = number;
+export type NeededFrames = number;
+/**
+ * what the sender says about itself; null = it does not say
+ */
+export type SimulatedEngine = boolean | null;
+export type State = "WAITING" | "LEARNING" | "LIVE" | "STALE";
 export type Maintenance = {
   [k: string]: unknown;
 }[];
@@ -105,6 +123,26 @@ export type Reliability = {
   [k: string]: unknown;
 } | null;
 export type SchemaVersion = 1;
+/**
+ * same answer as the leading hypothesis; null when unfamiliar or nothing leads
+ */
+export type Agrees = boolean | null;
+/**
+ * false: the pattern resembles no remembered fault closely enough
+ */
+export type Familiar = boolean;
+/**
+ * examples learned from signed-off repairs since start-up
+ */
+export type LearnedExamples = number;
+export type Channel4 = string | null;
+export type Cylinder2 = number | null;
+export type FaultId3 = string;
+export type Kind2 = "PROCESS" | "SENSOR";
+export type Name2 = string;
+export type Similarity = number;
+export type Matches = MemoryMatch[];
+export type Method = string;
 export type Seq1 = number;
 export type SimTimeS = number;
 export type Source2 = "SIM" | "REPLAY" | "CAN" | "MAVLINK";
@@ -114,14 +152,23 @@ export type Latched = boolean;
  * UNKNOWN until the status evaluator (card M2-01) runs
  */
 export type Level2 = "ENGINE_OFF" | "GO" | "ADVISORY" | "CAUTION" | "NO-GO" | "UNKNOWN";
-export type Channel4 = string | null;
+export type Channel5 = string | null;
 export type Code1 = string;
-export type FaultId3 = string | null;
+export type FaultId4 = string | null;
 export type Limit = number | null;
 export type Text2 = string;
 export type Value1 = number | null;
 export type Reasons = Reason1[];
 export type TimeScale = number | null;
+export type Kind3 = "IGNITION" | "INJECTION";
+/**
+ * the engine's nominal timing (configs/engines); null when unknown
+ */
+export type NominalBtdc = number | null;
+/**
+ * degrees before top dead centre; null when the ECU does not report it
+ */
+export type ValueBtdc = number | null;
 export type Twin = {
   [k: string]: unknown;
 } | null;
@@ -141,6 +188,7 @@ export interface StateMessage {
   highlights?: Highlights;
   hypotheses?: Hypotheses;
   levers?: Levers;
+  link?: LinkState | null;
   maintenance?: Maintenance;
   master?: Master;
   mission?: Mission;
@@ -150,11 +198,13 @@ export interface StateMessage {
   reliability?: Reliability;
   residuals?: Residuals;
   schema_version?: SchemaVersion;
+  second_opinion?: SecondOpinion | null;
   seq: Seq1;
   sim_time_s: SimTimeS;
   source?: Source2;
   status: Status;
   time_scale?: TimeScale;
+  timing?: Timing | null;
   twin?: Twin;
   vibration_orders?: VibrationOrders;
   virtual_sensors?: VirtualSensors;
@@ -231,6 +281,20 @@ export interface Levers {
   [k: string]: number | null;
 }
 /**
+ * An engine that is only listened to on a bus (D104). Null for the simulator inside the server.
+ */
+export interface LinkState {
+  age_s: AgeS;
+  bus_alerts: BusAlerts;
+  error?: Error;
+  frames: Frames;
+  incomplete: Incomplete;
+  learned_frames: LearnedFrames;
+  needed_frames: NeededFrames;
+  simulated_engine: SimulatedEngine;
+  state: State;
+}
+/**
  * master warning / caution (unacknowledged)
  */
 export interface Master {
@@ -248,6 +312,24 @@ export interface Reading {
 export interface Residuals {
   [k: string]: number;
 }
+/**
+ * Fly-inspired fault memory (D92): advice beside the hypotheses; status, alarms and work orders ignore it.
+ */
+export interface SecondOpinion {
+  agrees?: Agrees;
+  familiar: Familiar;
+  learned_examples?: LearnedExamples;
+  matches?: Matches;
+  method: Method;
+}
+export interface MemoryMatch {
+  channel?: Channel4;
+  cylinder?: Cylinder2;
+  fault_id: FaultId3;
+  kind: Kind2;
+  name: Name2;
+  similarity: Similarity;
+}
 export interface Status {
   acknowledged?: Acknowledged1;
   latched?: Latched;
@@ -255,12 +337,20 @@ export interface Status {
   reasons?: Reasons;
 }
 export interface Reason1 {
-  channel?: Channel4;
+  channel?: Channel5;
   code: Code1;
-  fault_id?: FaultId3;
+  fault_id?: FaultId4;
   limit?: Limit;
   text: Text2;
   value?: Value1;
+}
+/**
+ * Combustion timing the engine control unit reports: ignition on spark engines, start of injection on diesels.
+ */
+export interface Timing {
+  kind: Kind3;
+  nominal_btdc: NominalBtdc;
+  value_btdc: ValueBtdc;
 }
 export interface VibrationOrders {
   [k: string]: number;

@@ -10,7 +10,7 @@ def test_trajectory_wears_out_with_decreasing_rul():
 
 
 def test_small_fleet_reports_rmse_and_coverage():
-    res = evaluate("rotax_912is", 10, seeds=(0,), settle_s=60)
+    res = evaluate("rotax_912is", 10, alpha=0.5, seeds=(0,), settle_s=60)     # 2 calibration engines cannot promise 95 %
     run = res["runs"][0]
     assert res["evidence_class"] == "SIMULATION" and res["trajectories"] >= 8
     assert run["rmse_h"] < res["mean_life_h"] and 0.0 <= run["coverage"] <= 1.0

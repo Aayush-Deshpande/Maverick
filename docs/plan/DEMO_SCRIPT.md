@@ -13,7 +13,7 @@ Rehearse it 3 times, and record one clean run as a backup video. Every claim mad
 
 ## 1. The problem (1 min), on the landing page
 
-"A MALE UAV has one engine and no pilot to feel it fail. Fixed redlines alarm too late, or too often. We checked this on 39 hours of real Rotax 914 flight data: the manual's 'normal' oil-temperature band would have shown amber for 93 % of a healthy flight." [bench_aces]
+"A MALE UAV has one engine and no pilot to feel it fail. Fixed redlines alarm too late, or too often. We checked this on 36 hours of real Rotax 914 flight data: the manual's 'normal' oil-temperature band would have shown amber for 93 % of a healthy flight." [bench_aces]
 
 ## 2. The twin (1.5 min), in the engine console
 
@@ -49,5 +49,5 @@ Name these:
 ## If asked
 
 - **"Is this real time?"** "The live view is 20x accelerated simulated time; the algorithms run on simulated time, so results do not change with speed."
-- **"Accuracy on real engines?"** "Real Rotax 914 flight data shows no false limit alarms in 39 h. Faults are simulated, because no public faulted aero-piston data exists, and we label those results SIMULATION."
+- **"Accuracy on real engines?"** "Real Rotax 914 flight data shows no false limit alarms in 36 h. Faults are simulated, because no public faulted aero-piston data exists, and we label those results SIMULATION."
 - **"Why not deep learning?"** "Physics residuals generalise across altitude and weather. The learned classifier is a second opinion, not the decision."

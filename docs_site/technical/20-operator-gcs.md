@@ -168,7 +168,7 @@ The Ground Control Station includes a zero-install mobile companion (`Connection
 Post-incident airworthiness investigations demand 100% deterministic reconstruction of the aircraft state:
 
 * **Flight recorder:** every sortie is recorded frame by frame and sealed with a SHA-256 Merkle root, so a later change to the record is detected. Recording raw bus frames with hardware timestamps, in an encrypted container, is *(roadmap)*.
-* **Deterministic UKF Re-Execution** *(roadmap)***:** The replay engine can re-run the 0D/1D MVEM physics model and 12-state UKF observer through recorded flight telemetry. This allows propulsion engineers to vary filter covariances ($\mathbf{Q}, \mathbf{R}$), evaluate alternate diagnostic thresholds, or benchmark new neural network models against identical historical flight data without flight risk.
+* **Deterministic UKF Re-Execution** *(roadmap)***:** The replay engine can re-run the engine model and the state observer through recorded flight telemetry. This allows propulsion engineers to vary filter covariances ($\mathbf{Q}, \mathbf{R}$), evaluate alternate diagnostic thresholds, or benchmark new neural network models against identical historical flight data without flight risk.
 * **Synchronous Multi-Track Playback:** A master scrubber bar controls simultaneous playback across all GCS subsystems at $0.25\times, 1.0\times, 2.0\times, 5.0\times$, and $10.0\times$ speeds:
   1. 3D CAD engine kinematics and thermal stress color mapping (Three.js WebGL).
   2. 4-cylinder $EGT/CHT$ spreads and thermodynamic telemetry graphs.

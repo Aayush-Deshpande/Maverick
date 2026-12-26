@@ -25,6 +25,14 @@ describe('ThermalLegend HUD overlay', () => {
     expect(html).toContain('CYL 4');
   });
 
+  it('reads the names the server sends, and shows no limit it was not given', () => {
+    const html = renderToStaticMarkup(<ThermalLegend readings={{ 'cht[1]': { value: 91.2 }, 'cht[2]': { value: 95.4 }, 'egt[1]': { value: 388 }, 'egt[2]': { value: 402.5 } }} />);
+    expect(html).toContain('91.2°C');
+    expect(html).toContain('95.4°C');
+    expect(html).toContain('402.5°C');
+    expect(html).not.toContain('Limit');
+  });
+
   it('renders fallback when no telemetry readings are available', () => {
     const html = renderToStaticMarkup(<ThermalLegend readings={null} />);
     expect(html).toContain('Thermal Pyrometry (FLIR)');

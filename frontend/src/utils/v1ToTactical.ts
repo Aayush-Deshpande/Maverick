@@ -3,7 +3,7 @@
    anything it does not carry is null (the panels show NO DATA), never a default (P Part 0 rules 1, 2, 7). The injected
    fault list is used only for the training display (active_faults, target_parts), never for diagnosis or health. */
 import type { StateMessage } from '../api/state';
-import type { AnalyticsState, EngineTelemetry, GlideAssessment, MissionReliability, SubsystemHealth, UnifiedTelemetryState } from '../types/telemetry';
+import type { AnalyticsState, EngineTelemetry, GlideAssessment, MissionOutlook, PartLifeUse, SubsystemHealth, UnifiedTelemetryState } from '../types/telemetry';
 
 /** GET /api/v1/ui/tactical (configs/ui/tactical.json + configs/status.json). */
 export interface TacticalConfig {
@@ -43,22 +43,22 @@ export function subsystemHealth(residuals: Record<string, number>, cfg: Tactical
 
 const reading = (m: StateMessage, key: string): Num => num(m.readings?.[key]?.value);
 
-function missionReliability(rel: Record<string, unknown> | null): MissionReliability | undefined {
-  if (!rel || num(rel.mission_reliability) === null) return undefined;
-  const limiting = str(rel.limiting_component) ?? '';
-  const survival = (rel.per_component_survival ?? {}) as Record<string, number>;
+function missionOutlook(rel: Record<string, unknown> | null): MissionOutlook | undefined {
+  if (!rel || num(rel.no_limit_probability) === null) return undefined;
   return {
-    mission_reliability: rel.mission_reliability as number,
-    limiting_component: limiting,
-    limiting_component_survival: limiting ? num(survival[limiting]) : null,
+    no_limit_probability: rel.no_limit_probability as number,
+    mission_reliability: num(rel.mission_reliability),
+    mission_reliability_low: num(rel.mission_reliability_low),
+    mission_reliability_high: num(rel.mission_reliability_high),
+    mission_reliability_basis: str(rel.mission_reliability_basis) ?? null,
+    limiting_component: str(rel.limiting_component) ?? null,
+    stressed_parts: (rel.stressed_parts ?? []) as MissionOutlook['stressed_parts'],
     mission_hours: rel.mission_hours as number,
     ci_lower: num(rel.ci_lower) ?? undefined,
     ci_upper: num(rel.ci_upper) ?? undefined,
     n_trials: num(rel.n_trials) ?? undefined,
     method: str(rel.method),
     mission_profile: str(rel.mission_profile),
-    hazard_source: str(rel.hazard_source),
-    per_component_survival: survival,
   };
 }
 
@@ -115,7 +115,7 @@ export function v1ToTactical(m: StateMessage, cfg: TacticalConfig | null): Unifi
   const sub = cfg ? subsystemHealth(m.residuals ?? {}, cfg) : {};
   const subVals = Object.values(sub).filter((v): v is number => v !== null);
 
-  const prog = (m.prognostics ?? {}) as { rul?: Record<string, unknown>; time_to_limit?: AnalyticsState['time_to_limit'] };
+  const prog = (m.prognostics ?? {}) as { life_use?: PartLifeUse[]; rul?: Record<string, unknown>; time_to_limit?: AnalyticsState['time_to_limit'] };
   const rul = prog.rul ?? {};
   const rulOk = rul.status === 'OK';
   const rel = (m.reliability ?? null) as Record<string, unknown> | null;
@@ -153,7 +153,8 @@ export function v1ToTactical(m: StateMessage, cfg: TacticalConfig | null): Unifi
     time_to_limit: prog.time_to_limit ?? [],
     limiting_component: str(rel?.limiting_component) ?? null,
     planned_sortie_hours: rel ? num(rel.mission_hours) : null,
-    mission_reliability: missionReliability(rel),
+    mission_outlook: missionOutlook(rel),
+    life_use: prog.life_use,
     glide_assessment: (m.glide ?? undefined) as GlideAssessment | undefined,   // backend/mission/glide.py as_dict
   };
 

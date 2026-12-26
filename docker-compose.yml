@@ -1,22 +1,18 @@
+# One command on any machine: docker compose up --build
 services:
   anumaan:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    build: .
+    image: anumaan-server
     container_name: anumaan_digital_twin
     ports:
       - "8000:8000"
     environment:
-      - PYTHONUTF8=1
-      - PYTHONUNBUFFERED=1
-      - ANUMAAN_LLM_PROVIDER=none
-      - ANUMAAN_DATA_DIR=/app/var
+      ANUMAAN_ISOLATION: shared
     volumes:
-      - ./var:/app/var
+      # A named volume starts with the image's own content (the manual index) and is writable by the server's user.
+      # A folder mount (./var) would hide the index and, on Linux, belong to root.
+      - anumaan_var:/app/var
     restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
-      interval: 10s
-      timeout: 5s
-      retries: 3
-      start_period: 15s
+
+volumes:
+  anumaan_var:

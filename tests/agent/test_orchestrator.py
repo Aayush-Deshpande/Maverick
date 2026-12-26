@@ -9,7 +9,7 @@ STATE = {
     "hypotheses": [{"fault_id": "F23", "name": "OIL_PRESSURE_LOSS", "posterior": 0.82, "supporting": [{"channel": "oil_p", "z": -6.1}]},
                    {"fault_id": "F26", "name": "BEARING_WEAR", "posterior": 0.18, "supporting": []}],
     "prognostics": {"rul": {"status": "OK", "rul_h": 40.0, "rul_lower_h": 10.0, "rul_upper_h": 70.0}, "time_to_limit": []},
-    "reliability": {"mission_reliability": 0.91},
+    "reliability": {"mission_reliability": None, "no_limit_probability": 0.91},
     "active_faults": [{"fault_id": "F23", "source": "console"}],          # truth: must never reach the copilot
     "events_since": [{"type": "FAULT_INJECTED", "text": "F23 injected"}],
 }

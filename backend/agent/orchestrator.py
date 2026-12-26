@@ -92,8 +92,12 @@ def template_answer(tools: CopilotTools, engine_id: str, results: Dict[str, Any]
     if ttl:
         t = ttl[0]
         prognosis += f" {t.get('channel')} reaches its limit in about {_fmt(round((t.get('time_to_limit_s') or 0) / 60, 1))} min."
-    if rel.get("mission_reliability") is not None:
-        prognosis += f" Mission reliability {_fmt(rel.get('mission_reliability'))}."
+    if rel.get("no_limit_probability") is not None:
+        prognosis += (f" Chance of finishing the {_fmt(rel.get('mission_hours'))} h mission without reaching an engine limit: "
+                      f"{rel['no_limit_probability']:.0%}, from the present trends.")
+    fast = [p for p in (prog or {}).get("life_use") or [] if (p.get("rate") or 0) > 1]
+    if fast:
+        prognosis += f" Used up fastest: {fast[0]['part'].replace('_', ' ')}, {_fmt(fast[0]['rate'])} times the normal rate."
     second = hyps[1] if len(hyps) > 1 else None
     conf = (f"{(top or {}).get('fault_id')} {name} at posterior {_fmt((top or {}).get('posterior'))}"
             + (f"; next {second.get('fault_id')} at {_fmt(second.get('posterior'))}" if second else "") + "."

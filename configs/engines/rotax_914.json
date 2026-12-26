@@ -249,12 +249,13 @@
     "oil_t": {
       "unit": "C",
       "warning_low": 50.0,
+      "warm_up": {"max_rpm": 2500, "ref": "Rotax 914 OM Ed. 2 Rev. 0 p. 3-9: warm up at 2000 rpm for about 2 min, then 2500 rpm until the oil reaches 50 C. Ch. 4 has no in-flight procedure for cool oil."},
       "normal": [
         90.0,
         110.0
       ],
       "below_normal_level": "ADVISORY",
-      "below_normal_note": "OM: 90-110 C is the normal operating range (water boils off); below it down to the 50 C minimum is an operating advisory, not an alert. Real 914 flights (NASA ACES, docs/verification/bench_aces_2026-12-16.md) cruise near 71 C.",
+      "below_normal_note": "OM: 90-110 C is the normal operating range (water boils off); below it down to the 50 C minimum is an operating advisory, not an alert. Real 914 flights (NASA ACES, docs/verification/bench_aces_2026-12-26.md) cruise near 71 C.",
       "warning_high": 130.0,
       "ref": "BRP-Rotax Operators Manual 914 (docs/reference/Rotax914_Operators_Manual.pdf) p.2-3"
     },

@@ -15,7 +15,7 @@
       "layout": "M*.mat: data = channels x 3601 one-second samples (one hour); m_name / m_units = 16-char columns, one per channel",
       "channels": {
         "status": "ASSUMED",
-        "ref": "matched by the start of the 16-char ACES label. Units: engine temperatures read in deg F (oil 192 / CHT 216 / EGT 1366 at their maxima are impossible in deg C for a Rotax 914, plausible in deg F); oil pressure psi; altitude ft",
+        "ref": "matched by the start of the 16-char ACES label. Units: engine temperatures read in deg F (oil 192 / CHT 216 / EGT 1366 at their maxima are impossible in deg C for a Rotax 914, plausible in deg F); oil pressure psi; altitude ft. Outside air is already deg C (-63 at 47,000 ft); MAP reads 33 to 39 in climb and cruise, inHg on a turbocharged engine; fuel flow 40 to 74 lb/h (18 to 33 kg/h)",
         "value": {
           "rpm": [
             "Engine Speed",
@@ -56,7 +56,13 @@
           "alt_agl_ft": [
             "Altitude AGL",
             "ft"
-          ]
+          ],
+          "throttle": ["Throttle Cmd", "%"],
+          "map_kpa": ["MAP", "inHg"],
+          "fuel_flow": ["F Flow Rate", "lb/h"],
+          "oat": ["Atmos Temp", "C"],
+          "tas": ["True Airspd", "kt"],
+          "alt_msl_ft": ["Altitude MSL", "ft"]
         }
       },
       "note": "The ACES Altus II flew a Rotax 914 with an added high-pressure turbo stage (HP Turbo RPM channel): the engine core and its limits are the 914's, the induction is not."

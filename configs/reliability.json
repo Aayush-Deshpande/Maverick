@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "description": "Mission reliability inputs (DECISIONS_2 D97). A failure rate is used only with a published source for that kind of engine; null means NO DATA and no survival probability is shown.",
+  "power_loss_rate": {
+    "BRP-Rotax": {
+      "events": 87,
+      "per_hour": {
+        "value": 0.000156,
+        "status": "PUBLIC",
+        "ref": "ATSB AR-2013-107 (2016), Engine failures and malfunctions in light aeroplanes 2009-2014, pp. 6 and 8: 87 occurrences, 1.56 per 10,000 hours flown. Counts total engine failure, loss of power and rough running when boarded for flight; not faults found in maintenance, not fuel exhaustion."
+      },
+      "population": "All Rotax engines in Australian single-engine aeroplanes up to 800 kg, including two-stroke 500 series. An average, not this engine: no unmanned aircraft, no turbo or altitude breakdown."
+    }
+  },
+  "no_rate_ref": "No independent failure rate found for this engine (search of 26 Dec 2026). NASA/CR-2001-210647 is not usable: its engine Weibull treats 864 logged part repairs of 33 aircraft as 864 separate engine lives.",
+  "stressed_parts": {
+    "status": "ASSUMED",
+    "ref": "Physical path of each fault from the parameter it changes in configs/faults.json to the parts that carry the extra load or heat. {cyl} = the diagnosed cylinder, * = every cylinder. The sizes come from the readings, not from this table.",
+    "value": {
+      "F01": {
+        "parts": [
+          "cylinder_head_{cyl}"
+        ],
+        "mechanism": "unburnt charge leaves the cylinder; torque becomes uneven"
+      },
+      "F02": {
+        "parts": [
+          "cylinder_head_{cyl}",
+          "main_bearings"
+        ],
+        "mechanism": "cylinder pressure varies from cycle to cycle"
+      },
+      "F03": {
+        "parts": [
+          "cylinder_head_*",
+          "pistons",
+          "main_bearings"
+        ],
+        "mechanism": "pressure spikes and extra wall heat"
+      },
+      "F04": {
+        "parts": [
+          "ignition"
+        ],
+        "mechanism": "one ignition circuit left"
+      },
+      "F05": {
+        "parts": [
+          "injector_{cyl}",
+          "cylinder_head_{cyl}"
+        ],
+        "mechanism": "lean mixture burns hotter in one cylinder"
+      },
+      "F06": {
+        "parts": [
+          "injector_{cyl}",
+          "cylinder_head_{cyl}",
+          "turbine"
+        ],
+        "mechanism": "late burning raises exhaust heat"
+      },
+      "F07": {
+        "parts": [
+          "injector_{cyl}",
+          "cylinder_head_{cyl}",
+          "pistons"
+        ],
+        "mechanism": "unmetered fuel burns in one cylinder and washes the oil film"
+      },
+      "F08": {
+        "parts": [
+          "injector_{cyl}"
+        ],
+        "mechanism": "the cylinder gets no fuel; torque becomes uneven"
+      },
+      "F09": {
+        "parts": [
+          "hp_fuel_pump"
+        ],
+        "mechanism": "the pump no longer holds rail pressure"
+      },
+      "F10": {
+        "parts": [
+          "fuel_pump"
+        ],
+        "mechanism": "low supply pressure starves the engine"
+      },
+      "F11": {
+        "parts": [
+          "cylinder_head_*",
+          "turbine"
+        ],
+        "mechanism": "mistimed burning moves heat into the walls or the exhaust"
+      },
+      "F12": {
+        "parts": [
+          "induction"
+        ],
+        "mechanism": "ice narrows the intake"
+      },
+      "F13": {
+        "parts": [
+          "air_filter",
+          "turbocharger"
+        ],
+        "mechanism": "the compressor works against a blocked intake"
+      },
+      "F14": {
+        "parts": [
+          "turbocharger"
+        ],
+        "mechanism": "the turbo spins faster to make up for lost air"
+      },
+      "F15": {
+        "parts": [
+          "turbocharger"
+        ],
+        "mechanism": "boost is lost"
+      },
+      "F16": {
+        "parts": [
+          "turbocharger",
+          "turbine",
+          "cylinder_head_*"
+        ],
+        "mechanism": "overboost: higher speed, pressure and heat"
+      },
+      "F17": {
+        "parts": [
+          "turbocharger"
+        ],
+        "mechanism": "bearing friction slows the rotor and heats the oil"
+      },
+      "F18": {
+        "parts": [
+          "intercooler",
+          "cylinder_head_*"
+        ],
+        "mechanism": "hotter intake air"
+      },
+      "F19": {
+        "parts": [
+          "cylinder_head_{cyl}"
+        ],
+        "mechanism": "less cooling air on one cylinder"
+      },
+      "F20": {
+        "parts": [
+          "cylinder_head_*",
+          "coolant_pump",
+          "head_gasket"
+        ],
+        "mechanism": "heat stays in the heads"
+      },
+      "F21": {
+        "parts": [
+          "cylinder_head_*",
+          "radiator",
+          "head_gasket"
+        ],
+        "mechanism": "coolant returns hot; heat stays in the heads"
+      },
+      "F22": {
+        "parts": [
+          "cylinder_head_*",
+          "thermostat"
+        ],
+        "mechanism": "coolant flow is wrong for the load"
+      },
+      "F23": {
+        "parts": [
+          "oil_pump",
+          "main_bearings",
+          "turbocharger"
+        ],
+        "mechanism": "thinner oil film in every plain bearing"
+      },
+      "F24": {
+        "parts": [
+          "main_bearings",
+          "turbocharger"
+        ],
+        "mechanism": "less oil to carry heat and hold pressure"
+      },
+      "F25": {
+        "parts": [
+          "oil",
+          "main_bearings",
+          "turbocharger"
+        ],
+        "mechanism": "hot oil ages faster and carries less load"
+      },
+      "F26": {
+        "parts": [
+          "main_bearings",
+          "oil_pump"
+        ],
+        "mechanism": "larger clearance leaks oil and lowers pressure"
+      },
+      "F27": {
+        "parts": [
+          "reduction_gearbox"
+        ],
+        "mechanism": "tooth damage grows with load"
+      },
+      "F28": {
+        "parts": [
+          "reduction_gearbox",
+          "engine_mount"
+        ],
+        "mechanism": "once-per-turn force on the shaft"
+      },
+      "F29": {
+        "parts": [
+          "engine_mount"
+        ],
+        "mechanism": "vibration is no longer isolated"
+      },
+      "F30": {
+        "parts": [
+          "cylinder_head_{cyl}",
+          "pistons"
+        ],
+        "mechanism": "gas leaks past rings or valves"
+      },
+      "F31": {
+        "parts": [
+          "exhaust"
+        ],
+        "mechanism": "hot gas escapes at the port"
+      },
+      "F32": {
+        "parts": [
+          "alternator"
+        ],
+        "mechanism": "less charging power"
+      },
+      "F33": {
+        "parts": [
+          "alternator",
+          "battery"
+        ],
+        "mechanism": "wrong bus voltage"
+      },
+      "F34": {
+        "parts": [
+          "battery"
+        ],
+        "mechanism": "less stored energy"
+      },
+      "F35": {
+        "parts": [
+          "glow_plug_{cyl}"
+        ],
+        "mechanism": "poor cold starting"
+      },
+      "F36": {
+        "parts": [
+          "ecu"
+        ],
+        "mechanism": "one control lane left"
+      },
+      "F37": {
+        "parts": [
+          "propeller_governor"
+        ],
+        "mechanism": "speed control is lost"
+      }
+    }
+  }
+}

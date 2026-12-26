@@ -41,7 +41,7 @@ A threshold trip marks the end of a catastrophic process, not its beginning. By 
 
 ### 2. High False Alarm Rates Under Dynamic Mission Profiles
 
-A fixed band cannot tell a hot climb from a failing engine. We measured this on real data: on 39 airborne hours of a real Rotax 914 (NASA ACES flights, docs/verification/bench_aces_2026-12-16.md) the oil temperature sat below the manual's 90-110 °C "normal" band 93 % of the time, so a band-based alert would have shown amber for most of every healthy flight. Fixed thresholds either nuisance-alarm or must be relaxed until real failures slip through. ANUMAAN compares each reading with what the twin expects for the current altitude, outside air temperature and power, so a hot day raises the expected values instead of raising an alarm (test: an ISA+30 desert flight gives no confident fault).
+A fixed band cannot tell a hot climb from a failing engine. We measured this on real data: on 36 airborne hours of a real Rotax 914 (NASA ACES flights, docs/verification/bench_aces_2026-12-26.md) the oil temperature sat below the manual's 90-110 °C "normal" band 93 % of the time, so a band-based alert would have shown amber for most of every healthy flight. Fixed thresholds either nuisance-alarm or must be relaxed until real failures slip through. ANUMAAN compares each reading with what the twin expects for the current altitude, outside air temperature and power, so a hot day raises the expected values instead of raising an alarm (test: an ISA+30 desert flight gives no confident fault).
 
 ---
 

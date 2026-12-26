@@ -28,11 +28,12 @@ except ImportError:
 
 from fastapi import FastAPI                                          # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware                   # noqa: E402
-from fastapi.responses import RedirectResponse                       # noqa: E402
+from fastapi.responses import JSONResponse, RedirectResponse                       # noqa: E402
 from fastapi.staticfiles import StaticFiles                          # noqa: E402
 
 import backend.server.api_v1 as api_v1_module                       # noqa: E402
 from backend.runtime.hub import load_runtime_settings                # noqa: E402
+from backend.runtime.live_runtime import EngineOwnsControls, live_engine    # noqa: E402
 from backend.runtime.sessions import SESSION_HEADER                  # noqa: E402
 from backend.server.api_v1 import router as v1_router                # noqa: E402
 from backend.server.security import cors_origins                     # noqa: E402
@@ -48,6 +49,8 @@ async def lifespan(app: FastAPI):
     if "PYTEST_CURRENT_TEST" not in os.environ:
         from backend.runtime.sessions import isolation
         from backend.runtime.singleton import get_hub
+        if live_engine(load_runtime_settings()) and isolation() != "shared":
+            raise RuntimeError("a live engine needs ANUMAAN_ISOLATION=shared: private copies of one real engine make no sense")
         get_hub()
         if isolation() == "session":                     # one ticker drives every private simulation (Phase 4)
             api_v1_module.session_registry().start()
@@ -62,6 +65,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(v1_router)
+
+
+@app.exception_handler(EngineOwnsControls)
+async def engine_owns_controls(_request: Any, exc: EngineOwnsControls) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"detail": {"code": "ENGINE_OWNS_CONTROLS", "message": str(exc)}})
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 

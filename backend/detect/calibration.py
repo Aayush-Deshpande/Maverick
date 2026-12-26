@@ -84,8 +84,19 @@ def _measure(frame: Frame, n_cyl: int, scalars: Sequence[str], strict: bool = Tr
 TEMPERATURE_PREFIXES = ("cht", "egt", "oil_t", "coolant_t", "gearbox_t")
 FRICTION_PROBES = (0.9, 1.0, 1.1)                # friction factors tried for the oil-temperature fit
 FRICTION_RANGE = (0.7, 1.3)
+BREATHING_PROBES = np.round(np.arange(0.90, 1.1001, 0.002), 3)   # volumetric-efficiency factors tried for a diesel
+BREATHING_CLIP = 0.05                            # a fuel ratio further off than this counts as an outlier
 THERMAL_SETTLE_FRAMES = 60                       # the reference starts at the measured temperatures; skip the start
 OWN_SCALE = 100.0                                # brings the per-channel regressor to O(1) like the others
+
+
+def _sigma_floor(Y: np.ndarray, M: np.ndarray) -> np.ndarray:
+    """Smallest residual width a channel may have: a thousandth of its level (at least 0.001 in its own unit), or the
+    rounding of the recorder, whose error is uniform over one step (standard deviation step / sqrt(12)). The step is the
+    smallest difference between two values in the record M; for an unrounded reading it is practically zero."""
+    step = np.array([np.min(np.diff(np.unique(np.round(c, 9))), initial=np.inf) for c in M.T])
+    step = np.where(np.isfinite(step), step, 0.0)                # one single value: no step to see
+    return np.maximum(1e-3 * np.maximum(np.abs(Y.mean(0)), 1.0), step / 12 ** 0.5)
 
 
 def _own(P: np.ndarray, oat: np.ndarray, names: Sequence[str]) -> np.ndarray:
@@ -119,11 +130,35 @@ def _ridge(X: np.ndarray, Y: np.ndarray, alpha: float) -> tuple[np.ndarray, np.n
     return coef, Y.mean(0) - Xm @ coef
 
 
+def _diesel_breathing(ref: ModelReference, frames: Sequence[Frame], k: int) -> float | None:
+    """Volumetric-efficiency factor of a diesel tail: with x = the nominal air share of full-load fuel (ModelReference.air_share),
+    measured / predicted fuel = c * min(1, v x) / min(1, x). c is this tail's fuel metering, v its breathing; least squares over
+    BREATHING_PROBES. None when the record never reaches air-limited fuelling: then v cannot be seen."""
+    x, y = [], []
+    for f in frames:
+        p, _ = ref.predict(f)
+        if f.fuel_flow and np.isfinite(p[k]) and p[k] > 0 and ref.air_share:
+            x.append(ref.air_share)
+            y.append(f.fuel_flow / p[k])
+    if not x or min(x) >= 1.0:
+        return None
+    share, ratio = np.array(x), np.array(y)
+    best, err = None, np.inf
+    for v in BREATHING_PROBES:
+        shape = np.minimum(1.0, v * share) / np.minimum(1.0, share)
+        c = np.median(ratio / shape)                             # robust to frames during a lever change
+        e = float(np.mean(np.minimum(np.abs(ratio - c * shape), BREATHING_CLIP) ** 2))
+        if e < err:
+            best, err = float(v), e
+    return best
+
+
 def _identify_tail(engine_config_id: str, n_cyl: int, scalars: Sequence[str], frames: Sequence[Frame]) -> Dict[str, float]:
     """Tail parameters observable in nominal data.
     - Volumetric efficiency: fuel follows the air on a mixture-controlled (spark-ignition) engine, so measured /
       predicted fuel flow is this tail's air-path factor (median: robust to limiter events). A quality-governed
-      diesel meters fuel by the lever, so it is not identified there.
+      diesel meters fuel by the lever, up to a full-load quantity that is the smaller of the injectors' (cold, dense air) and
+      what the air allows (warm air). Where it changes from one to the other shows how this tail breathes (_diesel_breathing).
     - Friction: friction heat goes to the oil, so the friction factor is the one that best explains the measured oil
       temperature (parabola through FRICTION_PROBES, clipped to FRICTION_RANGE). The oil thermostat hides it on cold
       days, which is why a cold-day calibration alone misses hot-day oil temperatures."""
@@ -132,13 +167,19 @@ def _identify_tail(engine_config_id: str, n_cyl: int, scalars: Sequence[str], fr
     ref = ModelReference(engine_config_id, n_cyl, scalars)
     if "fuel_flow" in names and ref.core.combustion.spark_ignition:
         k = 2 * n_cyl + names.index("fuel_flow")
-        ratios = []
+        ratios, levers = [], []
         for f in frames:
             p, _ = ref.predict(f)
             if f.fuel_flow and np.isfinite(p[k]) and p[k] > 0:
                 ratios.append(f.fuel_flow / p[k])
-        if ratios:
-            tail["volumetric_efficiency"] = float(np.median(ratios))
+                levers.append(f.throttle)
+        if ratios:            # upper half of the lever positions: a nearly closed throttle sets the air flow, not the breathing
+            open_air = np.array(levers) >= np.median(levers)
+            tail["volumetric_efficiency"] = float(np.median(np.array(ratios)[open_air]))
+    if "fuel_flow" in names and ref.core.ci:
+        breathing = _diesel_breathing(ref, frames, 2 * n_cyl + names.index("fuel_flow"))
+        if breathing is not None:
+            tail["volumetric_efficiency"] = breathing
     if "oil_t" in names:
         k = 2 * n_cyl + names.index("oil_t")
         meas = np.array([np.nan if f.oil_t is None else f.oil_t for f in frames])
@@ -170,6 +211,8 @@ class TailCalibration:
         self.n_frames = n_frames
         self.tail = dict(tail or {})            # identified tail parameters applied to the reference model
         self.reference = ModelReference(engine_config_id, n_cyl, self.scalars, self.tail)
+        self._resync = False
+        self.last_pred: np.ndarray | None = None    # expected readings of the frame scored last (channel_names order)
 
     # ---- fit -----------------------------------------------------------------------------
     @classmethod
@@ -187,7 +230,8 @@ class TailCalibration:
         P = np.vstack([p for p, _ in preds])
         X = _design(*[np.array(c) for c in zip(*cmds)], np.vstack([r for _, r in preds]))
         own = _own(P, np.array([c[2] for c in cmds]), ref.channels())
-        Y = np.vstack([_measure(f, n_cyl, scalars) for f in frames]) - P
+        M = np.vstack([_measure(f, n_cyl, scalars) for f in frames])
+        Y = M - P
         keep = np.all(np.isfinite(Y), 1) & np.all(np.isfinite(X), 1) & np.all(np.isfinite(own), 1)
         if keep.sum() < 50:
             raise ValueError("nominal calibration frames need every channel and a running engine (model prediction)")
@@ -196,16 +240,20 @@ class TailCalibration:
             coef, intercept = _fit_channels(X[keep], own[keep], Y[keep], alpha)
             res = Y - _apply(X, own, coef, intercept)
             scale = MAD_TO_SIGMA * np.median(np.abs(res[keep] - np.median(res[keep], 0)), 0)
-            keep = finite & np.all(np.abs(np.nan_to_num(res, nan=np.inf)) <= OUTLIER_SIGMA * np.maximum(scale, 1e-12), axis=1)
+            # a reading that is almost constant (a coarse recorder) has no spread of its own: same floor as sigma below
+            scale = np.maximum(scale, _sigma_floor(Y[keep], M[keep]))
+            keep = finite & np.all(np.abs(np.nan_to_num(res, nan=np.inf)) <= OUTLIER_SIGMA * scale, axis=1)
         res = res[keep]
-        sigma = np.maximum(res.std(0), 1e-3 * np.maximum(np.abs(Y[keep].mean(0)), 1.0))
+        sigma = np.maximum(res.std(0), _sigma_floor(Y[keep], M[keep]))
         return cls(f0.engine_config_id, f0.tail_id, n_cyl, scalars, coef, intercept, sigma, len(frames), tail)
 
     # ---- apply ---------------------------------------------------------------------------
     def z(self, frame: Frame, shielded_channels: Sequence[str] | None = None, clip: bool = True) -> np.ndarray:
         """Per-channel z-scored residual, order: cht[0..n), egt[0..n), *scalars. clip=False keeps the magnitude
         (fault signatures, isolation); the detector scores the clipped value."""
-        pred = self._predict(self.reference, frame)
+        if self._resync:
+            self._start_from(frame)
+        pred = self.last_pred = self._predict(self.reference, frame)
         meas = _measure(frame, self.n_cyl, self.scalars, strict=False)
         z = np.nan_to_num((meas - pred) / self.sigma, nan=0.0)
         names = self.channel_names()
@@ -218,6 +266,26 @@ class TailCalibration:
                 (q.get(ch_low, 0) & Q_SHIELDED != 0)):
                 z[i] = 0.0
         return np.clip(z, -Z_CLIP, Z_CLIP) if clip else z
+
+    def resync(self) -> None:
+        """The next frame starts the twin from the engine's temperatures: after a repair both return to normal together."""
+        self._resync = True
+
+    def _start_from(self, frame: Frame) -> None:
+        """Twin temperatures such that prediction + this tail's learned offset equals the reading."""
+        self._resync = False
+        self.reference.last_t = None
+        first = self._predict(self.reference, frame)
+        if not np.all(np.isfinite(first)):
+            return                                       # engine stopped or an input missing: it starts at the next good frame
+        th, n = self.reference.thermal, self.n_cyl
+        off = first - _measure(frame, n, self.scalars, strict=False)
+        ok = np.isfinite(off)
+        th.cht = [t - o if k else t for t, o, k in zip(th.cht, off[:n], ok[:n])]
+        th.egt = [t - o if k else t for t, o, k in zip(th.egt, off[n:2 * n], ok[n:2 * n])]
+        for name, attr in (("coolant_t", "coolant_c"), ("oil_t", "oil_c"), ("gearbox_t", "gearbox_c")):
+            if name in self.scalars and ok[2 * n + self.scalars.index(name)]:
+                setattr(th, attr, getattr(th, attr) - float(off[2 * n + self.scalars.index(name)]))
 
     def _predict(self, reference: ModelReference, frame: Frame) -> np.ndarray:
         thr, alt, oat = _command(frame)

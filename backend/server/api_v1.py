@@ -25,6 +25,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSock
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.server.speed import SpeedMeter
 from backend.faults.manager import FaultManager, RuntimeAdapter
 from backend.sim.maps import maps_for
 from backend.faults.registry import FaultRejected, load_fault_registry
@@ -33,6 +34,7 @@ from backend.maintenance.work_orders import WorkOrderStore
 from backend.mission.executive import list_missions
 from backend.recording.recorder import list_recordings, read_states, recordings_dir
 from backend.recording.replay import compare
+from backend.runtime.live_runtime import EngineOwnsControls
 from backend.runtime.hub import load_runtime_settings
 from backend.reports.sortie_report import write_report
 from backend.server.security import COMMAND_LOG, command_guard
@@ -59,9 +61,8 @@ class EngineChannel:
     manager: FaultManager
     seq: int = 0
     last_t: Optional[float] = None
-    last_wall: Optional[float] = None
-    rate_hz: Optional[float] = None
-    time_scale: Optional[float] = None       # measured simulated seconds per wall second (M5-03)
+    last_link: Optional[Tuple[str, Optional[int]]] = None                # live link: (state, whole seconds of silence) last sent
+    speed: SpeedMeter = field(default_factory=SpeedMeter)      # measured, never the configured value (M5-03, D80)
     last_message: Optional[str] = None
     pending_events: List[Any] = field(default_factory=list)
     highlight_hold: Set[Any] = field(default_factory=set)      # 3D highlight hysteresis state (state_builder)
@@ -92,23 +93,24 @@ class Services:
         """Build the next message if the engine produced a new tick; None otherwise."""
         ch = self.channel(engine_id)
         tick = self.hub.latest.get(engine_id)
-        if tick is None or tick.frame.t == ch.last_t:
+        if tick is None:
             return None
+        link = getattr(tick, "link", None)                         # a quiet bus is news although the engine's clock stands
+        link_now = None if link is None else (link["state"], None if link["age_s"] is None else int(link["age_s"]))
+        if tick.frame.t == ch.last_t and link_now == ch.last_link:
+            return None
+        ch.last_link = link_now
         now = time.perf_counter()
-        if ch.last_t is not None and ch.last_wall is not None and now > ch.last_wall:
-            inst = 1.0 / (now - ch.last_wall)
-            ch.rate_hz = inst if ch.rate_hz is None else 0.9 * ch.rate_hz + 0.1 * inst
-            scale = (tick.frame.t - ch.last_t) * inst
-            ch.time_scale = scale if ch.time_scale is None else 0.9 * ch.time_scale + 0.1 * scale
-        ch.last_t, ch.last_wall = tick.frame.t, now
+        ch.speed.update(tick.frame.t, now)
+        ch.last_t = tick.frame.t
         ch.seq += 1
         events, ch.pending_events[:] = list(ch.pending_events), []
         lv = getattr(self.hub.runtimes.get(engine_id), "levers", None)
         levers = None if lv is None else {"throttle": tick.frame.throttle, "throttle_target": lv.throttle_target,
                                           "altitude_target_ft": lv.altitude_target, "oat_target_c": lv.oat_target}
         msg = build_state(tick, ch.seq, registry=REGISTRY, active_faults=ch.manager.active(), fault_events=events,
-                          rate_hz_actual=None if ch.rate_hz is None else round(ch.rate_hz, 2), levers=levers,
-                          time_scale=None if ch.time_scale is None else round(ch.time_scale, 2),
+                          rate_hz_actual=None if ch.speed.rate_hz is None else round(ch.speed.rate_hz, 2), levers=levers,
+                          time_scale=None if ch.speed.time_scale is None else round(ch.speed.time_scale, 2),
                           maintenance=self.work_orders.open_orders(engine_id), highlight_hold=ch.highlight_hold)
         ch.last_message = msg.model_dump_json()
         rec = getattr(self.hub.runtimes.get(engine_id), "recorder", None)
@@ -277,7 +279,8 @@ def v1_engines() -> Dict[str, Any]:
                     "cylinders": cfg.cylinder_count, "ready": bool(getattr(rt, "ready", False))})
     rt_cfg = json.loads((ROOT / "configs" / "runtime.json").read_text(encoding="utf-8"))
     default = rt_cfg.get("default_engine_id")
-    return {"engines": out, "default_engine_id": default if default in hub.runtimes else None}
+    live = next((e for e in hub.runtimes if hub.runtimes[e].data_source == "LIVE"), None) if not getattr(hub, "lazy", False) else None
+    return {"engines": out, "default_engine_id": live or (default if default in hub.runtimes else None)}
 
 
 @router.get("/api/v1/engines/{engine_id}/config")
@@ -440,6 +443,7 @@ def v1_get_source() -> Dict[str, Any]:
     return {
         "data_source": current_source,
         "available_sources": ["DIRECT", "CAN"],
+        "live_engine": next((e for e in hub.engines if hub.runtimes[e].data_source == "LIVE"), None),
         "can_interface": rt_cfg.get("can_interface", "virtual"),
     }
 
@@ -465,6 +469,17 @@ def v1_set_source(body: SourceRequest, cmd: Dict[str, Any] = Depends(command_gua
     hub = services().hub
     hub.set_data_source_all(body.data_source)
     return {"data_source": body.data_source, "status": "SWITCHED"}
+
+
+@router.post("/api/v1/engines/{engine_id}/live/learn")
+def v1_live_learn(engine_id: str, cmd: Dict[str, Any] = Depends(command_guard)) -> Dict[str, Any]:
+    """D104: learn what is normal for the engine on the bus again, from its next healthy frames."""
+    services().channel(engine_id)
+    rt = services().hub.runtimes[engine_id]
+    if rt.data_source != "LIVE":
+        raise HTTPException(409, {"code": "NOT_LIVE", "message": f"{engine_id} is not connected over a live link"})
+    rt.learn()
+    return {"engine_id": engine_id, "link": rt.link_state()}
 
 
 @router.get("/api/v1/engines/{engine_id}/can")
@@ -501,6 +516,8 @@ def v1_engine_can_inject_spoof(engine_id: str, body: CanSpoofRequest, cmd: Dict[
     """M7-04: Inject rogue CAN frame / sequence gap / out-of-range payload to demonstrate real-time CAN IDS threat detection."""
     services().channel(engine_id)
     rt = services().hub.runtimes[engine_id]
+    if rt.data_source == "LIVE":
+        raise EngineOwnsControls("This application only listens to a live engine: it never puts messages on its bus.")
     if rt.can_link is None:
         rt.set_data_source("CAN")
     sim_t = float(rt.buffer[-1].frame.t if rt.buffer else 0.0)

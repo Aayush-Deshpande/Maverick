@@ -187,10 +187,10 @@ export const RuntimeGuideModal: React.FC<RuntimeGuideModalProps> = ({ open, onCl
           <div className="rounded-sm border border-surface-border bg-black/[0.02] p-3">
             <div className="flex items-center gap-1.5 text-slate-800 font-semibold uppercase tracking-wider text-[11px] font-mono">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" />
-              <span>8. Mission Reliability &amp; Risk Forecasting</span>
+              <span>8. Mission Outlook</span>
             </div>
             <p className="mt-1.5 text-xs">
-              Before or during a flight mission, ANUMAAN simulates several thousand potential flight outcomes (the trial count is shown with the result) based on current engine wear and the planned flight route (takeoff, climb, cruise, loiter, return). It provides the exact probability of finishing the mission without engine failure and highlights which component carries the highest risk.
+              When a reading drifts toward an engine limit, ANUMAAN estimates when it will get there and simulates several thousand missions with that uncertainty. The result is the chance that no limit is reached before the mission ends, and which reading gets there first. For Rotax engines the chance of no power loss is shown beside it, from the published failure rate of the Australian fleet; it is an average for a healthy engine and disappears when a fault is suspected.
             </p>
           </div>
 

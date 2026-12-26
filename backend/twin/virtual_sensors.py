@@ -75,8 +75,11 @@ class VirtualSensorSynthesizer:
     def _tit(self, frame: Frame) -> Optional[float]:
         if self.eta_c is None or not frame.egt or any(v is None for v in frame.egt) or frame.oat is None:
             return None                                                       # no turbine, or a port EGT missing
-        egt = sum(frame.egt) / len(frame.egt)
-        return egt - self.ph["manifold_heat_loss_fraction"] * (egt - frame.oat)
+        return self.turbine_inlet(frame.egt, frame.oat)
+
+    def turbine_inlet(self, egts, oat: float) -> float:
+        egt = sum(egts) / len(egts)
+        return egt - self.ph["manifold_heat_loss_fraction"] * (egt - oat)
 
     def _h_min(self, frame: Frame, p_max_pa: float, rpm: float) -> Optional[float]:
         if frame.oil_t is None:

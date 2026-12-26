@@ -203,6 +203,7 @@
     "oil_t": {
       "unit": "C",
       "warning_low": 50.0,
+      "warm_up": {"ref": "EASA TCDS E.200 issue 12 p.6 'Minimum opening up Oil Temperature' 50 C: the minimum for applying power. No warm-up speed is published there."},
       "normal": [
         50.0,
         135.0

@@ -311,7 +311,7 @@ class TestMultiEngineAgnostic:
         assert tick.prognostics is not None, f"{engine_id}: prognostics missing"
         assert tick.reliability is not None, f"{engine_id}: reliability missing"
 
-        r = tick.reliability["mission_reliability"]
+        r = tick.reliability["no_limit_probability"]
         assert 0.0 <= r <= 1.0 and math.isfinite(r), f"{engine_id}: reliability invalid: {r}"
 
         # D38 port (20 Nov, Prasad Q13): RUL comes from the trained fleet model or is UNAVAILABLE with a reason

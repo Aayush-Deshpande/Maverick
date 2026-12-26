@@ -9,7 +9,9 @@ from backend.sim.clock import SimClock, load_sim_settings
 FT = 0.3048
 # ISA table (ICAO Doc 7488): altitude m -> (T K, p Pa, rho kg/m3)
 ISA = {0: (288.15, 101325.0, 1.2250), 1000: (281.65, 89874.6, 1.1117), 3000: (268.65, 70108.5, 0.9093),
-       5000: (255.65, 54019.9, 0.7361), 8000: (236.15, 35599.8, 0.5252), 10000: (223.15, 26436.3, 0.4127)}
+       5000: (255.65, 54019.9, 0.7361), 8000: (236.15, 35599.8, 0.5252), 10000: (223.15, 26436.3, 0.4127),
+       11000: (216.65, 22632.1, 0.3639), 12000: (216.65, 19330.4, 0.3108), 15000: (216.65, 12044.6, 0.1937),
+       20000: (216.65, 5474.9, 0.0880)}          # isothermal layer above the tropopause
 
 
 @pytest.mark.parametrize("h_m", sorted(ISA))
@@ -19,6 +21,11 @@ def test_isa_points_within_0_1_percent(h_m):
     assert a.temperature_k == pytest.approx(T, rel=1e-3)
     assert a.pressure_pa == pytest.approx(p, rel=1e-3)
     assert a.density_kg_m3 == pytest.approx(rho, rel=1e-3)
+
+
+def test_pressure_is_continuous_at_the_tropopause():
+    below, above = Atmosphere.at(10999.9 / FT), Atmosphere.at(11000.1 / FT)
+    assert below.pressure_pa == pytest.approx(above.pressure_pa, rel=1e-4)
 
 
 def test_isa_deviation_changes_temperature_and_density_not_pressure():

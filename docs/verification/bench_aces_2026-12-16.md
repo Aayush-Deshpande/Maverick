@@ -1,5 +1,7 @@
 # Rotax 914 limits on real flights: NASA ACES (2026-12-16)
 
+> **Superseded by [bench_aces_2026-12-26.md](bench_aces_2026-12-26.md).** This run counted some recorded hours twice (second issues in the archive): the airborne time is 36.0 h, not 39.2 h. The conclusions did not change.
+
 Evidence class: **REAL_FLIGHT**, nominal flights only (no faults in ACES). Script: `scripts/verify/bench_aces.py`. 70 one-hour engine files; 140981 airborne engine-running seconds (39.2 h). Limits: `configs/engines/rotax_914.json` (BRP-Rotax 914 OM). Units and channel matching ASSUMED (configs/datasets.json aces.channels). The ACES engine had an extra HP turbo stage, so induction limits (MAP) are not compared; the core temperatures and speed are.
 
 | Channel (deg C) | Samples | Dropouts excluded | p5 / p50 / p95 / max | Normal band | In normal band | Warning high | Above warning high | Warning low | Below warning low |

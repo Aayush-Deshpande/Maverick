@@ -16,17 +16,32 @@ export function getReadingVal(r: RawReadingValue): number | null {
   return null;
 }
 
+type Readings = Record<string, RawReadingValue> | null | undefined;
+
+/** One cylinder's reading: the state message names it cht[2]; CHT_2 is the older name. */
+export const cylinderReading = (readings: Readings, kind: 'cht' | 'egt', cyl: number): number | null =>
+  getReadingVal(readings?.[`${kind}[${cyl}]`] ?? readings?.[`${kind.toUpperCase()}_${cyl}`]);
+
+/** The hottest cylinder; null when none is measured. */
+export function hottest(readings: Readings, kind: 'cht' | 'egt'): number | null {
+  const keys = Object.keys(readings ?? {}).filter((k) => new RegExp(`^${kind}(\\[\\d+\\]|_\\d+)$`, 'i').test(k));
+  const vals = keys.map((k) => getReadingVal(readings?.[k])).filter((v): v is number => v !== null);
+  return vals.length ? Math.max(...vals) : null;
+}
+
+const CHT_SCALE_TOP = 140;               // colour scale only (the 3D view uses the same); limits come from the engine config
+
 export default function ThermalLegend({
   readings,
-  chtMax = 135,
-  egtMax = 950,
+  chtMax,
+  egtMax,
   className = '',
 }: Props) {
   // Extract live CHTs
   const chts = useMemo(() => {
     const list: Array<{ id: string; label: string; val: number | null }> = [];
     for (let c = 1; c <= 4; c++) {
-      const v = getReadingVal(readings?.[`CHT_${c}`] ?? (c === 1 ? readings?.['CHT'] : null));
+      const v = cylinderReading(readings, 'cht', c);
       list.push({
         id: `cyl_${c}`,
         label: `CYL ${c}`,
@@ -36,21 +51,7 @@ export default function ThermalLegend({
     return list;
   }, [readings]);
 
-  // Extract max EGT
-  const egt = useMemo(() => {
-    let maxEgt: number | null = null;
-    for (let c = 1; c <= 4; c++) {
-      const v = getReadingVal(readings?.[`EGT_${c}`]);
-      if (typeof v === 'number') {
-        maxEgt = maxEgt === null ? v : Math.max(maxEgt, v);
-      }
-    }
-    if (maxEgt === null) {
-      const single = getReadingVal(readings?.['EGT']);
-      if (typeof single === 'number') maxEgt = single;
-    }
-    return maxEgt;
-  }, [readings]);
+  const egt = hottest(readings, 'egt');
 
   return (
     <div
@@ -72,9 +73,9 @@ export default function ThermalLegend({
       <div className="mt-2.5 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
         {chts.map((c) => {
           const color =
-            c.val !== null ? getBlackbodyColor(c.val, 50, chtMax, false) : null;
+            c.val !== null ? getBlackbodyColor(c.val, 50, chtMax ?? CHT_SCALE_TOP, false) : null;
           const hex = color ? `#${color.getHexString()}` : '#475569';
-          const isOverheat = c.val !== null && c.val >= chtMax;
+          const isOverheat = c.val !== null && chtMax !== undefined && c.val >= chtMax;
 
           return (
             <div
@@ -107,9 +108,7 @@ export default function ThermalLegend({
           <span className="font-bold text-slate-900 font-mono">
             {egt !== null ? `${egt.toFixed(1)}°C` : 'NO DATA'}
           </span>
-          <span className="text-[10px] text-slate-500">
-            (Limit: {egtMax}°C)
-          </span>
+          {egtMax !== undefined && <span className="text-[10px] text-slate-500">(Limit: {egtMax}°C)</span>}
         </div>
 
         {/* FLIR Incandescence Color Gradient Bar */}

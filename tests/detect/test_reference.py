@@ -33,8 +33,9 @@ def test_tail_air_path_factor_is_identified():
 
 def test_biased_oil_temperature_sender_moves_the_predicted_oil_pressure():
     src, det = calibrated("rotax_912is", 1001)
-    f, _ = src.step(1.0, throttle_pct=70, altitude_ft=7000, oat_c=15)
-    det.score(f)
+    for _ in range(60):              # settle: right after a cold run-up point the relief valve alone sets the oil pressure
+        f, _ = src.step(1.0, throttle_pct=70, altitude_ft=7000, oat_c=15)
+        det.score(f)
     C = det.cal.sensor_coupling(f)
     names = det.cal.channel_names()
     col = C[:, names.index("oil_t")]

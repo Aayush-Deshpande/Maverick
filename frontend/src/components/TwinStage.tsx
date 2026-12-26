@@ -214,8 +214,12 @@ export default function TwinStage(p: Props) {
   const showGuideRef = useRef(showGuide);
   showGuideRef.current = showGuide;
 
+  const listenOnlyRef = useRef(false);
+  listenOnlyRef.current = p.state?.link != null;
+
   // one way to add a fault, for the keys and for the buttons
   const injectFault = useCallback((f: Fault) => {
+    if (listenOnlyRef.current) { notify('This engine is only listened to: faults are set on the engine itself'); return; }
     if (isSettlingRef.current) {
       notify('Telemetry bus busy: physical transient propagating');
       return;

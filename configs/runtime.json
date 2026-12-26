@@ -41,6 +41,14 @@
   },
   "can_interface": "virtual",
   "can_interface_note": "python-can interface used when data_source is CAN: 'virtual' (in-process, Windows/CI) or 'socketcan' with a vcan0/can0 channel on Linux.",
+  "live_link": {
+    "engine_env": "ANUMAAN_LIVE_ENGINE",
+    "interface": "udp_multicast",
+    "channel": "239.74.163.2",
+    "stale_after_s": 2.0,
+    "queue_frames": 600,
+    "note": "D104. Off unless the environment variable engine_env names an engine: that engine is then only listened to, on this python-can interface, and calibrated on its first healthy frames. udp_multicast joins two programs on one computer or network (python-can docs, 4.7); socketcan with can0 is the real bus on Linux. stale_after_s: wall seconds without a complete message set before the readings are withdrawn (ASSUMED)."
+  },
   "restart_settle_s": 60,
   "restart_settle_s_note": "After START/RESET the start-up transient (cranking, rpm climbing, temperatures settling) is not a fault: diagnosis neither learns nor reports for this many simulated seconds, and starts again from a clean state (real engine monitors suppress diagnosis during start-up). ASSUMED.",
   "sessions": {

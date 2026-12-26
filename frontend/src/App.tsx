@@ -4,6 +4,7 @@ import { useTacticalState } from './hooks/useTacticalState';
 import { Header } from './components/Header';
 import { LandingPage } from './components/landing/LandingPage';
 import InfoTooltip from './components/InfoTooltip';
+import LiveLinkBar from './components/LiveLinkBar';
 
 // Lazy-load non-landing dashboards and consoles to ensure initial landing page bundle is ultralight
 const TacticalWorkspace = lazy(() => import('./components/TacticalWorkspace'));
@@ -163,6 +164,7 @@ export function App() {
           </div>
         </div>
 
+        <LiveLinkBar />
         <Suspense fallback={<TacticalLoaderFallback />}>
         {workspace === 'runtime' ? (
           <EngineRuntimeConsole serverUrl={serverUrl} />

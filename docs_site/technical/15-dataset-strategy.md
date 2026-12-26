@@ -18,13 +18,13 @@ We found no public dataset of a faulty engine of our five types, or of any fault
 |---|---|---|---|
 | **ANUMAAN simulator** | SIMULATION | Mean-value models of five engines with registry faults F01 to F37 and sensor faults S01 to S07 | All fault detection, diagnosis, remaining-life and mission results |
 | **NASA C-MAPSS** (FD001 to FD004) | PUBLIC_PROXY | Simulated turbofan run-to-failure data, the standard benchmark for remaining life | Checked the remaining-life method against a baseline |
-| **NASA ACES** (2002) | REAL_FLIGHT | 39.2 airborne hours of the Altus II UAV, powered by a Rotax 914. Healthy flights only | Checked the engine limits against real flight; measured detector false alarms; used as a real background for simulated fault effects |
+| **NASA ACES** (2002) | REAL_FLIGHT | 36.0 airborne hours of the Altus II UAV, powered by a Rotax 914. Healthy flights only | Checked the engine limits against real flight; measured detector false alarms; used as a real background for simulated fault effects |
 
 ## What was measured
 
 **C-MAPSS (PUBLIC_PROXY, five seeds).** On FD001 the error was 21.9 cycles RMSE against 43.0 for a constant-mean baseline, and the 95 % interval contained the true value 91.0 % of the time. Published deep-learning models reach lower errors. This checks the method, not a piston engine. Report: `docs/verification/bench_cmapss_2026-12-16.md`.
 
-**ACES engine limits (REAL_FLIGHT).** No core temperature or speed limit was crossed in 39.2 hours. The data did expose a mistake: oil runs cooler in cruise than the manual's normal band, and the status logic had treated that as a caution. It is now an advisory. Report: `docs/verification/bench_aces_2026-12-16.md`.
+**ACES engine limits (REAL_FLIGHT).** No core temperature or speed limit was crossed in 36.0 hours. The data did expose a mistake: oil runs cooler in cruise than the manual's normal band, and the status logic had treated that as a caution. It is now an advisory. Report: `docs/verification/bench_aces_2026-12-26.md`.
 
 **ACES false alarms (REAL_FLIGHT, research study).** Detectors were fitted on some flight days and tested on seven others. With the threshold set for 1 % false alarms, Mahalanobis distance on raw readings gave 2.5 %, and 9.4 % on the worst day. Comparing each reading with the same flight a few minutes earlier brought that to 0.7 % and 1.8 %. This comparison is not part of the application yet, and it would hide a fault that grows over many minutes.
 

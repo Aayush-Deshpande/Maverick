@@ -43,38 +43,30 @@ window and the flight hours so far. The label (hours to end of life) comes from 
 it is never an input at runtime.
 
 - The point estimate comes from gradient-boosted trees (`HistGradientBoostingRegressor`).
-- The interval is *split conformal*. It is calibrated on whole trajectories held out from training, so the unit
-  of exchangeability is the tail, not the sample (samples of one tail are strongly correlated).
-- The interval half-width is q · scale(x), with a scale that grows with the predicted RUL, because far-from-failure
-  predictions are less certain.
-- The conformal guarantee holds only for tails drawn from the same distribution. Coverage is therefore *measured* on
-  test tails the model never saw, never assumed.
+- The interval is calibrated **per engine**. Fifteen checks of one engine are not fifteen engines, so every engine has the
+  same weight, however long it lived (hierarchical conformal prediction, Lee, Barber and Willett 2023).
+- Every engine is used: five groups take turns, and each is scored by a model that never saw it. The final model learns from all 120.
+- The interval grows with the predicted life, because far from failure there is less evidence.
+- With this way of using all engines the 95 % is no longer a theorem, so it is **measured** on engines the models never saw.
 
-**Measured (SIMULATION, 120 tails per engine, 3 random splits by tail, 24 test tails each, target 95 %).** The last
-column is the error of always answering the average remaining life, which the model has to beat.
+**What 95 % means here.** You look at a new engine once. The true remaining life should be inside the interval 95 times in 100. It does *not* mean that the interval is right at every check of an engine's life; that holds for fewer engines and needs a wider interval.
 
-| Engine | Mean life (h) | RMSE (h) | Empirical coverage (mean, per split) | Mean interval width (h) | RMSE of the average (h) |
-|---|---|---|---|---|---|
-| Austro AE300 | 765 | 127 | 96.8 % (96.9 / 97.0 / 96.4) | 651 | 279 |
-| Rotax 912 iS | 884 | 171 | 93.7 % (95.7 / 97.0 / 88.5) | 713 | 313 |
-| Rotax 914 | 553 | 113 | 93.4 % (90.5 / 92.3 / 97.3) | 485 | 221 |
-| Rotax 915 iS | 528 | 116 | 90.6 % (92.7 / 90.8 / 88.3) | 427 | 207 |
-| VRDE 2.2 L | 736 | 131 | 94.5 % (94.3 / 93.4 / 95.8) | 639 | 266 |
+**Measured (SIMULATION).** The third column is the test that counts: 20 further engines per type, never used before. Its range is the 95 % uncertainty from having only 20.
 
-**The models in service, on 20 tails outside the fleet (seeds 2001 to 2004, four per engine, 212 samples).** The true
-remaining life was inside the interval for **95.8 %** of the samples, with a mean absolute error of 83 h. The models
-used before December 2026 were trained on engines whose temperatures had not settled. On these same tails they covered
-51.9 %, with a mean absolute error of 170 h, and almost none of the worn engines. That is why the fleet was rebuilt.
+| Engine | Mean life (h) | Inside, 20 unseen engines | Inside, 8 random splits | Inside at higher power than trained on | Interval width (h) | Mean error (h) | RMSE / always answering the average (h) |
+|---|---|---|---|---|---|---|---|
+| Austro AE300 | 765 | 97.0 % (95 to 99) | 97.0 % | 97.4 % | 610 | 98 | 125 / 275 |
+| Rotax 912 iS | 884 | 96.8 % (93 to 100) | 96.5 % | 97.0 % | 783 | 104 | 173 / 308 |
+| Rotax 914 | 553 | 97.2 % (94 to 100) | 95.7 % | 95.3 % | 483 | 90 | 116 / 223 |
+| Rotax 915 iS | 528 | 94.4 % (87 to 100) | 94.5 % | 95.4 % | 442 | 105 | 115 / 208 |
+| VRDE 2.2 L | 736 | 95.8 % (93 to 98) | 94.6 % | 94.5 % | 631 | 88 | 132 / 266 |
 
 **What the numbers mean.**
 
-- Coverage averages 90.6 to 96.8 % across the engines. Individual splits range from 88 % to 97 %.
-- The 915 iS falls short of the 95 % target in all three splits. With 24 test tails per split, coverage moves by a few
-  points between splits, but this engine is reported as below target. It is not rounded up.
-- The intervals are wide, about 80 to 88 % of the mean life. With residual evidence alone, a healthy engine early in
-  life looks much like any other, so far from failure the model can honestly say little.
-- The interval narrows as wear becomes visible in the residuals.
-- These figures describe the simulated fleet only. They are not field accuracy.
+- Coverage lies between 94 and 97 % for every engine type. Before December 26 it was calibrated on single checks; the 915 iS then stayed at about 92 %.
+- "Higher power" trains on engines cruising below 77 % lever and tests on those above it.
+- The intervals are wide, about 80 to 90 % of the mean life. Early in life a healthy engine looks like any other, and the model says so.
+- **These are simulated engines with assumed wear speeds.** The interval is honest about the simulator. It is not a measured engine life, and the screens say SIMULATION next to the hours.
 
 **In service.** `backend/prognose/rul_service.py` loads the engine type's model (tracked in `data/models/`, or a newer local
 retrain in `var/models/`) and builds the same features from the live residuals. It publishes the median of the last five
@@ -89,10 +81,9 @@ estimates: the point estimate, the lower and upper bound, and the coverage targe
   `python -m backend.evaluation.sim_rul <engine_id> 200`; the report goes to
   `reports/evaluation/sim_rul_<engine>_<date>.json`.
 
-**Not yet built.** There are two gaps:
+**Not yet built.** Two gaps:
 
-- **A second, independent RUL path.** The plan calls for a physical damage-accumulation path next to the data path,
-  with disagreement flagged to the engineer. Today only the data path runs.
+- **A physical path in hours.** Published laws give how fast each part is used up ([Degradation Modeling](13-degradation-modeling.md)), but not hours, because no reference life is published.
 - **Coverage per operating regime.** Each tail flies one cruise point for its whole life, and coverage is not yet
   reported per regime.
 

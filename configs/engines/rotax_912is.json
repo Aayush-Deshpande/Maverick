@@ -176,12 +176,13 @@
     "oil_t": {
       "unit": "C",
       "warning_low": 50.0,
+      "warm_up": {"max_rpm": 2500, "ref": "BRP-Rotax OM-912 i Ed.2 Rev.1 section 3.5 'Warming up period': 2000 rpm for about 2 min, then 2500 rpm until the oil reaches 50 C"},
       "normal": [
         90.0,
         110.0
       ],
       "below_normal_level": "ADVISORY",
-      "below_normal_note": "OM: 90-110 C is the normal operating range (water boils off); below it down to the 50 C minimum is an operating advisory, not an alert. Real 914 flights (NASA ACES, docs/verification/bench_aces_2026-12-16.md) cruise near 71 C.",
+      "below_normal_note": "OM: 90-110 C is the normal operating range (water boils off); below it down to the 50 C minimum is an operating advisory, not an alert. Real 914 flights (NASA ACES, docs/verification/bench_aces_2026-12-26.md) cruise near 71 C.",
       "warning_high": 130.0,
       "ref": "BRP-Rotax OM-912 i Ed.2 Rev.1 (2019-06-01) p.2-3"
     },
