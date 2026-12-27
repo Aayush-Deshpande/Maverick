@@ -17,11 +17,16 @@ REPRESENTATIVE = {
                     "radiator, intercooler, air filter and engine computer stand in representative places",
     "vrde_jayem_2_2l": "After two show photographs and a test bench video of the VRDE/Jayem engine; no drawing is public: sizes, the propeller gearbox and the "
                        "two-stage turbocharging are representative",
+    "rotax_914": "Outside: the original model, its pieces sorted into the right parts after the Rotax illustrated parts catalogue. The moving parts inside, oil tank, turbo "
+                 "control unit with servo and wastegate lever, fuel pumps, regulator, governor, cooler, radiator, air filter and sensors were added: real parts, "
+                 "representative shape and place",
+    "rotax_915is": "Outside: the original model, taken apart into the parts of the Rotax illustrated parts catalogue. The moving parts inside, the cooler and radiator, "
+                   "air filter, fuel pumps, propeller governor and some sensors were added: real parts, representative shape and place",
 }
-SUBSYSTEM = [(r"^sensor_|rail_pressure_sensor", "sensors"), (r"injector|fuel|common_rail|rail_", "fuel"), (r"glow|piston|valves|liner", "combustion"),
-             (r"turbo|wastegate|boost|intercooler|heat_shield", "turbo"), (r"exhaust", "exhaust"), (r"intake|air_", "induction"),
-             (r"coolant|water|thermostat|radiator", "cooling"), (r"oil|breather|sump", "lubrication"), (r"gearbox|prop_|flywheel", "drivetrain"),
-             (r"alternator|starter|belt|wiring", "electrical"), (r"ecu", "control"), (r"mount|lifting", "structure")]
+SUBSYSTEM = [(r"^sensor_|_sensor", "sensors"), (r"cylinder_head|spark|ignition_", "combustion"), (r"injector|fuel|common_rail|rail_", "fuel"), (r"glow|piston|valves|liner", "combustion"),
+             (r"turbo|wastegate|boost|intercooler|heat_shield|magneto_valve", "turbo"), (r"exhaust|muffler", "exhaust"), (r"intake|air_f|air_d|airbox|throttle|carb", "induction"),
+             (r"coolant|water|thermostat|radiator|expansion|air_baffles", "cooling"), (r"oil|breather|sump", "lubrication"), (r"gearbox|prop_|flywheel", "drivetrain"),
+             (r"alternator|generator|starter|belt|wiring|fusebox|voltage", "electrical"), (r"ecu", "control"), (r"mount|lifting", "structure")]
 
 
 def main(folder, engine):
@@ -33,7 +38,7 @@ def main(folder, engine):
     side = json.loads(Path(folder, f"{engine}.parts.json").read_text(encoding="utf-8"))
     out = []
     for c in sorted(parts):
-        cyl = re.search(r"_([1-4])$", c) if re.match(r"(injector|fuel_line|glow_plug|sensor_egt|piston|connecting_rod|cylinder_liner|valves)_", c) else None
+        cyl = re.search(r"_([1-4])$", c) if re.match(r"(injector|fuel_line|glow_plug|sensor_egt|piston|connecting_rod|cylinder_liner|cylinder_barrel|cylinder_head|rocker_cover|sensor_cht|spark_plugs|exhaust_pipe|valves)_", c) else None
         out.append({"component_id": c, "subsystem": next((s for r, s in SUBSYSTEM if re.search(r, c)), "core"), "cylinder": int(cyl.group(1)) if cyl else None, "nodes": parts[c]})
         if c in side["glass"]:
             out[-1]["glass"] = True

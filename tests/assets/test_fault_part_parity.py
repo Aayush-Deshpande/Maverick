@@ -14,15 +14,13 @@ from backend.server.state_builder import component_nodes, resolve_fault_componen
 ROOT = Path(__file__).resolve().parents[2]
 ENGINES = ["rotax_912is", "rotax_914", "rotax_915is", "austro_ae300", "vrde_jayem_2_2l"]
 
-# fault -> the part the official model does not contain (Prasad 15 Dec: the models stay as they are)
+# fault -> the part the official model does not contain (the 912 stays as it is)
 NO_PART_IN_MODEL = {
     "rotax_912is": {"F13": "airbox / air filter",
                     "F26": "crankcase bearings (inside the one-piece 912 base mesh)",
                     "F30": "cylinder 1 (inside the one-piece 912 base mesh)"},
-    "rotax_914": {"F04": "ignition CDI modules", "F25": "oil cooler",
-                  "F29": "engine mount", "F33": "voltage regulator"},
-    "rotax_915is": {"F10": "fuel pump", "F25": "oil cooler", "F29": "engine mount",
-                    "F34": "battery (airframe-mounted; 2D panel)"},
+    "rotax_914": {},                               # D122: every fault of the rebuilt models lights a real part
+    "rotax_915is": {},
     "austro_ae300": {},
     "vrde_jayem_2_2l": {},
 }
@@ -57,9 +55,10 @@ def test_every_applicable_fault_lights_a_real_part_or_says_which_part_is_missing
 def test_remapped_faults_sit_on_the_part_that_carries_them():
     """The Phase 5 remaps (existing nodes only)."""
     reg = {f["id"]: f for f in json.loads((ROOT / "configs" / "faults.json").read_text(encoding="utf-8"))["faults"]}
-    want = {("F17", "rotax_915is"): ["turbocharger"], ("F20", "rotax_915is"): ["coolant_hoses"],
-            ("F28", "rotax_915is"): ["gearbox"], ("F32", "rotax_914"): ["crankcase"],
-            ("F32", "rotax_915is"): ["crankcase"], ("F10", "rotax_914"): ["intake_manifold"],
+    want = {("F17", "rotax_915is"): ["turbocharger", "turbo_oil_lines"], ("F20", "rotax_915is"): ["water_pump", "coolant_hoses", "expansion_tank", "sensor_coolant_temp"],
+            ("F28", "rotax_915is"): ["prop_flange"], ("F32", "rotax_914"): ["generator"],
+            ("F32", "rotax_915is"): ["generator"], ("F10", "rotax_914"): ["fuel_pumps"],
+            ("F12", "rotax_914"): ["carburettor_1", "carburettor_2"], ("F25", "rotax_914"): ["oil_cooler", "sensor_oil_temp"],
             ("F26", "rotax_912is"): [], ("F30", "rotax_912is"): [],      # the merged 912 base is forbidden (A 8.3)
             ("F31", "rotax_912is"): ["exhaust"], ("F19", "rotax_912is"): ["cooling_air_baffle"]}
     for (fid, eng), now in want.items():

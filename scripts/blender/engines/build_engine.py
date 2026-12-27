@@ -4,7 +4,6 @@ Writes <folder>/<engine>.blend, <engine>.glb, <engine>.parts.json (moving parts,
 """
 import importlib
 import json
-import math
 import sys
 import time
 from pathlib import Path
@@ -13,8 +12,10 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fittings  # noqa: E402
 import kit  # noqa: E402
 import materials as mt  # noqa: E402
+import split  # noqa: E402
 
 
 def studio(objects, folder, name, views, size, samples):
@@ -58,6 +59,7 @@ def studio(objects, folder, name, views, size, samples):
     s.camera = cam
     for v in views:
         d = Vector(views[v]).normalized()
+        cam.data.lens = 190 if v == "close" else 70
         cam.location, cam.rotation_euler = c + d * r * 4.1, d.to_track_quat("Z", "Y").to_euler()
         s.render.filepath = f"{folder}/{name}_{v}.png"
         bpy.ops.render.render(write_still=True)
@@ -67,11 +69,23 @@ def main():
     a = sys.argv[sys.argv.index("--") + 1:]
     engine, folder, quick = a[0], a[1], "quick" in a[2:]
     t = time.time()
-    bpy.ops.wm.read_factory_settings(use_empty=True)
     module = importlib.import_module(engine)
+    if hasattr(module, "MASTER"):                         # an existing model, taken apart into its real parts
+        bpy.ops.wm.open_mainfile(filepath=str(module.MASTER))
+        source = split.take_apart(module)
+    else:
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        source = []
     k = kit.Kit()
+    k.surface = fittings.Surface(source)
     module.build(k)
-    objects = k.finish(mt.materials(sorted({m for _, m in k.parts})), engine)
+    finishes = mt.materials(sorted({m for _, m in k.parts} | {o["finish"] for o in source}))
+    objects = k.finish(finishes, engine)
+    for o in source:
+        o.data.materials.clear()
+        o.data.materials.append(finishes[o["finish"]])
+        del o["finish"]
+    objects += source
     for o in objects:
         mt.box_uv(o)
     if not quick:
@@ -85,7 +99,8 @@ def main():
         Path(folder, f"{engine}.parts.json").write_text(json.dumps(side, indent=1), encoding="utf-8")
         bpy.ops.wm.save_as_mainfile(filepath=f"{folder}/{engine}.blend", compress=True)
         bpy.ops.export_scene.gltf(filepath=f"{folder}/{engine}.glb", export_format="GLB", export_apply=True, export_extras=True, export_image_format="WEBP",
-                                  export_draco_mesh_compression_enable=True, export_vertex_color="ACTIVE")
+                                  export_draco_mesh_compression_enable=True, export_vertex_color="ACTIVE", export_draco_mesh_compression_level=10,
+                                  export_draco_normal_quantization=8, export_draco_texcoord_quantization=10, export_draco_color_quantization=6)
     show = [v for v in module.VIEWS if v in a[2:]] or list(module.VIEWS)
     hidden = set(getattr(module, "HIDE_IN", {}).get(show[0], ()))
     for o in objects:

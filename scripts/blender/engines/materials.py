@@ -61,7 +61,7 @@ FINISH = {                                        # colour (linear), texture set
     "cast_iron": ((.115, .108, .102), "cast", 1), "machined": ((.66, .665, .67), "machined", 1), "steel": ((.52, .525, .53), "machined", 1),
     "steel_dark": ((.13, .135, .145), "machined", 1), "zinc": ((.60, .575, .47), "machined", 1), "brass": ((.72, .50, .20), "machined", 1),
     "copper": ((.76, .37, .21), "machined", 1), "exhaust": ((.42, .33, .255), "cast", 1), "exhaust_hot": ((.30, .205, .165), "cast", 1),
-    "paint_black": ((.018, .018, .020), "painted", 0), "paint_grey": ((.21, .22, .23), "painted", 0), "paint_blue": ((.012, .085, .30), "painted", 0),
+    "paint_black": ((.018, .018, .020), "painted", 0), "paint_grey": ((.21, .22, .23), "painted", 0), "paint_blue": ((.012, .085, .30), "painted", 0), "paint_white": ((.60, .60, .58), "painted", 0), "paint_red": ((.36, .014, .010), "painted", 0),
     "plastic": ((.016, .016, .018), "plastic", 0), "plastic_grey": ((.10, .105, .11), "plastic", 0), "plastic_green": ((.03, .16, .06), "plastic", 0),
     "rubber": ((.012, .012, .013), "rubber", 0), "loom": ((.010, .010, .011), "rubber", 0), "silicone": ((.018, .07, .22), "rubber", 0),
     "yellow": ((.75, .47, .02), "plastic", 0), "red": ((.42, .018, .012), "plastic", 0), "label": ((.72, .72, .69), "painted", 0),
