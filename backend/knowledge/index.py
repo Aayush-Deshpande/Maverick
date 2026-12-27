@@ -71,7 +71,7 @@ class Knowledge:
     def _hit(self, score: float, p: Dict[str, Any]) -> Dict[str, Any]:
         d = self.documents[p["doc"]]
         return {"document": d["name"], "edition": d["edition"], "page": p["page"], "section": p["heading"], "score": round(score, 2),
-                "text": p.get("text") or "(only the place is known here, not the text: useful when the operator wants to read it in the manual)"}
+                "text": p.get("text") or "(YOU CANNOT READ THIS PASSAGE: only its place is known. Tell the operator the section and page; do not say what it contains, and do not name it as the source of a value)"}
 
 
 _knowledge: Optional[Knowledge] = None

@@ -42,6 +42,14 @@ def test_european_decimals_are_the_same_number():
     assert is_grounded("Compression ratio 10.5, displacement 1352.", allowed) and not is_grounded("Ratio 105.", allowed)
 
 
+def test_a_grade_or_standard_must_be_in_the_data():
+    """Found 27 Dec 2026: asked for the oil of an engine whose manual it cannot read, the model named one from memory."""
+    text, done, _ = talk(Scripted(["Use API/ACE-SF motorcycle oil. "], ["The manual covers it on page 53."]), documents=[{**PAGE, "text": "(cannot read)"}])
+    assert "ACE" not in text and done["held_back"] == 1 and "page 53" in text
+    text, done, _ = talk(Scripted(["Use oil with API class SG. The status is NO-GO, so check the EGT."]), documents=[{**PAGE, "text": "API classification SG or higher"}])
+    assert "SG" in text and "EGT" in text and done["held_back"] == 0
+
+
 def test_healthy_claims():
     assert contradicts("Everything is fine.", "NO-GO") and contradicts("Nothing's wrong.", "CAUTION")
     assert not contradicts("Everything is fine.", "GO") and not contradicts("The engine is not okay.", "NO-GO")

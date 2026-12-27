@@ -109,12 +109,16 @@ def _picture(svc: Any, engine_id: str) -> Dict[str, Any]:
     return snapshot(_state(svc, engine_id), cfg, svc.hub.runtimes[engine_id], others, _fault)
 
 
-def _search_text(message: str, live: Dict[str, Any], history: List[Any]) -> str:
-    """A short follow-up means nothing by itself: add what was asked before and what is diagnosed."""
+def _first_look(message: str, live: Dict[str, Any], history: List[Any], engine_id: str) -> List[Dict[str, Any]]:
+    """Passages for the message. A short follow-up ("why?") means little by itself, so it is also searched for together with what
+    is diagnosed or, without a diagnosis, what was asked before; the better hits of both searches count, because the short one may be complete."""
+    top, k = int(FIRST_LOOK["passages"]), knowledge()
+    found = k.search(message, engine_id, top)
     if len(message.split()) > SHORT:
-        return message
+        return found
     diagnosed = [str(d.get("name")).replace("_", " ").lower() for d in live["diagnosis"][:1] if isinstance(d, dict)]
-    return ". ".join([message] + [q for q, _ in history[-1:]] + diagnosed)
+    more = k.search(". ".join([message] + (diagnosed or [q for q, _ in history[-1:]])), engine_id, top)
+    return sorted(found + [h for h in more if h["text"] not in {f["text"] for f in found}], key=lambda h: -h["score"])[:top]
 
 
 def _model() -> tuple:
@@ -129,7 +133,7 @@ def _answer(body: ChatMessage, svc: Any, live: Dict[str, Any], key: Any) -> Iter
     start, first, waited = time.monotonic(), None, WRITING.acquire(timeout=float(LIMITS["wait_s"]))
     try:
         history, k = memory().history(key), knowledge()
-        found = k.search(_search_text(body.message, live, history), body.engine_id, int(FIRST_LOOK["passages"]))
+        found = _first_look(body.message, live, history, body.engine_id)
         documents = [h for h in found if h["score"] >= FIRST_LOOK["min_score"]]
         model, told = _model() if waited else (None, notice("busy"))
         look = Lookups(body.engine_id, lambda q: k.search(q, body.engine_id), lambda e: _other(svc, e),

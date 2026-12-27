@@ -28,7 +28,7 @@ def test_a_manual_that_may_not_be_published_gives_places_only():
     closed = [d for d, x in DOCS.items() if not x["text"]]
     assert closed and not any("text" in p for p in STORED["passages"] if p["doc"] in closed)
     hit = knowledge().search("oil pressure below minimum during flight", "rotax_912is")[0]
-    assert hit["page"] == 53 and "Oil pressure below minimum" in hit["section"] and "only the place" in hit["text"]
+    assert hit["page"] == 53 and "Oil pressure below minimum" in hit["section"] and "only its place" in hit["text"]
 
 
 def test_only_documents_of_this_engine_are_searched():

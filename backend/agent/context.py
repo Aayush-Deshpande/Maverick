@@ -77,13 +77,17 @@ def _pick(d: Optional[Dict[str, Any]], *keys: str) -> Dict[str, Any]:
     return {k: d[k] for k in keys if d and d.get(k) is not None}
 
 
+def _take_off(limit: Optional[Dict[str, Any]]) -> Optional[Dict[str, Any]]:
+    return {"up_to": limit.get("max"), "for_at_most_minutes": limit["max_s"] / 60} if limit and limit.get("max_s") else None
+
+
 def readings_now(state: Dict[str, Any], limits: Dict[str, Any]) -> Dict[str, Any]:
     out = {}
     for ch, r in (state.get("readings") or {}).items():
         lim = limits.get(ch) or limits.get(ch.split("[")[0]) or {}
         item = {"now": r.get("value") if r.get("value") is not None else "NO DATA", "unit": r.get("unit"),
                 "min": lim.get("warning_low"), "max": lim.get("warning_high"), "normal": lim.get("normal"),
-                "short_time_limit": lim.get("time_limited"), "limits_by_speed": lim.get("rpm_rule"), "about_the_limit": lim.get("note")}
+                "take_off_only": _take_off(lim.get("time_limited")), "limits_by_speed": lim.get("rpm_rule"), "about_the_limit": lim.get("note")}
         if r.get("quality") not in (None, "OK"):
             item["quality"] = r["quality"]
         out[label(ch)] = item

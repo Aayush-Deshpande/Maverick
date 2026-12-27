@@ -78,6 +78,15 @@ def test_it_can_look_at_another_engine(client, monkeypatch):
     assert f'"engine_id":"{OTHER}"' in sent and "Manifold pressure" in sent
 
 
+def test_a_short_question_is_searched_for_with_and_without_the_conversation():
+    """"Can I use normal aircraft engine oil?" lost its page when the question before it was mixed in."""
+    look = copilot_api._first_look
+    before, live = [("How long can I run the starter motor at once?", "10 seconds")], {"diagnosis": "none"}
+    assert look("Can I use normal aircraft engine oil?", live, before, OTHER)[0]["page"] == 32
+    ill = {"diagnosis": [{"name": "OIL_PRESSURE_LOSS"}]}
+    assert any("Oil pressure" in h["section"] for h in look("what does the manual say?", ill, [("is it safe?", "no")], E))
+
+
 def test_limits_are_told_in_plain_words(client, monkeypatch):
     model(monkeypatch, *[["Fine."]] * 9)
     monkeypatch.setattr(copilot_api, "PER_MINUTE", RateLimiter(2, 60.0))

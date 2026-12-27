@@ -64,8 +64,9 @@ You can talk with the copilot, Maverick, by typing or by voice, the way you woul
 
 **How it stays honest.**
 
-- Every sentence is checked before it is shown. A sentence with a number that is in none of its data is held back, and so is any claim that the engine is fine while the status says otherwise.
+- Every sentence is checked before it is shown. A sentence with a number, an oil grade or a standard that is in none of its data is held back, and so is any claim that the engine is fine while the status says otherwise.
 - It says so when something is not known, for example the fuel on board.
+- It says that it is an AI when you ask.
 - It can't move controls or start faults. It can offer a button, for example to start a recording; nothing happens until you press it.
 - It is never told which fault was started for training.
 

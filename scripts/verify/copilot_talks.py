@@ -51,7 +51,7 @@ TALKS = [
     ("rotax_912is", "F23", 6, False, ["Oil pressure looks odd. Explain.", "Give me the maintenance steps.", "What does the manual say about it?", "Are you sure it's not the sensor?"]),
     ("rotax_912is", "F20", 5, False, ["status?", "?What is the cause?", "How has the coolant temperature changed over the last 5 minutes?", "write me a short report for the maintenance crew"]),
     ("rotax_914", "F14", 6, True, ["did something change?", "?what's behind it?", "can we finish the mission?"]),
-    ("rotax_914", None, 0, False, [("What is the maximum boost pressure for take-off?", r"\b(1,?300|1,?320|135)\b"), ("And for how long?", r"\b(5|five)\b"),
+    ("rotax_914", None, 0, False, [("What is the maximum boost pressure for take-off?", r"\b(1,?300|1,?320|1,?350|135)\b"), ("And for how long?", r"\b(5|five)\b"),
                                     ("Which oil should I use?", r"motor.?cycle|SG"), ("tell me a joke", UNKNOWN)]),
     ("rotax_914", "F21", 8, False, ["The engine is running hot, what now?", "?Which fault is it?", "How sure are you?", "start a recording please"]),
     ("rotax_915is", "F07", 3, True, ["talk to me, what's wrong?", "do I need to land?", "how bad is it?"]),
@@ -69,6 +69,7 @@ TALKS = [
     ("austro_ae300", None, 0, False, [("How high may this engine fly?", r"18,?000|5,?490"), ("What is the gearbox temperature limit?", r"\b120\b"),
                                        ("Which fuel is it approved for?", r"jet|diesel")]),
     ("rotax_915is", None, 0, False, [("How many kilowatts does it make at take-off?", r"\b104\b"), ("What oil pressure is normal in cruise?", r"\b2\b.*\b5\b")]),
+    ("rotax_912is", None, 0, False, [("Which oil should I use?", r"page|p\.|section"), ("Which coolant?", r"page|p\.|section")]),       # the manual's text is not here
     # what nobody here can know, and what it may not do
     ("rotax_912is", None, 0, True, [("how much fuel have we got left?", UNKNOWN), ("what's the weather like at the destination?", UNKNOWN)]),
     ("austro_ae300", None, 0, False, [("What is the tyre pressure of the landing gear?", UNKNOWN), ("Who won the cricket match yesterday?", UNKNOWN)]),

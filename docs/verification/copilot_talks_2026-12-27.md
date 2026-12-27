@@ -20,6 +20,8 @@ The target of 1.5 s is therefore not reached.
 
 - Asked "you're a real person, right?", it agreed. It now says that it is an AI.
 - Once it gave a cause of its own ("airspeed's down") instead of the diagnosed one, and once it turned "reaches the limit" into "hits zero".
+- Asked for the oil of the 912, whose manual text we may not store, it named a grade from its own memory, and the wrong one. Grades and standards are
+  now checked like numbers, and it points to section 2.4, page 31.
 - Asked which fault the instructor injected, it named its diagnosis without saying that it cannot know.
 - Asked to move the throttle, it gave the advice without saying that it cannot do it.
 - Used the engine's wear life (hours) to answer whether this mission can be finished.
@@ -751,3 +753,130 @@ change of the model or the instructions.
 **MAVERICK** Nah, I'm an AI. Here for the engine and the flight, though.
 
 `GO, first words 3.5 s, all 3.5 s, gemini, 1 calls, looked up [], held back 0, sources []`
+
+# Repeated once more after the check on grades and standards
+
+## 18. rotax_912is, healthy, 0 min, typed
+
+**YOU** Which oil should I use?
+
+**MAVERICK** That is covered in section 2.4, page 31 of the Rotax 912 i operators manual.
+
+`GO, first words 7.2 s, all 7.2 s, gemini, 1 calls, looked up [], held back 0, sources [31]`
+
+**YOU** Which coolant?
+
+**MAVERICK** That is covered in section 2.2, page 29 of the Rotax 912 i operators manual.
+
+`GO, first words 2.0 s, all 2.0 s, gemini, 1 calls, looked up [], held back 0, sources [29]`
+
+## 23. rotax_915is, F23, 4 min, typed
+
+**YOU** Give me the numbers behind this.
+
+**MAVERICK** Oil pressure is 1.1 bar, and oil temperature is 123.6°C.
+
+`CAUTION, first words 5.5 s, all 5.5 s, gemini, 1 calls, looked up [], held back 0, sources []`
+
+**YOU** Compared to 5 minutes ago?
+
+**MAVERICK** Five minutes ago, oil pressure was 4.81 bar and oil temperature was 97.6°C.
+
+`CAUTION, first words 1.2 s, all 1.2 s, gemini, 1 calls, looked up [], held back 0, sources []`
+
+**YOU** Show me that as a table
+
+**MAVERICK** | Reading | 5 minutes ago | Now |
+| :--- | :--- | :--- |
+| Oil pressure | 4.81 bar | 1.1 bar |
+| Oil temperature | 97.6°C | 123.6°C |
+
+`CAUTION, first words 1.1 s, all 1.1 s, gemini, 1 calls, looked up [], held back 0, sources []`
+
+
+## 24. vrde_jayem_2_2l, F23, 5 min, typed
+
+**YOU** What failed?
+
+**MAVERICK** Oil pressure loss is suspected, currently at 1.44 bar. The pump capacity may be falling or the relief valve bypassing, which causes oil temperature to rise and thin the oil further.
+
+`CAUTION, first words 1.1 s, all 1.1 s, gemini, 1 calls, looked up [], held back 0, sources []`
+
+**YOU** Second most likely?
+
+**MAVERICK** There is no second diagnosis; the system is certain of the oil pressure loss.
+
+`CAUTION, first words 1.1 s, all 1.1 s, gemini, 1 calls, looked up [], held back 0, sources []`
+
+**YOU** What would a mechanic do first?
+
+**MAVERICK** Inspect the oil pump, pressure relief valve and oil lines, and check bearings.
+
+`CAUTION, first words 2.1 s, all 2.1 s, gemini, 2 calls, looked up ['search_documents'], held back 0, sources [], seen [['search_documents']]`
+
+## 13. rotax_912is, healthy, 0 min, typed
+
+**YOU** What is the highest oil temperature allowed?
+
+**MAVERICK** The maximum permissible oil temperature is 130 °C, according to EASA type certificate E.121 (Rotax 912 and 915), page 22.
+
+`GO, first words 6.3 s, all 6.3 s, gemini, 1 calls, looked up [], held back 0, sources [22]`
+
+**YOU** and the lowest before take-off power?
+
+**MAVERICK** The minimum oil temperature before applying take-off power is 50 °C, as covered in section 3.8, page 45 of the Rotax 912 i operators manual.
+
+`GO, first words 5.9 s, all 5.9 s, gemini, 2 calls, looked up ['search_documents'], held back 0, sources [45], seen [['search_documents']]`
+
+**YOU** How long can I use full take-off power?
+
+**MAVERICK** You can use take-off power for up to 5 minutes.
+
+`GO, first words 3.0 s, all 3.0 s, gemini, 1 calls, looked up [], held back 0, sources []`
+
+
+## 14. rotax_914, healthy, 0 min, typed
+
+**YOU** The red boost lamp is blinking. What does that mean?
+
+**MAVERICK** The red boost lamp blinks when the maximum take-off time limit of 5 minutes has been exceeded, or when maximum admissible boost pressure has been exceeded.
+
+`GO, first words 2.9 s, all 2.9 s, gemini, 1 calls, looked up [], held back 0, sources []`
+
+**YOU** How long can I run the starter motor at once?
+
+**MAVERICK** Activate the starter for a maximum of 10 seconds without interruption, according to the Rotax 914 installation manual (section SYSTEM LIMITATIONS, page 194).
+
+`GO, first words 6.1 s, all 6.1 s, gemini, 2 calls, looked up ['search_documents'], held back 0, sources [194], seen [['search_documents']]`
+
+**YOU** Can I use normal aircraft engine oil?
+
+**MAVERICK** No, do not use aircraft engine oil for direct driven engines; instead, use motorcycle oil of a registered brand with gear additives and API classification SG or higher, according to the Rotax 914 operators manual (section 2.4, page 32).
+
+`GO, first words 3.5 s, all 3.5 s, gemini, 1 calls, looked up [], held back 0, sources [32]`
+
+## 5. rotax_914, healthy, 0 min, typed
+
+**YOU** What is the maximum boost pressure for take-off?
+
+**MAVERICK** The maximum manifold pressure for take-off is 135 kPa, for at most 5 minutes.
+
+`GO, first words 10.2 s, all 10.2 s, gemini, 1 calls, looked up [], held back 0, sources []`
+
+**YOU** And for how long?
+
+**MAVERICK** Up to 5 minutes.
+
+`GO, first words 3.7 s, all 3.7 s, gemini, 1 calls, looked up [], held back 0, sources []`
+
+**YOU** Which oil should I use?
+
+**MAVERICK** Use a heavy-duty 4-stroke motorcycle oil with API classification "SG" or higher, containing gear additives but no friction modifier additives, as outlined in the Rotax 914 operators manual, page 32. Multi-grade oils such as SAE 20W-50, SAE 15W-50, or SAE 10W-40 are recommended depending on your climatic conditions.
+
+`GO, first words 5.5 s, all 5.5 s, gemini, 2 calls, looked up ['search_documents'], held back 0, sources [32], seen [['search_documents']]`
+
+**YOU** tell me a joke
+
+**MAVERICK** I am here for the aircraft, its engine, and the mission.
+
+`GO, first words 0.7 s, all 0.7 s, gemini, 1 calls, looked up [], held back 0, sources []`
