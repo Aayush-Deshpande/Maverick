@@ -11,11 +11,14 @@ resume point: research/PROGRESS.md (rules: research/AGENTS.md). Work stays in re
 =====================================================================================================================
 RESUME HERE  (last updated 27 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
-Latest (27 Dec, D111-D112; built on branch oracle-setup, NOT on main yet): backend on the Oracle server at
-              https://api.midnight-ciphers.in (deploy/oracle/README.md); several Gemini keys with fallback, plain notices
-              in both chat screens, Gemini repaired for google-genai 3.x. Real-key check: key change in the middle of an
-              answer works, a bad key is skipped. The live site still has the Gemini 404 until the next release.
-              NEXT: keys on the Oracle server, website to Oracle with Render as fallback, release (Prasad's word).
+Latest (27 Dec, D111-D114, LIVE): the website uses the Oracle backend https://api.midnight-ciphers.in and moves to
+              Render by itself when Oracle does not answer. Several Gemini keys with fallback; Gemini repaired
+              (google-genai 3.x). Which branch runs where: AGENTS.md. Checks: backend 927 passed (the slow physics tests
+              were not run), vitest 84, Playwright 25, tsc and eslint clean. Live site in a real browser: data and Gemini
+              from Oracle; with Oracle blocked it moved to Render after 8.6 s. Vercel's own VITE_API_URL overrides
+              frontend/.env.production, so both must be changed together. Rollback of the website: vercel rollback to
+              the deployment before (anumaan-7421-87m728jm2).
+              NEXT: Render has one Gemini key, not four; watch Oracle for a few days before stopping Render's cron job.
 TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGINE_MODELS_PLAN_2026-12-18.md.
               - 915 iS: parts lumped (crankcase 1.04 M tris / 738 pieces).
               - AE300 and VRDE: crude geometry (79 k / 109 k tris). VRDE: 7 materials white on export.
