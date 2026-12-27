@@ -27,42 +27,13 @@ The chance of no power loss is exp(-rate x hours), with the 95 % range of a coun
 
 ---
 
-## Aerodynamic Coupling: Glide Polar Reachability Cone Engine
+## If the engine stops
 
-If propulsion health degrades to critical levels ($HI_{\text{eng}} < 0.20$ or impending loss of power), the system instantly transitions from passive monitoring to active **Aircraft Reachability Decision Support**:
+Then the only question left is which airfield the aircraft can still reach. ANUMAAN works out the glide range from the aircraft's height, position, headwind and glide performance, and checks the path against real terrain. Each airfield gets one of four answers: reachable, marginal, blocked by terrain, or out of reach.
 
-```mermaid
-flowchart TB
-    UAV["Aircraft at Altitude z_alt, Position (x0, y0)"]
-    Polar["Power-Off Glide Polar: (L/D)_max<br/>V_glide = sqrt(2*W / (rho * S * C_L_opt))"]
-    Wind["Local Ambient Wind Vector W(z)<br/>Speed & Heading"]
-    
-    UAV --> Polar
-    UAV --> Wind
-    Polar --> Cone["Dynamic 3D Reachability Glide Cone<br/>R_reach(psi) = z_alt * (L/D)_eff(psi)"]
-    Wind --> Cone
-    
-    Cone --> Ranking["Airfield Reachability Ranking & HUD<br/>1. AFS Leh Runway 07: Reachable (+4,200 ft margin)<br/>2. FOB Nyoma Strip: Reachable (+1,100 ft margin)<br/>3. Highway Strip: Out of Range (-800 ft deficit)"]
-    Ranking --> HUD["1-Click Tactical Divert on Pilot HUD"]
-```
+The terrain check matters. From 20,000 ft over the Ladakh range, a calculation by distance alone would call both Leh and Thoise reachable. The ridges in between say otherwise.
 
-### 1. Unpowered Aerodynamic Glide Equations
-For a fixed-wing MALE UAV (e.g., Tapas-BH-201 with wing area $S$, aspect ratio $AR$, and zero-lift drag coefficient $C_{D0}$):
-
-$$C_L = \frac{2 \cdot W_{\text{uav}}}{\rho_0(z) \cdot v_{\text{tas}}^2 \cdot S}, \quad C_D = C_{D0} + \frac{C_L^2}{\pi \cdot AR \cdot e}$$
-
-The maximum lift-to-drag glide ratio is:
-$$\left(\frac{L}{D}\right)_{\max} = \frac{1}{2 \cdot \sqrt{C_{D0} \cdot \frac{1}{\pi \cdot AR \cdot e}}}$$
-
-Under an ambient wind vector $\mathbf{W} = [W_x, W_y]^T$, the maximum glide ground range along bearing $\psi$ is:
-$$R_{\text{glide}}(\psi) = z_{\text{alt}} \cdot \left(\frac{L}{D}\right)_{\max} \cdot \left( 1 + \frac{W_x \cos\psi + W_y \sin\psi}{V_{\text{best-glide}}} \right)$$
-
-### 2. Emergency Airfield Reachability Ranking
-The engine evaluates all designated airbases, forward operating strips, and emergency landing zones within $150\text{ km}$:
-
-$$\Delta z_{\text{margin}, i} = z_{\text{alt}} - \frac{d_i}{\left(\frac{L}{D}\right)_{\text{eff}}(\psi_i)} - z_{\text{runway}, i}$$
-
-Airfields with positive arrival altitude margin ($\Delta z_{\text{margin}, i} > 500\text{ m}$ / $1,640\text{ ft}$) are highlighted in green on the pilot's tactical HUD, offering an instantaneous 1-click divert routing vector.
+The method, the assumed airframe values and the measured examples are in [Missions, Recording and Replay](16-mission-planning.md), section 7.
 
 ---
 

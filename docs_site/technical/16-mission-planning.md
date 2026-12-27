@@ -192,15 +192,13 @@ engine with no running frame.
 
 - The airfield list (Leh VILH, Thoise VI57, Kargil VI65, Srinagar VISR, and Jaisalmer VIJR for the Thar preset) lives in `configs/planning.json`, each entry with its
   public source. These are demonstration presets, not for navigation.
-- The earlier hard-coded list is gone. It had invented runway lengths and filed Kargil under the code VIKG, which
-  belongs to Kishangarh.
-- The simulation starts at the Leh reference point. The operator or a mission moves the aircraft with `lat`/`lon` on
-  `POST /api/v1/engines/{id}/levers`, and the per-tick glide summary in the state message follows that position.
+- The simulation starts at Jaisalmer in the Thar desert. The operator or a mission moves the aircraft with `lat`/`lon` on
+  `POST /api/v1/engines/{id}/levers`, and the glide summary in the state message follows that position.
 
 **API.** `POST /api/v1/planning/glide` takes `{position: {lat, lon, altitude_ft}, headwind_kt, isa_dev_c, footprint}`.
 `POST /api/v1/planning/divert` takes `{engine_id, airfield_id, position, power_factor?}`. Both are read-only.
 In the console, the *Terrain route check* panel has a glide check that ranks the airfields, with a Divert button on
-each row.
+each row. A map shows the route, the glide footprint and the nearby airfields.
 
 Tests: `tests/planning/test_glide.py` builds a synthetic ridge. The airfield beyond it is reachable from 25,000 ft,
 and from 20,000 ft it is BLOCKED_BY_TERRAIN although the arrival margin is positive. The footprint stops before the
@@ -208,7 +206,6 @@ ridge. Off-tile paths are reported unchecked. `tests/planning/test_planning_api.
 
 ## 8. Not yet built
 
-- A map view of the route and the glide footprint in the console.
 - Wind and no-fly zones in the route cost.
 - A converter for the recordings made by the earlier prototype.
 
