@@ -110,6 +110,7 @@ class StatusEvaluator:
         self._active: Dict[str, _Active] = {}
         self._band: Dict[str, tuple] = {}
         self._over_since: Dict[str, float] = {}
+        self._overshoot_since: Dict[str, float] = {}
         self._warm: set = set()                                # channels that reached their warm-up minimum since the start
         self._latched: Optional[Reason] = None
         self._acknowledged = False
@@ -213,7 +214,9 @@ class StatusEvaluator:
             base = (normal[1] if normal else None) or lim.get("normal_max")
             if base is not None and v > base:
                 start = self._over_since.setdefault(name, t)
-                if v > tl["max"]:
+                if v <= tl["max"]:
+                    self._overshoot_since.pop(name, None)
+                elif t - self._overshoot_since.setdefault(name, t) >= lim.get("overshoot_s", 0):      # a control may overshoot briefly
                     return [(Reason("LIMIT_WARNING_HIGH", "NO-GO", f"{name} {v:.1f} {unit} above {tl['max']} {unit}",
                                    channel=name, value=v, limit=tl["max"]), None, tl["max"])]
                 if t - start > tl["max_s"]:
@@ -222,6 +225,7 @@ class StatusEvaluator:
                                    channel=name, value=v, limit=base), None, base)]
                 return []                                     # inside the allowed time window
             self._over_since.pop(name, None)
+            self._overshoot_since.pop(name, None)
         nm = lim.get("normal_max")
         if nm is not None and v > nm and tl is None:
             return [(Reason("LIMIT_CAUTION_HIGH", "CAUTION", f"{name} {v:.1f} {unit} above normal {nm:.4g} {unit}",

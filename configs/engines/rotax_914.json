@@ -221,13 +221,32 @@
     "map_kpa": {
       "unit": "kPa",
       "time_limited": {
-        "max": 135.0,
+        "max": 132.0,
         "max_s": 300
       },
+      "overshoot_s": 2,
       "warning_high": 135.0,
-      "normal_max": 120.0,
-      "note": "overshoot allowed if it settles within 2 s",
+      "normal_max": 118.0,
+      "note": "Take-off 1320 hPa for at most 5 min, continuous 1180 hPa (engines before S/N 4,420.200 F / 4,417.598 UL: 1300 and 1150 hPa). The boost control may overshoot to 1350 hPa, but the pressure has to settle within 2 s.",
       "ref": "BRP-Rotax Operators Manual 914 (docs/reference/Rotax914_Operators_Manual.pdf) p.2-2"
+    },
+    "oil_p": {
+      "unit": "bar",
+      "warning_low": 0.8,
+      "normal": [
+        2.0,
+        5.0
+      ],
+      "warning_high": 7.0,
+      "rpm_rule": {
+        "above_rpm": 3500,
+        "normal": [
+          2.0,
+          5.0
+        ],
+        "below_min": 0.8
+      },
+      "ref": "BRP-Rotax Operators Manual 914 (docs/reference/Rotax914_Operators_Manual.pdf) p.2-3"
     },
     "egt": {
       "unit": "C",
