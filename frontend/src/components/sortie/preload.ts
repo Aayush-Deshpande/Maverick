@@ -1,5 +1,5 @@
-// Loads everything the landing film needs before the site is shown, with byte-level progress and an
-// estimated time left. Downloaded bytes are kept and handed to the 3D loaders, so nothing is fetched twice.
+// Loads what the landing film needs, with byte-level progress and an estimated time left. The film may begin when its
+// opening scenes are here (the airframe); the engine is first seen 49 s in, so it arrives while the film plays (D125). Downloaded bytes are kept and handed to the 3D loaders, so nothing is fetched twice.
 // Work that is not a download (building the terrain, compiling shaders, training the reservoir readout)
 // is tracked as steps reported by the film.
 
@@ -14,26 +14,28 @@ export interface Task {
   total: number;
   done: boolean;
   failed: boolean;
+  later: boolean;                              // the film begins without it
 }
 
-/** Downloads, with the size each is expected to be (used for the estimate until the server says). */
-const DOWNLOADS: Array<{ id: string; url: string; label: string; bytes: number }> = [
+/** Downloads, with the size each is expected to be (used for the estimate until the server says). later: fetched once the
+ *  opening is here, so it never slows it down; the film does not wait for it. */
+const DOWNLOADS: Array<{ id: string; url: string; label: string; bytes: number; later?: boolean }> = [
   { id: 'airframe', url: modelUrl('/models/uav_predator.glb'), label: 'Airframe', bytes: 1_045_396 },
-  { id: 'engine', url: modelUrl('/models/rotax_912is.glb'), label: 'Rotax 912 iS CAD, 109 components', bytes: 11_665_240 },
+  { id: 'engine', url: modelUrl('/models/rotax_912is.glb'), label: 'Rotax 912 iS CAD, 109 components', bytes: 10_376_752, later: true },
   { id: 'draco', url: '/draco/draco_decoder.wasm', label: 'Geometry decoder', bytes: 283_091 },
   { id: 'dracojs', url: '/draco/draco_wasm_wrapper.js', label: 'Geometry decoder runtime', bytes: 59_033 },
-  { id: 'map', url: '/twin/component_map.json', label: 'Component map', bytes: 13_983 },
+  { id: 'map', url: '/twin/component_map.json', label: 'Component map', bytes: 13_983, later: true },
   { id: 'insert', url: '/survey/insert-confirm.mp4', label: 'Ground-station recording', bytes: 42_775 },
-  { id: 'blender', url: '/survey/blender/rotax_912is_oil_pressure_loss.webp', label: 'Blender render', bytes: 127_136 },
-  { id: 'blender2', url: '/survey/blender/rotax_912is_nominal.webp', label: 'Blender render', bytes: 48_848 },
+  { id: 'blender', url: '/survey/blender/rotax_912is_oil_pressure_loss.webp', label: 'Blender render', bytes: 127_136, later: true },
+  { id: 'blender2', url: '/survey/blender/rotax_912is_nominal.webp', label: 'Blender render', bytes: 48_848, later: true },
 ];
 
 /** Non-download steps and roughly how long each takes on a mid-range laptop (seconds), for the estimate. */
-const STEPS: Array<{ id: string; label: string; seconds: number }> = [
+const STEPS: Array<{ id: string; label: string; seconds: number; later?: boolean }> = [
   { id: 'scene', label: 'Building the terrain and compiling shaders', seconds: 0.8 },
   { id: 'aircraft', label: 'Decoding the airframe', seconds: 0.3 },
-  { id: 'bay', label: 'Decoding the engine assembly', seconds: 0.8 },
-  { id: 'reservoir', label: 'Training the reservoir readout', seconds: 1.0 },
+  { id: 'bay', label: 'Decoding the engine assembly', seconds: 0.8, later: true },
+  { id: 'reservoir', label: 'Training the reservoir readout', seconds: 1.0, later: true },
   { id: 'fonts', label: 'Typefaces', seconds: 0.2 },
 ];
 
@@ -51,8 +53,8 @@ class Preloader {
 
   constructor() {
     this.tasks = [
-      ...DOWNLOADS.map((d) => ({ id: d.id, label: d.label, detail: d.url.split('?')[0].split('/').pop() ?? d.url, kind: 'bytes' as const, loaded: 0, total: d.bytes, done: false, failed: false })),
-      ...STEPS.map((s) => ({ id: s.id, label: s.label, detail: '', kind: 'step' as const, loaded: 0, total: 1, done: false, failed: false })),
+      ...DOWNLOADS.map((d) => ({ id: d.id, label: d.label, detail: d.url.split('?')[0].split('/').pop() ?? d.url, kind: 'bytes' as const, loaded: 0, total: d.bytes, done: false, failed: false, later: !!d.later })),
+      ...STEPS.map((s) => ({ id: s.id, label: s.label, detail: '', kind: 'step' as const, loaded: 0, total: 1, done: false, failed: false, later: !!s.later })),
     ];
   }
 
@@ -60,7 +62,9 @@ class Preloader {
     if (this.started) return;
     this.started = true;
     this.startAt = this.lastAt = performance.now();
-    for (const d of DOWNLOADS) this.buffers.set(d.url, this.fetchOne(d.id, d.url));
+    const opening = DOWNLOADS.filter((d) => !d.later).map((d) => { const got = this.fetchOne(d.id, d.url); this.buffers.set(d.url, got); return got; });
+    const first = Promise.all(opening);
+    for (const d of DOWNLOADS.filter((x) => x.later)) this.buffers.set(d.url, first.then(() => this.fetchOne(d.id, d.url)));
     (document.fonts?.ready ?? Promise.resolve()).then(() => this.step('fonts'), () => this.step('fonts'));
   }
 
@@ -108,12 +112,13 @@ class Preloader {
   subscribe(fn: Listener) { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
   private emit() { this.listeners.forEach((fn) => fn()); }
 
-  get ready() { return this.tasks.every((t) => t.done); }
+  /** The opening scenes are here: the film may begin. */
+  get ready() { return this.tasks.every((t) => t.done || t.later); }
   get anyFailed() { return this.tasks.some((t) => t.failed); }
 
-  /** Overall progress 0..1, bytes and an estimate of seconds left (null until there is a rate to go on). */
+  /** Progress towards the beginning of the film: 0..1, bytes and an estimate of seconds left (null until there is a rate to go on). */
   summary() {
-    const dl = this.tasks.filter((t) => t.kind === 'bytes');
+    const dl = this.tasks.filter((t) => t.kind === 'bytes' && !t.later);
     const loaded = dl.reduce((s, t) => s + t.loaded, 0);
     const total = dl.reduce((s, t) => s + t.total, 0);
     const now = performance.now();
@@ -123,13 +128,14 @@ class Preloader {
       this.rate = this.rate ? 0.7 * this.rate + 0.3 * inst : inst;
       this.lastBytes = loaded; this.lastAt = now;
     }
-    const stepLeft = STEPS.filter((s) => !this.tasks.find((t) => t.id === s.id)!.done).reduce((s, x) => s + x.seconds, 0);
+    const opening = STEPS.filter((s) => !s.later);
+    const stepLeft = opening.filter((s) => !this.tasks.find((t) => t.id === s.id)!.done).reduce((s, x) => s + x.seconds, 0);
     const bytesLeft = total - loaded;
     const elapsed = (now - this.startAt) / 1000;
     const haveRate = this.rate > 1000 && elapsed > 0.6;
     const eta = bytesLeft <= 0 ? stepLeft : haveRate ? bytesLeft / this.rate + stepLeft : null;
-    const stepsDone = this.tasks.filter((t) => t.kind === 'step' && t.done).length;
-    const progress = 0.85 * (total ? loaded / total : 1) + 0.15 * (stepsDone / STEPS.length);
+    const stepsDone = this.tasks.filter((t) => t.kind === 'step' && !t.later && t.done).length;
+    const progress = 0.85 * (total ? loaded / total : 1) + 0.15 * (stepsDone / opening.length);
     return { progress: this.ready ? 1 : Math.min(0.995, progress), loaded, total, eta, rate: this.rate, elapsed };
   }
 }

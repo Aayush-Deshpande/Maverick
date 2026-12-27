@@ -8,6 +8,8 @@ Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is pres
 =====================================================================================================================
 RESUME HERE  (last updated 27 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
+Latest (27 Dec, D125, on Beta, NOT RELEASED): fast first visit. Models batched and re-compressed at higher precision, film starts
+              without the engine, picture until the model is here. New model? export_raw.py, optimize.mjs, then the picture.
 Latest (27 Dec, D122-D124, on Beta, NOT RELEASED): engine models rebuilt after photographs, inspected as machines, in the app.
               - Finished .blend files and one photo per engine: assets/blender/finished/. Copies of all old versions: archive/
                 blender_old_models/ (local, ignored); register archive_tracked/BLENDER_OLD_MODELS_REGISTER.csv. Nothing old left Git.
