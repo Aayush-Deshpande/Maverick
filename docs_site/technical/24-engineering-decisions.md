@@ -41,7 +41,7 @@ Evidence is marked **SIM** (our simulator), **PROXY** (public data from another 
 
 ### 6a. The server image: build each part separately, change as little as possible (D101)
 **Problem.** The server runs on small machines, and every update has to be built, uploaded and started there. In the first image, any code change read all manuals again, because that step came last.
-**Choice.** One stage per part: packages, manual index, our code. Each sees only the files it needs. The final image is a stack of independent layers (`COPY --link`), from rarely to often changed.
+**Choice.** One stage per part: packages, calibrated engines, our code. The manual index is made beforehand and stored with the code. Each sees only the files it needs. The final image is a stack of independent layers (`COPY --link`), from rarely to often changed.
 **Result (measured, amd64).**
 
 | | Before | After |

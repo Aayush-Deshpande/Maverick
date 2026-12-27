@@ -12,11 +12,6 @@ export function noticeText(notice: CopilotNotice, now: Date = new Date()): strin
   return `${notice.text} The AI writer should be back around ${time}${day}.`;
 }
 
-/** Who worded the answer. A provider that was asked but could not answer is not credited. */
-export function wordedBy(mode: string | undefined, provider: string | undefined): string {
-  return mode === 'llm' && provider ? `Phrased by ${provider}` : 'Written from the live engine data (no AI)';
-}
-
 /** The question itself failed: `status` is the HTTP status, null when no reply came. */
 export function askFailureText(status: number | null): string {
   if (status === null) return 'The copilot cannot be reached. Check your internet connection, then ask again.';

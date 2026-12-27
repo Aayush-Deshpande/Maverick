@@ -16,7 +16,8 @@ pydantic==2.14.4
 jsonschema==4.26.0  # config validation (configs/schema/*.schema.json, card M0-01/M0-02)
 python-dotenv==1.2.4
 httpx==0.29.0
-pypdf==7.4.0
+onnxruntime==1.32.0  # the copilot's document search on the CPU (backend/knowledge/index.py, D120)
+tokenizers==0.23.2  # 1.x has another interface (seen 27 Dec 2026: no Tokenizer.encode)
 python-multipart==0.0.34
 google-genai==3.9.0
 python-can==4.6.1  # CAN data source (backend/sources/can_link.py, D72)

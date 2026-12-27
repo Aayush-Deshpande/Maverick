@@ -62,11 +62,10 @@ competitive audit and the full technical design (docs 07–12).
 │   ├── edge/                     Edge feature compression, bandwidth/power/latency accounting
 │   ├── telemetry/                Synthetic telemetry generator, CAN-style streamer, dataset fusion, parsers
 │   ├── server/                   FastAPI app - REST + WebSocket, the authoritative EngineStateService
-│   ├── agent/                    Deterministic ATA-chapter diagnostic agent + conversational copilot
+│   ├── agent/                    The copilot: live picture, conversation, checks, look-ups (D120)
 │   ├── graph/                    Mission knowledge graph, sortie/anomaly/maintenance persistence
-│   ├── knowledge/                Offline RAG (PDF/office/text loaders, embedding index, reranker)
+│   ├── knowledge/                Search in the manuals by meaning (data/knowledge, scripts/knowledge)
 │   ├── reports/                  Mission bundle + report-dump writers
-│   ├── voice/                    Local STT/TTS voice copilot (optional; see docs/audit/02_self_audit.md)
 │   └── osacbm.py                 ISO 13374 / OSA-CBM six-layer architecture mapping
 │
 ├── frontend/                    React + TypeScript + Vite ground control station dashboard

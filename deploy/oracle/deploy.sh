@@ -10,7 +10,7 @@ remote() { ssh -i "$ORACLE_KEY" -o BatchMode=yes -o ConnectTimeout=15 -o ServerA
 
 echo "uploading $tag"
 git archive --format=tar.gz "$commit" Dockerfile .dockerignore requirements-server.txt backend configs data/models \
-  data/graph_db docs/reliability docs/reference assets/web/engines deploy/oracle |
+  data/graph_db docs/reliability data/knowledge assets/web/engines deploy/oracle |
   remote "set -e; test -f /opt/anumaan/.env || { echo 'missing /opt/anumaan/.env (see .env.example)'; exit 1; }
           rm -rf /opt/anumaan/build; mkdir -p /opt/anumaan/build; tar -xzf - -C /opt/anumaan/build"
 

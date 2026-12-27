@@ -11,7 +11,8 @@ What ANUMAAN is built with, and why. Reasons behind the larger choices: [Enginee
 | CAN link | python-can and cantools on a virtual bus | The same frames as a real bus, without hardware |
 | Web application | React, TypeScript, Vite | Types generated from the service's schema |
 | 3D view | Three.js through React Three Fiber | Runs in the browser with nothing to install |
-| Copilot | Google Gemini, or a local model through Ollama | It explains the state; it never decides. Without a model it answers from templates |
+| Copilot | Google Gemini, or a local model through Ollama | It explains the state; it never decides. Without a model it answers from the live data itself |
+| Search in the manuals | A small language model (all-MiniLM-L6-v2) with ONNX Runtime | Finds passages by meaning on the server's own processor; nothing to pay, no database |
 | Tests | pytest, Vitest, Playwright | Physics and logic, interface parts, and the whole application in a real browser |
 | Delivery | Docker, GitHub Actions | The same image everywhere; every push is tested |
 | Hosting | Vercel (website), an ARM server on Oracle Cloud (service), Render (backup service) | The website moves to the backup by itself when the main service does not answer |

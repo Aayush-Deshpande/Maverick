@@ -9,7 +9,7 @@ import RoutePlannerPanel from './RoutePlannerPanel';
 import StatusBanner from './StatusBanner';
 import { EfficiencyTrend, TimingReadout } from './EfficiencyTrend';
 import EngineerPanel from './EngineerPanel';
-import CopilotPanel from './CopilotPanel';
+import CopilotChat from './CopilotChat';
 import InfoTooltip from './InfoTooltip';
 import { SecondOpinionCard } from './SecondOpinionCard';
 import RuntimeGuideModal from './RuntimeGuideModal';
@@ -296,7 +296,7 @@ export function EngineRuntimeConsole({ serverUrl }: { serverUrl: string }) {
       units={Object.fromEntries(Object.entries(state?.readings ?? {}).map(([k, r]) => [k, r.unit]))}
       api={runtime.api} onNotice={(t) => { setNotice(t); setTimeout(() => setNotice(''), 3500); }} />
 
-    {show('OPERATOR', 'ENGINEER', 'MAINTENANCE') && <CopilotPanel engineId={runtime.engineId ?? null} api={runtime.api} />}
+    {show('OPERATOR', 'ENGINEER', 'MAINTENANCE') && <CopilotChat engineId={runtime.engineId ?? null} serverUrl={serverUrl} />}
     {show('OPERATOR') && <section aria-label="Fleet overview" className="space-y-1.5">
       <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
         <span className="uppercase tracking-wider font-semibold text-slate-300">Fleet Engine Status</span>

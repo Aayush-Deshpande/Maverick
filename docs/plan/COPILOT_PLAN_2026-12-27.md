@@ -1,6 +1,6 @@
 # Copilot plan (27 Dec 2026): one conversation for chat and voice
 
-Status: APPROVED by Prasad on 27 Dec 2026. Branch Beta only. No deploy, no main, no cost.
+Status: DONE on 27 Dec 2026 (approved by Prasad the same day; what differs from the plan is in section 8). Branch Beta only. No deploy, no main, no cost.
 
 ## 1. What the code looks like today (measured)
 - Backend: 217 modules, 30,173 lines. The server reaches 118 modules, 16,234 lines (imports traced from `backend/server/main.py`).
@@ -128,3 +128,12 @@ About 3,480 lines out, about 1,000 in. The other unused backend modules (about 1
   belong to different projects. One third-party guide says 500 requests per project; not confirmed by Google.
 - Free-tier messages may be used by Google to improve its products: fine for simulated data, not for real DRDO data (use Ollama there).
 - Copyright: the two Rotax 914 manuals are already in the public repository.
+
+## 8. What came out differently
+- First words within 1.5 s: not reached. Google's free tier alone needs 1 to 4 s.
+- Look-ups are not run in parallel: they take milliseconds.
+- `agent/diagnostic_agent.py` stays: `ml/detection_pipeline.py` uses it.
+- The index is made beforehand and stored in the repository, so the image build reads no PDFs. The offered actions are recording and acknowledging;
+  work orders already open by themselves.
+- A natural voice in the browser (Kokoro) needs 5 to 11 s per sentence: left out. The best voice of the browser is used.
+- 99 search questions instead of 100, and 87 messages in 30 conversations.

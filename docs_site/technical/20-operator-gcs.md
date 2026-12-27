@@ -56,9 +56,33 @@ For training, you can start a fault yourself. Its parts are then drawn in violet
 
 ## The copilot
 
-You can ask the copilot what is going on, by typing or by voice. It looks up the live state of the engine, the ranked faults, the forecast and the work orders, and answers in seven parts: what is happening, why, what to do now, how to fix it, what it means for the mission, how sure it is, and its sources.
+You can talk with the copilot, Maverick, by typing or by voice, the way you would talk with a flight engineer. "Why?" or "and what do I do?" is enough: it remembers the conversation, and it is the same conversation on every screen.
 
-A language model writes the wording. Any sentence with a number that isn't in the engine's data is removed. If no language model is available, the answer comes from fixed rules, and the screen says so. The copilot can't start faults, move levers or change the status.
+**What it knows.** With every message it gets a fresh picture of the engine: status and its reasons, the diagnosis and how likely it is, every reading with its limits, how the readings were 5, 15 and 60 minutes ago, what happened since, the forecast, the mission, the glide range and the open work orders. It can also search the engine manuals and this documentation, look at another engine, and look back at one reading.
+
+**How it answers.** Short and plain, or as steps, a table or a report when you ask for one. When it uses a manual, it names the page.
+
+**How it stays honest.**
+
+- Every sentence is checked before it is shown. A sentence with a number that is in none of its data is held back, and so is any claim that the engine is fine while the status says otherwise.
+- It says so when something is not known, for example the fuel on board.
+- It can't move controls or start faults. It can offer a button, for example to start a recording; nothing happens until you press it.
+- It is never told which fault was started for training.
+
+**Hands-free.** Press **Talk** and speak. It answers aloud, listens again, and speaks up when the engine status changes. You can cut in at any time. The browser provides the voice and the listening; Microsoft Edge has the most natural voices.
+
+**Without an AI model** (no internet, or the free quota is used up) it still answers, from the same live data, and the screen says so. A model on your own computer can be used instead of the cloud.
+
+## How the copilot finds the right page
+
+The manuals are cut along their sections, so a procedure or table stays together with its heading. A small model on our server turns every passage, and every question, into a list of numbers that stands for its meaning; the passages closest to the question win. This takes about 5 milliseconds and needs no database.
+
+| Right page among the first five | Earlier word search | Now |
+|---|---|---|
+| 59 questions used while choosing the method | 53 % | 88 % |
+| 40 questions kept aside until the end | 50 % | 80 % |
+
+By chance it would be 8 %. We also tried mixing in word search (81 to 85 %) and a second model that sorts the results (93 %, but over one second per question); the simplest method won.
 
 ## Missions and replay
 

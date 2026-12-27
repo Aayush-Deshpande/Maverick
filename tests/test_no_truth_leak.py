@@ -32,7 +32,7 @@ SCANNED_PACKAGES = [
     REPO_ROOT / "backend" / "diagnose",
     REPO_ROOT / "backend" / "prognose",
     REPO_ROOT / "backend" / "dsp",
-    REPO_ROOT / "backend" / "foundation",
+    REPO_ROOT / "backend" / "knowledge",
     REPO_ROOT / "backend" / "security",
     REPO_ROOT / "backend" / "federation",
     REPO_ROOT / "backend" / "status",          # M2-01 status evaluator (AGENTS rule 10)

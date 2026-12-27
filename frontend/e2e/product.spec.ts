@@ -1,6 +1,6 @@
 /* The demo path, end to end: every workspace renders from the live backend, a fault injected through the API is
-   diagnosed on every connected screen (two browsers = two devices), all five engine models are served, the copilot
-   keeps follow-up context, and the screens pass an axe accessibility scan with no critical issues. */
+   diagnosed on every connected screen (two browsers = two devices), all five engine models are served,
+   and the screens pass an axe accessibility scan with no critical issues. */
 import { test, expect, type Page } from './visitor';
 import AxeBuilder from '@axe-core/playwright';
 
@@ -51,16 +51,6 @@ test('all five engine models are served', async ({ request }) => {
   const ids: string[] = (engines.engines ?? engines).map((e: { engine_id?: string; id?: string }) => e.engine_id ?? e.id);
   expect(ids.length).toBe(5);
   for (const id of ids) expect((await request.head(`${API}/models/${id}.glb`)).ok(), id).toBeTruthy();
-});
-
-test('the copilot keeps follow-up context within one conversation', async ({ request }) => {
-  const focus = (await (await request.get(`${API}/api/v1/focus`)).json()).engine_id;
-  const ask = (question: string) => request.post(`${API}/api/v1/copilot/ask`,
-    { data: { engine_id: focus, question, conversation_id: 'e2e-chat' } });
-  expect((await ask('What is the engine status?')).ok()).toBeTruthy();
-  const second = await ask('And what should I do about it?');
-  expect(second.ok()).toBeTruthy();
-  expect((await second.json()).sections.length).toBeGreaterThan(3);
 });
 
 for (const ws of ['runtime', 'tactical']) {

@@ -14,7 +14,7 @@ const ReadingsPanel = lazy(() => import('./ReadingsPanel').then((m) => ({ defaul
 const CalculationsPanel = lazy(() => import('./CalculationsPanel').then((m) => ({ default: m.CalculationsPanel })));
 const MissionReadinessCard = lazy(() => import('./MissionReadinessCard').then((m) => ({ default: m.MissionReadinessCard })));
 const SubsystemHealthCard = lazy(() => import('./SubsystemHealthCard').then((m) => ({ default: m.SubsystemHealthCard })));
-const UnifiedCopilot = lazy(() => import('./UnifiedCopilot').then((m) => ({ default: m.UnifiedCopilot })));
+const CopilotChat = lazy(() => import('./CopilotChat'));
 const MissionReplayScrubber = lazy(() => import('./MissionReplayScrubber').then((m) => ({ default: m.MissionReplayScrubber })));
 const PropulsionEngineerPanel = lazy(() => import('./PropulsionEngineerPanel').then((m) => ({ default: m.PropulsionEngineerPanel })));
 const MaintenanceDashboardPanel = lazy(() => import('./MaintenanceDashboardPanel').then((m) => ({ default: m.MaintenanceDashboardPanel })));
@@ -25,7 +25,7 @@ const TABS: { id: TacticalTab; label: string; icon: JSX.Element }[] = [
   { id: 'OPERATOR', label: 'Operator Flight Deck', icon: <User className="w-3.5 h-3.5" /> },
   { id: 'PROPULSION', label: 'Propulsion Engineer', icon: <Cpu className="w-3.5 h-3.5" /> },
   { id: 'MAINTENANCE', label: 'Maintenance & CBM', icon: <Wrench className="w-3.5 h-3.5" /> },
-  { id: 'AI_COPILOT', label: 'Tactical AI Copilot', icon: <Brain className="w-3.5 h-3.5" /> },
+  { id: 'AI_COPILOT', label: 'Copilot', icon: <Brain className="w-3.5 h-3.5" /> },
   { id: 'MISSION_REPLAY', label: 'Mission Replay', icon: <History className="w-3.5 h-3.5" /> },
 ];
 
@@ -170,8 +170,8 @@ export default function TacticalWorkspace({ serverUrl, activeTab, onTab, onConfi
           )}
           {activeTab === 'AI_COPILOT' && (
             <div className="animate-fade-in">
-              <PanelErrorBoundary label="Tactical AI copilot">
-                <UnifiedCopilot state={state} serverUrl={serverUrl} />
+              <PanelErrorBoundary label="Copilot">
+                <CopilotChat engineId={state.engine_id ?? null} serverUrl={serverUrl} />
               </PanelErrorBoundary>
             </div>
           )}

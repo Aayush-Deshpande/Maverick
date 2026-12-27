@@ -792,46 +792,6 @@ def v1_ui_labels(lang: str = Query(default="en", pattern="^[a-z]{2}$")) -> Dict[
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-class CopilotQuestion(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    engine_id: str
-    question: str = Field(min_length=1, max_length=500)
-    conversation_id: Optional[str] = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,64}$")   # one chat (memory key)
-
-
-@router.post("/api/v1/copilot/ask")
-def v1_copilot_ask(body: CopilotQuestion) -> Dict[str, Any]:
-    """Copilot agent (Phase 8b, D45): the 7-section answer built from read-only tools over the live state message
-    (what the screen shows). LLM optional (ANUMAAN_LLM_PROVIDER); without one the answer is deterministic."""
-    from backend.agent.guardrails import guardrail_denial
-    from backend.agent.orchestrator import answer, configured_provider
-    from backend.agent.tools import CopilotTools, ServicesSource
-    services().channel(body.engine_id)                         # 404 for an unknown engine
-    denial = guardrail_denial(body.question)                   # jailbreak / unsafe command / off-topic: no tool runs
-    if denial:
-        return {"engine_id": body.engine_id, "question": body.question, "mode": "GUARDRAIL", "provider": "guardrail",
-                "tool_calls": [], "sections": [{"key": "what", "title": "Request refused", "text": denial}]}
-    from backend.agent.memory import memory
-    key = None if body.conversation_id is None else (SESSION.get(), body.engine_id, body.conversation_id)
-    out = answer(CopilotTools(ServicesSource(services(), REGISTRY)), body.engine_id, body.question,
-                 configured_provider(), history=memory().history(key) if key else ())
-    if key:                                                     # remember what the operator was told (what + action)
-        s = {x["key"]: x["text"] for x in out["sections"]}
-        memory().add(key, body.question, " ".join(filter(None, (s.get("what"), s.get("mitigation")))))
-    return out
-
-
-@router.get("/api/v1/copilot/status")
-def v1_copilot_status() -> Dict[str, Any]:
-    """Which language model (if any) phrases the copilot answers; the deterministic answer always works."""
-    from backend.agent.llm_engine import LocalLLMEngine
-    from backend.knowledge.manual_index import manual_index
-    idx = manual_index()
-    return {"deterministic": "AVAILABLE", "llm": LocalLLMEngine.get_instance().status_payload(),
-            "manual_search": {"status": "AVAILABLE" if idx.docs else "UNAVAILABLE",
-                              "documents": [d["title"] for d in idx.docs], "not_on_this_machine": idx.missing}}
-
-
 @router.get("/api/v1/ui/tactical")
 def v1_ui_tactical() -> Dict[str, Any]:
     """Tactical GCS display config (configs/ui/tactical.json) plus the confident-diagnosis posterior the status uses

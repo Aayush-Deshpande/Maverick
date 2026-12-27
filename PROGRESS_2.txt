@@ -16,7 +16,14 @@ Latest (27 Dec, D116-D119, on Beta, NOT RELEASED): lighter engine step, private 
               - Left out on purpose: PyTorch, server voices, full speed for unwatched engines (D116).
               - Checks: backend 1,025 passed plus 111 slow physics tests; browser tests 25 of 25 in shared mode AND in private mode
                 (E2E_ISOLATION=session npm run e2e; the tests now act as one visitor, frontend/e2e/visitor.ts).
-              NEXT: docs/plan/COPILOT_PLAN_2026-12-27.md, step by step (step 1 is this commit).
+Latest (27 Dec, D120, on Beta, NOT RELEASED): the new copilot, docs/plan/COPILOT_PLAN_2026-12-27.md finished.
+              - One conversation for typing and talking on every screen; whole live picture with every message; every sentence checked;
+                manuals searched by meaning (data/knowledge, 24 MB, in the repo). Old copilot, search and voice code archived.
+              - Changed a document or docs_site/technical? Run scripts/knowledge/build_index.py and commit data/knowledge (a test checks).
+              - Reports: docs/verification/knowledge_search_2026-12-27.md, copilot_talks_2026-12-27.md.
+              - Gemini free tier, read in AI Studio 27 Dec: Flash Lite 15 requests a minute and 500 a day per Google project.
+              - Docs used: https://ai.google.dev/gemini-api/docs/function-calling (google-genai 3.9.0), onnxruntime 1.32.0,
+                tokenizers 0.23.2 (1.x has another interface).
               - NEXT: what-if (runs only when asked, in its own process, with a time limit); then manual search quality.
 Latest (27 Dec, D111-D114, LIVE): the website uses the Oracle backend https://api.midnight-ciphers.in and moves to
               Render by itself when Oracle does not answer. Several Gemini keys with fallback; Gemini repaired

@@ -20,6 +20,7 @@ export interface SpeechRec {
 type SpeechCtor = new () => SpeechRec;
 
 export function speechRecognitionCtor(): SpeechCtor | undefined {
+  if (typeof window === 'undefined') return undefined;
   const w = window as unknown as { SpeechRecognition?: SpeechCtor; webkitSpeechRecognition?: SpeechCtor };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition;
 }
