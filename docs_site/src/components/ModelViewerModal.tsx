@@ -135,6 +135,7 @@ export const ModelViewerModal: React.FC<ModelViewerModalProps> = ({ isOpen, onCl
     const scene = sceneRef.current;
     if (!isOpen || !scene) return;
     let wanted = true;
+    const download = new AbortController();      // a model clicked past must not slow down the one that is wanted
     let shown: THREE.Group | null = null;
     setIsLoading(true);
 
@@ -154,7 +155,10 @@ export const ModelViewerModal: React.FC<ModelViewerModalProps> = ({ isOpen, onCl
     const model = AVAILABLE_MODELS.find((m) => m.id === selectedModel) || AVAILABLE_MODELS[0];
     const draco = new DRACOLoader().setDecoderPath('/draco/');
     const loader = new GLTFLoader().setDRACOLoader(draco);
-    loader.loadAsync(model.path).then((gltf) => {
+    fetch(model.path, { signal: download.signal }).then((answer) => {
+      if (!answer.ok) throw new Error(`${model.path}: ${answer.status}`);
+      return answer.arrayBuffer();
+    }).then((bytes) => loader.parseAsync(bytes, '')).then((gltf) => {
       const object = gltf.scene;
       if (!wanted) { drop(object); return; }
       shown = object;
@@ -191,6 +195,7 @@ export const ModelViewerModal: React.FC<ModelViewerModalProps> = ({ isOpen, onCl
 
     return () => {
       wanted = false;
+      download.abort();
       if (shown) drop(shown);
       currentObjectRef.current = null;
     };
