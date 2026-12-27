@@ -93,6 +93,14 @@ Precedence when documents disagree: `DECISIONS_2.md` > `DECISIONS.md` > course o
 - anything touching main, origin, Git LFS history or `.blend` files;
 - adding a new dependency.
 
+## Oracle server: never go over the free quota
+The Oracle VM is exactly at the Always Free limit (2 OCPU, 12 GB RAM, 200 GB disk), and a teammate's credit card is on the account.
+- Never resize the VM, create another VM, add a disk or volume, or turn on a paid service (the account is Pay As You Go, so anything above the free limits is charged). Never write a script, guide or command that does.
+- Before creating anything else in the Oracle account, check that it is free in Oracle's current docs and ask Prasad.
+- If the backend needs more power, make the code lighter or limit visitors. Do not add hardware.
+- Run our containers with CPU and memory limits, so the VM stays reachable under load.
+- Never commit the server's IP address, SSH keys or Oracle account details.
+
 ## Environment
 - Windows 11. Python 3.14 (JSBSim cross-check in a 3.12/3.13 venv, D11). Node 22.
 - Blender 5.2 at `D:\Blender\blender.exe`. Run it headless with `-b <file> --python <script>`, and save results to a new file, never over a master `.blend`.
