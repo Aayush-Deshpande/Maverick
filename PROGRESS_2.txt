@@ -8,6 +8,8 @@ Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is pres
 =====================================================================================================================
 RESUME HERE  (last updated 27 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
+Latest (27 Dec, late): docs viewer showed two engines in one another when another was chosen while the first still loaded; repaired,
+              with the application's light and views. 912 iS: stainless exhaust instead of brown, calmer light parts. Both sites published.
 Latest (27 Dec evening): RELEASED. Oracle runs f027077 (D116-D125), website published by hand (Vercel, anumaan-7421-2e3n5na7z).
               Live checks: five engines, a fault, film, copilot, no page errors; three visitors at 20x for 198 s, further ones share.
               Rollback: server tag 46ed0b65a494 (deploy/oracle/README.md), website anumaan-7421-9qnz91l24.

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { ENGINE_ENV_INTENSITY, disposeEnvironment, prepareEngineMaterials, studioEnvironment } from '../utils/engineMaterials';
 import { X, RotateCw, Box, Maximize2, Minimize2, Sun, Moon } from 'lucide-react';
 
 interface ModelViewerModalProps {
@@ -11,6 +11,14 @@ interface ModelViewerModalProps {
   onClose: () => void;
   initialModel?: string;
 }
+
+/** Where the camera starts, [azimuth, elevation] in degrees, as in the application: the propeller side in front. */
+const USUAL_VIEW: [number, number] = [39.5, 22];
+const VIEWS: Record<string, [number, number]> = { austro_ae300: [245, 6], vrde_jayem: [228, 20] };
+const DISTANCE = 3.1;
+const SPAN = 1.8;                                   // the longest side of every model, in scene units
+const BACKDROP = { light: 0xe9e6df, dark: 0x141415 };
+const GRID = { light: [0xc9c5bb, 0xd9d5cb], dark: [0x3f3f46, 0x27272a] };
 
 const AVAILABLE_MODELS = [
   { id: 'rotax_912is', name: 'Rotax 912 iS Sport', path: '/assets/models/rotax_912is.glb', spec: '1.35L Flat-4 Boxer · 100 hp · Dual FADEC Injection (Primary Ref)' },
@@ -32,203 +40,169 @@ export const ModelViewerModal: React.FC<ModelViewerModalProps> = ({ isOpen, onCl
   const [modelStats, setModelStats] = useState<{ meshes: number; triangles: number }>({ meshes: 0, triangles: 0 });
 
   const sceneRef = useRef<THREE.Scene | null>(null);
-  const rendererRef = useRef<THREE.WebGLRenderer | null>(null);
+  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const controlsRef = useRef<OrbitControls | null>(null);
   const currentObjectRef = useRef<THREE.Group | null>(null);
   const gridRef = useRef<THREE.GridHelper | null>(null);
+  const floorRef = useRef(-0.6);
 
   useEffect(() => {
     setSelectedModel(initialModel);
   }, [initialModel]);
 
-  // Main Three.js Scene Setup
+  // The studio: built once per opening, with the light of the application's 3D view
   useEffect(() => {
-    if (!isOpen || !mountRef.current) return;
-
-    const width = mountRef.current.clientWidth;
-    const height = mountRef.current.clientHeight;
+    const mount = mountRef.current;
+    if (!isOpen || !mount) return;
 
     const scene = new THREE.Scene();
-    const bgColor = darkStudio ? 0x141415 : 0xfcfbf9;
-    scene.background = new THREE.Color(bgColor);
     sceneRef.current = scene;
+    const camera = new THREE.PerspectiveCamera(42, mount.clientWidth / mount.clientHeight, 0.05, 100);
+    cameraRef.current = camera;
 
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(2.4, 1.6, 3.0);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    renderer.setSize(width, height);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    // Khronos PBR Neutral keeps authored base colors (ACES desaturates them)
-    renderer.toneMapping = THREE.NeutralToneMapping;
-    renderer.toneMappingExposure = 1.0;
-    mountRef.current.innerHTML = '';
-    mountRef.current.appendChild(renderer.domElement);
-    rendererRef.current = renderer;
+    renderer.setSize(mount.clientWidth, mount.clientHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    mount.replaceChildren(renderer.domElement);
 
-    // PMREM Environment for realistic metallic PBR reflections
-    const pmremGenerator = new THREE.PMREMGenerator(renderer);
-    pmremGenerator.compileEquirectangularShader();
-    const roomEnv = new RoomEnvironment();
-    scene.environment = pmremGenerator.fromScene(roomEnv, 0.04).texture;
-    roomEnv.dispose();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const room = studioEnvironment(THREE);
+    const environment = pmrem.fromScene(room, 0.04);
+    scene.environment = environment.texture;
+    scene.environmentIntensity = ENGINE_ENV_INTENSITY;
+    disposeEnvironment(room);
+    pmrem.dispose();
+    const key = new THREE.DirectionalLight(0xffffff, 1.6);
+    key.position.set(3, 4, 3);
+    scene.add(key);
 
-    // Controls
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.05;
-    controls.autoRotate = autoRotate;
     controls.autoRotateSpeed = 0.8;
+    controls.minDistance = 0.6;
+    controls.maxDistance = 9;
     controlsRef.current = controls;
 
-    // Image-based lighting does the heavy lifting (like Blender's Material Preview);
-    // a single key light adds shape and shadows. No ambient/hemisphere, which flatten PBR.
-    scene.environmentIntensity = darkStudio ? 0.8 : 1.0;
-
-    const keyLight = new THREE.DirectionalLight(0xfffbf5, darkStudio ? 1.4 : 1.2);
-    keyLight.position.set(3, 4, 3);
-    keyLight.castShadow = true;
-    keyLight.shadow.mapSize.set(2048, 2048);
-    keyLight.shadow.camera.left = -1.6;
-    keyLight.shadow.camera.right = 1.6;
-    keyLight.shadow.camera.top = 1.6;
-    keyLight.shadow.camera.bottom = -1.6;
-    keyLight.shadow.camera.near = 0.5;
-    keyLight.shadow.camera.far = 12;
-    keyLight.shadow.bias = -0.0004;
-    keyLight.shadow.normalBias = 0.02;
-    scene.add(keyLight);
-
-    const fillLight = new THREE.DirectionalLight(0xf0f4f8, 0.35);
-    fillLight.position.set(-5, 3, -4);
-    scene.add(fillLight);
-
-    // Ground Grid
-    const grid1 = darkStudio ? 0x3f3f46 : 0xd4d4d8;
-    const grid2 = darkStudio ? 0x27272a : 0xe4e4e7;
-    const grid = new THREE.GridHelper(6, 24, grid1, grid2);
-    grid.position.y = -0.6;
-    scene.add(grid);
-    gridRef.current = grid;
-
-    // Render loop
-    let animationFrameId: number;
+    let frame = 0;
     const animate = () => {
-      animationFrameId = requestAnimationFrame(animate);
-      controls.autoRotate = autoRotate;
+      frame = requestAnimationFrame(animate);
       controls.update();
       renderer.render(scene, camera);
     };
     animate();
 
-    const handleResize = () => {
-      if (!mountRef.current) return;
-      const w = mountRef.current.clientWidth;
-      const h = mountRef.current.clientHeight;
+    const resize = new ResizeObserver(() => {
+      const w = mount.clientWidth, h = mount.clientHeight;
+      if (!w || !h) return;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', handleResize);
+    });
+    resize.observe(mount);
 
     return () => {
-      window.removeEventListener('resize', handleResize);
-      cancelAnimationFrame(animationFrameId);
-      pmremGenerator.dispose();
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      controls.dispose();
+      environment.dispose();
       renderer.dispose();
+      renderer.domElement.remove();
+      sceneRef.current = null;
     };
+  }, [isOpen]);
+
+  // Backdrop and grid
+  useEffect(() => {
+    const scene = sceneRef.current;
+    if (!isOpen || !scene) return;
+    scene.background = new THREE.Color(darkStudio ? BACKDROP.dark : BACKDROP.light);
+    const [centre, lines] = darkStudio ? GRID.dark : GRID.light;
+    const grid = new THREE.GridHelper(6, 24, centre, lines);
+    grid.position.y = floorRef.current;
+    scene.add(grid);
+    gridRef.current = grid;
+    return () => { scene.remove(grid); grid.geometry.dispose(); (grid.material as THREE.Material).dispose(); };
   }, [isOpen, darkStudio]);
 
-  // Load and sanitize GLB model
   useEffect(() => {
-    if (!isOpen || !sceneRef.current) return;
+    if (controlsRef.current) controlsRef.current.autoRotate = autoRotate;
+  }, [isOpen, autoRotate]);
 
-    setIsLoading(true);
+  // The chosen model. A model that arrives after another one was chosen is thrown away: only one is ever in the scene.
+  useEffect(() => {
     const scene = sceneRef.current;
+    if (!isOpen || !scene) return;
+    let wanted = true;
+    let shown: THREE.Group | null = null;
+    setIsLoading(true);
 
-    if (currentObjectRef.current) {
-      scene.remove(currentObjectRef.current);
+    const drop = (object: THREE.Group) => {
+      scene.remove(object);
+      object.traverse((child) => {
+        const mesh = child as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        mesh.geometry.dispose();
+        for (const material of [mesh.material].flat()) {
+          for (const value of Object.values(material)) if (value instanceof THREE.Texture) value.dispose();
+          material.dispose();
+        }
+      });
+    };
+
+    const model = AVAILABLE_MODELS.find((m) => m.id === selectedModel) || AVAILABLE_MODELS[0];
+    const draco = new DRACOLoader().setDecoderPath('/draco/');
+    const loader = new GLTFLoader().setDRACOLoader(draco);
+    loader.loadAsync(model.path).then((gltf) => {
+      const object = gltf.scene;
+      if (!wanted) { drop(object); return; }
+      shown = object;
+      const box = new THREE.Box3().setFromObject(object);
+      const centre = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      const scale = SPAN / (Math.max(size.x, size.y, size.z) || 1);
+      object.scale.setScalar(scale);
+      object.position.copy(centre).multiplyScalar(-scale);
+      floorRef.current = (-size.y * scale) / 2 - 0.004;
+      if (gridRef.current) gridRef.current.position.y = floorRef.current;
+      prepareEngineMaterials(object);
+
+      let meshes = 0, triangles = 0;
+      object.traverse((child) => {
+        const mesh = child as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        meshes++;
+        triangles += (mesh.geometry.index ?? mesh.geometry.attributes.position).count / 3;
+      });
+      setModelStats({ meshes, triangles: Math.round(triangles) });
+
+      const [azimuth, elevation] = VIEWS[model.id] ?? USUAL_VIEW;
+      cameraRef.current?.position.setFromSphericalCoords(DISTANCE, THREE.MathUtils.degToRad(90 - elevation), THREE.MathUtils.degToRad(azimuth));
+      controlsRef.current?.target.set(0, 0, 0);
+      currentObjectRef.current = object;
+      scene.add(object);
+      setIsLoading(false);
+    }).catch((error) => {
+      if (!wanted) return;
+      console.error('Error loading GLB:', error);
+      setIsLoading(false);
+    }).finally(() => draco.dispose());
+
+    return () => {
+      wanted = false;
+      if (shown) drop(shown);
       currentObjectRef.current = null;
-    }
+    };
+  }, [isOpen, selectedModel]);
 
-    const modelConfig = AVAILABLE_MODELS.find((m) => m.id === selectedModel) || AVAILABLE_MODELS[0];
-    const loader = new GLTFLoader();
-    const dracoLoader = new DRACOLoader();
-    dracoLoader.setDecoderPath('https://www.gstatic.com/draco/versioned/decoders/1.5.7/');
-    loader.setDRACOLoader(dracoLoader);
-
-    loader.load(
-      modelConfig.path,
-      (gltf) => {
-        const object = gltf.scene;
-        currentObjectRef.current = object;
-
-        // Auto-center and Scale
-        const box = new THREE.Box3().setFromObject(object);
-        const center = box.getCenter(new THREE.Vector3());
-        const size = box.getSize(new THREE.Vector3());
-        const maxDim = Math.max(size.x, size.y, size.z);
-        const scale = 1.8 / (maxDim || 1);
-
-        object.scale.setScalar(scale);
-        object.position.sub(center.multiplyScalar(scale));
-        object.position.y += 0.05;
-
-        let meshCount = 0;
-        let triCount = 0;
-
-        object.traverse((child) => {
-          if ((child as THREE.Mesh).isMesh) {
-            const mesh = child as THREE.Mesh;
-            meshCount++;
-            mesh.castShadow = true;
-            mesh.receiveShadow = true;
-
-            if (mesh.geometry) {
-              triCount += mesh.geometry.index
-                ? mesh.geometry.index.count / 3
-                : mesh.geometry.attributes.position.count / 3;
-            }
-
-            if (mesh.material) {
-              const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
-              materials.forEach((m) => {
-                const mat = m as THREE.MeshStandardMaterial;
-                mat.wireframe = wireframe;
-
-                // Keep the authored PBR values (same as Blender). Only neutralise baked
-                // white emissive with no emissive texture, which blows out Austro/VRDE.
-                if (mat.emissive && !mat.emissiveMap) {
-                  if (mat.emissive.r > 0.35 && mat.emissive.g > 0.35 && mat.emissive.b > 0.35) {
-                    mat.emissive.setHex(0x000000);
-                  }
-                }
-
-                // Sharper textures at grazing angles
-                const maxAniso = rendererRef.current?.capabilities.getMaxAnisotropy() ?? 1;
-                [mat.map, mat.normalMap, mat.roughnessMap, mat.metalnessMap, mat.aoMap, mat.emissiveMap].forEach((t) => {
-                  if (t) t.anisotropy = maxAniso;
-                });
-
-                mat.needsUpdate = true;
-              });
-            }
-          }
-        });
-
-        setModelStats({ meshes: meshCount, triangles: Math.round(triCount) });
-        scene.add(object);
-        setIsLoading(false);
-      },
-      undefined,
-      (err) => {
-        console.error('Error loading GLB:', err);
-        setIsLoading(false);
-      }
-    );
-  }, [isOpen, selectedModel, wireframe]);
+  // Wireframe on the model that is shown, without loading it again
+  useEffect(() => {
+    currentObjectRef.current?.traverse((child) => {
+      const mesh = child as THREE.Mesh;
+      if (mesh.isMesh) for (const material of [mesh.material].flat()) (material as THREE.MeshStandardMaterial).wireframe = wireframe;
+    });
+  }, [wireframe, isLoading]);
 
   if (!isOpen) return null;
 
@@ -335,7 +309,7 @@ export const ModelViewerModal: React.FC<ModelViewerModalProps> = ({ isOpen, onCl
         </div>
 
         {/* 3D Canvas Viewport */}
-        <div className={`relative flex-1 ${darkStudio ? 'bg-[#141415]' : 'bg-[#fcfbf9]'} overflow-hidden`}>
+        <div className={`relative flex-1 ${darkStudio ? 'bg-[#141415]' : 'bg-[#e9e6df]'} overflow-hidden`}>
           {isLoading && (
             <div className="absolute inset-0 flex flex-col items-center justify-center bg-stone-50/80 z-10 backdrop-blur-xs">
               <div className="size-6 border-2 border-stone-300 border-t-stone-800 rounded-full animate-spin" />

@@ -20,6 +20,8 @@ FINISH = {"M_Chrome": "machined", "M_PlasticWhite": "paint_white", "M_Cobalt": "
           "M_PlasticTheme": "plastic_green", "M_Steel": "cast", "M_SteelDark": "steel_dark", "M_Copper": "copper", "M_TimingBelt": "rubber", "M_Rubber": "rubber",
           "M_MetalPaintedBlack": "paint_black", "M_Black": "rubber", "M_SteelBlack": "cast_dark", "Rotax914_Extras": "steel"}
 BY_NODE = {"Exhaust_System": "exhaust", "Fittings_": "steel", "Oil_Tank_M_Chrome": "machined"}       # node name starts with ...: metal finish of that part
+# stainless exhaust with a hint of warmth, and covers no brighter than the metal around them (Prasad, 27 Dec 2026)
+COLOUR = {"machined": (.56, .563, .567), "exhaust": (.40, .385, .365), "paint_white": (.38, .38, .37)}
 VIEWS = {"front_right": (1, -1.1, .55), "rear_left": (-1, 1.1, .6), "close": (1, -1.1, .551)}
 
 
@@ -73,6 +75,8 @@ def main():
 
     unit = 100                                                                   # the official model is drawn in centimetres
     print("SIZE", [round(max((o.matrix_world @ be.Vector(c))[i] for o in objects for c in o.bound_box) - min((o.matrix_world @ be.Vector(c))[i] for o in objects for c in o.bound_box), 1) for i in range(3)], "cm")
+    for name, colour in COLOUR.items():
+        mt.FINISH[name] = (colour, *mt.FINISH[name][1:])
     finishes = mt.materials(sorted({*FINISH.values(), *BY_NODE.values()}))
     for o in objects:
         weld(o.data)
