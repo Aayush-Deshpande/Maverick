@@ -1,23 +1,23 @@
 # Understanding the Engineering Problem
 
-[Introducing PS-26054](01-introducing-ps26054.md) laid out what DRDO asked for. This article details why conventional health monitoring falls short on a MALE UAV, the single-engine pusher dilemma, and why solving this requires a genuine cyber-physical digital twin.
+[Introducing PS-26054](01-introducing-ps26054.md) covers what DRDO asked for. This page explains why ordinary engine monitoring is not enough for a MALE UAV, and what a digital twin adds.
 
 ---
 
-## The Operational Reality: One Engine, No Second Chance
+## One engine, no second chance
 
-Unlike commercial airliners or twin-engine military transports that possess multi-engine redundancy, tactical and MALE UAV platforms (such as the ADE Tapas-BH-201 and Archer) operate in a **single-engine pusher configuration**. If the aero-piston powerplant fails in flight:
+An airliner or a twin-engine transport can lose an engine and keep flying. Tactical and MALE UAVs such as the ADE Tapas-BH-201 and Archer have a **single engine that pushes from the back**. If it fails in flight:
 
-1. **Zero Redundancy:** There is no second engine to maintain altitude.
-2. **Propeller Windmilling Drag:** A dead pusher propeller cannot always be feathered, increasing airframe parasite drag and degrading the best glide ratio ($L/D_{\max}$).
-3. **No Human Tactile Sensory Feedback:** There is no human pilot sitting in the cockpit to feel engine roughness, smell burning lubricant, or notice high-frequency airframe vibrations. Everything depends entirely on downlinked avionics telemetry.
-4. **Hostile Geographic Consequences:** An in-flight engine failure over contested borders (such as the Line of Actual Control in Ladakh or the Thar Desert) results in airframe capture, sensitive payload compromise, or unrecoverable wreckage in mountainous ravines.
+1. **Nothing else holds the altitude.** There is no second engine.
+2. **The dead propeller adds drag.** It cannot always be feathered, so the aircraft glides less far than its best glide ratio ($L/D_{\max}$).
+3. **Nobody on board notices.** A pilot would feel the roughness, smell burning oil or hear a new vibration. Here, the ground crew has only the telemetry.
+4. **The landing place may be the worst one possible.** Along the Line of Actual Control in Ladakh or in the Thar Desert, the aircraft can be captured, its payload compromised, or the wreck lost in a ravine.
 
 ---
 
-## The Fatal Flaws of Conventional Threshold Monitoring
+## Why fixed limits are not enough
 
-Conventional engine health monitoring relies on static redline thresholds: comparing parameters like Cylinder Head Temperature ($CHT$) or Oil Pressure ($P_{\text{oil}}$) against fixed scalar bounds. While simple to implement, this approach is **structurally late and operationally dangerous**:
+Ordinary monitoring compares each reading, such as Cylinder Head Temperature ($CHT$) or Oil Pressure ($P_{\text{oil}}$), with a fixed number. It is simple to build, but it speaks up **late, when there is little left to save**:
 
 ```mermaid
 flowchart TD
@@ -35,40 +35,42 @@ flowchart TD
     end
 ```
 
-### 1. The "Structurally Late" Dilemma
+### 1. The warning comes at the end
 
-A threshold trip marks the end of a catastrophic process, not its beginning. By the time a cylinder head temperature crosses its redline or oil pressure drops below its minimum, mechanical degradation (such as con-rod bearing spalling or exhaust valve neck stretching) has progressed to irreversible failure. The time window left for operator intervention is measured in seconds.
+When the cylinder head passes its red line or the oil pressure drops below its minimum, the damage (such as con-rod bearing spalling or exhaust valve neck stretching) is already permanent. The operator has seconds left to act.
 
-### 2. High False Alarm Rates Under Dynamic Mission Profiles
+### 2. A changing flight sets off false alarms
 
-A fixed band cannot tell a hot climb from a failing engine. We measured this on real data: on 36 airborne hours of a real Rotax 914 (NASA ACES flights, docs/verification/bench_aces_2026-12-26.md) the oil temperature sat below the manual's 90-110 °C "normal" band 93 % of the time, so a band-based alert would have shown amber for most of every healthy flight. Fixed thresholds either nuisance-alarm or must be relaxed until real failures slip through. ANUMAAN compares each reading with what the twin expects for the current altitude, outside air temperature and power, so a hot day raises the expected values instead of raising an alarm (test: an ISA+30 desert flight gives no confident fault).
+A fixed band cannot tell a hot climb from a failing engine. We measured this on real data: on 36 airborne hours of a real Rotax 914 (NASA ACES flights, docs/verification/bench_aces_2026-12-26.md) the oil temperature sat below the manual's 90-110 °C "normal" band 93 % of the time. An alert based on that band would have shown amber for most of every healthy flight. Either the operator learns to ignore it, or someone loosens the limit until real failures slip through.
+
+ANUMAAN compares each reading with what the twin expects at the current altitude, outside air temperature and power. A hot day raises the expected values instead of raising an alarm (test: an ISA+30 desert flight gives no confident fault).
 
 ---
 
-## The Core Mathematical Challenge: Sensor Drift vs. Physical Degradation
+## Is it the engine or the sensor?
 
-A fundamental challenge in aerospace diagnostics is the mathematical ambiguity between a failing sensor and a failing engine:
+A failing sensor and a failing engine can produce the same number on the screen:
 
 $$y_{\text{meas}}(t) = x_{\text{phys}}(t) + b_{\text{sensor}}(t) + v(t)$$
 
 Where:
 
-- $x_{\text{phys}}(t)$ is the true physical thermodynamic state (e.g., actual exhaust gas temperature).
-- $b_{\text{sensor}}(t)$ is sensor bias or drift (e.g., thermocouple metallurgy oxidation shifting the Seebeck coefficient by $-40^\circ\text{C}$).
+- $x_{\text{phys}}(t)$ is the true physical state (e.g., actual exhaust gas temperature).
+- $b_{\text{sensor}}(t)$ is sensor bias or drift (e.g., an oxidised thermocouple whose Seebeck coefficient has shifted the reading by $-40^\circ\text{C}$).
 - $v(t) \sim \mathcal{N}(0, \sigma^2)$ is electrical measurement noise.
 
-If $y_{\text{meas}}$ drops by $50^\circ\text{C}$, a naive monitoring system cannot determine whether the injector is clogged or the thermocouple is failing. This distinction is critical:
+If $y_{\text{meas}}$ drops by $50^\circ\text{C}$, a simple system cannot say whether the injector is clogged or the thermocouple is dying. The right response is completely different:
 
-- If the **sensor is failing**, the engine is healthy; aborting a multi-million-dollar surveillance mission is an operational failure.
-- If the **injector is failing**, the cylinder is burning lean; continuing the flight will burn through the exhaust valve within 20 minutes, causing catastrophic in-flight shutdown (IFSD).
+- If the **sensor is failing**, the engine is healthy, and turning back throws away a multi-million-dollar surveillance mission for nothing.
+- If the **injector is failing**, the cylinder is burning lean. Flying on will burn through the exhaust valve within 20 minutes and stop the engine in flight.
 
-ANUMAAN separates the two in two layers. One-channel checks catch stuck, spiking, out-of-range and too-fast readings. The Bayesian isolator then compares hypotheses: a real engine fault moves its physically coupled channels together (a clogged injector changes EGT, CHT and power), while a sensor fault moves one channel only. It also tells a steadily growing offset (drift, S03) from one that appears and holds (bias, S02) by watching the trend over two minutes. Every diagnosis lists the channels that support and contradict it.
+ANUMAAN separates the two in two steps. First, checks on each channel catch readings that are stuck, spiking, out of range or changing too fast. Then the Bayesian isolator compares explanations. A real engine fault moves several linked readings together (a clogged injector changes EGT, CHT and power), while a sensor fault moves one channel only. By watching the trend over two minutes, it also tells an offset that keeps growing (drift, S03) from one that appears and holds (bias, S02). Every diagnosis lists the channels that support it and the ones that speak against it.
 
 ---
 
-## Propulsion Failure Hierarchy (MIL-STD-1629A FMECA)
+## What can fail (MIL-STD-1629A FMECA)
 
-To address all failure modes systematically, ANUMAAN structures its diagnostic reasoning across the six core subsystems of aero-piston powerplants:
+We sorted the failures into the six main subsystems of a piston aero-engine:
 
 ```mermaid
 flowchart TD
@@ -100,19 +102,19 @@ flowchart TD
 
 ---
 
-## Why a Digital Twin is the Only Viable Solution
+## What a digital twin adds
 
-The remedy demanded by DRDO PS-26054 is a **continuous, physics-grounded Digital Twin**:
+A twin that knows the engine's physics can do three things a fixed limit cannot:
 
-1. **Dynamic Expected-Value Generation:** The 0D/1D physics engine continuously computes what every sensor _ought to read_ given altitude, outside temperature, throttle setting, and airspeed.
-2. **Normalized Physics Residuals:** Taking the difference between measured and expected states ($\mathbf{r}^*(t) = \mathbf{y}_{\text{meas}} - \hat{\mathbf{y}}_{\text{mvem}}$) removes most of the flight-envelope dependence, so a fault shows as a residual well before a hard limit is reached (how early depends on the fault; see the inject-anywhere acceptance run).
-3. **Closing the Loop to Mission Reliability:** Connecting real-time engine health to tactical flight envelopes, remaining mission endurance ($RME$), and aerodynamic glide reachability cones ($L/D_{\max}$) to guide the operator toward safe landing fields before catastrophe strikes.
+1. **Say what each sensor should read.** The 0D/1D physics engine works this out continuously from altitude, outside temperature, throttle setting and airspeed.
+2. **Look at the difference.** Subtracting the expected state from the measured one ($\mathbf{r}^*(t) = \mathbf{y}_{\text{meas}} - \hat{\mathbf{y}}_{\text{mvem}}$) removes most of the effect of the flight condition. A fault then shows well before a hard limit is reached (how early depends on the fault; see the inject-anywhere acceptance run).
+3. **Turn engine health into a flight decision.** It feeds the remaining mission endurance ($RME$) and the glide range ($L/D_{\max}$), so the operator can head for a safe airfield while there is still time.
 
 ---
 
-## Fundamental Distinction: Aero-Piston Reciprocating vs. Jet Turbofans
+## A piston engine is not a small jet
 
-A common engineering error in UAV prognostics is attempting to transfer gas turbine algorithms directly to aero-piston powerplants. Their underlying thermodynamics and failure physics are fundamentally distinct:
+Much of the published work on engine health is about gas turbines. Those methods do not carry over directly, because the two engines work and fail differently:
 
 | Characteristic           | Aero-Piston Reciprocating Engine                                                                                                             | Jet Engine / Gas Turbine                                                                         |
 | :----------------------- | :------------------------------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------- |
@@ -125,9 +127,9 @@ A common engineering error in UAV prognostics is attempting to transfer gas turb
 
 ---
 
-## Reliability Engineering Foundations: RAM Formulations
+## The reliability terms we use
 
-To quantify propulsion dependability under military operational requirements, ANUMAAN grounds its prognostics in classical Reliability, Availability, and Maintainability (RAM) engineering:
+These are the standard definitions from Reliability, Availability, and Maintainability (RAM) engineering:
 
 1. **Reliability Function ($R(t)$):** The probability that the aero-piston powerplant operates without propulsion-induced failure throughout duration $t$:
    $$R(t) = \mathbb{P}[T > t] = \exp\left( -\int_0^t \lambda(\tau) \, d\tau \right)$$
@@ -143,9 +145,9 @@ To quantify propulsion dependability under military operational requirements, AN
 
 ---
 
-## The Ten Hackathon Traps vs. Five Credibility Pillars
+## What we wanted to avoid
 
-Evaluation panels comprised of DRDO scientists and flight test engineers quickly disqualify superficial prototypes. The following comparison highlights the ten superficial traps that fail in defence aviation versus the five credibility pillars enforced in ANUMAAN:
+We made a list of ten shortcuts that make a demo look good and fall apart under questions. Next to it are the five rules we hold ourselves to:
 
 ```mermaid
 graph TD
@@ -173,7 +175,7 @@ graph TD
     end
 ```
 
-Each pillar is backed by a test or a measured report: the real-flight limits check (NASA ACES), a method check of the RUL intervals on NASA C-MAPSS (a turbofan benchmark, so it shows the method works, not aero-piston accuracy), the drift-vs-bias isolation tests and the golden copilot answers. Simulator results are labelled SIMULATION and never quoted as field accuracy.
+Each rule is backed by a test or a measured report: the real-flight limits check (NASA ACES), a method check of the RUL intervals on NASA C-MAPSS (a turbofan benchmark, so it shows the method works, not aero-piston accuracy), the drift-vs-bias isolation tests and the golden copilot answers. Simulator results are labelled SIMULATION and never quoted as field accuracy.
 
 ---
 

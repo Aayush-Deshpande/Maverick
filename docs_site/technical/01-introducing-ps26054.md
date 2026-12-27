@@ -2,23 +2,22 @@
 
 > **Built vs roadmap.** Items marked *(roadmap)* are designed but not built or not certified; everything else is running code with a test or a measured report (docs/verification/). ANUMAAN is a research prototype: it is not certified to DO-178C, CEMILAC or ASTM standards.
 
+DRDO, under the Department of Defence R&D, set this problem for the Smart India Hackathon. It sits in the Software category, under the Robotics and Drones theme, and its title is **AI-Enabled Real-Time Digital Twin System for Health Monitoring, Fault Prediction and Mission Reliability Enhancement of Aero Piston Engines used in MALE UAVs**.
 
-Smart India Hackathon Problem Statement 26054 was issued by the Defence Research and Development Organisation (DRDO), under the Department of Defence R&D, in the Software category under the Robotics and Drones theme. Its title is **AI-Enabled Real-Time Digital Twin System for Health Monitoring, Fault Prediction and Mission Reliability Enhancement of Aero Piston Engines used in MALE UAVs**.
-
-The statement asks for something specific, rigorous, and cyber-physical: an active state observer, not a cosmetic CAD visualizer; a system that computes tactical mission reliability and aerodynamic reachability, not one that merely displays sensor values after they cross a fixed threshold. This article introduces the problem on its own terms, as DRDO framed it, before describing how ANUMAAN answers it.
+A 3D model that spins on a screen would not answer it. DRDO wants a twin that follows a running engine, works out what its sensors cannot measure, and tells the operator what a fault means for the flight. This page covers the problem as DRDO wrote it, then where ANUMAAN answers each part.
 
 ---
 
-## Operational Background & Indian Defence Context
+## Where these aircraft fly
 
-Medium Altitude Long Endurance (MALE) and tactical unmanned aerial systems (such as the **ADE Tapas-BH-201**, **Archer**, and **Rustom-II**) are deployed by the Indian Armed Forces for long-duration intelligence, surveillance, reconnaissance (ISR), maritime patrol, and border security.
+The Indian Armed Forces use Medium Altitude Long Endurance (MALE) and tactical unmanned aircraft, such as the **ADE Tapas-BH-201**, **Archer** and **Rustom-II**, for long surveillance flights, maritime patrol and border security.
 
-Propulsion reliability dictates mission success: on single-engine pusher configurations, an in-flight engine failure leaves no secondary powerplant. The consequences are immediate: airframe hull loss, mission abort over contested territory, or loss of high-value payload in inaccessible mountain terrain.
+A single-engine pusher aircraft has nothing to fall back on. If the engine stops, the mission ends, and the aircraft and its payload may come down over contested ground or in mountains nobody can reach.
 
-The operational flight envelope spans the most unforgiving environments in military aviation:
-- **Operating Altitudes:** Sea level (0 ft) to $30,000\text{ ft}$ AMSL.
-- **Ambient Thermal Bounds:** $-40^\circ\text{C}$ sub-zero cold soak at forward operating airfields (e.g., Ladakh, Siachen, AFS Leh) to $+50^\circ\text{C}$ extreme heat and dust ingestion (e.g., Thar Desert, AFS Jodhpur).
-- **Target Aero-Piston Powerplants:** Turbocharged spark-ignition engines (Rotax 914 F, Rotax 915 iS), common-rail aero-diesels (Austro Engine AE300), and indigenous compression-ignition defence engines (DRDO VRDE Jayem 2.2L).
+The engines have to cope with a wide range of conditions:
+- **Altitude:** sea level (0 ft) to $30,000\text{ ft}$ AMSL.
+- **Temperature:** from a $-40^\circ\text{C}$ cold soak at forward airfields (e.g., Ladakh, Siachen, AFS Leh) to $+50^\circ\text{C}$ with heavy dust (e.g., Thar Desert, AFS Jodhpur).
+- **Engines:** turbocharged petrol engines (Rotax 914 F, Rotax 915 iS), common-rail aero-diesels (Austro Engine AE300), and Indian diesel engines (DRDO VRDE Jayem 2.2L).
 
 ```mermaid
 graph TD
@@ -32,35 +31,33 @@ graph TD
     end
 ```
 
-Conventional UAV engine monitoring relies on static, threshold-based warning logic. If Cylinder Head Temperature exceeds $135^\circ\text{C}$, an alarm sounds. This reactive approach has two major failure modes:
-1. **Late Annunciation:** An alarm fires only after irreversible mechanical or thermal damage has already occurred.
-2. **False Alarms under Environmental Shifts:** Climbing into thin air or operating in Siachen shifts the thermodynamic baseline, causing static limiters to trigger false alarms during combat maneuvers.
+Most UAV engine monitoring uses fixed limits. If Cylinder Head Temperature passes $135^\circ\text{C}$, an alarm sounds. That goes wrong in two ways:
+1. **The alarm is late.** By the time it sounds, the heat or wear has already done permanent damage.
+2. **The alarm is wrong.** Thin air or a cold day at Siachen moves every normal reading, so a healthy engine can trip a fixed limit in the middle of a manoeuvre.
 
 ---
 
-## The Expected Solution, Parts A through F
+## What DRDO asks for, parts A to F
 
-The problem statement decomposes the expected system into six coordinated parts:
+**A. Digital twin core.** A virtual engine that stays in step with live engine data, built in modules so that new engines and platforms can be added. Real-time data input is the starting point.
 
-**A. Digital Twin Core Framework.** A virtual engine model kept synchronized with live engine data, built as a modular architecture so it can scale to new engines or platforms, with real-time data ingestion as a baseline capability.
+**B. Health monitoring.** Continuous checks on each engine subsystem, with health indices for predictive maintenance. Eight groups of readings are named: RPM, Cylinder Head Temperature, Exhaust Gas Temperature, oil pressure and temperature, fuel flow, vibration signatures, battery and alternator health, and injection timing parameters.
 
-**B. Health Monitoring System.** Continuous assessment of engine subsystem condition and generation of health indices for predictive maintenance, across eight monitored parameter groups: RPM, Cylinder Head Temperature, Exhaust Gas Temperature, oil pressure and temperature, fuel flow, vibration signatures, battery and alternator health, and injection timing parameters.
+**C. Fault detection and prediction.** Moving from fixed limits to prediction for eight problems: misfire conditions, injector abnormalities, cooling degradation, lubrication issues, sensor drift or failure, combustion instability, overheating trends, and abnormal vibration patterns.
 
-**C. Fault Detection and Predictive Analytics.** A transition from threshold-based monitoring to predictive diagnostics, targeting eight specific detection and prediction problems: misfire conditions, injector abnormalities, cooling degradation, lubrication issues, sensor drift or failure, combustion instability, overheating trends, and abnormal vibration patterns.
+**D. AI/ML layer.** Learning methods for anomaly detection, Remaining Useful Life, trend analysis and maintenance recommendations.
 
-**D. AI/ML Layer.** Adaptive learning capability supporting anomaly detection algorithms, Remaining Useful Life estimation, trend analysis, and predictive maintenance recommendations.
+**E. Simulation and replay.** Playing back past missions and simulating the engine under stress: high altitude, endurance missions, hot weather and rapid throttle changes.
 
-**E. Simulation and Replay Capability.** Reproduction of engine behavior for mission analysis: replay of historical mission data, environmental condition simulation, and behavior simulation across specific stress cases including high-altitude operation, endurance missions, hot-weather operation, and rapid throttle transitions.
+**F. Dashboard.** One interface for UAV operators, propulsion engineers and maintenance teams, with live engine health, fault alerts, efficiency trends, maintenance advice and a health report for each mission.
 
-**F. Visualization Dashboard.** An operational interface for UAV operators, propulsion engineers, and maintenance teams covering real-time engine health status, fault alerts, efficiency trends, maintenance advisories, and mission-wise health reports.
-
-The problem statement also highlights key desired innovation areas: physics-informed AI, edge AI for UAV applications, lightweight onboard analytics, hybrid thermodynamic and data-driven models, federated learning, explainable AI for fault diagnosis, secure telemetry architecture, and autonomous maintenance advisory systems.
+DRDO also lists areas where it would like to see new ideas: physics-informed AI, edge AI for UAVs, lightweight onboard analytics, models that combine thermodynamics with data, federated learning, explainable AI for fault diagnosis, secure telemetry, and autonomous maintenance advice.
 
 ---
 
-## The Five Pillars of DRDO's Solution Intent
+## How we read the problem
 
-A thorough reverse-engineering of DRDO Problem Statement 26054 reveals five engineering pillars that define the expected solution:
+We took the statement apart and found five things a good answer has to do:
 
 ```mermaid
 graph TD
@@ -79,17 +76,15 @@ graph TD
     end
 ```
 
-1. **Pillar 1: Real-Time Synchronization.** The twin follows every set of readings, from the simulator, a recording or the CAN bus. A Kalman filter estimates cooling health, and virtual sensors give peak cylinder pressure, turbine inlet temperature and oil-film thickness.
-2. **Pillar 2: True Multi-Physics Modeling.** A mean-value engine model with separate cylinders covers air path, turbocharger, combustion, propeller, heat, oil and vibration. It removes the effect of altitude, weather and lever from every reading.
-3. **Pillar 3: Honest AI/ML.** Machine learning models that ingest **normalized physics residuals** rather than raw temperatures, utilizing Extreme Value Theory (EVT) and Conformal Prediction intervals targeting 95% coverage (measured: 91-97% by engine on the simulator, 91-95% on NASA C-MAPSS) instead of bare point estimates.
-4. **Pillar 4: Tactical Mission Reliability.** Turning engine condition into flight decisions: whether a limit is reached before the mission ends, and which airfield can be reached if the engine stops.
-5. **Pillar 5: Defence Sovereignty & Modularity.** Offline-capable architecture (local LLM optional); a certification path along CEMILAC DDPMAS / DO-178C and an ASTM F3269-style run-time monitor are roadmap, not built or certified.
+1. **Follow the engine in real time.** The twin follows every set of readings, from the simulator, a recording or the CAN bus. A Kalman filter estimates cooling health, and virtual sensors give peak cylinder pressure, turbine inlet temperature and oil-film thickness.
+2. **Model the physics.** A mean-value engine model with separate cylinders covers air path, turbocharger, combustion, propeller, heat, oil and vibration. It removes the effect of altitude, weather and lever from every reading.
+3. **Be honest about the AI.** The learned models work on **normalized physics residuals**, not raw temperatures. They use Extreme Value Theory (EVT) and conformal prediction intervals that aim for 95% coverage (measured: 91-97% by engine on the simulator, 91-95% on NASA C-MAPSS) instead of a single number with no error range.
+4. **Help with the mission.** Will the engine reach a limit before the mission ends? If it stops, which airfield can the aircraft reach?
+5. **Work without outside help.** ANUMAAN can run offline (a local language model is optional). A certification path along CEMILAC DDPMAS / DO-178C and an ASTM F3269-style run-time monitor are roadmap, not built or certified.
 
 ---
 
-## How ANUMAAN Answers the Problem Statement
-
-Each requirement of DRDO PS-26054, and where it is met:
+## Where ANUMAAN answers it
 
 | The problem statement asks for | What ANUMAAN does | Measured |
 | :--- | :--- | :--- |
@@ -106,9 +101,9 @@ Each requirement of DRDO PS-26054, and where it is met:
 
 ---
 
-## The Indian Defence Aviation Ecosystem
+## Who is involved
 
-Problem Statement 26054 is formulated directly under the Department of Defence R&D (DRDO) within the Ministry of Defence, Government of India. The system addresses a concrete network of laboratories, production agencies, and certification authorities:
+The problem comes from DRDO, in the Ministry of Defence. These are the laboratories, manufacturers and certification bodies around it:
 
 ```mermaid
 graph TD
@@ -143,13 +138,13 @@ graph TD
 
 ---
 
-## Strategic Autonomy & Supply Chain Sovereignty
+## Why an Indian system matters
 
-A primary operational driver behind Problem Statement 26054 is strategic autonomy under the Government of India *Atmanirbhar Bharat* initiative.
+*Atmanirbhar Bharat*, the government's self-reliance programme, is a large part of why DRDO is asking.
 
-1. **Foreign Export Vulnerability:** In multiple international conflicts, foreign aero-engine suppliers (such as European and North American manufacturers of Rotax 914/915 powerplants) suspended engine shipments and spare parts deliveries under dual-use export embargoes. Grounding UAV fleets due to supply chain blockades represents an unacceptable defence vulnerability.
-2. **Proprietary Protocol Barriers:** Foreign commercial engine controllers frequently encrypt their diagnostic protocols (CAN/UDS/XCP) and withhold low-level combustion maps from military operators. A sovereign digital twin establishes an open, hardware-agnostic thermodynamic observer that eliminates foreign vendor lock-in.
-3. **Support for Indigenous Engines:** DRDO is developing domestic four-stroke aero-engines (such as the VRDE 180 HP program). Deploying the digital twin during test bench qualification at VRDE Ahmednagar accelerates engine development by pinpointing localized cooling and friction deficits before expensive flight trials.
+1. **Imported engines can be cut off.** In several international conflicts, foreign aero-engine suppliers (such as European and North American manufacturers of Rotax 914/915 powerplants) stopped shipping engines and spare parts under dual-use export embargoes. A blocked supply chain can ground a whole UAV fleet.
+2. **Their data can be closed.** Foreign engine controllers often encrypt their diagnostic protocols (CAN/UDS/XCP) and do not share detailed combustion maps with military operators. A twin owned in India gives an independent view of the engine, whoever built it.
+3. **Indian engines need testing.** DRDO is developing its own four-stroke aero-engines (such as the VRDE 180 HP program). Using the twin on the test bench at VRDE Ahmednagar can point to local cooling and friction problems before expensive flight trials.
 
 ---
 
@@ -165,13 +160,11 @@ To maintain engineering discipline and prevent ambiguous claims, all technical c
 
 ---
 
-## Structure of this Technical Portal
+## Where to read next
 
-This documentation site is organized to walk through each layer of the architecture from first principles to flight operations:
-- **System Architecture & Coexisting Runtimes** ([04-system-architecture.md](04-system-architecture.md))
-- **Digital Twin & Physics Core** ([05-the-digital-twin.md](05-the-digital-twin.md), [06-engine-physics.md](06-engine-physics.md), [07-telemetry-and-sensors.md](07-telemetry-and-sensors.md), [08-residual-analysis.md](08-residual-analysis.md))
-- **AI/ML Stack & Diagnostics** ([09-ai-ml-architecture.md](09-ai-ml-architecture.md), [10-bio-inspired-sparse-novelty-coding.md](10-bio-inspired-sparse-novelty-coding.md), [11-fault-diagnosis.md](11-fault-diagnosis.md), [12-vibration-analysis.md](12-vibration-analysis.md))
-- **Prognostics & Mission Systems** ([13-degradation-modeling.md](13-degradation-modeling.md), [14-remaining-useful-life.md](14-remaining-useful-life.md), [15-dataset-strategy.md](15-dataset-strategy.md), [16-mission-planning.md](16-mission-planning.md), [17-mission-reliability.md](17-mission-reliability.md))
-- **Interactive 3D Twin & Simulation** ([18-3d-digital-twin.md](18-3d-digital-twin.md), [19-blender-and-simulation-environment.md](19-blender-and-simulation-environment.md))
-- **Operator GCS & Verification** ([20-operator-gcs.md](20-operator-gcs.md), [21-validation-and-experiments.md](21-validation-and-experiments.md), [22-end-to-end-demonstration.md](22-end-to-end-demonstration.md), [23-technology-stack.md](23-technology-stack.md))
-
+- [System architecture](04-system-architecture.md)
+- The twin and its physics: [digital twin](05-the-digital-twin.md), [engine physics](06-engine-physics.md), [telemetry and sensors](07-telemetry-and-sensors.md), [residual analysis](08-residual-analysis.md)
+- Finding faults: [AI/ML](09-ai-ml-architecture.md), [novelty coding](10-bio-inspired-sparse-novelty-coding.md), [fault diagnosis](11-fault-diagnosis.md), [vibration](12-vibration-analysis.md)
+- Looking ahead: [degradation](13-degradation-modeling.md), [remaining useful life](14-remaining-useful-life.md), [datasets](15-dataset-strategy.md), [missions](16-mission-planning.md), [mission reliability](17-mission-reliability.md)
+- The 3D view: [3D digital twin](18-3d-digital-twin.md), [Blender](19-blender-and-simulation-environment.md)
+- Using and checking it: [operator station](20-operator-gcs.md), [validation](21-validation-and-experiments.md), [demonstration](22-end-to-end-demonstration.md), [technology stack](23-technology-stack.md)

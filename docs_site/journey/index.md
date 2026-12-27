@@ -1,8 +1,8 @@
 # Our SIH Journey
 
-Before ANUMAAN was a project with thousands of lines of code, physics equations, and 3D engine models, it was just a group of college students sitting together with hot cups of tea, staring at an intimidating problem statement from DRDO.
+ANUMAAN started with a group of college students, some hot tea and a DRDO problem statement that looked far too hard for us.
 
-This is the real, unvarnished story of our Smart India Hackathon (SIH 2026) journey: the late-night lab sessions, the visit to DRDO in Pune that changed everything, the bugs that kept us awake until 4 AM, and the pride of presenting our working system to our college professors.
+This is how it went during Smart India Hackathon (SIH 2026): the late nights in the lab, the visit to DRDO in Pune, the bugs that kept us awake until 4 AM, and the day we showed our professors a working system.
 
 ---
 
@@ -21,10 +21,10 @@ flowchart LR
 ## Chapters in Our Story
 
 ### [Chapter 01: From an Empty Screen to a Working Twin](journey/01-the-engineering-story)
-How six students picked one of the toughest defense problem statements in SIH, visited the DRDO R&DE (Engrs) facility in Pune on 2nd September, and spent weeks of sleepless nights turning textbook formulas and Blender models into a living, breathing digital twin.
+Six of us picked one of the toughest defence problems in SIH and visited DRDO R&DE (Engrs) in Pune on 2nd September. Then we spent weeks turning textbook formulas and Blender models into a twin that runs.
 
 ### [Chapter 02: Facing the Evaluators: College Round to the Grand Finale](journey/02-preparing-for-evaluation)
-The nervous energy outside the RSCOE incubation center, standing before senior college professors, opening our laptops to run live failure simulations, answering tough questions from the panel, and earning our spot to represent our institute.
+Waiting nervously outside the RSCOE incubation centre, running live failures in front of senior professors, answering their questions, and earning our place to represent the institute.
 
 ---
 
