@@ -1,0 +1,43 @@
+# ANUMAAN backend on the Oracle server: the API server behind Caddy (HTTPS). Started by deploy.sh; see README.md.
+# https://docs.docker.com/reference/compose-file/services/ and https://caddyserver.com/docs/running
+name: anumaan
+
+x-logs: &logs
+  driver: json-file
+  options: {max-size: 10m, max-file: "3"}
+
+services:
+  api:
+    image: anumaan:${ANUMAAN_TAG:?set by deploy.sh}
+    environment:
+      ANUMAAN_ISOLATION: shared
+      ANUMAAN_LLM_PROVIDER: ${ANUMAAN_LLM_PROVIDER:-none}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      ANUMAAN_CORS_ORIGINS: ${ANUMAAN_CORS_ORIGINS:?the website addresses, in /opt/anumaan/.env}
+    expose: ["8000"]             # only Caddy reaches it; never publish this port
+    volumes: ["var:/app/var"]
+    cpus: 1.5                    # the limits keep SSH and Caddy responsive under load
+    mem_limit: 2g
+    restart: unless-stopped
+    logging: *logs
+
+  caddy:
+    image: caddy:2.11.9
+    environment:
+      API_DOMAIN: ${API_DOMAIN:?the backend's name, in /opt/anumaan/.env}
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./conf:/etc/caddy:ro
+      - caddy_data:/data         # certificates: keep this volume, or every start asks for new ones
+      - caddy_config:/config
+    cpus: 0.4
+    mem_limit: 256m
+    depends_on:
+      api: {condition: service_healthy}
+    restart: unless-stopped
+    logging: *logs
+
+volumes:
+  var:
+  caddy_data:
+  caddy_config:

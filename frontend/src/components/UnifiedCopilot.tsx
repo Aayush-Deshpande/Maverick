@@ -23,6 +23,7 @@ import { UnifiedTelemetryState } from '../types/telemetry';
 import { AerospaceMarkdown } from './AerospaceMarkdown';
 import { PanelInfoModal } from './PanelInfoModal';
 import { newConversationId } from '../api/session';
+import { askFailureText, noticeText, wordedBy, type CopilotNotice } from '../utils/copilotNotice';
 
 interface UnifiedCopilotProps {
   state: UnifiedTelemetryState;
@@ -37,7 +38,8 @@ interface ChatMessage {
   citations?: string[];
   sources?: string[];
   tools?: string[];
-  provider?: string;
+  wordedBy?: string;
+  notice?: string;
   diagnostics?: {
     fault_name?: string;
     ata_chapter?: string;
@@ -47,6 +49,8 @@ interface ChatMessage {
 }
 
 type ConversationalState = 'IDLE' | 'LISTENING' | 'THINKING' | 'SPEAKING';
+
+const ASK_TIMEOUT_MS = 90_000;              // an answer may take several model calls
 
 const QUICK_PROMPTS = [
   'What is the current engine status?',
@@ -159,20 +163,24 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
     setIsLoading(true);
     setConvState('THINKING');
 
+    let status: number | null = null;                 // stays null when no reply came
     try {
       if (!state.engine_id) throw new Error('no engine');
       const res = await fetch(`${serverUrl}/api/v1/copilot/ask`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ engine_id: state.engine_id, question: cleanQ, conversation_id: conversationRef.current }),
+        signal: AbortSignal.timeout(ASK_TIMEOUT_MS),
       });
 
       if (!res.ok) {
-        throw new Error(`Copilot returned HTTP ${res.status}`);
+        status = res.status;
+        throw new Error('copilot refused');
       }
 
       // the v1 agent's seven sections (D45), each with its title; sources is its own section
       const data = await res.json() as { sections?: Array<{ key: string; title: string; text: string }>; provider?: string;
+        mode?: string; notice?: CopilotNotice | null;
         tool_calls?: Array<{ name?: string }> };
       const sections = data.sections ?? [];
       const sources = sections.find((x) => x.key === 'sources')?.text;
@@ -187,7 +195,8 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
         citations: sources ? [sources] : [],
         sources: sources ? [sources] : [],
         tools: (data.tool_calls ?? []).map((c) => c.name).filter((n): n is string => !!n).map((n) => `tool:${n}`),
-        provider: !data.provider || data.provider === 'none' ? 'Deterministic (no LLM)' : data.provider,
+        wordedBy: wordedBy(data.mode, data.provider),
+        notice: data.notice ? noticeText(data.notice) : undefined,
       };
 
       setMessages((prev) => [...prev, aiMsg]);
@@ -196,7 +205,7 @@ export const UnifiedCopilot: React.FC<UnifiedCopilotProps> = ({ state, serverUrl
       const errMsg: ChatMessage = {
         id: 'err-' + Date.now(),
         sender: 'assistant',
-        text: `Communication fault: Unable to reach mission copilot backend at ${serverUrl}. Please ensure server is running.`,
+        text: askFailureText(status),
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setMessages((prev) => [...prev, errMsg]);
@@ -703,9 +712,10 @@ Answer: 7 sections built from the tool results; an LLM only rephrases them when 
                         ))}
                       </div>
                       <span className="text-slate-500">
-                        {m.provider ? `Phrased by ${m.provider}` : 'Deterministic answer (no LLM)'}
+                        {m.wordedBy ?? 'Written from the live engine data (no AI)'}
                       </span>
                     </div>
+                    {m.notice && <p role="status" className="text-slate-500">{m.notice}</p>}
                   </div>
                 </div>
               </div>

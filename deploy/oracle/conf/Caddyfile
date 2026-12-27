@@ -1,0 +1,18 @@
+# HTTPS for the backend. Caddy gets and renews the certificate itself (https://caddyserver.com/docs/automatic-https).
+{
+	servers {
+		# HTTP/3 needs UDP 443, which is closed on this server
+		protocols h1 h2
+	}
+}
+
+{$API_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 1MB
+	}
+	reverse_proxy api:8000 {
+		# WebSockets (/ws/v1) stay open for a while when this file is reloaded
+		stream_close_delay 5m
+	}
+}

@@ -96,6 +96,7 @@ def test_provider_failure_falls_back_to_the_deterministic_answer():
             raise ConnectionError("ollama not running")
     r = answer(CopilotTools(Source()), "e1", "Status?", Down())
     assert r["mode"] == "deterministic" and "ollama not running" in r["provider_error"]
+    assert "ollama" not in r["notice"]["text"]                          # the screen gets plain words, not the error
     assert "NO-GO" in _sections(r)["what"]
 
 
@@ -117,3 +118,16 @@ def test_manual_index_cites_real_pages_when_the_manual_is_present():
     hits = idx.search("exhaust gas temperature", "rotax_914")
     assert hits and all(h["page"] >= 1 and h["document"] for h in hits)
     assert all("914" in h["document"] or "1629A" in h["document"] for h in hits)     # engine filter holds
+
+
+def test_the_answer_says_when_gemini_is_back():
+    from backend.agent.gemini_pool import GeminiUnavailable
+
+    class Spent:
+        name = "gemini"
+
+        def step(self, messages, tools):
+            raise GeminiUnavailable("quota", 1000.0)
+    r = answer(CopilotTools(Source()), "e1", "Status?", Spent())
+    assert r["mode"] == "deterministic" and r["notice"]["code"] == "quota" and r["notice"]["retry_at"] == 1000.0
+    assert answer(CopilotTools(Source()), "e1", "Status?", None)["notice"] is None          # no model configured: no apology

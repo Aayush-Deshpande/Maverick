@@ -15,6 +15,7 @@ import json
 import re
 from typing import Any, Dict, List, Optional, Protocol, Sequence, Tuple
 
+from backend.agent.gemini_pool import notice
 from backend.agent.tools import CopilotTools
 
 MAX_TOOL_CALLS = 8
@@ -150,7 +151,7 @@ def answer(tools: CopilotTools, engine_id: str, question: str, provider: Optiona
     results: Dict[str, Any] = {}
     calls: List[Dict[str, Any]] = []
     llm_text: Optional[Dict[str, str]] = None
-    error = None
+    error = told = None
     if provider is not None:
         messages: List[Dict[str, Any]] = [{"role": "system", "content": SYSTEM_PROMPT.format(engine_id=engine_id)}]
         for q, a in history:
@@ -173,7 +174,10 @@ def answer(tools: CopilotTools, engine_id: str, question: str, provider: Optiona
                     messages.append({"role": "tool", "tool_name": call["name"], "content": json.dumps(res)})
         except Exception as exc:                                  # provider down: fall back, say so
             error = f"{type(exc).__name__}: {exc}"
+            told = getattr(exc, "notice", None) or notice("unavailable")
             llm_text = None
+        if not llm_text and told is None:                         # it replied, but not in a form we can use
+            told = notice("unavailable")
     for name in ("get_engine_state", "get_hypotheses", "get_prognosis", "get_work_orders"):
         results.setdefault(name, tools.call(name, {"engine_id": engine_id}))
     base = template_answer(tools, engine_id, results)
@@ -192,6 +196,7 @@ def answer(tools: CopilotTools, engine_id: str, question: str, provider: Optiona
     return {"engine_id": engine_id, "question": question,
             "mode": "llm" if llm_text else "deterministic",
             "provider": getattr(provider, "name", "none"), "provider_error": error,
+            "notice": told,                                       # why no language model wrote this, in plain words
             "sections": [{"key": k, "title": t, "text": sections[k]} for k, t in SECTIONS],
             "tool_calls": calls, "grounding": {"sentences_dropped": dropped}}
 
