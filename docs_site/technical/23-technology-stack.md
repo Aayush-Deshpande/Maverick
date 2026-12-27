@@ -14,6 +14,15 @@ What ANUMAAN is built with, and why. Reasons behind the larger choices: [Enginee
 | Copilot | Google Gemini, or a local model through Ollama | It explains the state; it never decides. Without a model it answers from templates |
 | Tests | pytest, Vitest, Playwright | Physics and logic, interface parts, and the whole application in a real browser |
 | Delivery | Docker, GitHub Actions | The same image everywhere; every push is tested |
+| Hosting | Vercel (website), an ARM server on Oracle Cloud (service), Render (backup service) | The website moves to the backup by itself when the main service does not answer |
+
+## Live addresses
+
+| Part | Address |
+|---|---|
+| Application | [www.midnight-ciphers.in](https://www.midnight-ciphers.in) |
+| Service | [api.midnight-ciphers.in](https://api.midnight-ciphers.in/ready) |
+| Interface description | [api.midnight-ciphers.in/docs](https://api.midnight-ciphers.in/docs) |
 
 ## Repository
 

@@ -101,7 +101,7 @@ Precedence when documents disagree: `DECISIONS_2.md` > `DECISIONS.md` > course o
 | `Beta` | nowhere: development | goes into `main` when Prasad says so |
 | `research` | nowhere: the paper | takes changes from Beta, never the other way |
 
-- The website (Vercel) is deployed by hand, not from a branch.
+- The website (Vercel) is deployed by hand, not from a branch. Its backend address is set twice: `VITE_API_URL` in the Vercel project (wins) and `frontend/.env.production`. Change both together.
 - After a release works on Oracle, bring `render-old` to the same commit, so both backends answer alike. Oracle-only changes may wait.
 - Changing `main` or `render-old`, and every deploy, still needs Prasad's word in that conversation (D79). Prasad pushes by hand.
 

@@ -1,5 +1,8 @@
 # Backend on the Oracle server
 
+Live address: https://api.midnight-ciphers.in (REST under `/api/v1`, live data at `wss://api.midnight-ciphers.in/ws/v1`, API docs at
+`/docs`). Backup: https://maverick-vnrg.onrender.com on Render, branch `render-old`.
+
 One Ubuntu 24.04 ARM server runs two containers: the ANUMAAN API server and Caddy, which adds HTTPS. The website stays on
 Vercel. The server is exactly at Oracle's free limit: read "Oracle server" in the root `AGENTS.md` first.
 

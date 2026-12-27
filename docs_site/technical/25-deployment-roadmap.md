@@ -13,6 +13,7 @@ From the working demonstrator to a system in a ground control station. Each stag
 ## Stage 1: what is ready
 
 - **One image, two processor types.** The server is one container image for ordinary (amd64) and ARM computers. It needs about 200 MB of memory and is ready in under a minute.
+- **Online with a backup.** The public service runs at [api.midnight-ciphers.in](https://api.midnight-ciphers.in/ready) on an ARM server. A second server takes over when it does not answer.
 - **Offline.** No internet connection is needed. The assistant can use a language model on the same computer, or none.
 - **Engines are data.** A new engine is a configuration file with a source for every value.
 - **The engine link.** The software listens to an engine on a CAN bus, learns its healthy behaviour and watches it ([Telemetry](07-telemetry-and-sensors.md)).
