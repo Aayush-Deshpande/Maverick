@@ -1,8 +1,8 @@
 import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ApiFn } from '../../api/types';
 import { Canvas, events as pointerEvents, useFrame, useThree } from '@react-three/fiber';
-import { Bounds, OrbitControls, useBounds, useGLTF } from '@react-three/drei';
-import { Box3, Color, GreaterDepth, Mesh, MeshBasicMaterial, PMREMGenerator, Vector3, type BufferGeometry, type Material, type MeshStandardMaterial, type Object3D } from 'three';
+import { Bounds, ContactShadows, OrbitControls, useBounds, useGLTF } from '@react-three/drei';
+import { Box3, Color, GreaterDepth, Mesh, MeshBasicMaterial, PMREMGenerator, Ray, Vector3, type BufferGeometry, type Material, type MeshStandardMaterial, type Object3D } from 'three';
 import * as THREE from 'three';
 import { Box, Flame, Radio, ScanLine } from 'lucide-react';
 import type { Highlight } from '../../api/state';
@@ -11,6 +11,7 @@ import { modelUrl } from '../../utils/modelUrl';
 import { componentLabel, useLabels } from '../../utils/labels';
 import { ENGINE_ENV_INTENSITY, disposeEnvironment, prepareEngineMaterials, studioEnvironment } from '../../utils/engineMaterials';
 import {
+  createClearHousingMaterial,
   createGlassCasingMaterial,
   createGhostOverlayMaterial,
   createSmokedCasingMaterial,
@@ -18,6 +19,7 @@ import {
   updateThermalMaterial,
 } from '../../utils/engineShaders';
 import { classifyNode, findCylinderNumber } from '../../utils/engineComponents';
+import { EngineMotion, type Motion } from './motion';
 import { DPR, FrameBudget, restAfter, type DrawLevel } from './frameBudget';
 import ThermalLegend, { cylinderReading, hottest, type RawReadingValue } from './ThermalLegend';
 import InfoTooltip from '../InfoTooltip';
@@ -25,7 +27,7 @@ import InfoTooltip from '../InfoTooltip';
 type Manifest = {
   model_url: string;
   representative_geometry: string | null;
-  components: Array<{ component_id: string; nodes: string[]; subsystem?: string; cylinder?: number | null }>;
+  components: Array<{ component_id: string; nodes: string[]; subsystem?: string; cylinder?: number | null; glass?: boolean; motion?: Record<string, Motion> }>;
 };
 
 export type InjectedPart = { component_id: string; reason: string };
@@ -61,6 +63,7 @@ const HIDDEN_GLOW = 0.65;                                 // opacity of a highli
 const PULSE_HZ = 1.2;                                    // highlighted parts breathe at this rate (P Part 6 X2)
 const PULSE_MIN = 0.1;                                   // ...between this share of the peak glow and the peak
 const ORBIT_DISTANCE = 2.2;                               // fault view: comfortable distance keeping the engine in view
+const VIEW_DIRECTIONS = 16;
 const ORBIT_LIFT = 0.35;                                 // ...seen slightly from above
 
 /** Image-based lighting from the shared procedural studio (utils/engineMaterials; no HDR download). */
@@ -91,6 +94,7 @@ function prepare(root: Object3D): void {
   root.position.x = -center.x * scale + 0.14;
   root.position.y = -center.y * scale + 0.05;
   root.position.z = -center.z * scale;
+  root.userData.floor = (box.min.y - center.y) * scale + 0.05 - 0.004;      // where the engine stands: its shadow
   root.updateWorldMatrix(true, true);
 
   root.traverse((o) => {
@@ -119,6 +123,24 @@ type FadingMeshTarget = {
   mat: MeshStandardMaterial;
   base: Material;
 };
+
+/** From where the part is best seen: as few other parts as possible in between, and else from the side it is on. */
+function clearestView(root: Object3D, names: Set<string>, part: Vector3, outward: Vector3): Vector3 {
+  const others: Box3[] = [];
+  root.traverse((o) => { if (o instanceof Mesh && !names.has(o.name) && !o.userData.isGlowThrough) others.push(new Box3().setFromObject(o)); });
+  let best = new Vector3(), bestScore = Infinity;
+  for (let k = 0; k < VIEW_DIRECTIONS; k++) {
+    const d = outward.clone().applyAxisAngle(new Vector3(0, 1, 0), (k / VIEW_DIRECTIONS) * 2 * Math.PI);
+    const eye = new Vector3(0, 0.05 + ORBIT_LIFT, 0).addScaledVector(d, ORBIT_DISTANCE);
+    const ray = new Ray(eye, part.clone().sub(eye).normalize());
+    const reach = eye.distanceTo(part);
+    const hit = new Vector3();
+    const between = others.filter((b) => !b.containsPoint(part) && ray.intersectBox(b, hit) && hit.distanceTo(eye) < reach).length;
+    const score = between + 3 * (1 - d.dot(outward));
+    if (score < bestScore) { bestScore = score; best = eye; }
+  }
+  return best;
+}
 
 /** The same part drawn once more, only where something stands in front of it: a fault inside the engine stays visible. */
 function glowThrough(mesh: Mesh, colour: string): MeshBasicMaterial {
@@ -154,7 +176,8 @@ function applyMaterialsAndHighlights(
   const thermalTargets: ThermalMeshTarget[] = [];
 
   // Build O(1) node -> component metadata lookup map
-  const compMap = new Map<string, { component_id: string; subsystem?: string; cylinder?: number | null }>();
+  const compMap = new Map<string, Manifest['components'][number]>();
+  const namesItsGlass = manifest?.components.some((c) => c.glass) ?? false;     // models with real insides say which housings to look through
   if (manifest?.components) {
     for (const c of manifest.components) {
       for (const nodeName of c.nodes ?? []) {
@@ -193,7 +216,7 @@ function applyMaterialsAndHighlights(
       } else if (viewMode === 'solid') {
         if (obj.material !== base) obj.material = base;
       } else if (viewMode === 'glass') {
-        if (category === 'casing') {
+        if (namesItsGlass ? comp?.glass : category === 'casing') {
           obj.material = sharedGlass ?? base;
         } else {
           if (obj.material !== base) obj.material = base;
@@ -260,7 +283,15 @@ function Model({
   const get = useThree((st) => st.get);
 
   // Shared singleton materials for performance
-  const glassMat = useMemo(() => createGlassCasingMaterial(), []);
+  const motion = useMemo(() => {
+    const all = new Map<string, Motion>();
+    for (const c of manifest?.components ?? []) for (const [node, m] of Object.entries(c.motion ?? {})) all.set(node, m);
+    return new EngineMotion(root, all);
+  }, [root, manifest]);
+  const rpm = useRef<number | null>(null);
+  useEffect(() => { const r = readings?.rpm; rpm.current = typeof r === 'number' ? r : r?.value ?? null; }, [readings]);
+  const hasInsides = manifest?.components.some((c) => c.glass) ?? false;
+  const glassMat = useMemo(() => (hasInsides ? createClearHousingMaterial() : createGlassCasingMaterial()), [hasInsides]);
   const smokedMat = useMemo(() => createSmokedCasingMaterial(), []);
   const ghostMat = useMemo(() => createGhostOverlayMaterial(), []);
 
@@ -287,6 +318,7 @@ function Model({
   }, [readings, viewMode]);
 
   useFrame(({ clock }, delta) => {
+    motion.advance(rpm.current, delta);
     // Pulse: the eye finds the faulty part at once
     const k = PULSE_MIN + (1 - PULSE_MIN) * (0.5 + 0.5 * Math.sin(clock.elapsedTime * 2 * Math.PI * PULSE_HZ));
     for (const m of glowing.current) m.emissiveIntensity = PULSE_PEAK * k;
@@ -347,10 +379,7 @@ function Model({
       out.y = 0;
       if (out.lengthSq() < 1e-9) out.set(1, 0, 1);
       out.normalize();
-
-      const camPos = new Vector3(0, 0.05, 0)
-        .addScaledVector(out, ORBIT_DISTANCE)
-        .add(new Vector3(0, ORBIT_LIFT, 0));
+      const camPos = clearestView(root, names, part, out);
 
       bounds.moveTo(camPos).lookAt({ target: [0, 0.05, 0] });
 
@@ -384,7 +413,12 @@ function Model({
     }
   }, [autoRotateEnabled, get]);
 
-  return <primitive object={root} />;
+  return (
+    <>
+      <primitive object={root} />
+      {viewMode === 'solid' && <ContactShadows key={root.uuid} position={[0, root.userData.floor as number, 0]} scale={3.2} blur={2.2} opacity={0.4} far={0.8} resolution={512} frames={1} />}
+    </>
+  );
 }
 
 /** Watches the frame time and keeps the page responsive on computers without a usable graphics card (frameBudget.ts).
@@ -642,7 +676,7 @@ export default function EngineViewer3D({
             <Canvas events={safePointerEvents} camera={{ position: [1.65, 1.1, 2.0], fov: 42 }} dpr={DPR[drawLevel]} frameloop={onScreen && tabVisible && drawLevel !== 'PACED' ? 'always' : 'never'}>
               {onScreen && tabVisible && <FramePacer level={drawLevel} onLevel={setDrawLevel} />}
               <RoomEnv />
-              <directionalLight position={[3, 4, 3]} intensity={1.4} />
+              <directionalLight position={[3, 4, 3]} intensity={1.6} />
               <Suspense fallback={null}>
                 <Bounds maxDuration={0.9}>
                   <Model

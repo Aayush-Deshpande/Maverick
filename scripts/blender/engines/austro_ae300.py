@@ -7,6 +7,7 @@ What the airframe carries (radiator, intercooler, air filter, engine computer) s
 """
 import math
 
+import inline4
 from mathutils import Matrix, Vector
 
 TILT = Matrix.Rotation(math.radians(-60), 4, "X")
@@ -15,6 +16,7 @@ CYL = {1: 135, 2: 45, 3: -45, 4: -135}
 DECK, HEAD_TOP = 215, 325
 VIEWS = {"front_right": (-1, 1.1, .45), "rear_left": (.9, -1.1, .75), "front": (-1, -.15, .12), "right": (.75, 1.1, .2), "top": (0, -.25, 1), "inside": (-.6, -1, .5)}
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
+GLASS = ("engine_block", "cylinder_head", "valve_cover", "injector_cover", "oil_sump", "timing_cover", "gearbox", "head_gasket", "oil_filter", "alternator")          # see-through in the X-ray view
 HOUSINGS = ("engine_block", "cylinder_head", "valve_cover", "injector_cover", "oil_sump", "timing_cover", "gearbox", "head_gasket", "radiator", "intercooler", "boost_pipes", "air_filter",
             "air_duct", "exhaust_tailpipe", "ecu_lane_a", "ecu_lane_b", "ecu_hardware", "wiring_harness", "intake_manifold", "starter", "oil_cooler", "coolant_hoses", "glow_control_unit",
             "crankcase_breather", "oil_drain_line", "thermostat", "alternator", "alternator_bracket", "engine_mount")
@@ -31,7 +33,7 @@ def build(k):
     block(k)
     head(k)
     sump(k)
-    inside(k)
+    inline4.inside(k, inline4.Spec(83, 92, 150, CYL, DECK, HEAD_TOP, 206, 150, -104, -186))
     fuel(k)
     air(k)
     exhaust(k)
@@ -127,57 +129,6 @@ def sump(k):
     k.sensor("sensor_oil_temp", (70, -97, -122), -Y, 10, 26, [(66, -168, -112), (40, -176, -70), (10, -160, 0)])
 
 
-def inside(k):
-    """Crankshaft with five main bearings, rods, pistons with rings, liners, camshafts, valves, oil pump and timing chain."""
-    c = "crankshaft"
-    for x in (180, 90, 0, -90, -180):
-        k.cyl(c, "machined", 30, 24, (x - 12, 0, 0), X, n=40)
-        k.ring("main_bearings", "brass", 33, 30.2, 20, (x - 10, 0, 0), X, 40, .4)
-    for i, x in CYL.items():
-        up = 1 if i in (1, 4) else -1
-        k.cyl(c, "machined", 24, 30, (x - 15, 0, 46 * up), X, n=36)
-        for s in (-1, 1):
-            k.plate(c, "steel", [(34, 74 * up), (-34, 74 * up), (-44, 20 * up), (-66, -40 * up), (-52, -74 * up), (0, -84 * up), (52, -74 * up), (66, -40 * up), (44, 20 * up)],
-                    17, (x + s * 24.5 - 8.5, 0, 0), X, Y, 3)
-        z = 46 * up + math.sqrt(150 ** 2 - 0)                                        # gudgeon pin above the crank pin
-        rod = f"connecting_rod_{i}"
-        k.ring(rod, "steel", 35, 24.5, 27, (x - 13.5, 0, 46 * up), X, 40, 1.5)
-        k.ring(rod, "steel", 20, 14, 27, (x - 13.5, 0, z), X, 32, 1.5)
-        k.plate(rod, "steel", [(-17, 46 * up + 30), (17, 46 * up + 30), (12, z - 16), (-12, z - 16)], 9, (x - 4.5, 0, 0), X, Y, 1)
-        for s in (-1, 1):
-            k.plate(rod, "steel", [(s * 11, 46 * up + 30), (s * 17, 46 * up + 30), (s * 12, z - 16), (s * 7, z - 16)], 21, (x - 10.5, 0, 0), X, Y, 1)
-            k.bolt(rod, (x, s * 28, 46 * up - 22), -Z, 7, "steel_dark", washer=False)
-        p = f"piston_{i}"
-        k.cyl(p, "steel", 14, 66, (x - 33, 0, z), X, n=28)
-        k.lathe(p, "machined", [(38, -30), (41, -28), (41, 10), (39.2, 10.5), (39.2, 13), (41, 13.5), (41, 19), (39.2, 19.5), (39.2, 22), (41, 22.5), (41, 28), (39.2, 28.5), (39.2, 31),
-                                (41, 31.5), (41, 40), (30, 40), (27, 33), (14, 30), (0, 34)], (x, 0, z), Z, 56, 0)
-        for h in (10.5, 19.5, 28.5):
-            k.ring(p, "steel_dark", 41.4, 39.3, 2.4, (x, 0, z + h), Z, 56, 0)
-        k.ring(f"cylinder_liner_{i}", "steel", 45, 41.6, 142, (x, 0, DECK - 142), Z, 56, 1)
-    c = "camshafts"
-    for y in (-36, 36):
-        k.cyl(c, "machined", 13, 440, (-222, y, HEAD_TOP - 30), X, n=28)
-        k.gear(c, "steel", 48, 14, (206, y, HEAD_TOP - 30), X, 40, 13)
-        for i, x in CYL.items():
-            t0 = {1: 0, 3: 1, 4: 2, 2: 3}[i] * math.pi / 2 + (0 if y < 0 else .9)
-            for dx in (-20, 20):
-                k.plate(c, "steel", [((17 + 9 * max(0, math.cos(t - t0)) ** 3) * math.cos(t), (17 + 9 * max(0, math.cos(t - t0)) ** 3) * math.sin(t))
-                                     for t in (2 * math.pi * n / 36 for n in range(36))], 13, (x + dx - 6.5, y, HEAD_TOP - 30), X, Y, .4)
-    for i, x in CYL.items():
-        v = f"valves_{i}"
-        for dx in (-17, 17):
-            for y in (-17, 17):
-                k.lathe(v, "steel", [(0, 0), (14, 0), (14, 2), (5, 9), (3, 16), (3, 78), (0, 78)], (x + dx, y, DECK + 3), (0, y * .004, 1), 28)
-                k.pipe(v, "steel_dark", [(x + dx + 9 * math.cos(n * .9), y + 9 * math.sin(n * .9), DECK + 36 + n * .75) for n in range(48)], 1.6, 0, 6, step=1)
-    k.gear("timing_chain", "steel_dark", 26, 14, (206, 0, 0), X, 22, 14)
-    k.belt("timing_chain", [(0, 0, 27, 1), (36, HEAD_TOP - 30, 49, 1), (-36, HEAD_TOP - 30, 49, 1)], 208, 10, thick=5, mat="steel_dark")
-    c = "oil_pump"
-    k.cyl(c, "cast", 34, 34, (150, 0, -104), X, n=36, bevel=2)
-    k.gear(c, "steel", 24, 9, (188, 0, -104), X, 24, 8)
-    k.pipe(c, "steel", [(160, 0, -130), (160, 0, -164), (60, 0, -168), (10, 0, -172)], 10, 20)
-    k.cyl(c, "steel_dark", 32, 12, (0, 0, -186), Z, n=36, bevel=2)
-
-
 def fuel(k):
     """High-pressure pump at the front of the head, rail along the intake edge, one line to each injector."""
     rail_y, rail_z = -74, HEAD_TOP + 34
@@ -235,6 +186,8 @@ def fuel(k):
     k.lathe("fuel_lines_misc", "zinc", [(3.8, 0), (9, 0), (9, 12), (6, 14), (3.8, 14)], (-150, rail_y, rail_z + 12), Z, 6, .5)
     k.pipe("fuel_lines_misc", "loom", [(-290, 20, z0 - 40), (-330, 34, z0 - 58), (-372, 60, z0 - 60), (-410, 70, z0 - 60)], 7, 22, 14)
     k.clamp("fuel_lines_misc", (-318, 30, z0 - 53), (1, -.3, .3), 7)
+    k.box("sensor_fuel_flow", "machined", (44, 26, 26), (-206, 121, 36), X, Z, 3)                  # flow transducer in the supply line
+    k.sensor("sensor_fuel_flow", (-206, 134, 36), Y, 7, 20, [(-206, 184, 40), (-170, 186, 90), (-120, 128, 180)])
     # electric supply pump with its filter
     c = "aux_fuel_pump"
     k.cyl(c, "machined", 21, 104, (-150, 116, 20), X, n=36, bevel=3)
@@ -322,6 +275,7 @@ def exhaust(k):
             o = m + X * s * 40
             k.loft(r, mat, [[o + u * 26 + X * s * 2, o + u * 26.6 + X * s * 2.8, o + u * 26 + X * s * 9, o + u * 25.4 + X * s * 9],
                             [o + v * 7 + X * s * 10, o + v * 7.8 + X * s * 10.8, o + v * 21 + X * s * 24, o + v * 20 + X * s * 24]])
+    k.spin(r, m, X, 9)
     c = "wastegate"
     a = m + Vector((58, -84, 18))
     k.box(c, "steel", (8, 74, 44), m + Vector((40, -52, 6)), X, Y, 2)
@@ -354,6 +308,7 @@ def rear(k):
     for a in range(5):
         k.box(c, "cast_dark", (5, 104, 6), (245, -4, 96 + a * 22), X, Y, 1.5)
     k.pulley("crank_pulley", "steel_dark", 74, 26, (250, 0, 0), X, 6, 5, 13)
+    k.spin("crank_pulley", (0, 0, 0), X)
     k.cyl("crank_pulley", "machined", 26, 34, (222, 0, 0), X, n=36)
     wp = (-86, 150)
     c = "water_pump"
@@ -390,10 +345,19 @@ def rear(k):
     k.sensor("sensor_cam", (-150, -84, HEAD_TOP + 14), (0, -1, .3), 7, 18, [(-150, -136, HEAD_TOP + 22), (-110, -140, HEAD_TOP - 10)])
 
 
+def gear_centre(prop, r1, r2, r3):
+    """Centre of the middle gear: it touches the crankshaft gear and the propeller shaft gear."""
+    d = math.hypot(prop.y, prop.z)
+    a, b = r1 + r2, r2 + r3
+    along = (a * a - b * b + d * d) / (2 * d)
+    side = math.sqrt(max(0.0, a * a - along * along))
+    u = Vector((0, prop.y / d, prop.z / d))
+    return u * along + Vector((0, u.z, -u.y)) * -side
+
+
 def gearbox(k):
     """Three helical gears (1 : 1.69) in an egg-shaped housing; the propeller shaft lies above the crankshaft."""
     prop = Vector((0, 96, 150))
-    lay = Vector((0, 30, 88))
     def egg(grow, n=72):
         pts = []
         for j in range(n):
@@ -440,11 +404,15 @@ def gearbox(k):
         k.cut(f, h)
     k.ring(c, "steel", 27, 15, 26, (-444, prop.y, prop.z), -X, 44, 1)
     g = "gearbox_gears"
-    k.gear(g, "steel", 62, 26, (-314, 0, 0), X, 32, 20, .22)
-    k.gear(g, "steel", 58, 26, (-314, lay.y - 62, lay.z + 18), X, 30, 16, -.22)
-    k.gear(g, "steel", 96, 26, (-314, prop.y - 8, prop.z + 6), X, 54, 26, .13)
-    k.cyl(g, "machined", 20, 130, (-362, 0, 0), X, n=36)
-    k.cyl(g, "machined", 26, 170, (-430, prop.y, prop.z), X, n=36)
+    lay = gear_centre(prop, 62, 58, 105)                             # touches both of the others: 32 / 30 / 54 teeth, 1 : 1.69
+    for name, point, r, teeth, helix, ratio in (("#1", Vector(), 62, 32, .22, 1), ("#2", lay, 58, 30, -.22, -32 / 30), ("#3", prop, 105, 54, .13, 32 / 54)):
+        k.gear(g + name, "steel", r, 26, (-314, point.y, point.z), X, teeth, 20, helix)
+        k.spin(g + name, (0, point.y, point.z), X, ratio)
+    k.cyl(g + "#1", "machined", 20, 130, (-362, 0, 0), X, n=36)
+    k.cyl(g + "#2", "machined", 16, 70, (-336, lay.y, lay.z), X, n=36)
+    k.cyl(g + "#3", "machined", 26, 170, (-430, prop.y, prop.z), X, n=36)
+    k.spin("prop_flange", (0, prop.y, prop.z), X, 32 / 54)
+    k.spin("flywheel", (0, 0, 0), X)
     for p in (Vector((0, 0, 0)), Vector((0, prop.y, prop.z))):
         for x in (-346, -282):
             k.ring(g, "steel_dark", 44, 26, 15, (x, p.y, p.z), X, 40, 1)

@@ -1,8 +1,9 @@
 """Build an engine model: D:/Blender/blender.exe -b --factory-startup --python scripts/blender/engines/build_engine.py -- <engine> <folder> [quick]
 
-Writes <folder>/<engine>.blend, <engine>.glb and two pictures. quick: no occlusion, small pictures, no files (while modelling).
+Writes <folder>/<engine>.blend, <engine>.glb, <engine>.parts.json (moving parts, housings that turn to glass) and pictures. quick: no occlusion, small pictures, no files (while modelling).
 """
 import importlib
+import json
 import math
 import sys
 import time
@@ -80,6 +81,8 @@ def main():
     print("SIZE mm", [round(1000 * (max((o.matrix_world @ Vector(c))[i] for o in objects for c in o.bound_box)
                                     - min((o.matrix_world @ Vector(c))[i] for o in objects for c in o.bound_box))) for i in range(3)])
     if not quick:
+        side = {"glass": sorted(module.GLASS), "motion": k.motion}
+        Path(folder, f"{engine}.parts.json").write_text(json.dumps(side, indent=1), encoding="utf-8")
         bpy.ops.wm.save_as_mainfile(filepath=f"{folder}/{engine}.blend", compress=True)
         bpy.ops.export_scene.gltf(filepath=f"{folder}/{engine}.glb", export_format="GLB", export_apply=True, export_extras=True, export_image_format="WEBP",
                                   export_draco_mesh_compression_enable=True, export_vertex_color="ACTIVE")

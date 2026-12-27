@@ -2,7 +2,7 @@
 
 Everything is in millimetres. Each piece belongs to a component of the app (configs/components/<engine>.json) and has one
 material; finish() joins the pieces to one object per component and material, named "<component>__<material>", so that a fault
-can light exactly that component. Run inside Blender 5.2: see build_engine.py.
+can light exactly that component. "gearbox_gears#2" is a separately moving piece of gearbox_gears. Run inside Blender 5.2: see build_engine.py.
 """
 from __future__ import annotations
 
@@ -30,6 +30,7 @@ def frame(axis, up=None):
 class Kit:
     def __init__(self):
         self.parts = defaultdict(list)
+        self.motion = {}                                     # component -> how the viewer moves it
         self.at = Matrix()                                   # where new pieces go: change it to work in another coordinate system
 
     # ---- bookkeeping ----
@@ -47,6 +48,23 @@ class Kit:
             m.use_clamp_overlap = True
         self.parts[comp, mat].append(ob)
         return ob
+
+    # ---- movement, for the viewer (frontend/src/components/viewer3d/motion.ts), in metres and with Y up as in glTF ----
+    def _point(self, p):
+        q = self.at @ Vector(p) * MM
+        return [round(q.x, 5), round(q.z, 5), round(-q.y, 5)]
+
+    def _dir(self, d):
+        q = (self.at.to_3x3() @ Vector(d)).normalized()
+        return [round(q.x, 5), round(q.z, 5), round(-q.y, 5)]
+
+    def spin(self, comp, point, axis, ratio=1.0):
+        """Turns with the crankshaft, ratio times as fast."""
+        self.motion[comp] = {"kind": "spin", "point": self._point(point), "axis": self._dir(axis), "ratio": ratio}
+
+    def slide(self, comp, kind, axis, up, throw, rod, pin):
+        """kind piston or rod: pin is +1 or -1, the side the crank pin stands on in the model."""
+        self.motion[comp] = {"kind": kind, "point": self._point((0, 0, 0)), "axis": self._dir(axis), "up": self._dir(up), "throw": throw * MM, "rod": rod * MM, "pin": pin}
 
     def cut(self, ob, cutter):
         """Subtract cutter (removed afterwards) from ob."""
@@ -343,7 +361,7 @@ class Kit:
             bm.free()
             me.materials.append(materials[mat])
             ob = bpy.data.objects.new(f"{comp}__{mat}", me)
-            ob["component_id"] = comp
+            ob["component_id"] = comp.split("#")[0]
             bpy.context.scene.collection.objects.link(ob)
             for p in me.polygons:
                 p.use_smooth = True

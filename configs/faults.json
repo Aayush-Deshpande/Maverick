@@ -179,7 +179,7 @@
         "vrde_jayem_2_2l": {
           "now": [
             "injector_{cyl}",
-            "fuel_line_hp_{cyl}"
+            "fuel_line_{cyl}"
           ],
           "marker": false,
           "marker_for": null
@@ -547,7 +547,7 @@
         "vrde_jayem_2_2l": {
           "now": [
             "injector_{cyl}",
-            "fuel_line_hp_{cyl}"
+            "fuel_line_{cyl}"
           ],
           "marker": false,
           "marker_for": null
@@ -890,7 +890,9 @@
           "marker_for": null
         },
         "rotax_914": {
-          "now": ["intake_manifold"],
+          "now": [
+            "intake_manifold"
+          ],
           "marker": true,
           "marker_for": "carburettors (on the intake manifold)"
         },
@@ -1161,10 +1163,10 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "intake_manifold"
+            "air_filter"
           ],
-          "marker": true,
-          "marker_for": "air filter"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -1331,10 +1333,11 @@
         },
         "austro_ae300": {
           "now": [
-            "turbocharger"
+            "wastegate",
+            "boost_pressure_actuator"
           ],
-          "marker": true,
-          "marker_for": "VGT actuator"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
@@ -1413,10 +1416,11 @@
         },
         "austro_ae300": {
           "now": [
-            "turbocharger"
+            "wastegate",
+            "boost_pressure_actuator"
           ],
-          "marker": true,
-          "marker_for": "VGT actuator"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
@@ -1487,13 +1491,16 @@
           "marker_for": null
         },
         "rotax_915is": {
-          "now": ["turbocharger"],
+          "now": [
+            "turbocharger"
+          ],
           "marker": false,
           "marker_for": null
         },
         "austro_ae300": {
           "now": [
             "turbocharger",
+            "turbo_rotor",
             "turbo_oil_lines"
           ],
           "marker": false,
@@ -1502,9 +1509,11 @@
         "vrde_jayem_2_2l": {
           "now": [
             "turbo_hp",
+            "turbo_hp_rotor",
             "turbo_lp",
-            "turbo_oil_drain",
-            "turbo_oil_feed"
+            "turbo_lp_rotor",
+            "turbo_oil_feed",
+            "turbo_oil_drain"
           ],
           "marker": false,
           "marker_for": null
@@ -1661,7 +1670,9 @@
       "description": "cooling air degradation",
       "components": {
         "rotax_912is": {
-          "now": ["cooling_air_baffle"],
+          "now": [
+            "cooling_air_baffle"
+          ],
           "marker": true,
           "marker_for": "cylinder {cyl} cooling"
         },
@@ -1747,7 +1758,9 @@
           "marker_for": null
         },
         "rotax_915is": {
-          "now": ["coolant_hoses"],
+          "now": [
+            "coolant_hoses"
+          ],
           "marker": true,
           "marker_for": "water pump"
         },
@@ -1839,17 +1852,17 @@
         },
         "austro_ae300": {
           "now": [
-            "water_pump"
+            "radiator"
           ],
-          "marker": true,
-          "marker_for": "radiator"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "water_pump"
+            "radiator"
           ],
-          "marker": true,
-          "marker_for": "radiator"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -1906,10 +1919,10 @@
       "components": {
         "austro_ae300": {
           "now": [
-            "water_pump"
+            "thermostat"
           ],
-          "marker": true,
-          "marker_for": "thermostat"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
@@ -1995,8 +2008,9 @@
         },
         "austro_ae300": {
           "now": [
-            "oil_sump",
+            "oil_pump",
             "oil_filter",
+            "oil_sump",
             "sensor_oil_press"
           ],
           "marker": false,
@@ -2004,8 +2018,9 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "oil_sump",
+            "oil_pump",
             "oil_filter",
+            "oil_sump",
             "sensor_oil_press"
           ],
           "marker": false,
@@ -2254,7 +2269,8 @@
         },
         "austro_ae300": {
           "now": [
-            "engine_block",
+            "main_bearings",
+            "crankshaft",
             "oil_filter"
           ],
           "marker": false,
@@ -2262,7 +2278,8 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "engine_block",
+            "main_bearings",
+            "crankshaft",
             "oil_filter"
           ],
           "marker": false,
@@ -2345,6 +2362,7 @@
         },
         "austro_ae300": {
           "now": [
+            "gearbox_gears",
             "gearbox",
             "sensor_gearbox_temp",
             "sensor_gearbox_press"
@@ -2354,6 +2372,7 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
+            "gearbox_gears",
             "gearbox",
             "sensor_gearbox_vibration"
           ],
@@ -2421,7 +2440,9 @@
           "marker_for": null
         },
         "rotax_915is": {
-          "now": ["gearbox"],
+          "now": [
+            "gearbox"
+          ],
           "marker": true,
           "marker_for": "prop flange"
         },
@@ -2583,17 +2604,21 @@
         },
         "austro_ae300": {
           "now": [
-            "cylinder_head"
+            "piston_{cyl}",
+            "cylinder_liner_{cyl}",
+            "valves_{cyl}"
           ],
-          "marker": true,
-          "marker_for": "cylinder {cyl}"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "cylinder_head"
+            "piston_{cyl}",
+            "cylinder_liner_{cyl}",
+            "valves_{cyl}"
           ],
-          "marker": true,
-          "marker_for": "cylinder {cyl}"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -2645,7 +2670,9 @@
       "description": "exhaust leak egt imbalance",
       "components": {
         "rotax_912is": {
-          "now": ["exhaust"],
+          "now": [
+            "exhaust"
+          ],
           "marker": true,
           "marker_for": "exhaust port of cylinder {cyl}"
         },
@@ -2741,12 +2768,16 @@
           "marker_for": null
         },
         "rotax_914": {
-          "now": ["crankcase"],
+          "now": [
+            "crankcase"
+          ],
           "marker": true,
           "marker_for": "integrated generator (inside the crankcase)"
         },
         "rotax_915is": {
-          "now": ["crankcase"],
+          "now": [
+            "crankcase"
+          ],
           "marker": true,
           "marker_for": "integrated generator (inside the crankcase)"
         },
@@ -2996,11 +3027,11 @@
       "components": {
         "austro_ae300": {
           "now": [
-            "glow_plugs",
+            "glow_plug_{cyl}",
             "glow_control_unit"
           ],
-          "marker": true,
-          "marker_for": "glow plug {cyl} (all four are one object)"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
@@ -3241,7 +3272,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -3394,7 +3425,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -3547,7 +3578,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -3700,7 +3731,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -3853,7 +3884,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -4006,7 +4037,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -4159,7 +4190,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [

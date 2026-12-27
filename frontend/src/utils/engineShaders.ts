@@ -86,6 +86,12 @@ export function getBlackbodyColor(
  */
 const GLASS_DEFAULTS = { transmission: 0.92, roughness: 0.12, opacity: 1.0 };
 
+/** A housing one can look through (D122). Real glass bends the light so strongly that the parts inside cannot be recognised; this
+ *  only tints them and keeps the reflections on the edges, and it costs no second drawing of the scene. */
+export function createClearHousingMaterial(): THREE.MeshStandardMaterial {
+  return new THREE.MeshStandardMaterial({ color: 0x9fb6c8, metalness: 0.1, roughness: 0.18, transparent: true, opacity: 0.13, depthWrite: false, envMapIntensity: 1.6 });
+}
+
 export function createGlassCasingMaterial(options?: {
   transmission?: number;
   roughness?: number;

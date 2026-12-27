@@ -830,6 +830,7 @@ def v1_components(engine_id: str) -> Dict[str, Any]:
             "model_url": "/models/" + Path(m["glb"]).name,          # web copy synced by scripts/assets (D49)
             "representative_geometry": m.get("representative_geometry"),
             "components": [{k: c.get(k) for k in ("component_id", "subsystem", "cylinder", "nodes")}
+                           | {k: c[k] for k in ("glass", "motion") if k in c}      # D122: see-through housings, moving parts
                            for c in m["components"]]}
 
 
