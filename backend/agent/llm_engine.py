@@ -100,7 +100,8 @@ QWEN_ENABLE_THINKING = os.environ.get("QWEN_ENABLE_THINKING", "1" if _LLM_CFG["o
 # reloading is fast on Ollama (~1-3s) but still needless overhead for an active session.
 QWEN_KEEP_ALIVE = os.environ.get("QWEN_KEEP_ALIVE", _LLM_CFG["ollama"]["keep_alive"])
 
-# Gemini (cloud, opt-in only): read from the environment / .env, never hardcoded or logged.
+# Gemini (cloud, opt-in only): read from the environment / .env, never hardcoded or logged. One key, or several
+# separated by commas (backend/agent/gemini_pool.py).
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL_ID = os.environ.get("ANUMAAN_LLM_MODEL_ID") or os.environ.get("GEMINI_MODEL_ID") or LLM_PROVIDER_MODELS["gemini"]
 
@@ -230,24 +231,11 @@ class LocalLLMEngine:
                 "GEMINI_API_KEY not set. Add it to .env (never hardcode or log the value) "
                 "and set ANUMAAN_LLM_PROVIDER=gemini."
             )
-        try:
-            from google import genai
-        except ImportError as e:
-            raise RuntimeError(
-                "google-genai package not installed. Run: pip install google-genai"
-            ) from e
-
-        t0 = time.time()
-        logger.info(f"[LocalLLMEngine] Connecting to Gemini ({self.model_id}) ...")
-        self._gemini_client = genai.Client(api_key=GEMINI_API_KEY)
-        # Cheap real call (not a no-op ping) so a bad/expired key fails here, during warm-up,
-        # rather than surfacing as a confusing mid-conversation error on the first real turn.
-        self._gemini_client.models.generate_content(
-            model=self.model_id,
-            contents="Say OK.",
-        )
+        from backend.agent.gemini_pool import GeminiPool, parse_keys
+        # No test question here: it would spend the free quota at every start. The first real question finds a bad key,
+        # and the pool then moves on to the next one.
+        self._gemini_client = GeminiPool(parse_keys(GEMINI_API_KEY))
         self.device_info = "Gemini API (cloud)"
-        logger.info(f"[LocalLLMEngine] Gemini ({self.model_id}) ready in {time.time() - t0:.1f}s")
 
     def _chat(self, messages: list, max_new_tokens: Optional[int], temperature: float, top_p: float) -> str:
         if self.provider == "gemini":
@@ -468,6 +456,7 @@ class LocalLLMEngine:
             "model_id": self.model_id or None,
             "device": self.device_info or None,
             "error": self.load_error,
+            "keys": self._gemini_client.status() if self._gemini_client else None,
             "enable_thinking": QWEN_ENABLE_THINKING,
         }
 

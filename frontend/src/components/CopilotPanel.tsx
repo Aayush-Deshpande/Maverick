@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ApiFn } from '../api/types';
 import { newConversationId } from '../api/session';
+import { askFailureText, noticeText, type CopilotNotice } from '../utils/copilotNotice';
 import {
   MessageSquareText,
   Loader2,
@@ -18,7 +19,7 @@ type Section = { key: string; title: string; text: string };
 type Answer = {
   mode: 'llm' | 'deterministic';
   provider: string;
-  provider_error: string | null;
+  notice?: CopilotNotice | null;
   sections: Section[];
   tool_calls: Array<{ name: string }>;
   grounding: { sentences_dropped: number };
@@ -64,7 +65,8 @@ export default function CopilotPanel({ engineId, api }: Props) {
                                                           conversation_id: conversationRef.current });
       setAnswer(res as Answer);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Copilot unavailable');
+      // fetch rejects with a TypeError when no reply came; the server's own errors already carry a message
+      setError(cause instanceof Error && !(cause instanceof TypeError) ? cause.message : askFailureText(null));
     } finally {
       setBusy(false);
     }
@@ -314,10 +316,8 @@ export default function CopilotPanel({ engineId, api }: Props) {
           )}
 
           {/* Fallback warning if provider failed */}
-          {answer.provider_error && (
-            <p className="text-xs font-mono text-slate-500">
-              Language model unavailable ({answer.provider_error.slice(0, 120)}); this answer uses the deterministic rules.
-            </p>
+          {answer.notice && (
+            <p role="status" className="text-xs text-slate-500">{noticeText(answer.notice)}</p>
           )}
         </div>
       )}
