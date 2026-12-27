@@ -55,6 +55,12 @@ def _limits_for(limits: Dict[str, Any], name: str) -> Tuple[Optional[float], Opt
     return lim.get("warning_low"), lim.get("warning_high")
 
 
+def median_slope(y: np.ndarray, t: np.ndarray) -> float:
+    """The Theil-Sen slope alone (t strictly increasing), about ten times faster than with its confidence interval."""
+    i, j = np.triu_indices(len(t), 1)
+    return float(np.median((y[j] - y[i]) / (t[j] - t[i])))
+
+
 class TrendTracker:
     def __init__(self, limits: Dict[str, Any], channels: Sequence[str], sigma: Sequence[float],
                  cfg: Optional[Dict[str, Any]] = None) -> None:
@@ -71,10 +77,12 @@ class TrendTracker:
         self.tracked = [i for i, b in enumerate(self.bounds) if b != (None, None)]
         self.samples: Deque[Tuple[float, np.ndarray, np.ndarray]] = deque(maxlen=int(self.windows[-1] / self.sample_s) + 1)
         self._next_t: Optional[float] = None
+        self._result: Optional[List[Dict[str, Any]]] = None      # of the samples held now; None after a new sample
 
     def reset(self) -> None:
         self.samples.clear()
         self._next_t = None
+        self._result = None
 
     def update(self, t: float, z_raw: Optional[Sequence[float]], readings: Dict[str, Optional[float]]) -> None:
         """Feed every frame's unclipped residual z (detector channel order) and readings; kept once per sample_s."""
@@ -87,9 +95,16 @@ class TrendTracker:
         vals = np.array([np.nan if readings.get(n) is None else float(readings[n]) for n in self.names])
         self.samples.append((t, np.asarray(z_raw, dtype=float) * self.sigma, vals))
         self._next_t = t + self.sample_s
+        self._result = None
 
     def time_to_limit(self) -> List[Dict[str, Any]]:
-        """Significant trends toward a limit, shortest window that has enough points first (most recent behaviour)."""
+        """Significant trends toward a limit, shortest window that has enough points first (most recent behaviour).
+        Depends on the samples only, so it is calculated once per sample (sample_s), however often it is asked."""
+        if self._result is None:
+            self._result = self._time_to_limit()
+        return [dict(d) for d in self._result]
+
+    def _time_to_limit(self) -> List[Dict[str, Any]]:
         if len(self.samples) < self.min_points:
             return []
         t_all = np.array([s[0] for s in self.samples])
@@ -111,6 +126,11 @@ class TrendTracker:
                 y = r_all[sel, i]
                 if not np.all(np.isfinite(y)):
                     continue
+                # the size test below, asked first: a reading that has not moved needs no confidence interval, and that
+                # interval over an hour of samples for every channel took most of the server's time
+                span = float(t_all[-1] - t_all[sel][0])
+                if abs(median_slope(y, t_all[sel])) * span < self.min_change * self.sigma[i] * (1.0 - 1e-9):
+                    continue
                 res = theilslopes(y, t_all[sel], alpha=self.conf)
                 lo, hi = float(res.low_slope), float(res.high_slope)
                 if high is not None and lo > 0 and current < high:
@@ -119,7 +139,6 @@ class TrendTracker:
                     limit, toward = low, (hi, lo)
                 else:
                     continue
-                span = float(t_all[-1] - t_all[sel][0])
                 if abs(float(res.slope)) * span < self.min_change * self.sigma[i]:
                     continue
                 gap = limit - current

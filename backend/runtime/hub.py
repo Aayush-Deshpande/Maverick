@@ -14,6 +14,7 @@ from backend.physics.engine_config import available_engines
 from backend.runtime.engine_runtime import EngineRuntime, Tick
 from backend.runtime.prepared import load, prepared_dir
 
+CATCH_UP_TICKS = 5            # how many late ticks the live loop makes up at most
 RUNTIME_CONFIG = Path(__file__).resolve().parents[2] / "configs" / "runtime.json"
 
 
@@ -94,12 +95,12 @@ class RuntimeHub:
         idle_tick_divisor-th call (configs/runtime.json) to save CPU/memory on small hosts.
         This hub is the only simulator: nothing here writes into the legacy EngineStateService (M0-07, T-M0-5)."""
         out = {}
-        idle_turn = self.tick_count % self.idle_tick_divisor == 0
-        for e, r in self.runtimes.items():
+        for k, (e, r) in enumerate(self.runtimes.items()):
             if not r.ready:
                 continue
             is_selected = e == self.selected
-            if force_all or is_selected or e in self.active or idle_turn:
+            idle_turn = (self.tick_count + k) % self.idle_tick_divisor == 0     # one after the other, not all in one tick
+            if force_all or is_selected or e in self.active or idle_turn or e not in self.latest:
                 out[e] = r.tick(heavy=is_selected)
             elif e in self.latest:
                 out[e] = self.latest[e]
@@ -115,10 +116,12 @@ class RuntimeHub:
 
         def loop():
             period = 1.0 / rate
+            due = time.perf_counter()
             while not self._stop.is_set():
-                t0 = time.perf_counter()
                 self.tick_all(force_all=False)
-                time.sleep(max(0.0, period - (time.perf_counter() - t0)))
+                # a slow tick is made up by the next ones; a long pause (CATCH_UP_TICKS) is not replayed
+                due = max(due + period, time.perf_counter() - CATCH_UP_TICKS * period)
+                time.sleep(max(0.0, due - time.perf_counter()))
 
         self._thread = threading.Thread(target=loop, daemon=True, name="runtime-hub")
         self._thread.start()

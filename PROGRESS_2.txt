@@ -18,6 +18,7 @@ Latest (27 Dec, D111-D114, LIVE): the website uses the Oracle backend https://ap
               Both backends have four Gemini keys. Server restart tested: Oracle back by itself after 36 s, an open page moved
               to Render after 25 s without errors. Docs site published 27 Dec: operator page (20) rewritten from the current
               application; pages 1, 16 and 17 corrected; home page and journey in plain language; all 29 pages checked live.
+              D115: the live speed fell from 20x to 14.8x after some minutes (time-to-limit work grew with the history). Fixed.
               NEXT: budget alert in the Oracle account; watch Oracle for a few days before stopping Render's cron job.
 TODO (18 Dec, waiting for Prasad's go): engine 3D models, plan in docs/plan/ENGINE_MODELS_PLAN_2026-12-18.md.
               - 915 iS: parts lumped (crankcase 1.04 M tris / 738 pieces).

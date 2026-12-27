@@ -75,3 +75,40 @@ def test_slow_wander_of_a_healthy_residual_is_not_a_trend():
         return tr.time_to_limit()
     assert last(1.0) == []
     assert [p["channel"] for p in last(4.0)] == ["oil_t"]
+
+
+def _filled(rng, moving, n=361):
+    """An hour of samples: wandering noise on every channel, plus a real drift on the channels named in `moving`."""
+    limits = {"coolant_t": {"warning_high": 120.0}, "oil_t": {"warning_high": 130.0}, "oil_p": {"warning_low": 0.8}}
+    names, sigma = ["coolant_t", "oil_t", "oil_p"], np.array([0.8, 1.0, 0.05])
+    base, sign = np.array([90.0, 100.0, 3.0]), np.array([1.0, 1.0, -1.0])
+    tr = TrendTracker(limits, names, sigma)
+    wander = np.cumsum(rng.normal(0, 0.05, (n, 3)), axis=0)
+    for k in range(n):
+        z = rng.normal(0, 1, 3) + wander[k] + sign * np.array([c in moving for c in names]) * 12.0 * k / n
+        tr.update(10.0 * k, z, dict(zip(names, base + z * sigma)))
+    return tr
+
+
+@pytest.mark.parametrize("seed", range(12))
+@pytest.mark.parametrize("moving", [(), ("coolant_t",), ("oil_p",), ("coolant_t", "oil_t", "oil_p")])
+def test_the_early_size_check_changes_no_result(monkeypatch, seed, moving):
+    tr = _filled(np.random.default_rng(seed), moving)
+    fast = tr.time_to_limit()
+    monkeypatch.setattr("backend.prognose.trends.median_slope", lambda y, t: float("inf"))     # never skip: as before
+    assert tr._time_to_limit() == fast
+    assert {d["channel"] for d in fast} >= set(moving)
+
+
+def test_a_steady_engine_needs_no_confidence_interval_and_no_second_calculation(monkeypatch):
+    calls = []
+    monkeypatch.setattr("backend.prognose.trends.theilslopes", lambda *a, **k: calls.append(1) or theilslopes(*a, **k))
+    rng = np.random.default_rng(3)
+    tr = TrendTracker({"coolant_t": {"warning_high": 120.0}}, ["coolant_t"], np.array([0.8]))
+    for k in range(361):
+        z = rng.normal(0, 0.3)
+        tr.update(10.0 * k, [z], {"coolant_t": 90.0 + 0.8 * z})
+    assert tr.time_to_limit() == [] and not calls
+    moving = _filled(np.random.default_rng(1), ("coolant_t",))
+    first, n = moving.time_to_limit(), len(calls)
+    assert n and moving.time_to_limit() == first and len(calls) == n             # same samples: not calculated again
