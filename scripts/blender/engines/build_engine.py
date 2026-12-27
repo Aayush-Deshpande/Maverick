@@ -1,0 +1,94 @@
+"""Build an engine model: D:/Blender/blender.exe -b --factory-startup --python scripts/blender/engines/build_engine.py -- <engine> <folder> [quick]
+
+Writes <folder>/<engine>.blend, <engine>.glb and two pictures. quick: no occlusion, small pictures, no files (while modelling).
+"""
+import importlib
+import math
+import sys
+import time
+from pathlib import Path
+
+import bpy
+from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import kit  # noqa: E402
+import materials as mt  # noqa: E402
+
+
+def studio(objects, folder, name, views, size, samples):
+    pts = [o.matrix_world @ Vector(c) for o in objects for c in o.bound_box]
+    lo = Vector([min(p[i] for p in pts) for i in range(3)])
+    hi = Vector([max(p[i] for p in pts) for i in range(3)])
+    c, r = (lo + hi) / 2, (hi - lo).length / 2
+    s = bpy.context.scene
+    s.render.engine = "CYCLES"
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    prefs.compute_device_type = "OPTIX"
+    prefs.get_devices()
+    for d in prefs.devices:
+        d.use = d.type == "OPTIX"
+    s.cycles.device, s.cycles.samples, s.cycles.use_denoising = "GPU", samples, True
+    s.render.resolution_x, s.render.resolution_y = size
+    s.view_settings.view_transform = "AgX"
+    s.view_settings.look = "AgX - Medium High Contrast"
+    w = bpy.data.worlds.new("studio")
+    s.world = w
+    w.use_nodes = True
+    bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
+    bg.inputs[0].default_value, bg.inputs[1].default_value = (.60, .63, .67, 1), .35
+    for d, energy, side in (((.7, -1, 1.2), 30, 1.3), ((-1, -.5, .5), 14, 1.0), ((.2, 1, .8), 18, 1.4), ((0, 0, 1), 14, 1.6)):
+        l = bpy.data.lights.new("soft", "AREA")
+        l.energy, l.size = energy * r * r * 10, side * r * 2
+        o = bpy.data.objects.new("soft", l)
+        v = Vector(d).normalized()
+        o.location, o.rotation_euler = c + v * r * 4, v.to_track_quat("Z", "Y").to_euler()
+        s.collection.objects.link(o)
+    bpy.ops.mesh.primitive_plane_add(size=r * 30, location=(c.x, c.y, lo.z - .002))
+    floor = bpy.context.object
+    fm = bpy.data.materials.new("floor")
+    fm.use_nodes = True
+    fb = next(n for n in fm.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+    fb.inputs["Base Color"].default_value, fb.inputs["Roughness"].default_value = (.42, .43, .44, 1), .55
+    floor.data.materials.append(fm)
+    cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
+    cam.data.lens = 70
+    s.collection.objects.link(cam)
+    s.camera = cam
+    for v in views:
+        d = Vector(views[v]).normalized()
+        cam.location, cam.rotation_euler = c + d * r * 4.1, d.to_track_quat("Z", "Y").to_euler()
+        s.render.filepath = f"{folder}/{name}_{v}.png"
+        bpy.ops.render.render(write_still=True)
+
+
+def main():
+    a = sys.argv[sys.argv.index("--") + 1:]
+    engine, folder, quick = a[0], a[1], "quick" in a[2:]
+    t = time.time()
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    module = importlib.import_module(engine)
+    k = kit.Kit()
+    module.build(k)
+    objects = k.finish(mt.materials(sorted({m for _, m in k.parts})), engine)
+    for o in objects:
+        mt.box_uv(o)
+    if not quick:
+        mt.bake_occlusion(objects)
+    tris = sum(len(p.vertices) - 2 for o in objects for p in o.data.polygons)
+    print(f"BUILT {engine}: {len({o['component_id'] for o in objects})} components, {len(objects)} objects, {tris} triangles, {time.time() - t:.0f} s")
+    print("SIZE mm", [round(1000 * (max((o.matrix_world @ Vector(c))[i] for o in objects for c in o.bound_box)
+                                    - min((o.matrix_world @ Vector(c))[i] for o in objects for c in o.bound_box))) for i in range(3)])
+    if not quick:
+        bpy.ops.wm.save_as_mainfile(filepath=f"{folder}/{engine}.blend", compress=True)
+        bpy.ops.export_scene.gltf(filepath=f"{folder}/{engine}.glb", export_format="GLB", export_apply=True, export_extras=True, export_image_format="WEBP",
+                                  export_draco_mesh_compression_enable=True, export_vertex_color="ACTIVE")
+    show = [v for v in module.VIEWS if v in a[2:]] or list(module.VIEWS)
+    hidden = set(getattr(module, "HIDE_IN", {}).get(show[0], ()))
+    for o in objects:
+        o.hide_render = o["component_id"] in hidden
+    studio(objects, folder, engine, {v: module.VIEWS[v] for v in show}, (900, 700) if quick else (1600, 1200), 32 if quick else 160)
+    print(f"DONE {time.time() - t:.0f} s")
+
+
+main()
