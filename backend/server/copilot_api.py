@@ -118,7 +118,10 @@ def _first_look(message: str, live: Dict[str, Any], history: List[Any], engine_i
         return found
     diagnosed = [str(d.get("name")).replace("_", " ").lower() for d in live["diagnosis"][:1] if isinstance(d, dict)]
     more = k.search(". ".join([message] + (diagnosed or [q for q, _ in history[-1:]])), engine_id, top)
-    return sorted(found + [h for h in more if h["text"] not in {f["text"] for f in found}], key=lambda h: -h["score"])[:top]
+    best: Dict[Any, Dict[str, Any]] = {}
+    for h in sorted(found + more, key=lambda h: -h["score"]):
+        best.setdefault((h["document"], h["page"], h["section"], h["text"]), h)
+    return list(best.values())[:top]
 
 
 def _model() -> tuple:
