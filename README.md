@@ -6,6 +6,17 @@ enhancement of aero piston engines used in MALE UAVs. Physics-based twin, ML fau
 per-cylinder crank-angle combustion diagnostics, conformal-calibrated RUL, computed mission
 reliability, 3D CAD visualization, and a React ground control station.
 
+## Live system
+| Part | Address | Runs on |
+|---|---|---|
+| Website | https://www.midnight-ciphers.in | Vercel |
+| **Backend (main)** | **https://api.midnight-ciphers.in** ([API docs](https://api.midnight-ciphers.in/docs), [ready check](https://api.midnight-ciphers.in/ready)) | Oracle server, branch `main` |
+| Backend (backup) | https://maverick-vnrg.onrender.com | Render, branch `render-old` |
+| Public documentation | https://anumaan-doc-1797.vercel.app | Vercel |
+
+Live data comes over `wss://api.midnight-ciphers.in/ws/v1`. When the main backend does not answer, the website moves to the
+backup by itself and says so. Server setup and updates: [`deploy/oracle/README.md`](deploy/oracle/README.md).
+
 ## START HERE (branch Beta, from 19 Nov 2026)
 - **Run it:** double-click `start_anumaan.bat`. Its menu starts the backend, the dashboard, the Blender twin, the 3D window, the tunnel, and more. All launchers live in `scripts/launchers/`.
 - **What is where:** `STRUCTURE.txt`, which includes the external dependencies: models on D:, Blender, the Gemini key.
@@ -131,9 +142,9 @@ controls, and fault injection are available in the browser UI; no separate Three
 ```bash
 docker compose up --build
 ```
-Builds the multi-stage container (`node:22-alpine` frontend build + `python:3.13-slim` runtime) and serves both the unified FastAPI backend and React GCS dashboard on `http://localhost:8000`.
+Builds and starts the backend on `http://localhost:8000` (amd64 and ARM). The image holds the API server only; start the website separately (below).
 - Liveness probe: `GET http://localhost:8000/health`
-- Readiness probe: `GET http://localhost:8000/ready` (returns 503 during 900-tick calibration, 200 once calibrated)
+- Readiness probe: `GET http://localhost:8000/ready` (503 while the engines load, then 200)
 
 ### Tactical operator features & avionics link
 - **Tactical Command Palette (`Ctrl+K`)**: Rapid keyboard-first military HUD overlay to switch powerplants (Rotax 912 iSc, 914, 915 iSc, Austro AE300, VRDE 2.2L), switch 3D render modes, trigger throttle detents, and inject certified fault scenarios.
