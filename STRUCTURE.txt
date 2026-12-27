@@ -63,5 +63,6 @@ EXTERNAL DEPENDENCIES (not in the repo; DECISIONS D33, D40, D43) - what | where 
   Official manuals     | docs/reference/oem/ (gitignored; sources in docs/reference/SOURCES.txt) | rebuilding data/knowledge (scripts/knowledge) | the stored index still works
   NASA ACES raw data   | data/telemetry/nasa_aces/raw (ignored, about 2 GB) | ACES loader (PUBLIC_PROXY) | loader unavailable
   Blender backups      | assets/blender/_archive/blend1_backups/ (local, ignored) | safety copies only | -
+  Old engine models    | archive/blender_old_models/ (local, ignored; register in archive_tracked/) | looking back only | also in the Git history
   Caches on D:         | PIP_CACHE_DIR=D:\AI\pip-cache, TORCH_HOME=D:\AI\torch, npm cache D:\AI\npm-cache,
                        PLAYWRIGHT_BROWSERS_PATH=D:\AI\ms-playwright, UV_CACHE_DIR=D:\AI\uv-cache (C: is nearly full)

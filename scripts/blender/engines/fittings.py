@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import math
 
+import bmesh
+import bpy
 from kit import MM, frame
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
@@ -41,13 +43,38 @@ class Surface:
         return at, normal if normal.dot(d) < 0 else -normal
 
 
-def probe(k, comp, at, axis, cable):
-    """Exhaust temperature probe: weld boss, union nut, steel sleeve and its cable."""
+def lettering(k, comp, text, part, origin, direction, right, size, mat):
+    """Raised cast letters on a part: seen along direction, reading towards right, laid on the surface."""
+    cu = bpy.data.curves.new("letters", "FONT")
+    cu.body, cu.size, cu.align_x, cu.align_y, cu.extrude, cu.offset = text, size, "CENTER", "CENTER", .7, .25
+    ob = bpy.data.objects.new("letters", cu)
+    bpy.context.scene.collection.objects.link(ob)
+    bpy.context.view_layer.update()
+    me = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get()))
+    bpy.data.objects.remove(ob)
+    d, r = Vector(direction).normalized(), Vector(right).normalized()
+    u = r.cross(d)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bpy.data.meshes.remove(me)
+    for v in bm.verts:
+        p = Vector(origin) + r * v.co.x + u * v.co.y
+        try:
+            at = k.surface.hit(part, p, d)[0]
+        except ValueError:
+            at = k.surface.near(part, p + d * 200)[0]
+        v.co = at - d * (.9 if v.co.z > 0 else -.6)
+    k.add(bm, comp, mat)
+
+
+def probe(k, comp, at, axis):
+    """Exhaust temperature probe: weld boss, union nut and steel sleeve; its lead is laid by looms.route()."""
     a = Vector(axis).normalized()
     k.cyl(comp, "steel", 7.5, 8, at - a * 2, a, n=20, bevel=.6)
     k.cyl(comp, "brass", 7.5, 9, at + a * 6, a, n=6, bevel=.6, segments=1)
     k.cyl(comp, "steel", 3, 30, at + a * 14, a, n=14)
-    k.pipe(comp, "loom", [at + a * 42, *cable], 2.6, 18, 10, corrugated=2.2)
+    k.cyl(comp, "rubber", 4, 9, at + a * 42, a, n=16, bevel=1)
+    k.leads.append((comp, at + a * 50, a))
 
 
 def cooler(k, comp, centre, size, ports, fins=46, tubes=14):
@@ -117,6 +144,29 @@ def governor(k, comp, base, axis, up, line):
         k.pipe(comp, "steel", [p + a * 34 + u * 38, *line], 4, 18, 12)
 
 
+def crankcase_governor(k, comp="prop_governor", dark=False):
+    """Governor on the crankcase flange: Rotax IM-914 fig. 4.5 gives 206.3 mm behind the propeller flange and 51.5 mm above the propeller shaft; 0.54 times engine speed."""
+    hits = []
+    for part in ("crankcase", "gearbox"):
+        for y in (-14, 0, 14):
+            try:
+                hits.append(k.surface.hit(part, (-126, y, 141.5), X)[0].x)
+            except ValueError:
+                pass
+    at = Vector((max(-2, min(min(hits), 12)) if hits else 4, 0, 141.5))
+    seat = Vector((61, 0, 0))                            # the drive housing behind the gearbox, with the flange at its end
+    n0 = len(k.parts[comp, "cast_dark" if dark else "cast"])
+    mat = "cast_dark" if dark else "cast"
+    k.cyl(comp, mat, 34, seat.x - at.x + 2, Vector((seat.x, 0, 141.5)), -X, n=44, bevel=2)
+    k.plate(comp, mat, [(46 * math.cos(t), 112 + (66 if math.sin(t) > 0 else 60) * math.sin(t)) for t in (2 * math.pi * n / 40 for n in range(40))], 12, seat - X * 11, X, Y, 2)
+    for y, z in ((-27, 27), (27, 27), (27, -27), (-27, -27)):
+        k.cyl(comp, mat, 9, 14, at + Vector((13, y, z)), -X, n=20, bevel=1)
+    k.cast(comp, mat, 2.0, 3, .3, n0)
+    top = k.surface.near("gearbox", (150, -10, 230))[0]
+    governor(k, comp, at - X * 3, -X, Z, [at + Vector((-37, 0, 60)), at + Vector((20, 2, 66)), top + Vector((-30, 4, 26)), top + Z * 14, top])
+    k.banjo(comp, top, Z, 6)
+
+
 def cone_filter(k, comp, at, axis, r=48, length=105):
     """Open air filter with a pleated cotton cone."""
     a = Vector(axis).normalized()
@@ -126,7 +176,7 @@ def cone_filter(k, comp, at, axis, r=48, length=105):
     rows = []
     for h, q in ((18, r), (length - 12, r * .74)):
         rows.append([Vector(at) + a * h + f @ Vector((math.cos(t), math.sin(t), 0)) * (q if n % 2 else q * .9) for n in range(112) for t in (2 * math.pi * n / 112,)])
-    k.loft(comp, "red", rows)
+    k.loft(comp, "red_cloth", rows)
     k.lathe(comp, "rubber", [(0, 0), (r * .99, 0), (r * 1.05, 5), (r * 1.05, 13), (r * .8, 16)], Vector(at) + a * 12, a, 48, 1)
     k.lathe(comp, "machined", [(0, 16), (r * .6, 16), (r * .8, 10), (r * .8, 0), (0, 0)], Vector(at) + a * (length - 14), a, 48, 1)
 

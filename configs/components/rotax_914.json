@@ -1,8 +1,8 @@
 {
  "engine_id": "rotax_914",
  "glb": "assets/web/engines/rotax_914.glb",
- "mesh_nodes": 185,
- "representative_geometry": "Outside: the original model, its pieces sorted into the right parts after the Rotax illustrated parts catalogue. The moving parts inside, oil tank, turbo control unit with servo and wastegate lever, fuel pumps, regulator, governor, cooler, radiator, air filter and sensors were added: real parts, representative shape and place",
+ "mesh_nodes": 192,
+ "representative_geometry": "Outside: the original model, its pieces sorted into the right parts after the Rotax illustrated parts catalogue, colours after Rotax's photographs; governor flange after installation manual IM-914. Added with assumed shape and place: the moving parts inside, oil tank, turbo control unit with servo and wastegate lever, fuel pumps, regulator, air filter, sensors and wiring. Radiator and oil cooler belong to the aircraft and are not shown",
  "generated_by": "scripts/assets/manifest_from_model.py (D122)",
  "components": [
   {
@@ -11,7 +11,7 @@
    "cylinder": null,
    "nodes": [
     "air_filter__machined",
-    "air_filter__red",
+    "air_filter__red_cloth",
     "air_filter__rubber",
     "air_filter__steel"
    ]
@@ -21,7 +21,7 @@
    "subsystem": "induction",
    "cylinder": null,
    "nodes": [
-    "airbox__machined"
+    "airbox__cast_light"
    ]
   },
   {
@@ -45,7 +45,7 @@
      "kind": "spin",
      "point": [
       0.0,
-      -0.058,
+      -0.084,
       -0.0
      ],
      "axis": [
@@ -59,7 +59,7 @@
      "kind": "spin",
      "point": [
       0.0,
-      -0.058,
+      -0.084,
       -0.0
      ],
      "axis": [
@@ -77,7 +77,7 @@
    "cylinder": null,
    "nodes": [
     "carburettor_1__cast",
-    "carburettor_1__red",
+    "carburettor_1__cast_light",
     "carburettor_1__zinc"
    ]
   },
@@ -87,7 +87,7 @@
    "cylinder": null,
    "nodes": [
     "carburettor_2__cast",
-    "carburettor_2__red"
+    "carburettor_2__cast_light"
    ]
   },
   {
@@ -219,9 +219,7 @@
    "subsystem": "cooling",
    "cylinder": null,
    "nodes": [
-    "coolant_hoses__rubber",
-    "coolant_hoses__rubber.001",
-    "coolant_hoses__steel"
+    "coolant_hoses__rubber"
    ]
   },
   {
@@ -229,7 +227,7 @@
    "subsystem": "core",
    "cylinder": null,
    "nodes": [
-    "crankcase__cast_dark",
+    "crankcase__cast",
     "crankcase__zinc"
    ],
    "glass": true
@@ -349,7 +347,7 @@
   },
   {
    "component_id": "drip_trays",
-   "subsystem": "core",
+   "subsystem": "induction",
    "cylinder": null,
    "nodes": [
     "drip_trays__machined"
@@ -410,7 +408,9 @@
    "subsystem": "cooling",
    "cylinder": null,
    "nodes": [
-    "expansion_tank__machined"
+    "expansion_tank__paint_black",
+    "expansion_tank__steel",
+    "expansion_tank__zinc"
    ]
   },
   {
@@ -418,6 +418,7 @@
    "subsystem": "fuel",
    "cylinder": null,
    "nodes": [
+    "fuel_pumps__loom",
     "fuel_pumps__machined",
     "fuel_pumps__plastic",
     "fuel_pumps__rubber",
@@ -429,7 +430,7 @@
    "subsystem": "drivetrain",
    "cylinder": null,
    "nodes": [
-    "gearbox__cast_dark"
+    "gearbox__cast_light"
    ],
    "glass": true
   },
@@ -546,17 +547,6 @@
    "cylinder": null,
    "nodes": [
     "muffler__exhaust"
-   ]
-  },
-  {
-   "component_id": "oil_cooler",
-   "subsystem": "lubrication",
-   "cylinder": null,
-   "nodes": [
-    "oil_cooler__cast",
-    "oil_cooler__machined",
-    "oil_cooler__steel",
-    "oil_cooler__zinc"
    ]
   },
   {
@@ -934,22 +924,12 @@
    ]
   },
   {
-   "component_id": "radiator",
-   "subsystem": "cooling",
-   "cylinder": null,
-   "nodes": [
-    "radiator__cast",
-    "radiator__machined",
-    "radiator__steel",
-    "radiator__zinc"
-   ]
-  },
-  {
    "component_id": "rocker_cover_1",
    "subsystem": "core",
    "cylinder": 1,
    "nodes": [
-    "rocker_cover_1__paint_black"
+    "rocker_cover_1__cast_light",
+    "rocker_cover_1__paint_red"
    ],
    "glass": true
   },
@@ -958,7 +938,8 @@
    "subsystem": "core",
    "cylinder": 2,
    "nodes": [
-    "rocker_cover_2__paint_black"
+    "rocker_cover_2__cast_light",
+    "rocker_cover_2__paint_red"
    ],
    "glass": true
   },
@@ -967,7 +948,8 @@
    "subsystem": "core",
    "cylinder": 3,
    "nodes": [
-    "rocker_cover_3__paint_black"
+    "rocker_cover_3__cast_light",
+    "rocker_cover_3__paint_red"
    ],
    "glass": true
   },
@@ -976,7 +958,8 @@
    "subsystem": "core",
    "cylinder": 4,
    "nodes": [
-    "rocker_cover_4__paint_black",
+    "rocker_cover_4__cast_light",
+    "rocker_cover_4__paint_red",
     "rocker_cover_4__zinc"
    ],
    "glass": true
@@ -1036,6 +1019,7 @@
    "nodes": [
     "sensor_egt_1__brass",
     "sensor_egt_1__loom",
+    "sensor_egt_1__rubber",
     "sensor_egt_1__steel"
    ]
   },
@@ -1046,6 +1030,7 @@
    "nodes": [
     "sensor_egt_2__brass",
     "sensor_egt_2__loom",
+    "sensor_egt_2__rubber",
     "sensor_egt_2__steel"
    ]
   },
@@ -1056,6 +1041,7 @@
    "nodes": [
     "sensor_egt_3__brass",
     "sensor_egt_3__loom",
+    "sensor_egt_3__rubber",
     "sensor_egt_3__steel"
    ]
   },
@@ -1066,6 +1052,7 @@
    "nodes": [
     "sensor_egt_4__brass",
     "sensor_egt_4__loom",
+    "sensor_egt_4__rubber",
     "sensor_egt_4__steel"
    ]
   },
@@ -1166,7 +1153,7 @@
    "subsystem": "turbo",
    "cylinder": null,
    "nodes": [
-    "turbocharger__cast_iron"
+    "turbocharger__cast_dark"
    ]
   },
   {
@@ -1212,7 +1199,9 @@
    "nodes": [
     "voltage_regulator__copper",
     "voltage_regulator__loom",
-    "voltage_regulator__machined"
+    "voltage_regulator__machined",
+    "voltage_regulator__plastic",
+    "voltage_regulator__rubber"
    ]
   },
   {
@@ -1242,6 +1231,17 @@
    "cylinder": null,
    "nodes": [
     "water_pump__cast"
+   ]
+  },
+  {
+   "component_id": "wiring_harness",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "wiring_harness__loom",
+    "wiring_harness__steel",
+    "wiring_harness__steel_dark",
+    "wiring_harness__zinc"
    ]
   }
  ],

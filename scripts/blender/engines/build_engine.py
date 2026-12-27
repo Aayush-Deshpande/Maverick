@@ -14,7 +14,9 @@ from mathutils import Matrix, Vector  # noqa: F401 (Matrix: look_912is.py)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fittings  # noqa: E402
+import inspect_engine  # noqa: E402
 import kit  # noqa: E402
+import looms  # noqa: E402
 import materials as mt  # noqa: E402
 import split  # noqa: E402
 
@@ -22,7 +24,7 @@ import split  # noqa: E402
 def export(path):
     bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_apply=True, export_extras=True, export_image_format="WEBP", export_vertex_color="ACTIVE",
                               export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=10, export_draco_normal_quantization=8,
-                              export_draco_texcoord_quantization=10, export_draco_color_quantization=5)
+                              export_draco_texcoord_quantization=10, export_draco_color_quantization=6)
     wide_indices(path)
 
 
@@ -62,7 +64,7 @@ def studio(objects, folder, name, views, size, samples):
     s.world = w
     w.use_nodes = True
     bg = next(n for n in w.node_tree.nodes if n.type == "BACKGROUND")
-    bg.inputs[0].default_value, bg.inputs[1].default_value = (.60, .63, .67, 1), .35
+    bg.inputs[0].default_value, bg.inputs[1].default_value = (.45, .48, .52, 1), .22
     for d, energy, side in (((.7, -1, 1.2), 30, 1.3), ((-1, -.5, .5), 14, 1.0), ((.2, 1, .8), 18, 1.4), ((0, 0, 1), 14, 1.6)):
         l = bpy.data.lights.new("soft", "AREA")
         l.energy, l.size = energy * r * r * 10, side * r * 2
@@ -75,7 +77,7 @@ def studio(objects, folder, name, views, size, samples):
     fm = bpy.data.materials.new("floor")
     fm.use_nodes = True
     fb = next(n for n in fm.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-    fb.inputs["Base Color"].default_value, fb.inputs["Roughness"].default_value = (.42, .43, .44, 1), .55
+    fb.inputs["Base Color"].default_value, fb.inputs["Roughness"].default_value = (.10, .103, .108, 1), .6
     floor.data.materials.append(fm)
     cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
     cam.data.lens = 70
@@ -97,12 +99,18 @@ def main():
     if hasattr(module, "MASTER"):                         # an existing model, taken apart into its real parts
         bpy.ops.wm.open_mainfile(filepath=str(module.MASTER))
         source = split.take_apart(module)
+        for o in source:                                  # parts the master only lays beside the engine, put where they work
+            if o["component_id"] in getattr(module, "MOVE", {}):
+                o.data.transform(Matrix.Scale(.001, 4) @ module.MOVE[o["component_id"]] @ Matrix.Scale(1000, 4))
     else:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         source = []
     k = kit.Kit()
     k.surface = fittings.Surface(source)
     module.build(k)
+    if not quick or "inspect" in a[2:]:
+        looms.route(k, source, module.MAIN)
+        inspect_engine.run(k, module, source, engine)
     finishes = mt.materials(sorted({m for _, m in k.parts} | {o["finish"] for o in source}))
     objects = k.finish(finishes, engine)
     for o in source:

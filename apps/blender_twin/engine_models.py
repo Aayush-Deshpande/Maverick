@@ -14,8 +14,8 @@ STATIONS = {                                         # key 1-5: components of th
                   ("turbo", "wastegate", "boost_pipes"), ("crankcase", "cylinder_", "crankshaft", "piston", "starter")),
     "rotax_915is": (("gearbox", "prop_flange", "prop_governor"), ("intercooler", "boost_pipes", "airbox"), ("cylinder_", "crankcase", "crankshaft", "piston"),
                     ("turbocharger", "wastegate", "overboost_valve", "magneto_valve_block"), ("ecu", "fusebox", "ambient_sensor", "oil_tank")),
-    "austro_ae300": (("gearbox", "prop_"), ("common_rail", "fuel_", "injector"), ("exhaust", "heat_shield"), ("turbo", "intercooler", "boost_pipes"), ("ecu_", "wiring_harness")),
-    "vrde_jayem_2_2l": (("gearbox", "prop_"), ("common_rail", "fuel_", "injector"), ("turbo", "wastegate", "exhaust"), ("engine_block", "oil_"), ("ecu", "wiring_harness")),
+    "austro_ae300": (("gearbox", "prop_"), ("common_rail", "fuel_", "injector"), ("exhaust", "heat_shield"), ("turbo", "wastegate", "boost_pipes"), ("oil_", "alternator", "wiring_harness")),
+    "vrde_jayem_2_2l": (("gearbox", "prop_"), ("common_rail", "fuel_", "injector"), ("turbo", "wastegate", "exhaust"), ("engine_block", "oil_"), ("alternator", "throttle", "wiring_harness")),
 }
 
 

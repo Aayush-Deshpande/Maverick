@@ -8,6 +8,13 @@ Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is pres
 =====================================================================================================================
 RESUME HERE  (last updated 27 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
+Latest (27 Dec, D122-D124, on Beta, NOT RELEASED): engine models rebuilt after photographs, inspected as machines, in the app.
+              - Finished .blend files and one photo per engine: assets/blender/finished/. Copies of all old versions: archive/
+                blender_old_models/ (local, ignored); register archive_tracked/BLENDER_OLD_MODELS_REGISTER.csv. Nothing old left Git.
+              - 914 and 915 iS: governor holds the manual's speed per power setting; fault patterns, lessons, life models redone.
+              - Checks: every backend group passed, 111 slow physics tests, five-engine speed test, vitest 99, browser tests 28 of 28,
+                tsc, eslint, build and ruff clean. Numbers: D124. healthy_alarms.py is new.
+              - NEXT: Prasad pushes Beta; release only on his word (then measure the speed on Oracle, see below); what-if.
 Latest (27 Dec, D116-D119, on Beta, NOT RELEASED): lighter engine step, private simulation per visitor, data guard, memory kept.
               - Engine step after a simulated hour: about half the CPU, same results (tests/twin/test_validity_speed.py, 48 trend
                 cases). D115's fixes now also cover private simulations.

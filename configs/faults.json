@@ -329,7 +329,15 @@
           "channel": "rpm",
           "direction": -1,
           "min_delta": 50,
-          "unit": "rpm"
+          "unit": "rpm",
+          "applies_when": [
+            {
+              "field": "propeller_governor",
+              "in": [
+                false
+              ]
+            }
+          ]
         },
         {
           "channel": "egt[*]",
@@ -925,7 +933,6 @@
         "austro_ae300": {
           "now": [
             "fuel_metering_unit",
-            "aux_fuel_pump",
             "sensor_fuel_low_press"
           ],
           "marker": false,
@@ -933,7 +940,8 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "fuel_filter"
+            "fuel_metering_unit",
+            "fuel_return"
           ],
           "marker": false,
           "marker_for": null
@@ -1025,10 +1033,9 @@
         },
         "austro_ae300": {
           "now": [
-            "ecu_lane_a",
-            "ecu_lane_b",
             "sensor_cam",
-            "sensor_crank"
+            "sensor_crank",
+            "wiring_harness"
           ],
           "marker": false,
           "marker_for": null
@@ -1081,7 +1088,15 @@
           "channel": "rpm",
           "direction": -1,
           "min_delta": 50,
-          "unit": "rpm"
+          "unit": "rpm",
+          "applies_when": [
+            {
+              "field": "propeller_governor",
+              "in": [
+                false
+              ]
+            }
+          ]
         }
       ],
       "detect_window_s": 120,
@@ -1182,7 +1197,7 @@
         },
         "austro_ae300": {
           "now": [
-            "air_filter"
+            "turbocharger"
           ],
           "marker": false,
           "marker_for": null
@@ -1272,7 +1287,7 @@
         "austro_ae300": {
           "now": [
             "boost_pipes",
-            "intercooler"
+            "intake_manifold"
           ],
           "marker": false,
           "marker_for": null
@@ -1280,7 +1295,8 @@
         "vrde_jayem_2_2l": {
           "now": [
             "turbo_ducts",
-            "intercooler"
+            "throttle",
+            "intake_manifold"
           ],
           "marker": false,
           "marker_for": null
@@ -1541,10 +1557,8 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "turbo_hp",
-            "turbo_hp_rotor",
-            "turbo_lp",
-            "turbo_lp_rotor",
+            "turbocharger",
+            "turbo_rotor",
             "turbo_oil_feed",
             "turbo_oil_drain"
           ],
@@ -1625,7 +1639,7 @@
         },
         "austro_ae300": {
           "now": [
-            "intercooler",
+            "intake_manifold",
             "sensor_charge_air_temp"
           ],
           "marker": false,
@@ -1633,7 +1647,7 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "intercooler",
+            "throttle",
             "sensor_charge_air_temp"
           ],
           "marker": false,
@@ -1878,28 +1892,32 @@
         },
         "rotax_914": {
           "now": [
-            "radiator"
+            "coolant_hoses",
+            "water_pump"
           ],
           "marker": false,
           "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "radiator"
+            "coolant_hoses",
+            "water_pump"
           ],
           "marker": false,
           "marker_for": null
         },
         "austro_ae300": {
           "now": [
-            "radiator"
+            "coolant_hoses",
+            "thermostat"
           ],
           "marker": false,
           "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "radiator"
+            "coolant_hoses",
+            "thermostat"
           ],
           "marker": false,
           "marker_for": null
@@ -2217,7 +2235,7 @@
         },
         "rotax_914": {
           "now": [
-            "oil_cooler",
+            "oil_lines",
             "sensor_oil_temp"
           ],
           "marker": false,
@@ -2225,7 +2243,7 @@
         },
         "rotax_915is": {
           "now": [
-            "oil_cooler",
+            "oil_lines",
             "sensor_oil_temp"
           ],
           "marker": false,
@@ -3179,15 +3197,14 @@
         },
         "austro_ae300": {
           "now": [
-            "ecu_lane_a"
+            "wiring_harness"
           ],
           "marker": false,
           "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "ecu_lane_a",
-            "ecu_lane_b"
+            "wiring_harness"
           ],
           "marker": false,
           "marker_for": null
@@ -3254,6 +3271,13 @@
           "marker_for": null
         },
         "vrde_jayem_2_2l": {
+          "now": [
+            "prop_governor"
+          ],
+          "marker": false,
+          "marker_for": null
+        },
+        "rotax_914": {
           "now": [
             "prop_governor"
           ],
@@ -3332,7 +3356,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -3376,7 +3400,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -3559,7 +3583,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -3603,7 +3627,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -3786,7 +3810,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -3830,7 +3854,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -4013,7 +4037,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -4057,7 +4081,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -4240,7 +4264,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -4284,7 +4308,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -4467,7 +4491,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -4511,7 +4535,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -4694,7 +4718,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -4738,7 +4762,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"

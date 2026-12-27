@@ -30,6 +30,7 @@ def frame(axis, up=None):
 class Kit:
     def __init__(self):
         self.parts = defaultdict(list)
+        self.ends, self.gears, self.belts, self.pulleys, self.leads, self.reaches = [], [], [], [], [], []                       # for inspect_engine.py: where pipes stop, how gears stand
         self.motion = {}                                     # component -> how the viewer moves it
         self.at = Matrix()                                   # where new pieces go: change it to work in another coordinate system
 
@@ -37,6 +38,8 @@ class Kit:
     def add(self, bm, comp, mat, bevel=0.0, segments=2, angle=35):
         me = bpy.data.meshes.new("piece")
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        if all(e.is_manifold for e in bm.edges) and bm.calc_volume(signed=True) < 0:      # inside out: cut() would add instead of remove
+            bmesh.ops.reverse_faces(bm, faces=bm.faces)
         bm.to_mesh(me)
         bm.free()
         ob = bpy.data.objects.new("piece", me)
@@ -66,18 +69,75 @@ class Kit:
         """kind piston or rod: pin is +1 or -1, the side the crank pin stands on in the model."""
         self.motion[comp] = {"kind": kind, "point": self._point((0, 0, 0)), "axis": self._dir(axis), "up": self._dir(up), "throw": throw * MM, "rod": rod * MM, "pin": pin}
 
+    def reach(self, comp, p, d, free, what):
+        """A hand or a tool has to get here from direction d (inspect_engine.py checks that nothing stands in the way)."""
+        self.reaches.append((comp, self.at @ Vector(p), (self.at.to_3x3() @ Vector(d)).normalized(), free, what))
+
+    def on(self, comp, p, lift=0.0):
+        """Nearest point on what is built of comp so far, and the direction away from it: where a line or a fitting is fastened."""
+        bpy.context.view_layer.update()
+        dg, back, best = bpy.context.evaluated_depsgraph_get(), self.at.inverted(), None
+        q = self.at @ Vector(p)
+        for (c, _), obs in self.parts.items():
+            if c != comp:
+                continue
+            for ob in obs:
+                ok, at, n, _ = ob.evaluated_get(dg).closest_point_on_mesh(ob.matrix_world.inverted() @ q)
+                if ok:
+                    at = ob.matrix_world @ at
+                    if best is None or (at - q).length < best[0]:
+                        best = ((at - q).length, at, (ob.matrix_world.to_3x3() @ n).normalized())
+        if best is None:
+            raise ValueError(f"nothing of {comp} is built yet")
+        n = back.to_3x3() @ best[2]
+        return back @ best[1] + n * lift, n
+
     def cut(self, ob, cutter):
         """Subtract cutter (removed afterwards) from ob."""
-        m = ob.modifiers.new("cut", "BOOLEAN")
-        m.object, m.operation, m.solver = cutter, "DIFFERENCE", "EXACT"
-        if len(ob.modifiers) > 1:                            # before the bevel, so that the new edges are rounded as well
-            ob.modifiers.move(len(ob.modifiers) - 1, 0)
-        bpy.context.view_layer.objects.active = ob
-        bpy.ops.object.modifier_apply(modifier="cut")
+        before = len(ob.data.vertices)
+        for solver in ("MANIFOLD", "FLOAT"):                 # EXACT leaves plain round holes uncut in Blender 5.2; MANIFOLD needs closed bodies
+            m = ob.modifiers.new("cut", "BOOLEAN")
+            m.object, m.operation, m.solver = cutter, "DIFFERENCE", solver
+            if len(ob.modifiers) > 1:                        # before the bevel, so that the new edges are rounded as well
+                ob.modifiers.move(len(ob.modifiers) - 1, 0)
+            bpy.context.view_layer.objects.active = ob
+            bpy.ops.object.modifier_apply(modifier="cut")
+            if len(ob.data.vertices) not in (0, before):
+                break
+        else:
+            raise RuntimeError("cut() changed nothing: does the cutter reach the part?")
         for pieces in self.parts.values():
             if cutter in pieces:
                 pieces.remove(cutter)
         bpy.data.objects.remove(cutter)
+        return ob
+
+    def cast(self, comp, mat, voxel=2.4, smooth=4, keep=.22, since=0):
+        """Melt the pieces of a component made so far (from number `since` on) into one casting: shapes run into each other with soft fillets, as sand
+        casting leaves them, instead of boxes standing in boxes."""
+        pieces = self.parts[comp, mat][since:]
+        bpy.context.view_layer.update()
+        dg = bpy.context.evaluated_depsgraph_get()
+        bm = bmesh.new()
+        for ob in pieces:
+            me = bpy.data.meshes.new_from_object(ob.evaluated_get(dg))
+            me.transform(ob.matrix_world)
+            bm.from_mesh(me)
+            bpy.data.meshes.remove(me)
+            bpy.data.objects.remove(ob)
+        del self.parts[comp, mat][since:]
+        me = bpy.data.meshes.new("casting")
+        bm.to_mesh(me)
+        bm.free()
+        ob = bpy.data.objects.new("casting", me)
+        bpy.context.scene.collection.objects.link(ob)
+        r = ob.modifiers.new("melt", "REMESH")
+        r.mode, r.voxel_size, r.use_smooth_shade = "VOXEL", voxel, True
+        f = ob.modifiers.new("fillet", "SMOOTH")
+        f.factor, f.iterations = .5, smooth
+        d = ob.modifiers.new("lighten", "DECIMATE")
+        d.ratio = keep
+        self.parts[comp, mat].append(ob)
         return ob
 
     # ---- solids ----
@@ -166,6 +226,7 @@ class Kit:
 
     def pipe(self, comp, mat, points, r, bend=25.0, n=16, r_end=None, corrugated=0.0, step=6, caps=True, squash=1.0):
         path = self.smooth_path(points, bend, step)
+        first, last = path[0], path[-1]
         if corrugated:                                       # fine rings along a hose or a loom sleeve
             dense = [path[0]]
             for a, b in zip(path, path[1:]):
@@ -186,7 +247,10 @@ class Kit:
             secs.append([q + (u * math.cos(2 * math.pi * k / n) + w * math.sin(2 * math.pi * k / n) * squash) * rr for k in range(n)])
             if i + 1 < len(path):
                 done += (path[i + 1] - q).length
-        return self.loft(comp, mat, secs, caps=caps)
+        ob = self.loft(comp, mat, secs, caps=caps)
+        if (last - first).length > 25:
+            self.ends += [(comp, self.at @ first, r, ob.name), (comp, self.at @ last, r_end or r, ob.name)]
+        return ob
 
     def clamp(self, comp, loc, axis, r, mat="steel"):
         self.ring(comp, mat, r + 1.2, r - 0.3, 9, Vector(loc) - Vector(axis).normalized() * 4.5, axis, 28, 0.3)
@@ -215,27 +279,31 @@ class Kit:
         self.cyl(comp, "brass", r * 1.02, 1.2, Vector(loc) + Vector(axis).normalized() * r * 1.1, axis, n=20, bevel=0)
         self.bolt(comp, Vector(loc) + Vector(axis).normalized() * (r * 1.1 + 1.2), axis, r * 0.95, mat, washer=False)
 
-    def plug(self, comp, loc, axis, size=(20, 14, 24), cable=None, mat="plastic"):
-        """Electrical connector: housing with latch and seal, and optionally the cable that leaves it."""
+    def plug(self, comp, loc, axis, size=(20, 14, 24), lead=True, mat="plastic"):
+        """Electrical connector: housing with latch and seal. Its lead is laid by looms.route()."""
         a = Vector(axis).normalized()
         self.box(comp, mat, size, Vector(loc) + a * size[2] / 2, a, a.orthogonal(), 1.6)
         side = frame(a, a.orthogonal()) @ Y
         self.box(comp, mat, (size[0] * .45, 3.5, size[2] * .7), Vector(loc) + a * size[2] * .55 + side * (size[1] / 2 + 1), a, a.orthogonal(), 0.7)
         self.cyl(comp, "rubber", min(size[0], size[1]) * .38, 6, Vector(loc) + a * size[2], a, n=16, bevel=1)
-        if cable:
-            self.pipe(comp, "loom", [Vector(loc) + a * (size[2] + 4)] + [Vector(c) for c in cable], 3.2, 18, 10)
+        if lead:
+            self.leads.append((comp, self.at @ (Vector(loc) + a * (size[2] + 5)), (self.at.to_3x3() @ a).normalized()))
 
-    def sensor(self, comp, loc, axis, r=9, length=26, cable=None, mat="brass", plug=(17, 14, 20)):
-        """Threaded sensor: hex body on a boss, connector, cable."""
+    def sensor(self, comp, loc, axis, r=9, length=26, mat="brass", plug=(17, 14, 20), host=None):
+        """Threaded sensor: hex body on a boss, connector."""
         a = Vector(axis).normalized()
+        if host:                                             # screwed into this part, wherever its surface is
+            loc = self.on(host, loc)[0] - a * 2
         self.cyl(comp, mat, r * 0.62, 7, loc, a, n=18, bevel=0.3)
         self.cyl(comp, mat, r * 1.12, 8, Vector(loc) + a * 6, a, n=6, bevel=0.7, segments=1)
         self.cyl(comp, "steel", r * 0.8, length * .45, Vector(loc) + a * 14, a, n=20, bevel=0.8)
-        self.plug(comp, Vector(loc) + a * (13 + length * .45), a, plug, cable)
+        self.plug(comp, Vector(loc) + a * (13 + length * .45), a, plug)
 
     def gear(self, comp, mat, r, h, loc, axis, teeth, bore=10, helix=0.0, web=True):
         """Spur or helical gear with real tooth flanks and a thinner web."""
         m = 2 * r / teeth
+        p0, p1 = self.at @ Vector(loc), self.at @ (Vector(loc) + Vector(axis).normalized() * h)
+        self.gears.append({"comp": comp, "at": tuple(p0), "r": r, "x": sorted((p0.x, p1.x))})
         bm = bmesh.new()
         prof = [(-.5, r - 1.2 * m), (-.30, r - 1.1 * m), (-.17, r + .1 * m), (-.10, r + m), (.10, r + m), (.17, r + .1 * m), (.30, r - 1.1 * m)]
         steps = 5 if helix else 2
@@ -261,6 +329,8 @@ class Kit:
 
     def pulley(self, comp, mat, r, w, loc, axis, grooves=6, spokes=0, bore=9):
         """Poly-V pulley; with spokes it is open like a cast crank pulley."""
+        a0 = self.at @ (Vector(loc) + Vector(axis).normalized() * w / 2)
+        self.pulleys.append((comp, a0, r, w))
         prof = [(r - 6, 0), (r + 1.5, 0), (r + 1.5, 1.5)]
         g = (w - 3) / grooves
         for k in range(grooves):
@@ -282,6 +352,7 @@ class Kit:
     def belt(self, comp, circles, x, w, axis=X, thick=4.5, mat="rubber"):
         """Belt around circles [(u, v, r, side)] in order; u and v are Y and Z, side +1 inside the loop, -1 back side running."""
         pts, n = [], len(circles)
+        self.belts.append((comp, [self.at @ Vector((x + w / 2, u, v)) for u, v, _, _ in circles], [c[2] for c in circles], w))
         tang = []
         for i in range(n):
             (u1, v1, r1, s1), (u2, v2, r2, s2) = circles[i], circles[(i + 1) % n]
@@ -310,6 +381,16 @@ class Kit:
             for k in range(4):
                 bm.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]))
         return self.add(bm, comp, mat)
+
+    def stand(self, comp, p, host, spread, mat="steel", width=16):
+        """Two sheet metal legs that carry a box at p, screwed to the nearest surface of host."""
+        for e in (-1, 1):
+            a = Vector(p) + Vector(spread) * e
+            at, n = self.on(host, a)
+            d = a - at
+            self.box(comp, mat, (width, 3, d.length), (a + at) / 2, d, spread, .6)
+            self.box(comp, mat, (width + 4, width + 4, 3), at + n * 1.5, n, spread, .6)
+            self.bolt(comp, at + n * 3, n, 6)
 
     # ---- assemblies ----
     def volute(self, comp, mat, loc, axis, up, r0, r_tube, outlet, wide=1.0, turn=1, n=16):

@@ -66,7 +66,7 @@ flowchart LR
 
 Each engine has a table that links every component to named parts of its 3D model. The diagnosis never reads the list of started faults. An automatic test checks this on every change.
 
-The models of the Rotax 914, Rotax 915 iS, Austro AE300 and VRDE engine are built from 80 to 105 separate parts, inside and outside: crankshaft, pistons, connecting rods, valves, gears, oil pump, turbocharger, coolers, pumps and sensors. A gearbox fault lights the gears and the housing, a cooling fault lights the water pump, and a faulty exhaust temperature sensor lights that one probe. In the X-ray view the housings of these engines turn clear and the crankshaft, rods and pistons move with the live speed, slowed down 60 times so that the eye can follow.
+The models of the Rotax 914, Rotax 915 iS, Austro AE300 and VRDE engine are built from 80 to 105 separate parts, inside and outside: crankshaft, pistons, connecting rods, valves, gears, oil pump, turbocharger, pumps, sensors and wiring. A gearbox fault lights the gears and the housing, a cooling fault lights the water pump, a blocked radiator (which sits in the aircraft) lights the water hoses that lead to it, and a faulty exhaust temperature sensor lights that one probe. In the X-ray view the housings of these engines turn clear and the crankshaft, rods and pistons move with the live speed, slowed down 60 times so that the eye can follow.
 
 ---
 

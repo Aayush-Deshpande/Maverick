@@ -58,7 +58,7 @@ def test_remapped_faults_sit_on_the_part_that_carries_them():
     want = {("F17", "rotax_915is"): ["turbocharger", "turbo_oil_lines"], ("F20", "rotax_915is"): ["water_pump", "coolant_hoses", "expansion_tank", "sensor_coolant_temp"],
             ("F28", "rotax_915is"): ["prop_flange"], ("F32", "rotax_914"): ["generator"],
             ("F32", "rotax_915is"): ["generator"], ("F10", "rotax_914"): ["fuel_pumps"],
-            ("F12", "rotax_914"): ["carburettor_1", "carburettor_2"], ("F25", "rotax_914"): ["oil_cooler", "sensor_oil_temp"],
+            ("F12", "rotax_914"): ["carburettor_1", "carburettor_2"], ("F25", "rotax_914"): ["oil_lines", "sensor_oil_temp"],
             ("F26", "rotax_912is"): [], ("F30", "rotax_912is"): [],      # the merged 912 base is forbidden (A 8.3)
             ("F31", "rotax_912is"): ["exhaust"], ("F19", "rotax_912is"): ["cooling_air_baffle"]}
     for (fid, eng), now in want.items():

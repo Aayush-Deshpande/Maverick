@@ -24,6 +24,22 @@
     "glow_plugs": {"type": "boolean"},
     "thermostat": {"type": "boolean"},
     "propeller_governor": {"type": "boolean"},
+    "governor_schedule": {
+      "type": ["object", "null"],
+      "description": "engine speed the propeller governor holds per power setting; without it the rated speed",
+      "required": ["lever_full_scale_pct", "throttle_pct", "rpm"],
+      "properties": {
+        "lever_full_scale_pct": {"type": "number", "exclusiveMinimum": 0},
+        "throttle_pct": {"type": "array", "items": {"type": "number"}, "minItems": 2},
+        "rpm": {"type": "array", "items": {"type": "number", "exclusiveMinimum": 0}, "minItems": 2}
+      }
+    },
+    "envelope_mm": {
+      "type": "object",
+      "description": "overall size of the engine without the parts mounted in the aircraft",
+      "required": ["length", "width", "height"],
+      "properties": {"length": {"type": "number"}, "width": {"type": "number"}, "height": {"type": "number"}}
+    },
     "layout": {
       "type": "object",
       "required": ["count", "firing_order", "bore_mm", "stroke_mm", "displacement_cc"],

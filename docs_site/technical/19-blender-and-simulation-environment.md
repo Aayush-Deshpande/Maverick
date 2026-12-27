@@ -28,11 +28,18 @@ Each of the five engines has its own model, and the aircraft, a Predator-class M
 | Engine | Source of the shape |
 | :--- | :--- |
 | **Rotax 912 iS Sport** | Official model, shape unchanged; surfaces and contact shadows added |
-| **Rotax 914, Rotax 915 iS** | Detailed models, sorted into the parts of the Rotax illustrated parts catalogues |
-| **Austro AE300** | Modelled from the figures of the maintenance manual, with the outer dimensions of the type certificate |
-| **VRDE / Jayem 2.2 L** | Modelled from public photographs of the engine |
+| **Rotax 914, Rotax 915 iS** | Detailed models, sorted into the parts of the Rotax illustrated parts catalogues, with colours after Rotax's photographs and the propeller governor where the installation manual places it |
+| **Austro AE300** | Modelled from the labelled views of the maintenance manual and a photograph of the bare engine, compared with the size in the type certificate |
+| **VRDE / Jayem 2.2 L** | Modelled from public photographs of the engine at Aero India 2025 and the Singapore Airshow 2026 |
 
-Moving parts inside, coolers, pumps and some sensors are real parts of these engines in a representative shape and place. The models are built by scripts, so every engine can be rebuilt and checked from the same sources.
+Parts that no photograph or manual shows, such as the moving parts inside and some sensors, are real parts of these engines in a representative shape and place. The radiator and the engine computer of the diesels belong to the aircraft and are not shown.
+
+The four models are built by scripts, and every build is inspected like a mechanical assembly:
+
+- Every pipe, hose and cable starts and ends at a part, or leads to the aircraft for a stated reason.
+- Every part is fastened to the engine, or is one of the parts that are delivered loose and mounted in the aircraft.
+- Nothing stands in the space that a turning part sweeps.
+- Gears stand at the distance of their pitch circles, the propeller shaft has the ratio of the engine configuration, and all pulleys of a belt lie in one plane.
 
 ---
 

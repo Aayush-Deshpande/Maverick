@@ -13,18 +13,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from glb_nodes import node_names  # noqa: E402
 
 REPRESENTATIVE = {
-    "austro_ae300": "Engine after the views, gearbox and crankshaft figures of the Austro maintenance manual E4.08.04 and the size in EASA TCDS E.200; "
-                    "radiator, intercooler, air filter and engine computer stand in representative places",
-    "vrde_jayem_2_2l": "After two show photographs and a test bench video of the VRDE/Jayem engine; no drawing is public: sizes, the propeller gearbox and the "
-                       "two-stage turbocharging are representative",
-    "rotax_914": "Outside: the original model, its pieces sorted into the right parts after the Rotax illustrated parts catalogue. The moving parts inside, oil tank, turbo "
-                 "control unit with servo and wastegate lever, fuel pumps, regulator, governor, cooler, radiator, air filter and sensors were added: real parts, "
-                 "representative shape and place",
-    "rotax_915is": "Outside: the original model, taken apart into the parts of the Rotax illustrated parts catalogue. The moving parts inside, the cooler and radiator, "
-                   "air filter, fuel pumps, propeller governor and some sensors were added: real parts, representative shape and place",
+    "austro_ae300": "After the labelled views of the Austro maintenance manual E4.08.04 and Austro's product photograph. Assumed: the idler gear and the shape of the moving "
+                    "parts inside. Radiator, charge air cooler, air filter and engine computer belong to the aircraft and are not shown",
+    "vrde_jayem_2_2l": "After photographs of the engine on the Jayem stand (Aero India 2025, Singapore Airshow 2026); no drawing is public. Assumed: all sizes, everything inside, "
+                       "the gear pair, the water pump with its belt, the propeller governor and the hidden sensors. Radiator, charge air cooler and engine computer belong to the "
+                       "aircraft and are not shown",
+    "rotax_914": "Outside: the original model, its pieces sorted into the right parts after the Rotax illustrated parts catalogue, colours after Rotax's photographs; governor flange "
+                 "after installation manual IM-914. Added with assumed shape and place: the moving parts inside, oil tank, turbo control unit with servo and wastegate lever, fuel "
+                 "pumps, regulator, air filter, sensors and wiring. Radiator and oil cooler belong to the aircraft and are not shown",
+    "rotax_915is": "Outside: the original model, taken apart into the parts of the Rotax illustrated parts catalogue; charge air cooler and overboost valve joined as in photographs. "
+                   "Added with assumed shape and place: the moving parts inside, air filter, fuel pumps, propeller governor, some sensors and wiring. Radiator and oil cooler "
+                   "belong to the aircraft and are not shown",
 }
 SUBSYSTEM = [(r"^sensor_|_sensor", "sensors"), (r"cylinder_head|spark|ignition_", "combustion"), (r"injector|fuel|common_rail|rail_", "fuel"), (r"glow|piston|valves|liner", "combustion"),
-             (r"turbo|wastegate|boost|intercooler|heat_shield|magneto_valve", "turbo"), (r"exhaust|muffler", "exhaust"), (r"intake|air_f|air_d|airbox|throttle|carb", "induction"),
+             (r"turbo|wastegate|boost|intercooler|heat_shield|magneto_valve", "turbo"), (r"exhaust|muffler", "exhaust"), (r"intake|air_f|air_d|airbox|throttle|carb|drip", "induction"),
              (r"coolant|water|thermostat|radiator|expansion|air_baffles", "cooling"), (r"oil|breather|sump", "lubrication"), (r"gearbox|prop_|flywheel", "drivetrain"),
              (r"alternator|generator|starter|belt|wiring|fusebox|voltage", "electrical"), (r"ecu", "control"), (r"mount|lifting", "structure")]
 

@@ -66,17 +66,18 @@ def fuel_cut_rpm(core, ecu: Dict) -> Optional[float]:
 def balance_rpm(core, rotor, throttle: float, atm: Atmosphere, tas_kt: Optional[float],
                 cut_rpm: Optional[float] = None) -> float:
     """Steady engine rpm the propeller settles at for this lever (nominal engine, no accessory load)."""
-    if rotor.governed:
-        return rotor.rpm_setpoint
-    if cut_rpm is not None:
+    if cut_rpm is not None and not rotor.governed:
         return min(balance_rpm(core, rotor, throttle, atm, tas_kt), cut_rpm)
     tas = rotor.design_tas_kt if tas_kt is None else tas_kt
+    pitch = rotor.pitch_min if rotor.governed else None      # a governor holds its speed until the blades reach the fine stop
 
     def surplus(rpm: float) -> float:
         core._air_key = None
         n = rpm / rotor.gear_ratio / 60.0
-        return core.steady_point(throttle, rpm, atm).brake_w - rotor.prop_power_w(n, atm.density_kg_m3, tas)
+        return core.steady_point(throttle, rpm, atm).brake_w - rotor.prop_power_w(n, atm.density_kg_m3, tas, pitch)
 
+    if rotor.governed and surplus(rotor.setpoint_at(throttle)) >= 0:
+        return rotor.setpoint_at(throttle)
     lo, hi = (f * core.cfg.rated_rpm for f in RPM_BRACKET)
     if surplus(hi) > 0:
         return hi

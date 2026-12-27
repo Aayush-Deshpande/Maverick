@@ -137,6 +137,10 @@
     "operating_limits.oil_p_max_bar": {
       "status": "MANUAL",
       "ref": "BRP-Rotax OM-912 i Ed.2 Rev.1 (2019-06-01) p.2-3: max 7 bar, short period at cold start"
+    },
+    "envelope_mm": {
+      "status": "PUBLIC",
+      "ref": "EASA TCDS E.121 issue 17 (2023-12-18) p.12: overall length with suspension frame 596, width 578, height with exhaust system 541 mm"
     }
   },
   "operating_limits": {
@@ -176,7 +180,10 @@
     "oil_t": {
       "unit": "C",
       "warning_low": 50.0,
-      "warm_up": {"max_rpm": 2500, "ref": "BRP-Rotax OM-912 i Ed.2 Rev.1 section 3.5 'Warming up period': 2000 rpm for about 2 min, then 2500 rpm until the oil reaches 50 C"},
+      "warm_up": {
+        "max_rpm": 2500,
+        "ref": "BRP-Rotax OM-912 i Ed.2 Rev.1 section 3.5 'Warming up period': 2000 rpm for about 2 min, then 2500 rpm until the oil reaches 50 C"
+      },
       "normal": [
         90.0,
         110.0
@@ -254,5 +261,10 @@
         "ref": "OM-912 i Rev. 1 p. 5-5 NOTE: switchover between ECO and POWER is about 97 % of throttle position"
       }
     }
+  },
+  "envelope_mm": {
+    "length": 596,
+    "width": 578,
+    "height": 541
   }
 }

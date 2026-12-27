@@ -10,13 +10,15 @@ Global rules: ../AGENTS.md and ../DECISIONS.md. Full cleanup plan: P Part 5. Ble
 - GLB files are build outputs of the export pipeline (C-05). Do not hand-edit or hand-copy them.
 
 ## Current layout (done in card P0-06, 19 Nov 2026)
-- `assets/blender/engines/<engine_id>/<engine_id>.blend` is the MASTER for each engine. Next to it: `variants/` (showcase, lod1) and `import/` (FBX, CAD `cad/` with .stp/.rar).
+- `assets/blender/finished/<engine_id>.blend` and `.jpg`: the FINISHED engine models shown on the website, with one photo each (D122, D123). Built by `scripts/blender/engines/`; open these to look at an engine.
+- `assets/blender/engines/<engine_id>/<engine_id>.blend`: the MASTERS of the 912 iS, 914 and 915 iS, which the build scripts read. Next to them `import/` (FBX, CAD `cad/` with .stp/.rar).
+- `archive/blender_old_models/<engine_id>/` (local, ignored by Git): every older version, `blend/` and one `glb_*` folder per earlier web version. Register with checksums and where each came from: `archive_tracked/BLENDER_OLD_MODELS_REGISTER.csv`. These are copies: the old files also stay where they were in Git (Prasad, 27 Dec 2026). No script reads the old AE300 and VRDE models.
 - `assets/blender/reference/tei_pd170/`: reference geometry, not an engine we model.
 - `assets/blender/airframes/bayraktar_tb3/`, `assets/blender/terrain/terrain_N34E077.blend`, `assets/blender/scenes/anumaan_master_twin.blend`.
 - `assets/blender/_archive/`: duplicates, with `ARCHIVE_REGISTER.csv` (md5 for every moved file). `blend1_backups/` there is local only (gitignored).
 - `assets/ASSET_REGISTER.csv`: one row per master (object/mesh/triangle counts, geometry status, manifest, web GLB).
 - `assets/web/engines/<engine_id>.glb` becomes the ONLY committed web copy in card P0-07.
-- Masters, all verified to open headless in Blender 5.2: 912 iS Sport 109 meshes (REAL, confirmed by Prasad); 914 590 meshes; 915 iS 16 meshes (mostly one merged mesh); AE300 165 meshes (AE330 shape, REPRESENTATIVE); VRDE 432 meshes (TEI PD170 shape, REPRESENTATIVE).
+- Masters, all verified to open headless in Blender 5.2: 912 iS Sport 109 meshes (REAL, confirmed by Prasad); 914 590 meshes; 915 iS 16 meshes (mostly one merged mesh); AE300 and VRDE have no master any more: they are modelled by script (D122, D123).
 
 ## Known facts (md5-verified)
 - Archived duplicates:

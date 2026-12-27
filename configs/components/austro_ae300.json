@@ -1,36 +1,18 @@
 {
  "engine_id": "austro_ae300",
  "glb": "assets/web/engines/austro_ae300.glb",
- "mesh_nodes": 331,
- "representative_geometry": "Engine after the views, gearbox and crankshaft figures of the Austro maintenance manual E4.08.04 and the size in EASA TCDS E.200; radiator, intercooler, air filter and engine computer stand in representative places",
+ "mesh_nodes": 298,
+ "representative_geometry": "After the labelled views of the Austro maintenance manual E4.08.04 and Austro's product photograph. Assumed: the idler gear and the shape of the moving parts inside. Radiator, charge air cooler, air filter and engine computer belong to the aircraft and are not shown",
  "generated_by": "scripts/assets/manifest_from_model.py (D122)",
  "components": [
-  {
-   "component_id": "air_duct",
-   "subsystem": "induction",
-   "cylinder": null,
-   "nodes": [
-    "air_duct__rubber",
-    "air_duct__steel"
-   ]
-  },
-  {
-   "component_id": "air_filter",
-   "subsystem": "induction",
-   "cylinder": null,
-   "nodes": [
-    "air_filter__red",
-    "air_filter__rubber",
-    "air_filter__steel_dark"
-   ]
-  },
   {
    "component_id": "alternator",
    "subsystem": "electrical",
    "cylinder": null,
    "nodes": [
-    "alternator__cast",
+    "alternator__cast_black",
     "alternator__copper",
+    "alternator__loom",
     "alternator__plastic",
     "alternator__red",
     "alternator__steel",
@@ -43,19 +25,8 @@
    "subsystem": "electrical",
    "cylinder": null,
    "nodes": [
-    "alternator_bracket__cast_dark",
+    "alternator_bracket__cast_light",
     "alternator_bracket__zinc"
-   ]
-  },
-  {
-   "component_id": "aux_fuel_pump",
-   "subsystem": "fuel",
-   "cylinder": null,
-   "nodes": [
-    "aux_fuel_pump__loom",
-    "aux_fuel_pump__machined",
-    "aux_fuel_pump__plastic",
-    "aux_fuel_pump__steel"
    ]
   },
   {
@@ -74,9 +45,7 @@
    "subsystem": "turbo",
    "cylinder": null,
    "nodes": [
-    "boost_pipes__machined",
-    "boost_pipes__silicone",
-    "boost_pipes__steel"
+    "boost_pipes__machined"
    ]
   },
   {
@@ -87,7 +56,8 @@
     "boost_pressure_actuator__loom",
     "boost_pressure_actuator__plastic",
     "boost_pressure_actuator__rubber",
-    "boost_pressure_actuator__yellow"
+    "boost_pressure_actuator__steel",
+    "boost_pressure_actuator__zinc"
    ]
   },
   {
@@ -164,6 +134,8 @@
    "subsystem": "fuel",
    "cylinder": null,
    "nodes": [
+    "common_rail__gunmetal",
+    "common_rail__label",
     "common_rail__machined",
     "common_rail__zinc"
    ]
@@ -448,8 +420,7 @@
    "subsystem": "lubrication",
    "cylinder": null,
    "nodes": [
-    "crankcase_breather__plastic",
-    "crankcase_breather__rubber",
+    "crankcase_breather__paint_grey",
     "crankcase_breather__steel"
    ]
   },
@@ -497,8 +468,7 @@
    "subsystem": "combustion",
    "cylinder": null,
    "nodes": [
-    "cylinder_head__cast",
-    "cylinder_head__steel"
+    "cylinder_head__cast"
    ],
    "glass": true
   },
@@ -535,43 +505,13 @@
    ]
   },
   {
-   "component_id": "ecu_hardware",
-   "subsystem": "control",
-   "cylinder": null,
-   "nodes": [
-    "ecu_hardware__rubber"
-   ]
-  },
-  {
-   "component_id": "ecu_lane_a",
-   "subsystem": "control",
-   "cylinder": null,
-   "nodes": [
-    "ecu_lane_a__cast_dark",
-    "ecu_lane_a__label",
-    "ecu_lane_a__plastic",
-    "ecu_lane_a__rubber"
-   ]
-  },
-  {
-   "component_id": "ecu_lane_b",
-   "subsystem": "control",
-   "cylinder": null,
-   "nodes": [
-    "ecu_lane_b__cast_dark",
-    "ecu_lane_b__label",
-    "ecu_lane_b__plastic",
-    "ecu_lane_b__rubber"
-   ]
-  },
-  {
    "component_id": "engine_block",
    "subsystem": "core",
    "cylinder": null,
    "nodes": [
-    "engine_block__cast",
-    "engine_block__label",
-    "engine_block__zinc"
+    "engine_block__cast_black",
+    "engine_block__zinc",
+    "engine_block__zinc_yellow"
    ],
    "glass": true
   },
@@ -580,9 +520,8 @@
    "subsystem": "structure",
    "cylinder": null,
    "nodes": [
-    "engine_mount__cast",
-    "engine_mount__rubber",
-    "engine_mount__steel",
+    "engine_mount__machined",
+    "engine_mount__steel_dark",
     "engine_mount__zinc"
    ]
   },
@@ -698,7 +637,7 @@
     "gearbox__brass",
     "gearbox__cast",
     "gearbox__rubber",
-    "gearbox__steel",
+    "gearbox__steel_dark",
     "gearbox__zinc"
    ],
    "glass": true
@@ -749,36 +688,36 @@
      "kind": "spin",
      "point": [
       0.0,
-      0.10375,
-      0.0603
+      0.0711,
+      -0.0205
      ],
      "axis": [
       1.0,
       0.0,
       -0.0
      ],
-     "ratio": -1.0666666666666667
+     "ratio": -1.6
     },
     "gearbox_gears#2__steel": {
      "kind": "spin",
      "point": [
       0.0,
-      0.10375,
-      0.0603
+      0.0711,
+      -0.0205
      ],
      "axis": [
       1.0,
       0.0,
       -0.0
      ],
-     "ratio": -1.0666666666666667
+     "ratio": -1.6
     },
     "gearbox_gears#3__machined": {
      "kind": "spin",
      "point": [
       0.0,
-      0.15,
-      -0.096
+      0.148,
+      -0.092
      ],
      "axis": [
       1.0,
@@ -791,8 +730,8 @@
      "kind": "spin",
      "point": [
       0.0,
-      0.15,
-      -0.096
+      0.148,
+      -0.092
      ],
      "axis": [
       1.0,
@@ -813,7 +752,8 @@
     "glow_control_unit__paint_grey",
     "glow_control_unit__plastic",
     "glow_control_unit__rubber",
-    "glow_control_unit__steel"
+    "glow_control_unit__steel",
+    "glow_control_unit__zinc"
    ]
   },
   {
@@ -872,7 +812,9 @@
    "nodes": [
     "hp_fuel_pump__cast",
     "hp_fuel_pump__cast_dark",
+    "hp_fuel_pump__label",
     "hp_fuel_pump__machined",
+    "hp_fuel_pump__paint_black",
     "hp_fuel_pump__steel",
     "hp_fuel_pump__zinc"
    ]
@@ -926,9 +868,8 @@
    "subsystem": "fuel",
    "cylinder": null,
    "nodes": [
-    "injector_cover__plastic_grey",
-    "injector_cover__rubber",
-    "injector_cover__steel"
+    "injector_cover__cast_warm",
+    "injector_cover__steel_dark"
    ],
    "glass": true
   },
@@ -938,20 +879,9 @@
    "cylinder": null,
    "nodes": [
     "intake_manifold__cast",
-    "intake_manifold__machined",
     "intake_manifold__rubber",
     "intake_manifold__steel",
     "intake_manifold__zinc"
-   ]
-  },
-  {
-   "component_id": "intercooler",
-   "subsystem": "turbo",
-   "cylinder": null,
-   "nodes": [
-    "intercooler__cast",
-    "intercooler__cast_dark",
-    "intercooler__machined"
    ]
   },
   {
@@ -976,8 +906,6 @@
    "cylinder": null,
    "nodes": [
     "oil_cooler__cast",
-    "oil_cooler__machined",
-    "oil_cooler__steel_dark",
     "oil_cooler__zinc"
    ]
   },
@@ -995,7 +923,6 @@
    "subsystem": "lubrication",
    "cylinder": null,
    "nodes": [
-    "oil_fill_dipstick__cast_warm",
     "oil_fill_dipstick__steel_dark"
    ]
   },
@@ -1014,7 +941,8 @@
    "subsystem": "lubrication",
    "cylinder": null,
    "nodes": [
-    "oil_filter_element__paper"
+    "oil_filter_element__paper",
+    "oil_filter_element__steel"
    ]
   },
   {
@@ -1032,7 +960,7 @@
    "subsystem": "lubrication",
    "cylinder": null,
    "nodes": [
-    "oil_sump__cast_warm",
+    "oil_sump__cast_light",
     "oil_sump__steel",
     "oil_sump__zinc"
    ],
@@ -1343,16 +1271,17 @@
    "subsystem": "drivetrain",
    "cylinder": null,
    "nodes": [
+    "prop_flange__cast_light",
     "prop_flange__machined",
-    "prop_flange__steel"
+    "prop_flange__steel_dark"
    ],
    "motion": {
-    "prop_flange__machined": {
+    "prop_flange__cast_light": {
      "kind": "spin",
      "point": [
       0.0,
-      0.15,
-      -0.096
+      0.148,
+      -0.092
      ],
      "axis": [
       1.0,
@@ -1361,12 +1290,26 @@
      ],
      "ratio": 0.5925925925925926
     },
-    "prop_flange__steel": {
+    "prop_flange__machined": {
      "kind": "spin",
      "point": [
       0.0,
-      0.15,
-      -0.096
+      0.148,
+      -0.092
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 0.5925925925925926
+    },
+    "prop_flange__steel_dark": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.148,
+      -0.092
      ],
      "axis": [
       1.0,
@@ -1382,23 +1325,10 @@
    "subsystem": "drivetrain",
    "cylinder": null,
    "nodes": [
-    "prop_governor__brass",
     "prop_governor__cast",
-    "prop_governor__loom",
-    "prop_governor__plastic",
-    "prop_governor__rubber",
+    "prop_governor__plastic_green",
     "prop_governor__steel",
-    "prop_governor__zinc"
-   ]
-  },
-  {
-   "component_id": "radiator",
-   "subsystem": "cooling",
-   "cylinder": null,
-   "nodes": [
-    "radiator__cast_dark",
-    "radiator__plastic",
-    "radiator__steel_dark"
+    "prop_governor__zinc_yellow"
    ]
   },
   {
@@ -1465,7 +1395,6 @@
    "subsystem": "sensors",
    "cylinder": null,
    "nodes": [
-    "sensor_crank__brass",
     "sensor_crank__loom",
     "sensor_crank__plastic",
     "sensor_crank__rubber",
@@ -1517,19 +1446,6 @@
    ]
   },
   {
-   "component_id": "sensor_fuel_flow",
-   "subsystem": "sensors",
-   "cylinder": null,
-   "nodes": [
-    "sensor_fuel_flow__brass",
-    "sensor_fuel_flow__loom",
-    "sensor_fuel_flow__machined",
-    "sensor_fuel_flow__plastic",
-    "sensor_fuel_flow__rubber",
-    "sensor_fuel_flow__steel"
-   ]
-  },
-  {
    "component_id": "sensor_fuel_low_press",
    "subsystem": "sensors",
    "cylinder": null,
@@ -1569,7 +1485,6 @@
    "subsystem": "sensors",
    "cylinder": null,
    "nodes": [
-    "sensor_gearbox_press__brass",
     "sensor_gearbox_press__loom",
     "sensor_gearbox_press__plastic",
     "sensor_gearbox_press__rubber",
@@ -1581,11 +1496,11 @@
    "subsystem": "sensors",
    "cylinder": null,
    "nodes": [
-    "sensor_gearbox_temp__brass",
     "sensor_gearbox_temp__loom",
     "sensor_gearbox_temp__plastic",
     "sensor_gearbox_temp__rubber",
-    "sensor_gearbox_temp__steel"
+    "sensor_gearbox_temp__steel",
+    "sensor_gearbox_temp__steel_dark"
    ]
   },
   {
@@ -1632,6 +1547,7 @@
    "nodes": [
     "starter__cast",
     "starter__copper",
+    "starter__loom",
     "starter__paint_black",
     "starter__plastic",
     "starter__steel_dark",
@@ -1752,7 +1668,7 @@
    "subsystem": "core",
    "cylinder": null,
    "nodes": [
-    "valve_cover__cast_dark",
+    "valve_cover__cast",
     "valve_cover__cast_warm",
     "valve_cover__zinc"
    ],
@@ -1802,7 +1718,7 @@
     "wastegate__brass",
     "wastegate__rubber",
     "wastegate__steel",
-    "wastegate__yellow"
+    "wastegate__zinc_yellow"
    ]
   },
   {
@@ -1822,7 +1738,9 @@
    "cylinder": null,
    "nodes": [
     "wiring_harness__loom",
-    "wiring_harness__red"
+    "wiring_harness__steel",
+    "wiring_harness__steel_dark",
+    "wiring_harness__zinc"
    ]
   }
  ],

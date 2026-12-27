@@ -70,10 +70,12 @@ def test_false_alarm_rate_bounded_on_fresh_nominal(tail914):
 
 def test_calibration_is_per_tail(tail914, det914):
     """A different tail (other build variation) is NOT covered by this tail's calibration: this is why
-    the design is 'N calibrations, not N detectors' (D31) and why a new tail needs its own nominal run."""
-    other = run("rotax_914", 999, n=300)
-    far_other = np.mean([det914.score(f).raw_alarm for f in other])
-    assert far_other > 0.2
+    the design is 'N calibrations, not N detectors' (D31) and why a new tail needs its own nominal run.
+    Six tails, because one can be a near copy by chance: 999 is one (0.23 with the fixed propeller, 0.07 now that a
+    governor holds the speed, D124); the other five gave 0.60 to 0.86."""
+    far_other = [np.mean([det914.score(f).raw_alarm for f in run("rotax_914", seed, n=300)])
+                 for seed in (999, 7, 11, 23, 42, 77)]
+    assert np.median(far_other) > 0.5
 
 
 @pytest.mark.parametrize("fault", ["MISFIRE", pytest.param("COOLING_DEGRADATION", marks=pytest.mark.xfail(

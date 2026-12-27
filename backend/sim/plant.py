@@ -185,7 +185,7 @@ class SimEngine:
         acc_torque = self.electrical.bus_v * self.electrical.alternator_a / 0.6 / omega if omega > 10 else 0.0
         g = hl.get("governor_gain", 1.0)                                       # F37 governor hunting
         self.rotor.kp, self.rotor.ki = self._gov[0] * g, self._gov[1] * g
-        self.rotor.step(dt, self.torque, atm, tas, accessory_torque_nm=acc_torque)
+        self.rotor.step(dt, self.torque, atm, tas, accessory_torque_nm=acc_torque, lever_pct=lv.throttle_pct)
 
         # heat, electrics, vibration
         heat = self.core.heat_inputs(op if fuel_on else op.__class__(**{**op.__dict__, "cyl_fuel_kg_s": [0.0] * n,

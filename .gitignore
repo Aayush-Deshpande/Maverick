@@ -131,3 +131,6 @@ var/
 
 # Official OEM manuals: copyrighted, keep local (DECISIONS D44). Sources in docs/reference/SOURCES.txt
 docs/reference/oem/
+
+# comparison pictures of the engine models (scripts/render_engine_comparison_sheet.py)
+renders/

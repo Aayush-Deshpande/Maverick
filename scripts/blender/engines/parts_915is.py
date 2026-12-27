@@ -61,7 +61,7 @@ GLASS = ("crankcase", "gearbox", "ignition_housing", *(f"cylinder_barrel_{n}" fo
 VIEWS = {"close": (1, -1.1, .551), "front_right": (1, -1.1, .55), "rear_left": (-1, 1.1, .6), "inside": (.7, -1, .8)}
 HIDE_IN = {"inside": (*GLASS, "air_baffles", "airbox", "engine_mount", "muffler", "intake_runners")}
 FINISHES = [                                      # first match on the material name of the master wins
-    (r"Enamel blue", "paint_blue"), (r"Enamel white", "paint_white"), (r"exhaust", "exhaust"), (r"Black iron", "paint_black"), (r"bolts|clamp", "zinc"),
+    (r"Enamel blue", "paint_sky"), (r"Enamel white", "paint_white"), (r"exhaust", "exhaust"), (r"Black iron", "paint_black"), (r"bolts|clamp", "zinc"),
     (r"Plastic black soft|Hose|sheath|hoes", "rubber"), (r"Plastic|Air baffles", "plastic"), (r"Metal shinier", "steel"), (r"Metal", "cast"), (r"", "plastic")]
 OVERRIDE = {("turbocharger", "cast"): "cast_iron", ("oil_tank", "steel"): "machined", ("intercooler", "cast"): "machined", ("crankcase", "paint_black"): "paint_black",
             ("exhaust_collector", "steel"): "exhaust", ("muffler", "steel"): "machined", ("muffler", "cast"): "machined"}

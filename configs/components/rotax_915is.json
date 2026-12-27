@@ -1,8 +1,8 @@
 {
  "engine_id": "rotax_915is",
  "glb": "assets/web/engines/rotax_915is.glb",
- "mesh_nodes": 307,
- "representative_geometry": "Outside: the original model, taken apart into the parts of the Rotax illustrated parts catalogue. The moving parts inside, the cooler and radiator, air filter, fuel pumps, propeller governor and some sensors were added: real parts, representative shape and place",
+ "mesh_nodes": 309,
+ "representative_geometry": "Outside: the original model, taken apart into the parts of the Rotax illustrated parts catalogue; charge air cooler and overboost valve joined as in photographs. Added with assumed shape and place: the moving parts inside, air filter, fuel pumps, propeller governor, some sensors and wiring. Radiator and oil cooler belong to the aircraft and are not shown",
  "generated_by": "scripts/assets/manifest_from_model.py (D122)",
  "components": [
   {
@@ -21,7 +21,7 @@
    "cylinder": null,
    "nodes": [
     "air_filter__machined",
-    "air_filter__red",
+    "air_filter__red_cloth",
     "air_filter__rubber",
     "air_filter__steel"
    ]
@@ -53,6 +53,8 @@
    "cylinder": null,
    "nodes": [
     "boost_pipes__plastic",
+    "boost_pipes__rubber",
+    "boost_pipes__steel",
     "boost_pipes__zinc"
    ]
   },
@@ -69,7 +71,7 @@
      "kind": "spin",
      "point": [
       0.0,
-      -0.058,
+      -0.084,
       -0.0
      ],
      "axis": [
@@ -83,7 +85,7 @@
      "kind": "spin",
      "point": [
       0.0,
-      -0.058,
+      -0.084,
       -0.0
      ],
      "axis": [
@@ -227,8 +229,6 @@
     "coolant_hoses__cast",
     "coolant_hoses__plastic",
     "coolant_hoses__rubber",
-    "coolant_hoses__rubber.001",
-    "coolant_hoses__steel",
     "coolant_hoses__zinc"
    ]
   },
@@ -333,7 +333,7 @@
    "cylinder": 1,
    "nodes": [
     "cylinder_head_1__cast",
-    "cylinder_head_1__paint_blue",
+    "cylinder_head_1__paint_sky",
     "cylinder_head_1__rubber",
     "cylinder_head_1__steel",
     "cylinder_head_1__zinc"
@@ -346,7 +346,7 @@
    "cylinder": 2,
    "nodes": [
     "cylinder_head_2__cast",
-    "cylinder_head_2__paint_blue",
+    "cylinder_head_2__paint_sky",
     "cylinder_head_2__rubber",
     "cylinder_head_2__steel",
     "cylinder_head_2__zinc"
@@ -359,7 +359,7 @@
    "cylinder": 3,
    "nodes": [
     "cylinder_head_3__cast",
-    "cylinder_head_3__paint_blue",
+    "cylinder_head_3__paint_sky",
     "cylinder_head_3__rubber",
     "cylinder_head_3__steel",
     "cylinder_head_3__zinc"
@@ -373,7 +373,7 @@
    "nodes": [
     "cylinder_head_4__cast",
     "cylinder_head_4__paint_black",
-    "cylinder_head_4__paint_blue",
+    "cylinder_head_4__paint_sky",
     "cylinder_head_4__plastic",
     "cylinder_head_4__rubber",
     "cylinder_head_4__steel",
@@ -395,7 +395,7 @@
    "subsystem": "structure",
    "cylinder": null,
    "nodes": [
-    "engine_mount__paint_blue",
+    "engine_mount__paint_sky",
     "engine_mount__paint_white",
     "engine_mount__plastic",
     "engine_mount__rubber",
@@ -486,6 +486,7 @@
    "subsystem": "fuel",
    "cylinder": null,
    "nodes": [
+    "fuel_pumps__loom",
     "fuel_pumps__machined",
     "fuel_pumps__plastic",
     "fuel_pumps__rubber",
@@ -508,7 +509,7 @@
    "subsystem": "fuel",
    "cylinder": null,
    "nodes": [
-    "fuel_rail_covers__paint_blue"
+    "fuel_rail_covers__paint_sky"
    ]
   },
   {
@@ -731,17 +732,6 @@
     "muffler__plastic",
     "muffler__rubber",
     "muffler__zinc"
-   ]
-  },
-  {
-   "component_id": "oil_cooler",
-   "subsystem": "lubrication",
-   "cylinder": null,
-   "nodes": [
-    "oil_cooler__cast",
-    "oil_cooler__machined",
-    "oil_cooler__steel",
-    "oil_cooler__zinc"
    ]
   },
   {
@@ -1168,6 +1158,7 @@
    "nodes": [
     "prop_governor__brass",
     "prop_governor__cast",
+    "prop_governor__cast_dark",
     "prop_governor__machined",
     "prop_governor__steel",
     "prop_governor__zinc"
@@ -1181,17 +1172,6 @@
     "pushrod_tubes__rubber",
     "pushrod_tubes__steel",
     "pushrod_tubes__zinc"
-   ]
-  },
-  {
-   "component_id": "radiator",
-   "subsystem": "cooling",
-   "cylinder": null,
-   "nodes": [
-    "radiator__cast",
-    "radiator__machined",
-    "radiator__steel",
-    "radiator__zinc"
    ]
   },
   {
@@ -1236,6 +1216,7 @@
    "nodes": [
     "sensor_egt_1__brass",
     "sensor_egt_1__loom",
+    "sensor_egt_1__rubber",
     "sensor_egt_1__steel"
    ]
   },
@@ -1246,6 +1227,7 @@
    "nodes": [
     "sensor_egt_2__brass",
     "sensor_egt_2__loom",
+    "sensor_egt_2__rubber",
     "sensor_egt_2__steel"
    ]
   },
@@ -1256,6 +1238,7 @@
    "nodes": [
     "sensor_egt_3__brass",
     "sensor_egt_3__loom",
+    "sensor_egt_3__rubber",
     "sensor_egt_3__steel"
    ]
   },
@@ -1266,6 +1249,7 @@
    "nodes": [
     "sensor_egt_4__brass",
     "sensor_egt_4__loom",
+    "sensor_egt_4__rubber",
     "sensor_egt_4__steel"
    ]
   },
@@ -1454,10 +1438,14 @@
    "cylinder": null,
    "nodes": [
     "wiring_harness__cast",
+    "wiring_harness__loom",
     "wiring_harness__plastic",
     "wiring_harness__rubber",
     "wiring_harness__steel",
-    "wiring_harness__zinc"
+    "wiring_harness__steel.001",
+    "wiring_harness__steel_dark",
+    "wiring_harness__zinc",
+    "wiring_harness__zinc.001"
    ]
   }
  ],

@@ -21,6 +21,7 @@ class Spec:
     pump_x: float
     pump_z: float                   # oil pump below the crankshaft
     pickup_z: float
+    pump_drive: tuple = ()          # (y, z) of a high-pressure pump turned by the timing chain
 
 
 def inside(k, s):
@@ -74,9 +75,17 @@ def inside(k, s):
                 k.lathe(v, "steel", [(0, 0), (14, 0), (14, 2), (5, 9), (3, 16), (3, 78), (0, 78)], (x + dx, y, s.deck + 3), (0, y * .004, 1), 28)
                 k.pipe(v, "steel_dark", [(x + dx + 9 * math.cos(n * .9), y + 9 * math.sin(n * .9), s.deck + 36 + n * .75) for n in range(48)], 1.6, 0, 6, step=1)
     k.gear("timing_chain", "steel_dark", 26, 14, (s.chain_x, 0, 0), X, 22, 14)
-    k.belt("timing_chain", [(0, 0, 27, 1), (36, s.head_top - 30, 49, 1), (-36, s.head_top - 30, 49, 1)], s.chain_x + 2, 10, thick=5, mat="steel_dark")
-    c = "oil_pump"
-    k.cyl(c, "cast", 34, 34, (s.pump_x, 0, s.pump_z), X, n=36, bevel=2)
-    k.gear(c, "steel", 24, 9, (s.pump_x + 38, 0, s.pump_z), X, 24, 8)
-    k.pipe(c, "steel", [(s.pump_x + 10, 0, s.pump_z - 26), (s.pump_x + 10, 0, s.pickup_z + 22), (60, 0, s.pickup_z + 18), (10, 0, s.pickup_z + 14)], 10, 20)
-    k.cyl(c, "steel_dark", 32, 12, (0, 0, s.pickup_z), Z, n=36, bevel=2)
+    extra = [(*s.pump_drive, 27, 1)] if s.pump_drive else []
+    if extra:
+        k.gear("timing_chain", "steel_dark", 26, 14, (s.chain_x, *s.pump_drive), X, 22, 9)
+        k.cyl("timing_chain", "steel", 9, 30, (s.chain_x - 14, *s.pump_drive), X, n=20)
+    k.belt("timing_chain", [(0, 0, 27, 1), *extra, (36, s.head_top - 30, 49, 1), (-36, s.head_top - 30, 49, 1)], s.chain_x + 2, 10, thick=5, mat="steel_dark")
+    c, x = "oil_pump", s.chain_x - 12                          # driven by its own short chain from the crankshaft
+    k.cyl(c, "cast", 28, 34, (s.pump_x, 0, s.pump_z), X, n=36, bevel=2)
+    k.cyl(c, "steel", 7, x + 10 - s.pump_x, (s.pump_x, 0, s.pump_z), X, n=20)
+    k.gear(c, "steel", 20, 8, (x, 0, s.pump_z), X, 20, 8)
+    k.gear("timing_chain", "steel_dark", 20, 8, (x, 0, 0), X, 20, 14)
+    k.belt("timing_chain", [(0, 0, 20.5, 1), (0, s.pump_z, 20.5, 1)], x + 1, 6, thick=4, mat="steel_dark")
+    foot = min(60, s.pump_x - 40)
+    k.pipe(c, "steel", [(s.pump_x + 10, 0, s.pump_z - 20), (s.pump_x + 10, 0, s.pump_z - 34), (foot + 30, 0, s.pickup_z + 22), (foot, 0, s.pickup_z + 14)], 9, 20)
+    k.cyl(c, "steel_dark", 32, 12, (foot, 0, s.pickup_z), Z, n=36, bevel=2)

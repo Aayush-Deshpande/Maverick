@@ -35,13 +35,13 @@ BOXES = [                                          # everything of the merged ob
     ("ignition_modules", (-290, -150, 88), (-140, -25, 200)),
 ]
 FINISH = {                                         # part -> finish; the master has one flat grey for nearly everything
-    "crankcase": "cast_dark", "gearbox": "cast_dark", "prop_flange": "steel_dark", "cylinder_barrel": "cast", "cylinder_head": "cast", "rocker_cover": "paint_black",
-    "turbocharger": "cast_iron", "muffler": "exhaust", "airbox": "machined", "boost_pipes": "rubber", "expansion_tank": "machined", "starter": "steel_dark",
+    "crankcase": "cast", "gearbox": "cast_light", "prop_flange": "steel_dark", "cylinder_barrel": "cast", "cylinder_head": "cast", "rocker_cover": "paint_red",
+    "turbocharger": "cast_dark", "muffler": "exhaust", "airbox": "cast_light", "boost_pipes": "rubber", "expansion_tank": "paint_black", "starter": "steel_dark",
     "ignition_housing": "paint_black", "carburettor": "cast", "ignition_modules": "plastic", "coolant_hoses": "rubber", "water_pump": "cast", "exhaust_pipe": "exhaust",
     "exhaust_collector": "exhaust", "intake_manifold": "cast", "ignition_cables": "rubber", "spark_plugs": "steel", "oil_filter": "paint_black", "oil_pump": "cast",
     "drip_trays": "machined",
 }
-SPECIAL = [(re.compile(r"Rocker_Cover_Red"), "red"), (re.compile(r"Coolant_Line|Fitting_Fastener"), "zinc")]
+SPECIAL = [(re.compile(r"Rocker_Cover_Red"), "cast_light"), (re.compile(r"Coolant_Line|Fitting_Fastener"), "zinc")]
 
 
 def part_of(name, centre):
