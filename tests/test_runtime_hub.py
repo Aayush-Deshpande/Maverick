@@ -136,3 +136,39 @@ def test_all_five_engines_concurrent_load_and_isolation():
     # 5 engines at 20 Hz (50 ms per tick): mean tick time for all 5 must be << 20 ms
     mean_tick_ms = 1000.0 * dt / 50
     assert mean_tick_ms < 20.0, f"5-engine concurrent tick took {mean_tick_ms:.2f} ms"
+
+
+def test_unwatched_engines_take_turns_and_a_slow_tick_is_made_up():
+    """The live loop: never all unwatched engines in one tick, and a tick that takes too long does not slow the clock."""
+    import threading
+    import time as clock
+    from types import SimpleNamespace
+
+    log = []
+
+    def engine(name):
+        def tick(heavy=False):
+            log.append(name)
+            if name == "watched" and log.count("watched") == 5:
+                clock.sleep(0.15)                                                 # one slow tick (three periods)
+            return name
+        return SimpleNamespace(ready=True, tick=tick)
+    names = ["watched", "a", "b", "c", "d"]
+    h = SimpleNamespace(runtimes={n: engine(n) for n in names}, tick_count=0, idle_tick_divisor=5, selected="watched",
+                        active=set(), latest={}, _thread=None, _stop=threading.Event(), tick_rate_hz=20.0)
+    h.tick_all = lambda force_all=True: RuntimeHub.tick_all(h, force_all)
+    h.tick_all(force_all=False)
+    assert sorted(log) == sorted(names)                                           # the first tick fills every engine
+    log.clear()
+    per_tick = []
+    for _ in range(20):
+        n = len(log)
+        h.tick_all(force_all=False)
+        per_tick.append(len(log) - n)
+    assert max(per_tick) <= 2 and all(log.count(n) == 4 for n in names[1:])
+    log.clear()
+    RuntimeHub.start(h)
+    clock.sleep(1.5)
+    h._stop.set()
+    h._thread.join(1)
+    assert log.count("watched") >= 28                                             # 30 periods; 3 would be lost before

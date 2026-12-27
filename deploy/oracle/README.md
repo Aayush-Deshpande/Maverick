@@ -36,3 +36,36 @@ cp live/previous.env live/release.env && dc up -d
 
 ## Checks
 `https://<name>/health` answers when the server runs, `https://<name>/ready` when every engine is loaded.
+
+## Restart
+Docker starts both containers again after a crash or a server restart (tested 27 Dec 2026: ready after 36 s).
+```bash
+dc restart api             # the backend hangs or answers strangely
+dc up -d                   # .env was changed
+sudo reboot                # after system updates, or when nothing else helps
+```
+When SSH does not answer either: Oracle console, Compute, Instances, the instance, Reboot. No cron job is needed: this
+server never sleeps.
+
+## Space
+```bash
+df -h /                    # whole disk
+sudo docker system df      # images and build cache
+sudo docker builder prune -f       # safe: only makes the next build slower
+```
+Never run `docker system prune --volumes` or `docker compose down -v`: the volumes hold the certificates, work orders and
+recordings. What limits growth: container logs (3 files of 10 MB each), two releases kept by `deploy.sh`, 3 GB of build
+cache. Recordings of sorties are not deleted by themselves (`/var/lib/docker/volumes/anumaan_var/_data/recordings`).
+
+## Never a bill
+The account is Pay As You Go, so these quota rules block anything above the free amounts. Oracle console, Governance &
+Administration, Quota Policies, Create Quota, in the root compartment
+(https://docs.oracle.com/en-us/iaas/Content/Quotas/Concepts/resourcequotas.htm):
+```
+zero compute-core quotas in tenancy
+set compute-core quota standard-a1-core-count to 2 in tenancy
+zero compute-memory quotas in tenancy
+set compute-memory quota standard-a1-memory-count to 12 in tenancy
+set block-storage quota total-storage-gb to 200 in tenancy
+```
+They cover servers and disks only, so keep the budget email alert as well.
