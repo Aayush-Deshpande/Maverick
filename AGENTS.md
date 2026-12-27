@@ -93,6 +93,18 @@ Precedence when documents disagree: `DECISIONS_2.md` > `DECISIONS.md` > course o
 - anything touching main, origin, Git LFS history or `.blend` files;
 - adding a new dependency.
 
+## Which branch runs where (D113)
+| Branch | Runs on | How it gets there |
+|---|---|---|
+| `main` | Oracle server, `https://api.midnight-ciphers.in` (primary backend) | by hand: `deploy/oracle/deploy.sh` (its README) |
+| `render-old` | Render, `https://maverick-vnrg.onrender.com` (fallback backend) | Render builds every push to this branch |
+| `Beta` | nowhere: development | goes into `main` when Prasad says so |
+| `research` | nowhere: the paper | takes changes from Beta, never the other way |
+
+- The website (Vercel) is deployed by hand, not from a branch.
+- After a release works on Oracle, bring `render-old` to the same commit, so both backends answer alike. Oracle-only changes may wait.
+- Changing `main` or `render-old`, and every deploy, still needs Prasad's word in that conversation (D79). Prasad pushes by hand.
+
 ## Oracle server: never go over the free quota
 The Oracle VM is exactly at the Always Free limit (2 OCPU, 12 GB RAM, 200 GB disk), and a teammate's credit card is on the account.
 - Never resize the VM, create another VM, add a disk or volume, or turn on a paid service (the account is Pay As You Go, so anything above the free limits is charged). Never write a script, guide or command that does.
