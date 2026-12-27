@@ -8,16 +8,20 @@ Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is pres
 =====================================================================================================================
 RESUME HERE  (last updated 27 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
-Latest (27 Dec, D125, on Beta, NOT RELEASED): fast first visit. Models batched and re-compressed at higher precision, film starts
+Latest (27 Dec evening): RELEASED. Oracle runs f027077 (D116-D125), website published by hand (Vercel, anumaan-7421-2e3n5na7z).
+              Live checks: five engines, a fault, film, copilot, no page errors; three visitors at 20x for 198 s, further ones share.
+              Rollback: server tag 46ed0b65a494 (deploy/oracle/README.md), website anumaan-7421-9qnz91l24.
+              NEXT: Prasad pushes Beta to main and render-old on GitHub (Render then updates itself).
+Latest (27 Dec, D125): fast first visit. Models batched and re-compressed at higher precision, film starts
               without the engine, picture until the model is here. New model? export_raw.py, optimize.mjs, then the picture.
-Latest (27 Dec, D122-D124, on Beta, NOT RELEASED): engine models rebuilt after photographs, inspected as machines, in the app.
+Latest (27 Dec, D122-D124, released 27 Dec evening): engine models rebuilt after photographs, inspected as machines, in the app.
               - Finished .blend files and one photo per engine: assets/blender/finished/. Copies of all old versions: archive/
                 blender_old_models/ (local, ignored); register archive_tracked/BLENDER_OLD_MODELS_REGISTER.csv. Nothing old left Git.
               - 914 and 915 iS: governor holds the manual's speed per power setting; fault patterns, lessons, life models redone.
               - Checks: every backend group passed, 111 slow physics tests, five-engine speed test, vitest 99, browser tests 28 of 28,
                 tsc, eslint, build and ruff clean. Numbers: D124. healthy_alarms.py is new.
               - NEXT: Prasad pushes Beta; release only on his word (then measure the speed on Oracle, see below); what-if.
-Latest (27 Dec, D116-D119, on Beta, NOT RELEASED): lighter engine step, private simulation per visitor, data guard, memory kept.
+Latest (27 Dec, D116-D119, released 27 Dec evening): lighter engine step, private simulation per visitor, data guard, memory kept.
               - Engine step after a simulated hour: about half the CPU, same results (tests/twin/test_validity_speed.py, 48 trend
                 cases). D115's fixes now also cover private simulations.
               - Oracle settings in deploy/oracle/compose.yml: session mode, 3 private + 1 common simulation, 5 TB data limit.
@@ -25,7 +29,7 @@ Latest (27 Dec, D116-D119, on Beta, NOT RELEASED): lighter engine step, private 
               - Left out on purpose: PyTorch, server voices, full speed for unwatched engines (D116).
               - Checks: backend 1,025 passed plus 111 slow physics tests; browser tests 25 of 25 in shared mode AND in private mode
                 (E2E_ISOLATION=session npm run e2e; the tests now act as one visitor, frontend/e2e/visitor.ts).
-Latest (27 Dec, D120, on Beta, NOT RELEASED): the new copilot, docs/plan/COPILOT_PLAN_2026-12-27.md finished.
+Latest (27 Dec, D120, released 27 Dec evening): the new copilot, docs/plan/COPILOT_PLAN_2026-12-27.md finished.
               - One conversation for typing and talking on every screen; whole live picture with every message; every sentence checked;
                 manuals searched by meaning (data/knowledge, 24 MB, in the repo). Old copilot, search and voice code archived.
               - Changed a document or docs_site/technical? Run scripts/knowledge/build_index.py and commit data/knowledge (a test checks).
