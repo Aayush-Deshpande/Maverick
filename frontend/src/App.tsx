@@ -61,7 +61,7 @@ export function App() {
   }, []);
 
   // One backend URL for every workspace; each workspace runs the one /ws/v1 socket, the header reads the same store
-  const { serverUrl, setServerUrl } = useServerUrl();
+  const { serverUrl, setServerUrl, onFallback } = useServerUrl();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { state, isConnected, dataAgeMs, rateHz } = useTacticalState(serverUrl);
 
@@ -110,6 +110,11 @@ export function App() {
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-4 md:p-6 space-y-4">
+        {onFallback && (
+          <p role="status" className="surface-panel px-3 py-2 text-sm text-slate-400">
+            The main server is not answering, so you are on the backup server. The simulation started again and may run slower.
+          </p>
+        )}
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="text-xs uppercase tracking-[0.18em] text-[#68757a] font-mono flex items-center gap-2">
             <span className="w-1.5 h-1.5 rounded-full bg-accent" />
