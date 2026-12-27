@@ -114,7 +114,7 @@ def box_uv(ob, tile=TILE_MM * .001):
     uv.foreach_set("uv", out.ravel())
 
 
-def bake_occlusion(objects, rays=20, reach=0.09, floor=.22, seed=3):
+def bake_occlusion(objects, rays=20, reach=0.09, floor=.22, seed=3, lift=6e-4):
     """How much of its surroundings a vertex sees, as vertex colour. Cheap in the file, and it is what makes parts sit on each other."""
     rng = np.random.default_rng(seed)
     d = rng.normal(size=(rays, 3))
@@ -132,7 +132,7 @@ def bake_occlusion(objects, rays=20, reach=0.09, floor=.22, seed=3):
         val = np.ones(len(me.vertices), np.float32)
         for i, v in enumerate(me.vertices):
             n = (rot @ v.normal).normalized()
-            p = mw @ v.co + n * 6e-4
+            p = mw @ v.co + n * lift
             hit = 0.0
             for q in dirs:
                 w = q if q.dot(n) > 0 else -q
@@ -140,6 +140,13 @@ def bake_occlusion(objects, rays=20, reach=0.09, floor=.22, seed=3):
                 if r[0] is not None:
                     hit += 1 - (r[3] / reach) ** .5 * .6
             val[i] = max(floor, 1 - hit / rays) ** .9
+        e = np.empty(len(me.edges) * 2, np.int32)
+        me.edges.foreach_get("vertices", e)
+        a, b = e.reshape(-1, 2).T
+        near = np.maximum(np.bincount(a, minlength=len(val)) + np.bincount(b, minlength=len(val)), 1)
+        for _ in range(3):                          # few rays give grainy shadows: even them out between neighbours
+            val = .4 * val + .6 * (np.bincount(a, val[b], len(val)) + np.bincount(b, val[a], len(val))) / near
+        val = np.round(np.clip(val, floor, 1) * 14) / 14      # few levels: a third of the file size, and no difference to the eye
         col = me.color_attributes.new("Col", "BYTE_COLOR", "POINT")
         rgba = np.repeat(val[:, None], 4, 1)
         rgba[:, 3] = 1

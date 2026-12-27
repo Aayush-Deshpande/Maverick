@@ -103,3 +103,13 @@ def test_asset_size_budget_and_loading(engine_id):  # A section 8 test 6
     size_mb = glb_path.stat().st_size / (1024 * 1024)
     assert size_mb < 20.0, f"{engine_id} GLB exceeds 20 MB budget: {size_mb:.2f} MB"
 
+
+@pytest.mark.parametrize("engine_id", ENGINES)
+def test_compressed_meshes_announce_32_bit_point_numbers(engine_id):
+    """A Draco mesh can hold more than 65,536 points; announced as 16 bit, some readers join the wrong points (D122)."""
+    import struct
+    raw = (ROOT / manifest(engine_id)["glb"]).read_bytes()
+    doc = json.loads(raw[20:20 + struct.unpack("<I", raw[12:16])[0]])
+    for mesh in doc["meshes"]:
+        for p in mesh["primitives"]:
+            assert doc["accessors"][p["indices"]]["componentType"] == 5125, mesh["name"]

@@ -4,18 +4,42 @@ Writes <folder>/<engine>.blend, <engine>.glb, <engine>.parts.json (moving parts,
 """
 import importlib
 import json
+import struct
 import sys
 import time
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector  # noqa: F401 (Matrix: look_912is.py)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import fittings  # noqa: E402
 import kit  # noqa: E402
 import materials as mt  # noqa: E402
 import split  # noqa: E402
+
+
+def export(path):
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", export_apply=True, export_extras=True, export_image_format="WEBP", export_vertex_color="ACTIVE",
+                              export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=10, export_draco_normal_quantization=8,
+                              export_draco_texcoord_quantization=10, export_draco_color_quantization=5)
+    wide_indices(path)
+
+
+def wide_indices(path):
+    """Blender 5.2 announces 16-bit point numbers from the count before compression; Draco can store more points than that, and a reader
+    that believes the announcement joins the wrong points. The numbers themselves are inside the Draco data: announce 32 bit."""
+    raw = Path(path).read_bytes()
+    n = struct.unpack("<I", raw[12:16])[0]
+    doc = json.loads(raw[20:20 + n])
+    for m in doc["meshes"]:
+        for p in m["primitives"]:
+            if "KHR_draco_mesh_compression" in p.get("extensions", {}):
+                doc["accessors"][p["indices"]]["componentType"] = 5125
+    text = json.dumps(doc, separators=(",", ":")).encode()
+    text += b" " * (-len(text) % 4)
+    rest = raw[20 + n:]
+    Path(path).write_bytes(struct.pack("<4sIII4s", b"glTF", 2, 20 + len(text) + len(rest), len(text), b"JSON") + text + rest)
 
 
 def studio(objects, folder, name, views, size, samples):
@@ -98,9 +122,7 @@ def main():
         side = {"glass": sorted(module.GLASS), "motion": k.motion}
         Path(folder, f"{engine}.parts.json").write_text(json.dumps(side, indent=1), encoding="utf-8")
         bpy.ops.wm.save_as_mainfile(filepath=f"{folder}/{engine}.blend", compress=True)
-        bpy.ops.export_scene.gltf(filepath=f"{folder}/{engine}.glb", export_format="GLB", export_apply=True, export_extras=True, export_image_format="WEBP",
-                                  export_draco_mesh_compression_enable=True, export_vertex_color="ACTIVE", export_draco_mesh_compression_level=10,
-                                  export_draco_normal_quantization=8, export_draco_texcoord_quantization=10, export_draco_color_quantization=6)
+        export(f"{folder}/{engine}.glb")
     show = [v for v in module.VIEWS if v in a[2:]] or list(module.VIEWS)
     hidden = set(getattr(module, "HIDE_IN", {}).get(show[0], ()))
     for o in objects:
@@ -109,4 +131,5 @@ def main():
     print(f"DONE {time.time() - t:.0f} s")
 
 
-main()
+if __name__ == "__main__":
+    main()
