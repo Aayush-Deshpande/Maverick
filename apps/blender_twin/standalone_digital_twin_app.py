@@ -40,6 +40,9 @@ import urllib.error
 import collections
 import random
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import engine_models  # noqa: E402
+
 # Server connection configuration
 SERVER_BASE_URL = os.environ.get("ROTAX_BACKEND_URL", "http://127.0.0.1:8000")
 # Phase 4: on a server with private simulations per visitor (ANUMAAN_ISOLATION=session) set ANUMAAN_SESSION to the id in
@@ -1128,9 +1131,10 @@ def get_mw(obj):
 
 
 def switch_engine_collection(engine_id: str):
-    """Instant 0ms collection visibility toggling without reloading files."""
+    """Shows one engine; its model is loaded the first time (engine_models.py), after that switching is instant."""
     prof = ENGINE_PROFILES.get(engine_id, ENGINE_PROFILES['rotax_912is'])
     target_col_name = prof.get('collection', 'Collection_Rotax_912iS')
+    engine_models.ensure(engine_id if engine_id in ENGINE_PROFILES else 'rotax_912is', ENGINE_PROFILES)
     
     has_collections = any(c.name.startswith("Collection_") for c in bpy.data.collections)
     if has_collections:

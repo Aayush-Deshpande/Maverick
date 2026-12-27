@@ -19,7 +19,7 @@ export interface Task {
 /** Downloads, with the size each is expected to be (used for the estimate until the server says). */
 const DOWNLOADS: Array<{ id: string; url: string; label: string; bytes: number }> = [
   { id: 'airframe', url: modelUrl('/models/uav_predator.glb'), label: 'Airframe', bytes: 1_045_396 },
-  { id: 'engine', url: modelUrl('/models/rotax_912is.glb'), label: 'Rotax 912 iS CAD, 109 components', bytes: 10_775_628 },
+  { id: 'engine', url: modelUrl('/models/rotax_912is.glb'), label: 'Rotax 912 iS CAD, 109 components', bytes: 11_665_240 },
   { id: 'draco', url: '/draco/draco_decoder.wasm', label: 'Geometry decoder', bytes: 283_091 },
   { id: 'dracojs', url: '/draco/draco_wasm_wrapper.js', label: 'Geometry decoder runtime', bytes: 59_033 },
   { id: 'map', url: '/twin/component_map.json', label: 'Component map', bytes: 13_983 },
