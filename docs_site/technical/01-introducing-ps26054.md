@@ -148,15 +148,17 @@ graph TD
 
 ---
 
-## Formal Evidentiary Classification Standards
+## How we label our results
 
-To maintain engineering discipline and prevent ambiguous claims, all technical capabilities throughout this documentation follow a five-tier evidentiary standard:
+Every result on this site says what kind of evidence it is:
 
-1. **[PS Mandated]:** Directly and unambiguously mandated in DRDO Problem Statement 26054.
-2. **[Aerospace Standard]:** Established in peer-reviewed aerospace standards and certification baselines (AIAA, IEEE, SAE, NASA, RTCA).
-3. **[Physically Derived]:** First-principles aerothermodynamic and kinematic derivations validated across operating envelopes.
-4. **[Calibrated Specification]:** Calibrated against bench test cells, high-fidelity HIL hardware, and published manufacturer parameters.
-5. **[Production Configuration]:** Configured for tactical MALE UAV operational deployment.
+| Label | Meaning |
+|---|---|
+| **SIMULATION** | Measured on our own engine simulator. It shows that a method works on the modelled physics, not how accurate it is in the field |
+| **PUBLIC_PROXY** | Measured on public data from another kind of machine, such as NASA C-MAPSS |
+| **REAL_FLIGHT** | Measured on recorded flights of a target engine: the NASA ACES flights of a Rotax 914, all of them healthy |
+
+We have not tested on an engine test bench or on flight hardware yet. That comes later in the [Deployment Roadmap](25-deployment-roadmap.md). More on the data: [Dataset Strategy](15-dataset-strategy.md).
 
 ---
 
