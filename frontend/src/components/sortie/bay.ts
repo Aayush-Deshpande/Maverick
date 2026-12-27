@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { EngineBatch } from '../../utils/engineBatch';
 import { modelUrl } from '../../utils/modelUrl';
 import { preloader } from './preload';
 
@@ -54,6 +55,7 @@ export class EngineBay {
   private faultMat: THREE.MeshStandardMaterial;
   private highlighted = false;
   private env: THREE.Texture;
+  private batch: EngineBatch | null = null;
 
   constructor(private renderer: THREE.WebGLRenderer) {
     this.scene.background = new THREE.Color(0x05090b);
@@ -96,6 +98,7 @@ export class EngineBay {
     this.meshes.filter((m) => matches(m, pipeline, root)).forEach((m) => this.faulty.add(m));
     const fb2 = new THREE.Box3(); this.faulty.forEach((m) => fb2.union(new THREE.Box3().setFromObject(m)));
     if (!fb2.isEmpty()) fb2.getCenter(this.faultCenter); else this.faultCenter.copy(this.center);
+    this.batch = new EngineBatch(root);                  // one draw per material instead of one per part
     this.root = root;
     this.loaded = true;
   }
@@ -104,6 +107,7 @@ export class EngineBay {
     if (on === this.highlighted) return;
     this.highlighted = on;
     for (const m of this.meshes) m.material = on ? (this.faulty.has(m) ? this.faultMat : this.ghostMat) : this.originals.get(m)!;
+    this.batch?.update();
   }
 
   /**
@@ -150,7 +154,14 @@ export class EngineBay {
     const gb = this.anchors.find((a) => a.key === 'gearbox');
     const gear = gb ? gb.center.clone().sub(this.center).setY(0) : new THREE.Vector3(0, 0, 1);
     if (gear.lengthSq() < 1e-9) gear.set(0, 0, 1);
-    return { object: this.root.clone(true), center: this.center.clone(), radius: this.radius, gear: gear.normalize() };
+    const object = new THREE.Group();                    // the same parts and buffers, in the airframe's own scene
+    const fromWorld = this.root.matrixWorld.clone().invert();
+    for (const m of this.meshes) {
+      const part = new THREE.Mesh(m.geometry, this.originals.get(m)!);
+      part.applyMatrix4(fromWorld.clone().multiply(m.matrixWorld));
+      object.add(part);
+    }
+    return { object, center: this.center.clone(), radius: this.radius, gear: gear.normalize() };
   }
 
   /** The direction the reveal opens from (azimuth, elevation in the model frame), set by the airframe so the
@@ -198,7 +209,7 @@ export class EngineBay {
   }
 
   dispose() {
-    this.meshes.forEach((m) => m.geometry.dispose());
+    this.batch?.dispose();
     this.ghostMat.dispose(); this.faultMat.dispose(); this.env.dispose();
     if (this.root) this.scene.remove(this.root);
   }

@@ -33,17 +33,6 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv venv /opt/venv && uv pip install -r requirements-server.txt \
     && find /opt/venv -type d -name tests -prune -exec rm -rf {} +
 
-# ---- search index of the manuals: minutes on a small CPU, so it is made here ----------------------------------------
-# Sees only the manuals and the code that reads them. Any other change leaves it cached.
-FROM base AS manuals
-ENV ANUMAAN_VAR_DIR=/app/var
-COPY --link --from=packages /opt/venv /opt/venv
-COPY docs/reference/ docs/reference/
-COPY configs/knowledge/ configs/knowledge/
-COPY backend/runtime/paths.py backend/runtime/
-COPY backend/knowledge/manual_index.py backend/knowledge/
-RUN python -c "from backend.knowledge.manual_index import manual_index; assert manual_index().docs"
-
 # ---- our code, compiled ---------------------------------------------------------------------------------------------
 FROM base AS code
 COPY backend/ backend/
@@ -68,10 +57,10 @@ ENV ANUMAAN_LLM_PROVIDER=none \
 RUN useradd --no-create-home --uid 10001 anumaan && install -d -o 10001 -g 10001 /app/var
 COPY --link --from=packages /opt/venv /opt/venv
 COPY --link assets/web/engines/ /app/assets/web/engines/
-COPY --link docs/reference/ /app/docs/reference/
+# the copilot's search index and its small model, made by scripts/knowledge/build_index.py (D120)
+COPY --link data/knowledge/ /app/data/knowledge/
 COPY --link docs/reliability/ /app/docs/reliability/
 COPY --link data/graph_db/ /app/data/graph_db/
-COPY --link --from=manuals --chown=10001:10001 /app/var/rag/ /app/var/rag/
 COPY --link data/models/ /app/data/models/
 COPY --link configs/ /app/configs/
 COPY --link --from=code /app/backend/ /app/backend/

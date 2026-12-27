@@ -20,7 +20,9 @@ from __future__ import annotations
 
 import datetime as _dt
 import json
+import os
 import sys
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 from typing import Dict, Tuple
 
@@ -37,6 +39,7 @@ SAMPLE_H = 50.0
 SETTLE_S = 900                           # the wear increment is small, so what is left unsettled is small too
 SAMPLE_EVERY = 60
 MAX_SAMPLES = 200
+PARALLEL_FROM = 12                       # smaller fleets (tests) are done in this process
 STOPPED_RPM = 200.0                      # far below any idle speed: the engine has stopped
 CRUISE_THROTTLE, CRUISE_ALT_FT, CRUISE_OAT_C = (55.0, 85.0), (5000.0, 14000.0), (-5.0, 25.0)
 FIRST_SEED = 5000                        # fleet seeds: 5000.. (disjoint from signature 11/12 and test 1001/1002)
@@ -77,9 +80,13 @@ def trajectory(engine_id: str, seed: int, settle_s: int = SETTLE_S) -> Tuple[np.
 
 def fleet(engine_id: str, n: int, settle_s: int = SETTLE_S) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     X, y, g = [], [], []
-    for k in range(n):
-        seed = FIRST_SEED + k
-        Xi, yi = trajectory(engine_id, seed, settle_s)
+    seeds = [FIRST_SEED + k for k in range(n)]
+    if n >= PARALLEL_FROM:                                   # the engines of a fleet do not depend on each other
+        with ProcessPoolExecutor(max(1, min(10, (os.cpu_count() or 2) - 2))) as pool:
+            runs = list(pool.map(trajectory, [engine_id] * n, seeds, [settle_s] * n))
+    else:
+        runs = [trajectory(engine_id, seed, settle_s) for seed in seeds]
+    for seed, (Xi, yi) in zip(seeds, runs):
         if len(yi):
             X.append(Xi)
             y.append(yi)

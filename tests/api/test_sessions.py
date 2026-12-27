@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import backend.server.api_v1 as api_v1
+import backend.runtime.sessions as sessions
 import backend.server.security as security
 from backend.runtime.hub import RuntimeHub, load_runtime_settings
 from backend.runtime.sessions import SESSION_HEADER, SessionRegistry
@@ -103,6 +104,100 @@ def test_above_capacity_a_new_visitor_is_told_so(client):
     api_v1._SESSIONS.idle_evict_s = 0.0                   # idle sessions make room
     assert client.get(f"/api/v1/engines/{E}/faults", headers=h("visitor-cccc-3333")).status_code == 200
     assert A not in api_v1._SESSIONS.sessions
+
+
+def test_a_simulation_nobody_watches_stands_still_and_goes_on_when_the_visitor_is_back(client):
+    reg = api_v1._SESSIONS
+    client.get(f"/api/v1/engines/{E}/faults", headers=h(A))
+    client.get(f"/api/v1/engines/{E}/faults", headers=h(B))
+    tick(client)
+    reg.sessions[A].hub.last_seen -= reg.pause_after_s + 1             # A closed the tab
+    before = {s: reg.sessions[s].hub.tick_count for s in (A, B)}
+    tick(client)
+    assert reg.sessions[A].hub.tick_count == before[A] and reg.sessions[B].hub.tick_count == before[B] + 3
+    meter = reg.sessions[A].channel(E).speed
+    client.get(f"/api/v1/engines/{E}/faults", headers=h(A))            # A is back
+    assert reg.sessions[A].channel(E).speed is not meter               # the pause must not be shown as a slow simulation
+    tick(client)
+    assert reg.sessions[A].hub.tick_count == before[A] + 3
+
+
+def test_the_other_engines_of_a_visitor_take_turns(client):
+    hub = api_v1._SESSIONS.get(A).hub
+    hub.set_active(ENGINES)
+    hub.tick_all(force_all=False)
+    clock, moved = {}, []
+    for _ in range(hub.idle_tick_divisor * 2):
+        out = hub.tick_all(force_all=False)
+        moved.append([e for e, t in out.items() if clock.get(e) != t.frame.t])
+        clock = {e: t.frame.t for e, t in out.items()}
+    assert all(E in m for m in moved[1:])                              # the focus engine moves in every step
+    assert sum(ENGINES[1] in m for m in moved[1:]) in (1, 2)           # the other one at the idle rate
+
+
+def test_the_tier_1_readout_is_trained_once_on_the_template(client, monkeypatch):
+    template = client.base.runtimes[E]
+    monkeypatch.setattr(template, "heavy_ready", False)
+    hub = api_v1._SESSIONS.get(A).hub
+    mine = hub.runtimes[E]
+    trained = []
+
+    def train():
+        trained.append(1)
+        template.reservoir, template.heavy_ready = {"readout": [1]}, True
+
+    monkeypatch.setattr(template, "ensure_heavy", train)
+    monkeypatch.setattr(mine, "ensure_heavy", lambda: trained.append("copy"))
+    monkeypatch.setattr(template, "reservoir", None)
+    hub._warm(E)
+    assert trained == [1] and mine.heavy_ready
+    assert mine.reservoir == template.reservoir and mine.reservoir is not template.reservoir
+
+
+def test_late_visitors_share_one_simulation_when_the_server_says_so(client):
+    reg = api_v1._SESSIONS
+    reg.overflow_mode = "common"
+    c, d = "visitor-cccc-3333", "visitor-dddd-4444"
+    for sid in (A, B, c, d):
+        assert client.get(f"/api/v1/engines/{E}/faults", headers=h(sid)).status_code == 200
+    client.post(f"/api/v1/engines/{E}/faults", json={"fault_id": "F23"}, headers=h(c))
+
+    def active(sid):
+        return [f["fault_id"] for f in client.get(f"/api/v1/engines/{E}/faults", headers=h(sid)).json()["active"]]
+    assert active(c) == active(d) == ["F23"] and active(A) == active(B) == []
+    assert [api_v1.in_common_simulation(s) for s in (A, B, c, d)] == [False, False, True, True]
+    before = reg._common.hub.tick_count
+    tick(client)
+    assert reg._common.hub.tick_count == before + 3
+    reg.drop(A)                                                        # a free slot does not move c to another engine
+    assert active(c) == ["F23"]
+    with client.websocket_connect(f"/ws/v1?session={c}") as ws:
+        ws.send_json({"subscribe": E})
+        assert next(m for m in iter(ws.receive_json, None) if m.get("type") == "subscribed")["common"] is True
+    for sid in reg.overflow:
+        reg.overflow[sid] -= reg.idle_evict_s + 1                      # everybody left
+    tick(client)
+    reg._evict_idle()
+    assert reg._common is None and not reg.overflow
+
+
+def test_the_list_of_late_visitors_cannot_grow_without_end(client, monkeypatch):
+    monkeypatch.setattr(sessions, "MAX_LATE_VISITORS", 3)
+    reg = api_v1._SESSIONS
+    reg.overflow_mode, reg.max_sessions = "common", 0
+    for i in range(6):
+        reg.get(f"visitor-late-{i:04d}")
+    assert list(reg.overflow) == [f"visitor-late-{i:04d}" for i in (3, 4, 5)]
+
+
+def test_a_visitor_who_left_makes_room_only_when_the_server_is_full(client):
+    reg = api_v1._SESSIONS
+    client.get(f"/api/v1/engines/{E}/faults", headers=h(A))
+    reg.sessions[A].hub.last_seen -= reg.slot_free_after_s + 1
+    client.get(f"/api/v1/engines/{E}/faults", headers=h(B))
+    assert A in reg.sessions                                           # there was room: A may still come back
+    assert client.get(f"/api/v1/engines/{E}/faults", headers=h("visitor-cccc-3333")).status_code == 200
+    assert A not in reg.sessions
 
 
 def test_work_orders_are_per_session(client):

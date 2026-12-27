@@ -158,3 +158,18 @@ def test_alarm_level_is_set_on_alarm_events_per_hour():
 
 def test_event_level_needs_a_record_of_at_least_an_hour():
     assert event_threshold(np.arange(270.0), 1.0, PersistenceGate(), 0.1) is None
+
+
+def test_a_speed_held_on_the_edge_between_two_rounding_steps_is_not_noise():
+    """A propeller governor holds the speed exactly; rounded to 30 rpm it may flip between two values for minutes (D124)."""
+    frame = next(iter(flight(1)))
+    def held(n, values):
+        for i in range(n):
+            f = copy.deepcopy(frame)
+            f.t, f.rpm = float(i), values[i % len(values)]
+            yield f
+    fdi = SensorFDI(ENGINE)
+    fdi.learn(held(600, (5280.0, 5310.0)))
+    assert not any(v.fault == "NOISY" for f in held(300, (5280.0, 5310.0)) for v in fdi.validate(f).verdicts)
+    fdi.reset()
+    assert any(v.fault == "NOISY" for f in held(300, (5190.0, 5400.0)) for v in fdi.validate(f).verdicts)      # a failing sender still shows

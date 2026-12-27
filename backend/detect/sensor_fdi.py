@@ -34,6 +34,7 @@ from backend.sim.params import physics_values
 
 MAD_TO_SIGMA = 0.6745          # median |x| of a unit normal
 SQRT6 = 6 ** 0.5               # sigma of a second difference of white noise = sqrt(6) sigma
+ROUNDING_FLIP = 2.0 / MAD_TO_SIGMA / SQRT6 * 1.001     # largest estimate a rounded reading gives by flipping between two steps (second difference 2 steps)
 
 
 @dataclass
@@ -60,6 +61,12 @@ class FdiReport:
                 "latency_ms": round(self.latency_ms, 3),
                 "advisory": (f"{len(self.quarantined)} sensor(s) quarantined: {', '.join(self.quarantined)}"
                              if self.quarantined else None)}
+
+
+def rounding_step(values: List[float]) -> float:
+    """Smallest difference between two values of a record: the recorder's rounding step; practically zero for an unrounded reading."""
+    seen = sorted({round(v, 9) for v in values})
+    return min((b - a for a, b in zip(seen, seen[1:])), default=0.0)
 
 
 def frame_channels(frame: Any) -> Dict[str, Optional[float]]:
@@ -98,6 +105,7 @@ class SensorFDI:
         self._manual: Set[str] = set()
         self.longest_still: Dict[str, float] = {}     # s, per channel, on this engine's healthy record (learn)
         self.healthy_noise: Dict[str, float] = {}     # largest noise estimate per channel on that record (records of an hour or more)
+        self.healthy_step: Dict[str, float] = {}      # rounding step of the recorder per channel (0: not rounded), from the same record
         self._noise_seen: Dict[str, float] = {}
         self._still_since: Dict[str, float] = {}
         self._expected: Dict[str, tuple] = {}         # channel -> (expected value, its residual sigma), from the twin
@@ -146,12 +154,17 @@ class SensorFDI:
                                "longest_still": {}, "healthy_noise": {}, "_noise_seen": {}, "_still_since": {}, "_expected": {}, "_expected_then": {}, "_moved": {}})
         longest: Dict[str, float] = {}
         first = last = None
+        series: Dict[str, List[float]] = {}
         for f in frames:
+            for ch, v in frame_channels(f).items():
+                if v is not None:
+                    series.setdefault(ch, []).append(float(v))
             first, last = float(f.t) if first is None else first, float(f.t)
             probe.validate(f)
             for ch, t0 in probe._still_since.items():
                 longest[ch] = max(longest.get(ch, 0.0), float(f.t) - t0)
         self.longest_still = longest
+        self.healthy_step = {ch: rounding_step(v) for ch, v in series.items()}
         # a short ground run-up is mostly lever steps and says little about a sender's noise: keep the datasheet figure
         self.healthy_noise = dict(probe._noise_seen) if first is not None and last - first >= LONG_RECORD_S else {}
 
@@ -269,6 +282,6 @@ class SensorFDI:
             d2 = sorted(abs(c - 2 * b + a) for a, b, c in zip(w, w[1:], w[2:]))   # cancels ramps
             sigma_est = d2[len(d2) // 2] / MAD_TO_SIGMA / SQRT6     # robust: one throttle step does not count
             self._noise_seen[ch] = max(self._noise_seen.get(ch, 0.0), sigma_est)
-            if sigma_est > max(self.noise_factor ** 0.5 * s_n, self.noise_margin * self.healthy_noise.get(ch, 0.0)):
+            if sigma_est > max(self.noise_factor ** 0.5 * s_n, self.noise_margin * self.healthy_noise.get(ch, 0.0), ROUNDING_FLIP * self.healthy_step.get(ch, 0.0)):
                 return "NOISY", f"{ch} noise far above the sender's {s:.3g}"
         return None

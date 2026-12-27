@@ -188,6 +188,9 @@ class EngineConfig:
     glow_plugs: bool = False
     thermostat: bool = False
     propeller_governor: bool = False
+    # {"lever_full_scale_pct", "throttle_pct": [...], "rpm": [...]}: engine speed per power setting for a constant-speed propeller
+    governor_schedule: Optional[dict] = None
+    envelope_mm: Optional[Dict[str, float]] = None          # overall size, compared with the 3D model
     overspeed_rpm: Optional[float] = None
     max_operating_altitude_ft: Optional[float] = None
     oil_capacity_l: Optional[float] = None

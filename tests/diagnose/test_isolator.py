@@ -119,9 +119,11 @@ def test_a_held_oil_pressure_loss_stays_diagnosed_after_the_oil_heats_up():
     for k in range(1800):
         f, _ = src.step(1.0, throttle_pct=op[0], altitude_ft=op[1], oat_c=op[2])
         iso.update(det.score(f).z_raw)
+        if f.engine_state != "RUNNING":                       # without oil it seizes; a stopped engine is not diagnosed (D102)
+            break
         if k >= 120 and k % 60 == 0:
             leads.append(iso.posterior(det.cal.sensor_coupling(f))[0].fault_id)
-    assert set(leads) == {"F23"}, leads
+    assert set(leads) == {"F23"} and len(leads) >= 10, leads
 
 
 def _leads(engine, fault_id, channel=None, cylinder=None, severity=1.0):

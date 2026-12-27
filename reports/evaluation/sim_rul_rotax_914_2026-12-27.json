@@ -1,0 +1,58 @@
+{
+ "engine_id": "rotax_914",
+ "evidence_class": "SIMULATION",
+ "trajectories": 120,
+ "samples": 1733,
+ "target_coverage": 0.95,
+ "hours_per_step": 2.0,
+ "mean_life_h": 717.9833333333333,
+ "runs": [
+  {
+   "split": 0,
+   "test_trajectories": 24,
+   "rmse_h": 125.21974366669585,
+   "coverage": 0.9519519519519519,
+   "coverage_by_engine": {
+    "engines": 24,
+    "one_check": 0.9564745111655867,
+    "whole_life": 0.6666666666666666,
+    "worst_engine": 0.7619047619047619
+   },
+   "coverage_whole_life": 0.9583333333333334,
+   "mean_width_h": 535.8336882914248
+  },
+  {
+   "split": 1,
+   "test_trajectories": 24,
+   "rmse_h": 133.1539046870566,
+   "coverage": 0.9651162790697675,
+   "coverage_by_engine": {
+    "engines": 24,
+    "one_check": 0.9758608943391551,
+    "whole_life": 0.7916666666666666,
+    "worst_engine": 0.6956521739130435
+   },
+   "coverage_whole_life": 0.9583333333333334,
+   "mean_width_h": 520.4499928143241
+  },
+  {
+   "split": 2,
+   "test_trajectories": 24,
+   "rmse_h": 135.54019317172748,
+   "coverage": 1.0,
+   "coverage_by_engine": {
+    "engines": 24,
+    "one_check": 1.0,
+    "whole_life": 1.0,
+    "worst_engine": 1.0
+   },
+   "coverage_whole_life": 1.0,
+   "mean_width_h": 557.9887820946477
+  }
+ ],
+ "mean": {
+  "rmse_h": 131.30461384182664,
+  "coverage": 0.9723560770072398,
+  "mean_width_h": 538.0908210667989
+ }
+}

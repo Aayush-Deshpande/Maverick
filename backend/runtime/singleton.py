@@ -5,7 +5,9 @@ from __future__ import annotations
 import threading
 from typing import Optional
 
+from backend.diagnose.lesson_book import LessonBook
 from backend.runtime.hub import RuntimeHub
+from backend.runtime.paths import var_path
 
 _hub: Optional[RuntimeHub] = None
 _lock = threading.Lock()
@@ -21,8 +23,11 @@ def get_hub() -> RuntimeHub:
                 from backend.runtime.sessions import isolation
                 _hub.calibrate_all()
                 _hub.select(_hub.selected)
-                if isolation() == "shared":              # session mode: these runtimes are only the calibrated
-                    _hub.start()                         # templates every private simulation is cloned from
+                if isolation() == "shared":
+                    for rt in _hub.runtimes.values():    # D118: only an installation of its own operators remembers
+                        rt.keep_lessons(LessonBook(var_path("learned") / f"{rt.engine_id}.json"))
+                    _hub.start()
+                # session mode: these runtimes are only the calibrated templates every private simulation is cloned from
 
             threading.Thread(target=boot, daemon=True, name="hub-boot").start()
         return _hub

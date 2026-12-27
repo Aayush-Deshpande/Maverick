@@ -44,6 +44,8 @@ from collections import deque
 from dataclasses import dataclass, field
 from typing import Deque, Dict, List, Optional, Sequence
 
+import numpy as np
+
 __all__ = ["ValidityVerdict", "TwinValidityMonitor", "chi2_bounds"]
 
 
@@ -171,16 +173,13 @@ class TwinValidityMonitor:
         dof = sum(1 for c in self.channels if self._residuals[c])
         return (sum(self._nis_history) / len(self._nis_history), dof)
 
-    def _autocorrelation(self, series: Sequence[float], lag: int) -> float:
-        n = len(series)
-        if n <= lag + 2:
-            return 0.0
-        mean = sum(series) / n
-        var = sum((x - mean) ** 2 for x in series)
-        if var <= 0:
-            return 0.0
-        cov = sum((series[i] - mean) * (series[i + lag] - mean) for i in range(n - lag))
-        return cov / var
+    @staticmethod
+    def _autocorrelations(series: Sequence[float], lags: Sequence[int]) -> List[float]:
+        """On arrays: the plain sums over 600 samples were a tenth of the server's work (tests/twin/test_validity_speed.py)."""
+        x = np.asarray(series, dtype=float)
+        x = x - x.mean()
+        var = float(x @ x)
+        return [float(x[:-lag] @ x[lag:]) / var if var > 0 and len(x) > lag + 2 else 0.0 for lag in lags]
 
     def _whiteness(self) -> tuple[float, float]:
         """Ljung-Box style check over the pooled residuals.
@@ -198,10 +197,8 @@ class TwinValidityMonitor:
             if n < 30:
                 continue
             n_used += 1
-            for lag in (1, 2, 5, 10):
-                if n <= lag + 2:
-                    continue
-                rho = self._autocorrelation(series, lag)
+            lags = (1, 2, 5, 10)                       # n >= 30, so every lag has enough samples
+            for lag, rho in zip(lags, self._autocorrelations(series, lags)):
                 worst = max(worst, abs(rho))
                 stat += n * (n + 2) * rho * rho / max(n - lag, 1)
         if n_used == 0:

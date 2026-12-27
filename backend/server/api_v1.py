@@ -12,6 +12,7 @@ delays the others (T-WS-1). This module never simulates: it reads RuntimeHub.lat
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import contextvars
 import json
 import threading
@@ -25,6 +26,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSock
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.server import data_guard
 from backend.server.speed import SpeedMeter
 from backend.faults.manager import FaultManager, RuntimeAdapter
 from backend.sim.maps import maps_for
@@ -77,6 +79,12 @@ class Services:
         if not getattr(hub, "lazy", False):                     # a session hub hands its clones their own store
             for rt in hub.runtimes.values():
                 rt.work_orders = self.work_orders
+
+    def resumed(self) -> None:
+        """A private simulation goes on after a pause: measure its speed from now."""
+        with self._lock:
+            for ch in self.channels.values():
+                ch.speed = SpeedMeter()
 
     def channel(self, engine_id: str) -> EngineChannel:
         with self._lock:
@@ -156,6 +164,11 @@ def services_for(session_id: Optional[str]) -> Services:
         raise HTTPException(400, {"code": "BAD_SESSION", "message": "session id must be 8-64 letters, digits, - or _"}) from None
     except AtCapacity as exc:
         raise HTTPException(503, {"code": "AT_CAPACITY", "message": str(exc)}) from None
+
+
+def in_common_simulation(session_id: Optional[str]) -> bool:
+    """Session mode with every private slot taken: this visitor shares one simulation with the other late visitors."""
+    return _SESSIONS is not None and session_id in _SESSIONS.overflow
 
 
 def services() -> Services:
@@ -779,46 +792,6 @@ def v1_ui_labels(lang: str = Query(default="en", pattern="^[a-z]{2}$")) -> Dict[
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-class CopilotQuestion(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    engine_id: str
-    question: str = Field(min_length=1, max_length=500)
-    conversation_id: Optional[str] = Field(default=None, pattern=r"^[A-Za-z0-9_-]{1,64}$")   # one chat (memory key)
-
-
-@router.post("/api/v1/copilot/ask")
-def v1_copilot_ask(body: CopilotQuestion) -> Dict[str, Any]:
-    """Copilot agent (Phase 8b, D45): the 7-section answer built from read-only tools over the live state message
-    (what the screen shows). LLM optional (ANUMAAN_LLM_PROVIDER); without one the answer is deterministic."""
-    from backend.agent.guardrails import guardrail_denial
-    from backend.agent.orchestrator import answer, configured_provider
-    from backend.agent.tools import CopilotTools, ServicesSource
-    services().channel(body.engine_id)                         # 404 for an unknown engine
-    denial = guardrail_denial(body.question)                   # jailbreak / unsafe command / off-topic: no tool runs
-    if denial:
-        return {"engine_id": body.engine_id, "question": body.question, "mode": "GUARDRAIL", "provider": "guardrail",
-                "tool_calls": [], "sections": [{"key": "what", "title": "Request refused", "text": denial}]}
-    from backend.agent.memory import memory
-    key = None if body.conversation_id is None else (SESSION.get(), body.engine_id, body.conversation_id)
-    out = answer(CopilotTools(ServicesSource(services(), REGISTRY)), body.engine_id, body.question,
-                 configured_provider(), history=memory().history(key) if key else ())
-    if key:                                                     # remember what the operator was told (what + action)
-        s = {x["key"]: x["text"] for x in out["sections"]}
-        memory().add(key, body.question, " ".join(filter(None, (s.get("what"), s.get("mitigation")))))
-    return out
-
-
-@router.get("/api/v1/copilot/status")
-def v1_copilot_status() -> Dict[str, Any]:
-    """Which language model (if any) phrases the copilot answers; the deterministic answer always works."""
-    from backend.agent.llm_engine import LocalLLMEngine
-    from backend.knowledge.manual_index import manual_index
-    idx = manual_index()
-    return {"deterministic": "AVAILABLE", "llm": LocalLLMEngine.get_instance().status_payload(),
-            "manual_search": {"status": "AVAILABLE" if idx.docs else "UNAVAILABLE",
-                              "documents": [d["title"] for d in idx.docs], "not_on_this_machine": idx.missing}}
-
-
 @router.get("/api/v1/ui/tactical")
 def v1_ui_tactical() -> Dict[str, Any]:
     """Tactical GCS display config (configs/ui/tactical.json) plus the confident-diagnosis posterior the status uses
@@ -856,7 +829,9 @@ def v1_components(engine_id: str) -> Dict[str, Any]:
     return {"engine_id": engine_id,
             "model_url": "/models/" + Path(m["glb"]).name,          # web copy synced by scripts/assets (D49)
             "representative_geometry": m.get("representative_geometry"),
+            "view": m.get("view"),                                  # where the camera starts; None: the usual place
             "components": [{k: c.get(k) for k in ("component_id", "subsystem", "cylinder", "nodes")}
+                           | {k: c[k] for k in ("glass", "motion") if k in c}      # D122: see-through housings, moving parts
                            for c in m["components"]]}
 
 
@@ -912,6 +887,12 @@ class Broadcaster:
     async def _run(self) -> None:
         focus: Dict[int, str] = {}                       # per simulation
         while self.clients:
+            if data_guard.used_up():                     # D117: open sockets are what sends most of the data
+                for c in list(self.clients.values()):
+                    with contextlib.suppress(Exception):
+                        await c.ws.close(code=1013)
+                self.clients.clear()
+                break
             # group clients by the simulation they watch, not by their session id: in shared mode every browser sends
             # its own id but all share ONE simulation, and build_message consumes each new tick once per simulation
             groups: Dict[int, Tuple[Services, List[Client]]] = {}
@@ -1012,7 +993,7 @@ async def ws_v1(ws: WebSocket) -> None:
                     ch = services().channel(e)
                     if ch.last_message:
                         client.offer(ch.last_message, e)
-                await ws.send_json({"type": "subscribed", "engines": sorted(wanted)})
+                await ws.send_json({"type": "subscribed", "engines": sorted(wanted), "common": in_common_simulation(client.session)})
                 client.offer(focus_message(hub.selected), FOCUS_KEY)
     except WebSocketDisconnect:
         pass

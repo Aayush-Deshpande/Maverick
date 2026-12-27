@@ -9,7 +9,7 @@ const BAKED_WHITE_EMISSIVE = 0.35;   // near-white baked emissive without an emi
 const METALLIC = 0.4;                // above this a material is treated as metal
 const METAL_ENV = 1.0;               // environment reflection strength on metals
 const NON_METAL_ENV = 0.65;          // and on non-metals (old twin value)
-export const ENGINE_ENV_INTENSITY = 0.85;   // scene.environmentIntensity used with the procedural room
+export const ENGINE_ENV_INTENSITY = 1.0;    // scene.environmentIntensity used with the procedural studio
 
 export function prepareEngineMaterials(root: Object3D): void {
   root.traverse((object) => {
@@ -26,24 +26,34 @@ export function prepareEngineMaterials(root: Object3D): void {
   });
 }
 
-/** Procedural studio for image-based lighting: a dark room with soft-box panels (overhead, key, rim). Metals need
- *  dark areas to reflect; three's RoomEnvironment is near-uniform white, which turns the metal-heavy AE300/VRDE
- *  exports white. Built in code, so no environment-map download or licence. Feed it to PMREMGenerator.fromScene. */
+const CEILING = 0.62, FLOOR_EDGE = 0.20, FLOOR = 0.10;   // brightness of the studio (linear)
+
+/** Procedural photo studio for image-based lighting: grey walls that get lighter towards the ceiling, a darker floor, and
+ *  soft boxes. Metal shows only what it reflects: a dark room made every engine black, a white one makes it white. Built
+ *  in code, so no environment-map download or licence. Feed it to PMREMGenerator.fromScene. */
 export function studioEnvironment(THREE: typeof THREE_NS): THREE_NS.Scene {
   const scene = new THREE.Scene();
-  const room = new THREE.Mesh(new THREE.BoxGeometry(12, 8, 12), new THREE.MeshBasicMaterial({ color: 0x23272b, side: THREE.BackSide }));
+  const walls = new THREE.BoxGeometry(12, 8, 12);
+  const shade: number[] = [];
+  for (let i = 0; i < walls.attributes.position.count; i++) {
+    const level = walls.attributes.position.getY(i) > 0 ? CEILING : FLOOR_EDGE;
+    shade.push(level, level * 1.02, level * 1.06);
+  }
+  walls.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
+  const room = new THREE.Mesh(walls, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide }));
   room.position.y = 2;
   scene.add(room);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: 0x111315 }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(FLOOR) }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -1.9;
   scene.add(floor);
   // [width, height, x, y, z, radiance]: soft boxes like a product-photography set
   const panels: Array<[number, number, number, number, number, number]> = [
-    [5, 3, 0, 5.9, 0, 6],       // overhead
-    [3, 4, -5.9, 2, 2, 4],      // key, left front
-    [2, 4, 5.9, 2, -2, 2.5],    // rim, right back
-    [6, 1, 0, 1, -5.9, 1.5],    // back strip
+    [7, 5, 0, 5.9, 0, 7],       // overhead
+    [4, 5, -5.9, 2.4, 2, 6],    // key, left front
+    [3, 5, 5.9, 2.4, -2, 4.5],  // rim, right back
+    [7, 1.6, 0, 2.2, -5.9, 3],  // back strip
+    [5, 2.4, 1, 1.8, 5.9, 3],   // fill from the camera side
   ];
   for (const [w, h, x, y, z, radiance] of panels) {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color().setScalar(radiance) }));

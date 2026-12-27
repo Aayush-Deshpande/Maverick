@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { ENGINE_MODELS, calibrateMaterials, createStage, disposeObject, fetchModel, frameModel, posterFor } from './engineScene';
+import { EngineBatch } from '../../utils/engineBatch';
+import { ENGINE_MODELS, ENGINE_VIEWS, calibrateMaterials, createStage, disposeObject, fetchModel, frameModel, posterFor } from './engineScene';
 import { prepareEngineMaterials } from '../../utils/engineMaterials';
 
 interface Props {
@@ -76,7 +77,8 @@ export function EngineInset({ engineId, label, eager = false }: Props) {
       model = gltf.scene;
       prepareEngineMaterials(model);
       calibrateMaterials(model);
-      const framed = frameModel(THREE, model);
+      new EngineBatch(model);                               // one draw per material; freed with the model by disposeObject
+      const framed = frameModel(THREE, model, ENGINE_VIEWS[engineId]);
       scene.add(framed.group);
       home = framed.home;
       const goHome = () => { home?.(camera, element.clientWidth / Math.max(1, element.clientHeight)); controls.target.set(0, 0, 0); controls.update(); };

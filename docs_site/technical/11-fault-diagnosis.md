@@ -82,7 +82,8 @@ Each engine was tested with all applicable registry faults at severities 0.5 and
   reacted) in almost every case: AE300 67 of 67, VRDE 67 of 67, 915 68 of 72, 914 54 of 58 and 912 29 of 31.
 - **The 915 iS.** It is modelled with a constant-speed (governed) propeller, the usual MALE UAV installation. With
   the fixed-pitch installation used before, the engine ran into its ECU rev limiter at high lever settings, and its
-  false-alarm rate was 16 per hour.
+  false-alarm rate was 16 per hour. Since December 2026 the Rotax 914 has this propeller too, and on both engines the
+  governor holds the engine speed that the manual gives for each power setting: 5,500 rpm continuous, 5,800 rpm for take-off.
 
 Measured 27 December 2026 (`reports/evaluation/summary_2026-12-27.md`).
 

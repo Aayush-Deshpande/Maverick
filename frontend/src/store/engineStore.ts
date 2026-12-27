@@ -25,6 +25,9 @@ export interface EngineStoreState {
   /* The shared focus engine (server hub.selected, pushed on /ws/v1): every screen and client follows it. */
   focusEngineId: string | null;
   setFocus: (engineId: string) => void;
+  /* Every private simulation on the server is in use: this visitor shares one with other late visitors. */
+  commonSimulation: boolean;
+  setCommonSimulation: (common: boolean) => void;
   apply: (msg: StateMessage, now: number) => void;
   setConnection: (c: Connection) => void;
   setError: (e: string | null) => void;
@@ -39,6 +42,8 @@ export const createEngineStore = () =>
     lastError: null,
     focusEngineId: null,
     setFocus: (focusEngineId) => set({ focusEngineId }),
+    commonSimulation: false,
+    setCommonSimulation: (commonSimulation) => set({ commonSimulation }),
     apply: (msg, now) => {
       const prev = get().engines[msg.engine_id];
       let dropped = prev ? prev.dropped : 0;   // a frame counter starts at zero (not a reading)

@@ -1,5 +1,7 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import type { Reason1 } from '../api/state';
 import type { ApiFn } from '../api/types';
+import { num } from './format';
 
 /* Human names for channels, parts and status (configs/ui/labels_<lang>.json via /api/v1/ui/labels, M6-06).
    Display text only. Without the file the console still works: ids are shown humanized. */
@@ -31,6 +33,16 @@ function lookup(table: Record<string, string>, id: string): string {
 
 export const channelLabel = (l: Labels, id: string) => lookup(l.channels, id);
 export const componentLabel = (l: Labels, id: string) => lookup(l.components, id);
+
+/** One reason in plain words: the channel's name, its reading and the limit it crossed. */
+export function reasonText(r: Reason1, label: (id: string) => string, unit: (id: string) => string): string {
+  if (r.value == null || r.limit == null) return r.text;
+  if (!r.channel) return `${r.text} (${num(r.value, 2)} vs limit ${num(r.limit, 2)})`;
+  const side = /LOW/.test(r.code) ? 'below' : /HIGH/.test(r.code) ? 'above' : 'outside';
+  const band = /WARNING/.test(r.code) ? 'warning' : /CAUTION/.test(r.code) ? 'caution' : 'normal';
+  const u = unit(r.channel);
+  return `${label(r.channel)} ${num(r.value, 2)} ${u}, ${side} the ${band} limit of ${num(r.limit, 2)} ${u}`.replace(/\s+,/g, ',').trim();
+}
 
 export const LabelsContext = createContext<Labels>(EMPTY);
 export const useLabels = () => useContext(LabelsContext);

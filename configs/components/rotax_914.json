@@ -1,426 +1,1249 @@
 {
-  "engine_id": "rotax_914",
-  "glb": "assets/web/engines/rotax_914.glb",
-  "mesh_nodes": 276,
-  "representative_geometry": null,
-  "generated_by": "scripts/assets/build_component_manifests.py (card M0-03; patterns from addendum section 3)",
-  "components": [
-    {
-      "component_id": "crankcase",
-      "subsystem": "core",
-      "cylinder": null,
-      "nodes": [
-        "Rotax914_Crankcase_Block"
-      ]
+ "engine_id": "rotax_914",
+ "glb": "assets/web/engines/rotax_914.glb",
+ "mesh_nodes": 192,
+ "representative_geometry": "Outside: the original model, its pieces sorted into the right parts after the Rotax illustrated parts catalogue, colours after Rotax's photographs; governor flange after installation manual IM-914. Added with assumed shape and place: the moving parts inside, oil tank, turbo control unit with servo and wastegate lever, fuel pumps, regulator, air filter, sensors and wiring. Radiator and oil cooler belong to the aircraft and are not shown",
+ "generated_by": "scripts/assets/manifest_from_model.py (D122)",
+ "components": [
+  {
+   "component_id": "air_filter",
+   "subsystem": "induction",
+   "cylinder": null,
+   "nodes": [
+    "air_filter__machined",
+    "air_filter__red_cloth",
+    "air_filter__rubber",
+    "air_filter__steel"
+   ]
+  },
+  {
+   "component_id": "airbox",
+   "subsystem": "induction",
+   "cylinder": null,
+   "nodes": [
+    "airbox__cast_light"
+   ]
+  },
+  {
+   "component_id": "boost_pipes",
+   "subsystem": "turbo",
+   "cylinder": null,
+   "nodes": [
+    "boost_pipes__rubber"
+   ]
+  },
+  {
+   "component_id": "camshaft",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "camshaft__machined",
+    "camshaft__steel"
+   ],
+   "motion": {
+    "camshaft__machined": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      -0.084,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": -0.5
     },
-    {
-      "component_id": "cylinder_head_1",
-      "subsystem": "combustion",
-      "cylinder": 1,
-      "nodes": [
-        "Cylinder_Head_1.001"
-      ]
-    },
-    {
-      "component_id": "cylinder_head_2",
-      "subsystem": "combustion",
-      "cylinder": 2,
-      "nodes": [
-        "Cylinder_Head_2.001"
-      ]
-    },
-    {
-      "component_id": "cylinder_head_3",
-      "subsystem": "combustion",
-      "cylinder": 3,
-      "nodes": [
-        "Cylinder_Head_3.001"
-      ]
-    },
-    {
-      "component_id": "cylinder_head_4",
-      "subsystem": "combustion",
-      "cylinder": 4,
-      "nodes": [
-        "Cylinder_Head_4.001"
-      ]
-    },
-    {
-      "component_id": "cylinder_barrel_1",
-      "subsystem": "core",
-      "cylinder": 1,
-      "nodes": [
-        "Cylinder_Barrel_1.001"
-      ]
-    },
-    {
-      "component_id": "cylinder_barrel_2",
-      "subsystem": "core",
-      "cylinder": 2,
-      "nodes": [
-        "Cylinder_Barrel_2.001"
-      ]
-    },
-    {
-      "component_id": "cylinder_barrel_3",
-      "subsystem": "core",
-      "cylinder": 3,
-      "nodes": [
-        "Cylinder_Barrel_3.001"
-      ]
-    },
-    {
-      "component_id": "cylinder_barrel_4",
-      "subsystem": "core",
-      "cylinder": 4,
-      "nodes": [
-        "Cylinder_Barrel_4.001"
-      ]
-    },
-    {
-      "component_id": "wastegate",
-      "subsystem": "turbo",
-      "cylinder": null,
-      "nodes": [
-        "Wastegate_Flapper_Assembly"
-      ]
-    },
-    {
-      "component_id": "rocker_covers",
-      "subsystem": "core",
-      "cylinder": null,
-      "nodes": [
-        "Rotax914_Rocker_Cover_Red_27",
-        "Rotax914_Rocker_Cover_Red_29"
-      ]
-    },
-    {
-      "component_id": "coolant_lines",
-      "subsystem": "cooling",
-      "cylinder": null,
-      "nodes": [
-        "Rotax914_Coolant_Line_102",
-        "Rotax914_Coolant_Line_107",
-        "Rotax914_Coolant_Line_113",
-        "Rotax914_Coolant_Line_114",
-        "Rotax914_Coolant_Line_121",
-        "Rotax914_Coolant_Line_81",
-        "Rotax914_Coolant_Line_87",
-        "Rotax914_Coolant_Line_88",
-        "Rotax914_Coolant_Line_92",
-        "Rotax914_Coolant_Line_94",
-        "Rotax914_Coolant_Line_98"
-      ]
-    },
-    {
-      "component_id": "intake_manifold",
-      "subsystem": "induction",
-      "cylinder": null,
-      "nodes": [
-        "Rotax914_Intake_Manifold_18",
-        "Rotax914_Intake_Manifold_19",
-        "Rotax914_Intake_Manifold_20",
-        "Rotax914_Intake_Manifold_21",
-        "Rotax914_Intake_Manifold_23",
-        "Rotax914_Intake_Manifold_26"
-      ]
-    },
-    {
-      "component_id": "turbo_compressor",
-      "subsystem": "turbo",
-      "cylinder": null,
-      "nodes": [
-        "Rotax914_Turbo_Compressor_15",
-        "Rotax914_Turbo_Compressor_17",
-        "Rotax914_Turbo_Compressor_44",
-        "Rotax914_Turbo_Compressor_6",
-        "Rotax914_Turbo_Compressor_7",
-        "Rotax914_Turbo_Compressor_8"
-      ]
-    },
-    {
-      "component_id": "turbo_turbine",
-      "subsystem": "turbo",
-      "cylinder": null,
-      "nodes": [
-        "Rotax914_Turbo_Turbine_Exhaust_11",
-        "Rotax914_Turbo_Turbine_Exhaust_12",
-        "Rotax914_Turbo_Turbine_Exhaust_22",
-        "Rotax914_Turbo_Turbine_Exhaust_25",
-        "Rotax914_Turbo_Turbine_Exhaust_28",
-        "Rotax914_Turbo_Turbine_Exhaust_34",
-        "Rotax914_Turbo_Turbine_Exhaust_40",
-        "Rotax914_Turbo_Turbine_Exhaust_41",
-        "Rotax914_Turbo_Turbine_Exhaust_42",
-        "Rotax914_Turbo_Turbine_Exhaust_45",
-        "Rotax914_Turbo_Turbine_Exhaust_72",
-        "Rotax914_Turbo_Turbine_Exhaust_73",
-        "Rotax914_Turbo_Turbine_Exhaust_77",
-        "Rotax914_Turbo_Turbine_Exhaust_9",
-        "Turbocharger_Exhaust_Plumbing"
-      ]
-    },
-    {
-      "component_id": "exhaust",
-      "subsystem": "exhaust",
-      "cylinder": null,
-      "nodes": [
-        "Rotax914_Plumbing_Exhaust_30",
-        "Rotax914_Plumbing_Exhaust_31",
-        "Rotax914_Plumbing_Exhaust_32",
-        "Rotax914_Plumbing_Exhaust_33",
-        "Rotax914_Plumbing_Exhaust_35",
-        "Rotax914_Plumbing_Exhaust_36",
-        "Rotax914_Plumbing_Exhaust_37",
-        "Rotax914_Plumbing_Exhaust_38",
-        "Rotax914_Plumbing_Exhaust_39",
-        "Rotax914_Plumbing_Exhaust_43",
-        "Rotax914_Plumbing_Exhaust_46",
-        "Rotax914_Plumbing_Exhaust_47",
-        "Rotax914_Plumbing_Exhaust_49",
-        "Rotax914_Plumbing_Exhaust_50",
-        "Rotax914_Plumbing_Exhaust_51",
-        "Rotax914_Plumbing_Exhaust_52",
-        "Rotax914_Plumbing_Exhaust_53",
-        "Rotax914_Plumbing_Exhaust_56",
-        "Rotax914_Plumbing_Exhaust_57",
-        "Rotax914_Plumbing_Exhaust_59",
-        "Rotax914_Plumbing_Exhaust_60",
-        "Rotax914_Plumbing_Exhaust_61",
-        "Rotax914_Plumbing_Exhaust_66",
-        "Rotax914_Plumbing_Exhaust_67"
-      ]
-    },
-    {
-      "component_id": "gearbox",
-      "subsystem": "drivetrain",
-      "cylinder": null,
-      "nodes": [
-        "Rotax914_Gearbox_Front_101",
-        "Rotax914_Gearbox_Front_419",
-        "Rotax914_Gearbox_Front_427",
-        "Rotax914_Gearbox_Front_55"
-      ]
-    },
-    {
-      "component_id": "prop_flange",
-      "subsystem": "drivetrain",
-      "cylinder": null,
-      "nodes": [
-        "Rotax914_Prop_Flange",
-        "Rotax914_Prop_Flange.001"
-      ]
-    },
-    {
-      "component_id": "starter",
-      "subsystem": "electrical",
-      "cylinder": null,
-      "nodes": [
-        "Rotax914_Starter_Motor_10",
-        "Rotax914_Starter_Motor_13",
-        "Rotax914_Starter_Motor_14"
-      ]
-    },
-    {
-      "component_id": "fasteners",
-      "subsystem": "structure",
-      "cylinder": null,
-      "nodes": [
-        "Engine_Fittings_Fasteners",
-        "Rotax914_Fitting_Fastener_124",
-        "Rotax914_Fitting_Fastener_125",
-        "Rotax914_Fitting_Fastener_130",
-        "Rotax914_Fitting_Fastener_131",
-        "Rotax914_Fitting_Fastener_141",
-        "Rotax914_Fitting_Fastener_142",
-        "Rotax914_Fitting_Fastener_147",
-        "Rotax914_Fitting_Fastener_149",
-        "Rotax914_Fitting_Fastener_155",
-        "Rotax914_Fitting_Fastener_171",
-        "Rotax914_Fitting_Fastener_172",
-        "Rotax914_Fitting_Fastener_173",
-        "Rotax914_Fitting_Fastener_179",
-        "Rotax914_Fitting_Fastener_181",
-        "Rotax914_Fitting_Fastener_182",
-        "Rotax914_Fitting_Fastener_183",
-        "Rotax914_Fitting_Fastener_184",
-        "Rotax914_Fitting_Fastener_187",
-        "Rotax914_Fitting_Fastener_189",
-        "Rotax914_Fitting_Fastener_191",
-        "Rotax914_Fitting_Fastener_192",
-        "Rotax914_Fitting_Fastener_194",
-        "Rotax914_Fitting_Fastener_195",
-        "Rotax914_Fitting_Fastener_200",
-        "Rotax914_Fitting_Fastener_209",
-        "Rotax914_Fitting_Fastener_210",
-        "Rotax914_Fitting_Fastener_212",
-        "Rotax914_Fitting_Fastener_215",
-        "Rotax914_Fitting_Fastener_220",
-        "Rotax914_Fitting_Fastener_226",
-        "Rotax914_Fitting_Fastener_228",
-        "Rotax914_Fitting_Fastener_236",
-        "Rotax914_Fitting_Fastener_248",
-        "Rotax914_Fitting_Fastener_249",
-        "Rotax914_Fitting_Fastener_250",
-        "Rotax914_Fitting_Fastener_252",
-        "Rotax914_Fitting_Fastener_254",
-        "Rotax914_Fitting_Fastener_258",
-        "Rotax914_Fitting_Fastener_259",
-        "Rotax914_Fitting_Fastener_260",
-        "Rotax914_Fitting_Fastener_261",
-        "Rotax914_Fitting_Fastener_262",
-        "Rotax914_Fitting_Fastener_263",
-        "Rotax914_Fitting_Fastener_266",
-        "Rotax914_Fitting_Fastener_268",
-        "Rotax914_Fitting_Fastener_269",
-        "Rotax914_Fitting_Fastener_272",
-        "Rotax914_Fitting_Fastener_274",
-        "Rotax914_Fitting_Fastener_275",
-        "Rotax914_Fitting_Fastener_280",
-        "Rotax914_Fitting_Fastener_281",
-        "Rotax914_Fitting_Fastener_282",
-        "Rotax914_Fitting_Fastener_283",
-        "Rotax914_Fitting_Fastener_284",
-        "Rotax914_Fitting_Fastener_288",
-        "Rotax914_Fitting_Fastener_290",
-        "Rotax914_Fitting_Fastener_292",
-        "Rotax914_Fitting_Fastener_293",
-        "Rotax914_Fitting_Fastener_300",
-        "Rotax914_Fitting_Fastener_303",
-        "Rotax914_Fitting_Fastener_304",
-        "Rotax914_Fitting_Fastener_306",
-        "Rotax914_Fitting_Fastener_312",
-        "Rotax914_Fitting_Fastener_314",
-        "Rotax914_Fitting_Fastener_316",
-        "Rotax914_Fitting_Fastener_318",
-        "Rotax914_Fitting_Fastener_319",
-        "Rotax914_Fitting_Fastener_320",
-        "Rotax914_Fitting_Fastener_321",
-        "Rotax914_Fitting_Fastener_322",
-        "Rotax914_Fitting_Fastener_323",
-        "Rotax914_Fitting_Fastener_324",
-        "Rotax914_Fitting_Fastener_325",
-        "Rotax914_Fitting_Fastener_326",
-        "Rotax914_Fitting_Fastener_329",
-        "Rotax914_Fitting_Fastener_330",
-        "Rotax914_Fitting_Fastener_331",
-        "Rotax914_Fitting_Fastener_332",
-        "Rotax914_Fitting_Fastener_333",
-        "Rotax914_Fitting_Fastener_334",
-        "Rotax914_Fitting_Fastener_335",
-        "Rotax914_Fitting_Fastener_336",
-        "Rotax914_Fitting_Fastener_337",
-        "Rotax914_Fitting_Fastener_338",
-        "Rotax914_Fitting_Fastener_339",
-        "Rotax914_Fitting_Fastener_353",
-        "Rotax914_Fitting_Fastener_359",
-        "Rotax914_Fitting_Fastener_360",
-        "Rotax914_Fitting_Fastener_363",
-        "Rotax914_Fitting_Fastener_364",
-        "Rotax914_Fitting_Fastener_366",
-        "Rotax914_Fitting_Fastener_367",
-        "Rotax914_Fitting_Fastener_379",
-        "Rotax914_Fitting_Fastener_381",
-        "Rotax914_Fitting_Fastener_384",
-        "Rotax914_Fitting_Fastener_385",
-        "Rotax914_Fitting_Fastener_386",
-        "Rotax914_Fitting_Fastener_388",
-        "Rotax914_Fitting_Fastener_394",
-        "Rotax914_Fitting_Fastener_401",
-        "Rotax914_Fitting_Fastener_402",
-        "Rotax914_Fitting_Fastener_403",
-        "Rotax914_Fitting_Fastener_404",
-        "Rotax914_Fitting_Fastener_405",
-        "Rotax914_Fitting_Fastener_406",
-        "Rotax914_Fitting_Fastener_407",
-        "Rotax914_Fitting_Fastener_408",
-        "Rotax914_Fitting_Fastener_409",
-        "Rotax914_Fitting_Fastener_410",
-        "Rotax914_Fitting_Fastener_421",
-        "Rotax914_Fitting_Fastener_423",
-        "Rotax914_Fitting_Fastener_428",
-        "Rotax914_Fitting_Fastener_431",
-        "Rotax914_Fitting_Fastener_436",
-        "Rotax914_Fitting_Fastener_437",
-        "Rotax914_Fitting_Fastener_439",
-        "Rotax914_Fitting_Fastener_440",
-        "Rotax914_Fitting_Fastener_442",
-        "Rotax914_Fitting_Fastener_443",
-        "Rotax914_Fitting_Fastener_445",
-        "Rotax914_Fitting_Fastener_449",
-        "Rotax914_Fitting_Fastener_454",
-        "Rotax914_Fitting_Fastener_455",
-        "Rotax914_Fitting_Fastener_456",
-        "Rotax914_Fitting_Fastener_457",
-        "Rotax914_Fitting_Fastener_458",
-        "Rotax914_Fitting_Fastener_459",
-        "Rotax914_Fitting_Fastener_461",
-        "Rotax914_Fitting_Fastener_470",
-        "Rotax914_Fitting_Fastener_471",
-        "Rotax914_Fitting_Fastener_472",
-        "Rotax914_Fitting_Fastener_473",
-        "Rotax914_Fitting_Fastener_474",
-        "Rotax914_Fitting_Fastener_475",
-        "Rotax914_Fitting_Fastener_476",
-        "Rotax914_Fitting_Fastener_477",
-        "Rotax914_Fitting_Fastener_479",
-        "Rotax914_Fitting_Fastener_481",
-        "Rotax914_Fitting_Fastener_482",
-        "Rotax914_Fitting_Fastener_483",
-        "Rotax914_Fitting_Fastener_484",
-        "Rotax914_Fitting_Fastener_485",
-        "Rotax914_Fitting_Fastener_486",
-        "Rotax914_Fitting_Fastener_487",
-        "Rotax914_Fitting_Fastener_488",
-        "Rotax914_Fitting_Fastener_489",
-        "Rotax914_Fitting_Fastener_490",
-        "Rotax914_Fitting_Fastener_491",
-        "Rotax914_Fitting_Fastener_492",
-        "Rotax914_Fitting_Fastener_493",
-        "Rotax914_Fitting_Fastener_494",
-        "Rotax914_Fitting_Fastener_495",
-        "Rotax914_Fitting_Fastener_496",
-        "Rotax914_Fitting_Fastener_497",
-        "Rotax914_Fitting_Fastener_506",
-        "Rotax914_Fitting_Fastener_507",
-        "Rotax914_Fitting_Fastener_510",
-        "Rotax914_Fitting_Fastener_511",
-        "Rotax914_Fitting_Fastener_512",
-        "Rotax914_Fitting_Fastener_513",
-        "Rotax914_Fitting_Fastener_514",
-        "Rotax914_Fitting_Fastener_515",
-        "Rotax914_Fitting_Fastener_516",
-        "Rotax914_Fitting_Fastener_517",
-        "Rotax914_Fitting_Fastener_518",
-        "Rotax914_Fitting_Fastener_519",
-        "Rotax914_Fitting_Fastener_520",
-        "Rotax914_Fitting_Fastener_521",
-        "Rotax914_Fitting_Fastener_523",
-        "Rotax914_Fitting_Fastener_526",
-        "Rotax914_Fitting_Fastener_527",
-        "Rotax914_Fitting_Fastener_528",
-        "Rotax914_Fitting_Fastener_529",
-        "Rotax914_Fitting_Fastener_532",
-        "Rotax914_Fitting_Fastener_533",
-        "Rotax914_Fitting_Fastener_534",
-        "Rotax914_Fitting_Fastener_540",
-        "Rotax914_Fitting_Fastener_551",
-        "Rotax914_Fitting_Fastener_552",
-        "Rotax914_Fitting_Fastener_553",
-        "Rotax914_Fitting_Fastener_554",
-        "Rotax914_Fitting_Fastener_555",
-        "Rotax914_Fitting_Fastener_557",
-        "Rotax914_Fitting_Fastener_558",
-        "Rotax914_Fitting_Fastener_560",
-        "Rotax914_Fitting_Fastener_563",
-        "Rotax914_Fitting_Fastener_566",
-        "Rotax914_Fitting_Fastener_567",
-        "Rotax914_Fitting_Fastener_578",
-        "Rotax914_Fitting_Fastener_584",
-        "Rotax914_Fitting_Fastener_587",
-        "Rotax914_Fitting_Fastener_588"
-      ]
+    "camshaft__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      -0.084,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": -0.5
     }
-  ],
-  "unassigned_nodes": []
+   }
+  },
+  {
+   "component_id": "carburettor_1",
+   "subsystem": "induction",
+   "cylinder": null,
+   "nodes": [
+    "carburettor_1__cast",
+    "carburettor_1__cast_light",
+    "carburettor_1__zinc"
+   ]
+  },
+  {
+   "component_id": "carburettor_2",
+   "subsystem": "induction",
+   "cylinder": null,
+   "nodes": [
+    "carburettor_2__cast",
+    "carburettor_2__cast_light"
+   ]
+  },
+  {
+   "component_id": "connecting_rod_1",
+   "subsystem": "core",
+   "cylinder": 1,
+   "nodes": [
+    "connecting_rod_1__steel"
+   ],
+   "motion": {
+    "connecting_rod_1__steel": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": 1
+    }
+   }
+  },
+  {
+   "component_id": "connecting_rod_2",
+   "subsystem": "core",
+   "cylinder": 2,
+   "nodes": [
+    "connecting_rod_2__steel"
+   ],
+   "motion": {
+    "connecting_rod_2__steel": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": 1
+    }
+   }
+  },
+  {
+   "component_id": "connecting_rod_3",
+   "subsystem": "core",
+   "cylinder": 3,
+   "nodes": [
+    "connecting_rod_3__steel"
+   ],
+   "motion": {
+    "connecting_rod_3__steel": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": -1
+    }
+   }
+  },
+  {
+   "component_id": "connecting_rod_4",
+   "subsystem": "core",
+   "cylinder": 4,
+   "nodes": [
+    "connecting_rod_4__steel"
+   ],
+   "motion": {
+    "connecting_rod_4__steel": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": -1
+    }
+   }
+  },
+  {
+   "component_id": "coolant_hoses",
+   "subsystem": "cooling",
+   "cylinder": null,
+   "nodes": [
+    "coolant_hoses__rubber"
+   ]
+  },
+  {
+   "component_id": "crankcase",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "crankcase__cast",
+    "crankcase__zinc"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "crankshaft",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "crankshaft__machined",
+    "crankshaft__steel"
+   ],
+   "motion": {
+    "crankshaft__machined": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 1.0
+    },
+    "crankshaft__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 1.0
+    }
+   }
+  },
+  {
+   "component_id": "cylinder_barrel_1",
+   "subsystem": "core",
+   "cylinder": 1,
+   "nodes": [
+    "cylinder_barrel_1__cast"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "cylinder_barrel_2",
+   "subsystem": "core",
+   "cylinder": 2,
+   "nodes": [
+    "cylinder_barrel_2__cast"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "cylinder_barrel_3",
+   "subsystem": "core",
+   "cylinder": 3,
+   "nodes": [
+    "cylinder_barrel_3__cast"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "cylinder_barrel_4",
+   "subsystem": "core",
+   "cylinder": 4,
+   "nodes": [
+    "cylinder_barrel_4__cast"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "cylinder_head_1",
+   "subsystem": "combustion",
+   "cylinder": 1,
+   "nodes": [
+    "cylinder_head_1__cast",
+    "cylinder_head_1__zinc"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "cylinder_head_2",
+   "subsystem": "combustion",
+   "cylinder": 2,
+   "nodes": [
+    "cylinder_head_2__cast",
+    "cylinder_head_2__zinc"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "cylinder_head_3",
+   "subsystem": "combustion",
+   "cylinder": 3,
+   "nodes": [
+    "cylinder_head_3__cast"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "cylinder_head_4",
+   "subsystem": "combustion",
+   "cylinder": 4,
+   "nodes": [
+    "cylinder_head_4__cast"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "drip_trays",
+   "subsystem": "induction",
+   "cylinder": null,
+   "nodes": [
+    "drip_trays__machined"
+   ]
+  },
+  {
+   "component_id": "engine_mount",
+   "subsystem": "structure",
+   "cylinder": null,
+   "nodes": [
+    "engine_mount__paint_white",
+    "engine_mount__rubber",
+    "engine_mount__steel"
+   ]
+  },
+  {
+   "component_id": "exhaust_collector",
+   "subsystem": "exhaust",
+   "cylinder": null,
+   "nodes": [
+    "exhaust_collector__exhaust"
+   ]
+  },
+  {
+   "component_id": "exhaust_pipe_1",
+   "subsystem": "exhaust",
+   "cylinder": 1,
+   "nodes": [
+    "exhaust_pipe_1__exhaust"
+   ]
+  },
+  {
+   "component_id": "exhaust_pipe_2",
+   "subsystem": "exhaust",
+   "cylinder": 2,
+   "nodes": [
+    "exhaust_pipe_2__exhaust"
+   ]
+  },
+  {
+   "component_id": "exhaust_pipe_3",
+   "subsystem": "exhaust",
+   "cylinder": 3,
+   "nodes": [
+    "exhaust_pipe_3__exhaust"
+   ]
+  },
+  {
+   "component_id": "exhaust_pipe_4",
+   "subsystem": "exhaust",
+   "cylinder": 4,
+   "nodes": [
+    "exhaust_pipe_4__exhaust"
+   ]
+  },
+  {
+   "component_id": "expansion_tank",
+   "subsystem": "cooling",
+   "cylinder": null,
+   "nodes": [
+    "expansion_tank__paint_black",
+    "expansion_tank__steel",
+    "expansion_tank__zinc"
+   ]
+  },
+  {
+   "component_id": "fuel_pumps",
+   "subsystem": "fuel",
+   "cylinder": null,
+   "nodes": [
+    "fuel_pumps__loom",
+    "fuel_pumps__machined",
+    "fuel_pumps__plastic",
+    "fuel_pumps__rubber",
+    "fuel_pumps__steel"
+   ]
+  },
+  {
+   "component_id": "gearbox",
+   "subsystem": "drivetrain",
+   "cylinder": null,
+   "nodes": [
+    "gearbox__cast_light"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "gearbox_gears",
+   "subsystem": "drivetrain",
+   "cylinder": null,
+   "nodes": [
+    "gearbox_gears#1__steel",
+    "gearbox_gears#2__machined",
+    "gearbox_gears#2__steel"
+   ],
+   "motion": {
+    "gearbox_gears#1__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 1.0
+    },
+    "gearbox_gears#2__machined": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.09,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": -0.411764705882353
+    },
+    "gearbox_gears#2__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.09,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": -0.411764705882353
+    }
+   }
+  },
+  {
+   "component_id": "generator",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "generator__copper",
+    "generator__steel_dark"
+   ]
+  },
+  {
+   "component_id": "ignition_cables",
+   "subsystem": "combustion",
+   "cylinder": null,
+   "nodes": [
+    "ignition_cables__rubber",
+    "ignition_cables__zinc"
+   ]
+  },
+  {
+   "component_id": "ignition_housing",
+   "subsystem": "combustion",
+   "cylinder": null,
+   "nodes": [
+    "ignition_housing__paint_black"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "ignition_modules",
+   "subsystem": "combustion",
+   "cylinder": null,
+   "nodes": [
+    "ignition_modules__plastic",
+    "ignition_modules__zinc"
+   ]
+  },
+  {
+   "component_id": "intake_manifold",
+   "subsystem": "induction",
+   "cylinder": null,
+   "nodes": [
+    "intake_manifold__cast",
+    "intake_manifold__zinc"
+   ]
+  },
+  {
+   "component_id": "main_bearings",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "main_bearings__brass"
+   ]
+  },
+  {
+   "component_id": "muffler",
+   "subsystem": "exhaust",
+   "cylinder": null,
+   "nodes": [
+    "muffler__exhaust"
+   ]
+  },
+  {
+   "component_id": "oil_filter",
+   "subsystem": "lubrication",
+   "cylinder": null,
+   "nodes": [
+    "oil_filter__paint_black"
+   ]
+  },
+  {
+   "component_id": "oil_lines",
+   "subsystem": "lubrication",
+   "cylinder": null,
+   "nodes": [
+    "oil_lines__rubber",
+    "oil_lines__steel"
+   ]
+  },
+  {
+   "component_id": "oil_pump",
+   "subsystem": "lubrication",
+   "cylinder": null,
+   "nodes": [
+    "oil_pump__cast",
+    "oil_pump__zinc"
+   ]
+  },
+  {
+   "component_id": "oil_tank",
+   "subsystem": "lubrication",
+   "cylinder": null,
+   "nodes": [
+    "oil_tank__machined",
+    "oil_tank__paint_black",
+    "oil_tank__rubber",
+    "oil_tank__steel",
+    "oil_tank__zinc"
+   ]
+  },
+  {
+   "component_id": "piston_1",
+   "subsystem": "combustion",
+   "cylinder": 1,
+   "nodes": [
+    "piston_1__machined",
+    "piston_1__steel",
+    "piston_1__steel_dark"
+   ],
+   "motion": {
+    "piston_1__machined": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": 1
+    },
+    "piston_1__steel": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": 1
+    },
+    "piston_1__steel_dark": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": 1
+    }
+   }
+  },
+  {
+   "component_id": "piston_2",
+   "subsystem": "combustion",
+   "cylinder": 2,
+   "nodes": [
+    "piston_2__machined",
+    "piston_2__steel",
+    "piston_2__steel_dark"
+   ],
+   "motion": {
+    "piston_2__machined": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": 1
+    },
+    "piston_2__steel": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": 1
+    },
+    "piston_2__steel_dark": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": 1
+    }
+   }
+  },
+  {
+   "component_id": "piston_3",
+   "subsystem": "combustion",
+   "cylinder": 3,
+   "nodes": [
+    "piston_3__machined",
+    "piston_3__steel",
+    "piston_3__steel_dark"
+   ],
+   "motion": {
+    "piston_3__machined": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": -1
+    },
+    "piston_3__steel": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": -1
+    },
+    "piston_3__steel_dark": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": -1
+    }
+   }
+  },
+  {
+   "component_id": "piston_4",
+   "subsystem": "combustion",
+   "cylinder": 4,
+   "nodes": [
+    "piston_4__machined",
+    "piston_4__steel",
+    "piston_4__steel_dark"
+   ],
+   "motion": {
+    "piston_4__machined": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": -1
+    },
+    "piston_4__steel": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": -1
+    },
+    "piston_4__steel_dark": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      0.0,
+      -1.0
+     ],
+     "throw": 0.0305,
+     "rod": 0.10400000000000001,
+     "pin": -1
+    }
+   }
+  },
+  {
+   "component_id": "prop_flange",
+   "subsystem": "drivetrain",
+   "cylinder": null,
+   "nodes": [
+    "prop_flange__steel_dark"
+   ],
+   "motion": {
+    "prop_flange__steel_dark": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.09,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": -0.411764705882353
+    }
+   }
+  },
+  {
+   "component_id": "prop_governor",
+   "subsystem": "drivetrain",
+   "cylinder": null,
+   "nodes": [
+    "prop_governor__brass",
+    "prop_governor__cast",
+    "prop_governor__machined",
+    "prop_governor__steel",
+    "prop_governor__zinc"
+   ]
+  },
+  {
+   "component_id": "rocker_cover_1",
+   "subsystem": "core",
+   "cylinder": 1,
+   "nodes": [
+    "rocker_cover_1__cast_light",
+    "rocker_cover_1__paint_red"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "rocker_cover_2",
+   "subsystem": "core",
+   "cylinder": 2,
+   "nodes": [
+    "rocker_cover_2__cast_light",
+    "rocker_cover_2__paint_red"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "rocker_cover_3",
+   "subsystem": "core",
+   "cylinder": 3,
+   "nodes": [
+    "rocker_cover_3__cast_light",
+    "rocker_cover_3__paint_red"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "rocker_cover_4",
+   "subsystem": "core",
+   "cylinder": 4,
+   "nodes": [
+    "rocker_cover_4__cast_light",
+    "rocker_cover_4__paint_red",
+    "rocker_cover_4__zinc"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "sensor_airbox_press",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_airbox_press__brass",
+    "sensor_airbox_press__loom",
+    "sensor_airbox_press__plastic",
+    "sensor_airbox_press__rubber",
+    "sensor_airbox_press__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_airbox_temp",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_airbox_temp__brass",
+    "sensor_airbox_temp__loom",
+    "sensor_airbox_temp__plastic",
+    "sensor_airbox_temp__rubber",
+    "sensor_airbox_temp__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_cht_2",
+   "subsystem": "sensors",
+   "cylinder": 2,
+   "nodes": [
+    "sensor_cht_2__brass",
+    "sensor_cht_2__loom",
+    "sensor_cht_2__plastic",
+    "sensor_cht_2__rubber",
+    "sensor_cht_2__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_cht_3",
+   "subsystem": "sensors",
+   "cylinder": 3,
+   "nodes": [
+    "sensor_cht_3__brass",
+    "sensor_cht_3__loom",
+    "sensor_cht_3__plastic",
+    "sensor_cht_3__rubber",
+    "sensor_cht_3__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_egt_1",
+   "subsystem": "sensors",
+   "cylinder": 1,
+   "nodes": [
+    "sensor_egt_1__brass",
+    "sensor_egt_1__loom",
+    "sensor_egt_1__rubber",
+    "sensor_egt_1__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_egt_2",
+   "subsystem": "sensors",
+   "cylinder": 2,
+   "nodes": [
+    "sensor_egt_2__brass",
+    "sensor_egt_2__loom",
+    "sensor_egt_2__rubber",
+    "sensor_egt_2__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_egt_3",
+   "subsystem": "sensors",
+   "cylinder": 3,
+   "nodes": [
+    "sensor_egt_3__brass",
+    "sensor_egt_3__loom",
+    "sensor_egt_3__rubber",
+    "sensor_egt_3__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_egt_4",
+   "subsystem": "sensors",
+   "cylinder": 4,
+   "nodes": [
+    "sensor_egt_4__brass",
+    "sensor_egt_4__loom",
+    "sensor_egt_4__rubber",
+    "sensor_egt_4__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_oil_press",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_oil_press__brass",
+    "sensor_oil_press__loom",
+    "sensor_oil_press__plastic",
+    "sensor_oil_press__rubber",
+    "sensor_oil_press__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_oil_temp",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_oil_temp__brass",
+    "sensor_oil_temp__loom",
+    "sensor_oil_temp__plastic",
+    "sensor_oil_temp__rubber",
+    "sensor_oil_temp__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_rpm",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_rpm__brass",
+    "sensor_rpm__loom",
+    "sensor_rpm__plastic",
+    "sensor_rpm__rubber",
+    "sensor_rpm__steel"
+   ]
+  },
+  {
+   "component_id": "spark_plugs_1",
+   "subsystem": "combustion",
+   "cylinder": 1,
+   "nodes": [
+    "spark_plugs_1__steel",
+    "spark_plugs_1__zinc"
+   ]
+  },
+  {
+   "component_id": "spark_plugs_2",
+   "subsystem": "combustion",
+   "cylinder": 2,
+   "nodes": [
+    "spark_plugs_2__steel",
+    "spark_plugs_2__zinc"
+   ]
+  },
+  {
+   "component_id": "spark_plugs_3",
+   "subsystem": "combustion",
+   "cylinder": 3,
+   "nodes": [
+    "spark_plugs_3__steel",
+    "spark_plugs_3__zinc"
+   ]
+  },
+  {
+   "component_id": "spark_plugs_4",
+   "subsystem": "combustion",
+   "cylinder": 4,
+   "nodes": [
+    "spark_plugs_4__steel",
+    "spark_plugs_4__zinc"
+   ]
+  },
+  {
+   "component_id": "starter",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "starter__steel_dark"
+   ]
+  },
+  {
+   "component_id": "turbo_control_unit",
+   "subsystem": "turbo",
+   "cylinder": null,
+   "nodes": [
+    "turbo_control_unit__loom",
+    "turbo_control_unit__machined",
+    "turbo_control_unit__plastic",
+    "turbo_control_unit__rubber",
+    "turbo_control_unit__zinc"
+   ]
+  },
+  {
+   "component_id": "turbocharger",
+   "subsystem": "turbo",
+   "cylinder": null,
+   "nodes": [
+    "turbocharger__cast_dark"
+   ]
+  },
+  {
+   "component_id": "valves_1",
+   "subsystem": "combustion",
+   "cylinder": 1,
+   "nodes": [
+    "valves_1__steel",
+    "valves_1__steel_dark"
+   ]
+  },
+  {
+   "component_id": "valves_2",
+   "subsystem": "combustion",
+   "cylinder": 2,
+   "nodes": [
+    "valves_2__steel",
+    "valves_2__steel_dark"
+   ]
+  },
+  {
+   "component_id": "valves_3",
+   "subsystem": "combustion",
+   "cylinder": 3,
+   "nodes": [
+    "valves_3__steel",
+    "valves_3__steel_dark"
+   ]
+  },
+  {
+   "component_id": "valves_4",
+   "subsystem": "combustion",
+   "cylinder": 4,
+   "nodes": [
+    "valves_4__steel",
+    "valves_4__steel_dark"
+   ]
+  },
+  {
+   "component_id": "voltage_regulator",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "voltage_regulator__copper",
+    "voltage_regulator__loom",
+    "voltage_regulator__machined",
+    "voltage_regulator__plastic",
+    "voltage_regulator__rubber"
+   ]
+  },
+  {
+   "component_id": "wastegate",
+   "subsystem": "turbo",
+   "cylinder": null,
+   "nodes": [
+    "wastegate__cast_iron",
+    "wastegate__steel",
+    "wastegate__zinc"
+   ]
+  },
+  {
+   "component_id": "wastegate_servo",
+   "subsystem": "turbo",
+   "cylinder": null,
+   "nodes": [
+    "wastegate_servo__loom",
+    "wastegate_servo__machined",
+    "wastegate_servo__plastic",
+    "wastegate_servo__rubber"
+   ]
+  },
+  {
+   "component_id": "water_pump",
+   "subsystem": "cooling",
+   "cylinder": null,
+   "nodes": [
+    "water_pump__cast"
+   ]
+  },
+  {
+   "component_id": "wiring_harness",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "wiring_harness__loom",
+    "wiring_harness__steel",
+    "wiring_harness__steel_dark",
+    "wiring_harness__zinc"
+   ]
+  }
+ ],
+ "unassigned_nodes": []
 }

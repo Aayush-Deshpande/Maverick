@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 from collections import deque
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Deque, Dict, List, Optional, Sequence, Tuple
 
@@ -55,10 +56,18 @@ def _limits_for(limits: Dict[str, Any], name: str) -> Tuple[Optional[float], Opt
     return lim.get("warning_low"), lim.get("warning_high")
 
 
+@lru_cache(maxsize=4)                    # up to 1.6 MB each: one engine's windows, not every visitor's
+def _pairs(sample_times: bytes) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Every pair of samples and the time between them: the same for all channels, so made once per window."""
+    t = np.frombuffer(sample_times, dtype=float)
+    i, j = np.triu_indices(len(t), 1)
+    return i, j, t[j] - t[i]
+
+
 def median_slope(y: np.ndarray, t: np.ndarray) -> float:
     """The Theil-Sen slope alone (t strictly increasing), about ten times faster than with its confidence interval."""
-    i, j = np.triu_indices(len(t), 1)
-    return float(np.median((y[j] - y[i]) / (t[j] - t[i])))
+    i, j, dt = _pairs(np.asarray(t, dtype=float).tobytes())
+    return float(np.median((y[j] - y[i]) / dt))
 
 
 class TrendTracker:

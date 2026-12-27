@@ -3,13 +3,6 @@
 # All caches go to D: (D40: PIP_CACHE_DIR, HF_HOME, TORCH_HOME set at user level).
 # Without a group, the feature reports UNAVAILABLE in /api/v1/health; it never fakes output.
 
-# --- Voice copilot (Phase 8b, AI-06). Models already present: Voice/Kokoro-82M, Voice/ggml-tiny.en.bin (D43)
-# pywhispercpp      # whisper.cpp STT bindings; check for a Python 3.14 wheel first
-# kokoro            # Kokoro TTS; may need espeak-ng on Windows (check docs)
-
-# --- RAG quality (Phase 8b, AI-04) - only if it measurably improves recall@5
-# flashrank
-
 # --- Explanations (Phase 3, M3-06)
 # shap
 
@@ -22,7 +15,3 @@ imagecodecs==2026.11.11
 #     docs: https://python-can.readthedocs.io/en/stable/ , https://cantools.readthedocs.io/en/latest/
 cantools==45.2.0
 python-can==4.6.1
-
-# --- Research only (backend/foundation, not used by the product)
-# chronos-forecasting
-# tabpfn

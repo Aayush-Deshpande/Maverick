@@ -17,4 +17,8 @@ EASA_TCDS_E200_Austro_E4_AE300.pdf | EASA Type-Certificate Data Sheet E.200, Aus
   | Issue 12, 30 June 2020, 10 pages | https://www.easa.europa.eu/nl/downloads/7617/en | local (marked proprietary)
 sha256 (19 Nov 2026): run `sha256sum docs/reference/oem/*.pdf`; values recorded in PROGRESS.txt.
 
+Full text of both certificates is in the search index data/knowledge/ (D120): EASA allows reproduction when the source is
+named (https://www.easa.europa.eu/en/copyright-disclaimer, checked 27 Dec 2026). The 912 i manual is BRP-Rotax property: the
+index keeps only its section titles, page numbers and search vectors.
+
 To obtain next (card AI-03a): Rotax 915 iS / iSc Operators Manual.

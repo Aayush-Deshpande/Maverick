@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { errorText, type ApiFn } from '../api/types';
-import type { AlertOut, Reason1, Status } from '../api/state';
+import type { AlertOut, Status } from '../api/state';
 import { playAlertTone, toneFor } from '../utils/alertTone';
-import { channelLabel, useLabels } from '../utils/labels';
-import { NO_DATA, num } from '../utils/format';
+import { channelLabel, reasonText, useLabels } from '../utils/labels';
+import { NO_DATA } from '../utils/format';
 import InfoTooltip from './InfoTooltip';
 
 type Props = {
@@ -27,16 +27,6 @@ const LEVEL_STYLE: Record<string, string> = {
 
 /** Engine status banner and alert list (M6-02): level, every reason with its value and limit, latch and
  *  acknowledge, and per-alert acknowledge / shelve. Everything comes from the state message. */
-/** One reason in plain words: the channel's name, its reading and the limit it crossed. */
-function reasonText(r: Reason1, label: (id: string) => string, unit: (id: string) => string): string {
-  if (r.value == null || r.limit == null) return r.text;
-  if (!r.channel) return `${r.text} (${num(r.value, 2)} vs limit ${num(r.limit, 2)})`;
-  const side = /LOW/.test(r.code) ? 'below' : /HIGH/.test(r.code) ? 'above' : 'outside';
-  const band = /WARNING/.test(r.code) ? 'warning' : /CAUTION/.test(r.code) ? 'caution' : 'normal';
-  const u = unit(r.channel);
-  return `${label(r.channel)} ${num(r.value, 2)} ${u}, ${side} the ${band} limit of ${num(r.limit, 2)} ${u}`.replace(/\s+,/g, ',').trim();
-}
-
 export default function StatusBanner({ engineId, status, alerts, simTimeS, units, api, onNotice }: Props) {
   const labels = useLabels();
   const say = labels.status[status?.level ?? 'UNKNOWN'];

@@ -13,6 +13,9 @@ export const ENGINE_MODELS: Record<string, string> = {
   vrde_jayem_2_2l: modelUrl('/models/vrde_jayem_2_2l.glb'),
 };
 
+/** Where the camera starts, [azimuth, elevation] in degrees; the others show their propeller side from the usual place. */
+export const ENGINE_VIEWS: Record<string, [number, number]> = { austro_ae300: [245, 6], vrde_jayem_2_2l: [228, 20] };
+
 export const posterFor = (id: string) => `/survey/posters/${id}.webp`;
 
 type Three = typeof THREE_NS;
@@ -130,7 +133,7 @@ export function calibrateMaterials(root: THREE_NS.Object3D) {
 }
 
 /** Centre and scale a model to a unit stage, and return a camera "home" for a given aspect. */
-export function frameModel(THREE: Three, root: THREE_NS.Object3D) {
+export function frameModel(THREE: Three, root: THREE_NS.Object3D, view?: [number, number]) {
   const box = new THREE.Box3().setFromObject(root);
   const center = box.getCenter(new THREE.Vector3());
   const size = box.getSize(new THREE.Vector3());
@@ -141,7 +144,8 @@ export function frameModel(THREE: Three, root: THREE_NS.Object3D) {
   group.scale.setScalar(scale);
   const home = (camera: THREE_NS.PerspectiveCamera, aspect: number) => {
     const distance = aspect < 0.9 ? 6.6 : 5.2;
-    camera.position.set(distance * 0.66, distance * 0.3, distance * 0.69);
+    if (view) camera.position.setFromSphericalCoords(distance, THREE.MathUtils.degToRad(90 - view[1]), THREE.MathUtils.degToRad(view[0]));
+    else camera.position.set(distance * 0.66, distance * 0.3, distance * 0.69);
     camera.lookAt(0, 0, 0);
   };
   return { group, home };

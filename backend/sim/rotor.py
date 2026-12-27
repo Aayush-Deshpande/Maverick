@@ -3,7 +3,9 @@
   J * domega/dt = Q_engine - Q_prop / G
   P_prop = Cp * rho * n^3 * D^5,  n = propeller rev/s,  J_adv = V / (n D)
   Cp = cp_scale * pitch * max(0, 1 - J_adv / J0)          (generic curve, JSBSim FGPropeller form)
-Fixed pitch: pitch = 1. Constant speed: a PI governor moves pitch between its stops to hold the rpm setpoint.
+Fixed pitch: pitch = 1. Constant speed: a PI governor moves pitch between its stops to hold the rpm setpoint. The setpoint
+follows the power lever where the engine configuration has a governor_schedule (the manual's speed per power setting), else it is
+the rated speed. Below the power that the fine pitch stop absorbs, the propeller behaves like a fixed one.
 cp_scale is calibrated so the propeller absorbs the engine's take-off power at its rated propeller speed at sea level
 and the design airspeed (CALIBRATED), so only the installation data in configs/installations is ASSUMED.
 """
@@ -47,6 +49,7 @@ class Rotor:
     kp: float = 0.0
     ki: float = 0.0
     omega: float = 0.0                       # engine crankshaft rad/s
+    schedule: tuple = ()                     # ((lever %, rpm), ...) rising in lever; empty: always the rated speed
     _integral: float = field(default=0.0, repr=False)
     last_prop_power_w: float = 0.0
 
@@ -58,6 +61,9 @@ class Rotor:
         r = cls(gear_ratio=float(cfg.gearbox_ratio), diameter_m=_v(p, "diameter_m"), j0=_v(p, "j_zero_thrust"),
                 inertia=_v(p, "rotating_inertia_kg_m2"), design_tas_kt=_v(p, "design_tas_kt"),
                 rpm_setpoint=float(cfg.rated_rpm), governed=governed)
+        gs = cfg.governor_schedule if governed else None
+        if gs:
+            r.schedule = tuple((100.0 * t / gs["lever_full_scale_pct"], float(n)) for t, n in zip(gs["throttle_pct"], gs["rpm"]))
         pitch_ref = 1.0
         if governed:
             pitch_ref = _v(p, "pitch_reference")
@@ -80,8 +86,20 @@ class Rotor:
         self.cp_scale = rated_power_w / (RHO_SEA_LEVEL * n ** 3 * self.diameter_m ** 5 *
                                          self._shape(n, self.design_tas_kt) * pitch_ref)
 
-    def prop_power_w(self, n_rev_s: float, rho: float, tas_kt: float) -> float:
-        cp = self.cp_scale * self.pitch * self._shape(n_rev_s, tas_kt)
+    def setpoint_at(self, lever_pct: float) -> float:
+        """Engine speed the governor holds at this power lever position."""
+        s = self.schedule
+        if not s:
+            return self.rpm_setpoint
+        if lever_pct <= s[0][0]:
+            return s[0][1]
+        for (x0, n0), (x1, n1) in zip(s, s[1:]):
+            if lever_pct <= x1:
+                return n0 + (n1 - n0) * (lever_pct - x0) / (x1 - x0)
+        return s[-1][1]
+
+    def prop_power_w(self, n_rev_s: float, rho: float, tas_kt: float, pitch: Optional[float] = None) -> float:
+        cp = self.cp_scale * (self.pitch if pitch is None else pitch) * self._shape(n_rev_s, tas_kt)
         return cp * rho * n_rev_s ** 3 * self.diameter_m ** 5
 
     # -- dynamics ------------------------------------------------------------------------------------------
@@ -94,7 +112,7 @@ class Rotor:
         return self.engine_rpm / self.gear_ratio
 
     def step(self, dt: float, engine_torque_nm: float, atm: Atmosphere, tas_kt: Optional[float] = None,
-             accessory_torque_nm: float = 0.0) -> None:
+             accessory_torque_nm: float = 0.0, lever_pct: Optional[float] = None) -> None:
         tas = self.design_tas_kt if tas_kt is None else tas_kt
         n = max(self.omega, 0.0) / (2 * math.pi) / self.gear_ratio
         p_prop = self.prop_power_w(n, atm.density_kg_m3, tas)
@@ -102,7 +120,8 @@ class Rotor:
         self.omega = max(0.0, self.omega + dt * (engine_torque_nm - q_prop_engine_side - accessory_torque_nm) / self.inertia)
         self.last_prop_power_w = p_prop
         if self.governed:
-            err = (self.engine_rpm - self.rpm_setpoint) / self.rpm_setpoint      # >0: overspeed -> coarser pitch
+            want = self.rpm_setpoint if lever_pct is None else self.setpoint_at(lever_pct)
+            err = (self.engine_rpm - want) / want      # >0: overspeed -> coarser pitch
             self._integral += err * dt
             target = self.pitch_ref + self.kp * err + self.ki * self._integral
             self.pitch = min(self.pitch_max, max(self.pitch_min, target))

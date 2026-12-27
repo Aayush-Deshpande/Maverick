@@ -7,7 +7,7 @@
 !data/models/
 !data/graph_db/
 !docs/reliability/
-!docs/reference/*.pdf
+!data/knowledge/
 !assets/web/engines/
 **/__pycache__/
 **/*.py[cod]

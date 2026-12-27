@@ -41,8 +41,15 @@ GUARDED = [
     # "backend/server/engine_service.py": archived in Phase 3 (archive_tracked/legacy_server)
     # "backend/server/schemas.py": archived in Phase 3 (archive_tracked/legacy_server)
     "backend/agent/diagnostic_agent.py",
-    "backend/agent/copilot.py",
-    "backend/agent/guardrails.py",
+    # the copilot (D120): names and limits come from the live state and the configs
+    "backend/agent/backup.py",
+    "backend/agent/checks.py",
+    "backend/agent/context.py",
+    "backend/agent/converse.py",
+    "backend/agent/lookups.py",
+    "backend/agent/providers.py",
+    "backend/knowledge/index.py",
+    "backend/server/copilot_api.py",
     "backend/runtime/singleton.py",
     "backend/server/main.py",
     "backend/core/frame.py",

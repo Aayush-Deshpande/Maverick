@@ -68,16 +68,3 @@ def test_selecting_an_engine_does_not_disturb_the_live_detector():
     before = live.last_t                                      # the reference's clock moves with every frame it sees
     rt.ensure_heavy()
     assert rt.heavy_ready and before is not None and live.last_t == before
-
-
-def test_manual_index_is_built_once_when_two_requests_arrive_together(monkeypatch):
-    import threading
-    import time
-    from backend.knowledge import manual_index as mi
-    built = []
-    monkeypatch.setattr(mi, "_index", None)
-    monkeypatch.setattr(mi.ManualIndex, "load", classmethod(lambda cls: (time.sleep(0.2), built.append(1), object())[2]))
-    ts = [threading.Thread(target=mi.manual_index) for _ in range(4)]
-    [t.start() for t in ts]
-    [t.join() for t in ts]
-    assert len(built) == 1

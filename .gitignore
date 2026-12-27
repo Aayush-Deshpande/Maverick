@@ -136,3 +136,5 @@ docs/reference/oem/
 research/papers/**/*.pdf
 # Research pack input: college templates and examples from another project, kept local
 handoff/
+# comparison pictures of the engine models (scripts/render_engine_comparison_sheet.py)
+renders/

@@ -1,953 +1,1726 @@
 {
-  "engine_id": "vrde_jayem_2_2l",
-  "glb": "assets/web/engines/vrde_jayem_2_2l.glb",
-  "mesh_nodes": 452,
-  "representative_geometry": "TEI PD170 geometry (representative)",
-  "generated_by": "scripts/assets/build_component_manifests.py (card M0-03; patterns from addendum section 3)",
-  "components": [
-    {
-      "component_id": "injector_1",
-      "subsystem": "fuel",
-      "cylinder": 1,
-      "nodes": [
-        "Injector_1_LeakOff_TFitting_M_Brass_0",
-        "Injector_1_M_Steel_0.001",
-        "Injector_1_Wire_Drop_M_PlasticBlack_0",
-        "Injector_1_Wire_Tag_M_YellowPoly_0"
-      ]
-    },
-    {
-      "component_id": "injector_2",
-      "subsystem": "fuel",
-      "cylinder": 2,
-      "nodes": [
-        "Injector_2_LeakOff_TFitting_M_Brass_0",
-        "Injector_2_M_Steel_0.001",
-        "Injector_2_Wire_Drop_M_PlasticBlack_0",
-        "Injector_2_Wire_Tag_M_YellowPoly_0"
-      ]
-    },
-    {
-      "component_id": "injector_3",
-      "subsystem": "fuel",
-      "cylinder": 3,
-      "nodes": [
-        "Injector_3_LeakOff_TFitting_M_Brass_0",
-        "Injector_3_M_Steel_0.001",
-        "Injector_3_Wire_Drop_M_PlasticBlack_0",
-        "Injector_3_Wire_Tag_M_YellowPoly_0"
-      ]
-    },
-    {
-      "component_id": "injector_4",
-      "subsystem": "fuel",
-      "cylinder": 4,
-      "nodes": [
-        "Injector_4_LeakOff_TFitting_M_Brass_0",
-        "Injector_4_M_Steel_0.001",
-        "Injector_4_Wire_Drop_M_PlasticBlack_0",
-        "Injector_4_Wire_Tag_M_YellowPoly_0"
-      ]
-    },
-    {
-      "component_id": "fuel_line_hp_1",
-      "subsystem": "fuel",
-      "cylinder": 1,
-      "nodes": [
-        "Fuel_Line_HP_Cyl1_M_Stainless_0"
-      ]
-    },
-    {
-      "component_id": "fuel_line_hp_2",
-      "subsystem": "fuel",
-      "cylinder": 2,
-      "nodes": [
-        "Fuel_Line_HP_Cyl2_M_Stainless_0"
-      ]
-    },
-    {
-      "component_id": "fuel_line_hp_3",
-      "subsystem": "fuel",
-      "cylinder": 3,
-      "nodes": [
-        "Fuel_Line_HP_Cyl3_M_Stainless_0"
-      ]
-    },
-    {
-      "component_id": "fuel_line_hp_4",
-      "subsystem": "fuel",
-      "cylinder": 4,
-      "nodes": [
-        "Fuel_Line_HP_Cyl4_M_Stainless_0"
-      ]
-    },
-    {
-      "component_id": "glow_plug_1",
-      "subsystem": "combustion",
-      "cylinder": 1,
-      "nodes": [
-        "Glow_Plug_Cyl1_M_Steel_0"
-      ]
-    },
-    {
-      "component_id": "glow_plug_2",
-      "subsystem": "combustion",
-      "cylinder": 2,
-      "nodes": [
-        "Glow_Plug_Cyl2_M_Steel_0"
-      ]
-    },
-    {
-      "component_id": "glow_plug_3",
-      "subsystem": "combustion",
-      "cylinder": 3,
-      "nodes": [
-        "Glow_Plug_Cyl3_M_Steel_0"
-      ]
-    },
-    {
-      "component_id": "glow_plug_4",
-      "subsystem": "combustion",
-      "cylinder": 4,
-      "nodes": [
-        "Glow_Plug_Cyl4_M_Steel_0"
-      ]
-    },
-    {
-      "component_id": "sensor_egt_1",
-      "subsystem": "sensors",
-      "cylinder": 1,
-      "nodes": [
-        "Sensor_EGT_1_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "sensor_egt_2",
-      "subsystem": "sensors",
-      "cylinder": 2,
-      "nodes": [
-        "Sensor_EGT_2_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "sensor_egt_3",
-      "subsystem": "sensors",
-      "cylinder": 3,
-      "nodes": [
-        "Sensor_EGT_3_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "sensor_egt_4",
-      "subsystem": "sensors",
-      "cylinder": 4,
-      "nodes": [
-        "Sensor_EGT_4_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "sensor_crank_1",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Crank_Sensor_1_M_PlasticBlack_0",
-        "Crank_Sensor_Wire_1_M_PlasticBlack_0"
-      ]
-    },
-    {
-      "component_id": "sensor_crank_2",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Crank_Sensor_2_M_PlasticBlack_0",
-        "Crank_Sensor_Wire_2_M_PlasticBlack_0"
-      ]
-    },
-    {
-      "component_id": "rail_relief_valve",
-      "subsystem": "fuel",
-      "cylinder": null,
-      "nodes": [
-        "Rail_Relief_Valve_M_Steel_0"
-      ]
-    },
-    {
-      "component_id": "rail_pressure_sensor",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Rail_Pressure_Sensor_M_Steel_0"
-      ]
-    },
-    {
-      "component_id": "common_rail",
-      "subsystem": "fuel",
-      "cylinder": null,
-      "nodes": [
-        "Common_Rail_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "hp_fuel_pump",
-      "subsystem": "fuel",
-      "cylinder": null,
-      "nodes": [
-        "HP_Fuel_Pump_M_SteelDark_0.001"
-      ]
-    },
-    {
-      "component_id": "fuel_filter",
-      "subsystem": "fuel",
-      "cylinder": null,
-      "nodes": [
-        "ASAK_Filter_Black_Label_Band",
-        "Fuel_Filter_ASAK_M_MachinedAlloy_0",
-        "Fuel_Hose_ASAK_Feed_M_BraidedSilver_0"
-      ]
-    },
-    {
-      "component_id": "fuel_return",
-      "subsystem": "fuel",
-      "cylinder": null,
-      "nodes": [
-        "Fuel_Feed_Hose_M_PlasticBlack_0",
-        "Fuel_Return_Hose_M_PlasticBlack_0",
-        "Fuel_Return_LeakOff_Rail_M_Stainless_0"
-      ]
-    },
-    {
-      "component_id": "intercooler",
-      "subsystem": "turbo",
-      "cylinder": null,
-      "nodes": [
-        "Intercooler_M_CastAluminium_0.001"
-      ]
-    },
-    {
-      "component_id": "turbo_hp",
-      "subsystem": "turbo",
-      "cylinder": null,
-      "nodes": [
-        "Turbo_HP_CHRA_M_SteelDark_0",
-        "Turbo_HP_CompressorVolute_M_MachinedAlloy_0",
-        "Turbo_HP_Inlet_Cap_M_YellowPoly_0",
-        "Turbo_HP_OilBoss_M_Steel_0",
-        "Turbo_HP_TurbineVolute_M_CastIron_0",
-        "Turbo_HP_Turbine_M_CastIron_0",
-        "Turbo_HP_VBand_Comp_M_Stainless_0",
-        "Turbo_HP_VBand_Turb_M_Stainless_0"
-      ]
-    },
-    {
-      "component_id": "turbo_lp",
-      "subsystem": "turbo",
-      "cylinder": null,
-      "nodes": [
-        "Turbo_LP_CHRA_M_SteelDark_0",
-        "Turbo_LP_CompressorVolute_M_MachinedAlloy_0",
-        "Turbo_LP_OilBoss_M_Steel_0",
-        "Turbo_LP_TurbineVolute_M_CastIron_0",
-        "Turbo_LP_Turbine_M_CastIron_0",
-        "Turbo_LP_VBand_Comp_M_Stainless_0",
-        "Turbo_LP_VBand_M_Stainless_0",
-        "Turbo_LP_VBand_Turb_M_Stainless_0"
-      ]
-    },
-    {
-      "component_id": "turbo_ducts",
-      "subsystem": "turbo",
-      "cylinder": null,
-      "nodes": [
-        "Jubilee_Clamp_01_M_Stainless_0",
-        "Jubilee_Clamp_02_M_Stainless_0",
-        "Jubilee_Clamp_03_M_Stainless_0",
-        "Jubilee_Clamp_04_M_Stainless_0",
-        "Jubilee_Clamp_05_M_Stainless_0",
-        "Jubilee_Clamp_06_M_Stainless_0",
-        "Jubilee_Clamp_07_M_Stainless_0",
-        "Jubilee_Clamp_08_M_Stainless_0",
-        "Jubilee_Clamp_09_M_Stainless_0",
-        "Jubilee_Clamp_10_M_Stainless_0",
-        "Swept_C_Hose_Clamp_M_Stainless_0",
-        "Swept_C_Hose_M_BraidedSilver_0",
-        "Turbo_Interstage_Duct_M_Steel_0",
-        "Turbo_Silicone_Coupler_M_BlueSilicone_0",
-        "Turbo_T_Clamp_1_M_Stainless_0",
-        "Turbo_T_Clamp_2_M_Stainless_0"
-      ]
-    },
-    {
-      "component_id": "turbo_oil_drain",
-      "subsystem": "turbo",
-      "cylinder": null,
-      "nodes": [
-        "Turbo_Drain_Bolt_1",
-        "Turbo_Drain_Bolt_2",
-        "Turbo_Drain_Flange_M_Steel_0",
-        "Turbo_Oil_Drain_M_Stainless_0"
-      ]
-    },
-    {
-      "component_id": "turbo_oil_feed",
-      "subsystem": "turbo",
-      "cylinder": null,
-      "nodes": [
-        "Oil_Feed_Turbo_HP_M_BraidedSilver_0",
-        "Oil_Feed_Turbo_LP_M_BraidedSilver_0"
-      ]
-    },
-    {
-      "component_id": "wastegate",
-      "subsystem": "turbo",
-      "cylinder": null,
-      "nodes": [
-        "Turbo_HP_Wastegate_Fitting_Actuator_M_Brass_0",
-        "Turbo_HP_Wastegate_Fitting_Compressor_M_Brass_0",
-        "Turbo_HP_Wastegate_VacLine_M_BlueSilicone_0",
-        "Wastegate_Actuator_Canister_M_PlasticBlack_0",
-        "Wastegate_Actuator_Red_M_AnodizedRed_0",
-        "Wastegate_Clevis_Red_M_Stainless_0",
-        "Wastegate_LockNut_M_Stainless_0",
-        "Wastegate_Red_Cap_M_AnodizedRed_0",
-        "Wastegate_Rod_Black_M_Stainless_0",
-        "Wastegate_Rod_Red_M_Stainless_0"
-      ]
-    },
-    {
-      "component_id": "intake_manifold",
-      "subsystem": "induction",
-      "cylinder": null,
-      "nodes": [
-        "InMan_Bolt_01",
-        "InMan_Bolt_02",
-        "InMan_Bolt_03",
-        "InMan_Bolt_04",
-        "InMan_Bolt_05",
-        "InMan_Bolt_06",
-        "InMan_Bolt_07",
-        "InMan_Bolt_08",
-        "Intake_Manifold_M_CastAluminium_0.001",
-        "Intake_Runner_Boss_1_M_CastAluminium_0",
-        "Intake_Runner_Boss_2_M_CastAluminium_0",
-        "Intake_Runner_Boss_3_M_CastAluminium_0",
-        "Intake_Runner_Boss_4_M_CastAluminium_0"
-      ]
-    },
-    {
-      "component_id": "exhaust",
-      "subsystem": "exhaust",
-      "cylinder": null,
-      "nodes": [
-        "ExMan_Bolt_01",
-        "ExMan_Bolt_02",
-        "ExMan_Bolt_03",
-        "ExMan_Bolt_04",
-        "ExMan_Bolt_05",
-        "ExMan_Bolt_06",
-        "ExMan_Bolt_07",
-        "ExMan_Bolt_08",
-        "Exhaust_Collector_M_HeatTintedSteel_0",
-        "Exhaust_Downpipe_M_Stainless_0",
-        "Exhaust_Heat_Blanket_M_HeatShield_0",
-        "Exhaust_VBand_Clamp_M_Stainless_0"
-      ]
-    },
-    {
-      "component_id": "water_pump",
-      "subsystem": "cooling",
-      "cylinder": null,
-      "nodes": [
-        "Water_Pump_M_CastAluminium_0.001"
-      ]
-    },
-    {
-      "component_id": "thermostat",
-      "subsystem": "cooling",
-      "cylinder": null,
-      "nodes": [
-        "Thermostat_Housing_M_CastAluminium_0"
-      ]
-    },
-    {
-      "component_id": "coolant_hoses",
-      "subsystem": "cooling",
-      "cylinder": null,
-      "nodes": [
-        "Coolant_Bleed_Screw_M_Brass_0",
-        "Coolant_Clamp_1_M_Stainless_0",
-        "Coolant_Clamp_2_M_Stainless_0",
-        "Coolant_Clamp_3_M_Stainless_0",
-        "Coolant_Elbow_Upper_M_BlueSilicone_0",
-        "Coolant_Forward_Blue_AN_Elbow",
-        "Coolant_Hose_Bypass_M_BlueSilicone_0",
-        "Coolant_Hose_HeadReturn_M_BlueSilicone_0",
-        "Coolant_Hose_Lower_M_BlueSilicone_0",
-        "Coolant_Hose_Pump_Feed_M_BlueSilicone_0",
-        "Coolant_Hose_Upper_M_BlueSilicone_0",
-        "Coolant_Pipe_Insulated_M_BraidedSilver_0",
-        "Coolant_Pipe_Junction_M_CastAluminium_0",
-        "Top_Coolant_RedBlue_AN_Fitting",
-        "Top_Coolant_Red_AN_Collar"
-      ]
-    },
-    {
-      "component_id": "oil_sump",
-      "subsystem": "lubrication",
-      "cylinder": null,
-      "nodes": [
-        "Oil_Sump_M_CastAluminium_0.001",
-        "Sump_Bolt_01",
-        "Sump_Bolt_02",
-        "Sump_Bolt_03",
-        "Sump_Bolt_04",
-        "Sump_Bolt_05",
-        "Sump_Bolt_06",
-        "Sump_Bolt_07",
-        "Sump_Bolt_08",
-        "Sump_Bolt_09",
-        "Sump_Bolt_10",
-        "Sump_Bolt_11",
-        "Sump_Bolt_12",
-        "Sump_Bolt_13",
-        "Sump_Bolt_14",
-        "Sump_Bolt_15",
-        "Sump_Bolt_16",
-        "Sump_Bolt_17",
-        "Sump_Bolt_18",
-        "Sump_Bolt_19",
-        "Sump_Bolt_20",
-        "Sump_Bolt_P_1",
-        "Sump_Bolt_P_2",
-        "Sump_Bolt_P_3",
-        "Sump_Bolt_P_4",
-        "Sump_Bolt_P_5",
-        "Sump_Bolt_P_6",
-        "Sump_Bolt_P_7",
-        "Sump_Bolt_P_8",
-        "Sump_Bolt_S_1",
-        "Sump_Bolt_S_2",
-        "Sump_Bolt_S_3",
-        "Sump_Bolt_S_4",
-        "Sump_Bolt_S_5",
-        "Sump_Bolt_S_6",
-        "Sump_Bolt_S_7",
-        "Sump_Bolt_S_8",
-        "Sump_Drain_Plug_M_Steel_0"
-      ]
-    },
-    {
-      "component_id": "oil_filter",
-      "subsystem": "lubrication",
-      "cylinder": null,
-      "nodes": [
-        "Oil_Filter_M_MetalPaintedBlack_0.001",
-        "Oil_Filter_Red_Bracket",
-        "Oil_Filter_Red_Cap",
-        "Oil_Filter_White_Label_Band"
-      ]
-    },
-    {
-      "component_id": "oil_cooler",
-      "subsystem": "lubrication",
-      "cylinder": null,
-      "nodes": [
-        "Oil_Cooler_Line_A_M_BraidedSilver_0",
-        "Oil_Cooler_Line_B_M_BraidedSilver_0",
-        "Oil_Cooler_M_CastAluminium_0.001",
-        "Oil_Cooler_Port_Cap_M_YellowPoly_0"
-      ]
-    },
-    {
-      "component_id": "oil_fill_dipstick",
-      "subsystem": "lubrication",
-      "cylinder": null,
-      "nodes": [
-        "Dipstick_Grip_M_YellowPoly_0",
-        "Dipstick_Tube_M_Steel_0",
-        "Label_Engine_Oil",
-        "Oil_Filler_Cap_M_PlasticBlack_0",
-        "Oil_Filler_Cap_M_YellowPoly_0"
-      ]
-    },
-    {
-      "component_id": "crankcase_breather",
-      "subsystem": "lubrication",
-      "cylinder": null,
-      "nodes": [
-        "Crankcase_Breather_Hose_M_BraidedSilver_0"
-      ]
-    },
-    {
-      "component_id": "prop_governor",
-      "subsystem": "drivetrain",
-      "cylinder": null,
-      "nodes": [
-        "Gearbox_Governor_M_CastAluminium_0",
-        "Governor_Port_Cap_M_YellowPoly_0"
-      ]
-    },
-    {
-      "component_id": "prop_flange",
-      "subsystem": "drivetrain",
-      "cylinder": null,
-      "nodes": [
-        "Flange_Bolt_1",
-        "Flange_Bolt_2",
-        "Flange_Bolt_3",
-        "Flange_Bolt_4",
-        "Flange_Bolt_5",
-        "Flange_Bolt_6",
-        "Prop_Flange_M_Steel_0.001",
-        "Prop_Shaft_Cap_M_PlasticBlack_0"
-      ]
-    },
-    {
-      "component_id": "sensor_gearbox_vibration",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Gearbox_Lower_Port_Sensor",
-        "Sensor_Vibration_Gearbox_M_Steel_0"
-      ]
-    },
-    {
-      "component_id": "gearbox",
-      "subsystem": "drivetrain",
-      "cylinder": null,
-      "nodes": [
-        "GBCover_Bolt_01",
-        "GBCover_Bolt_02",
-        "GBCover_Bolt_03",
-        "GBCover_Bolt_04",
-        "GBCover_Bolt_05",
-        "GBCover_Bolt_06",
-        "GBCover_Bolt_07",
-        "GBCover_Bolt_08",
-        "GBCover_Bolt_09",
-        "GBCover_Bolt_10",
-        "GBCover_Bolt_11",
-        "GBCover_Bolt_12",
-        "GBCover_Bolt_13",
-        "GBCover_Bolt_14",
-        "GBCover_Bolt_15",
-        "GBCover_Bolt_16",
-        "GBCover_Bolt_17",
-        "GBCover_Bolt_18",
-        "GBCover_Bolt_19",
-        "GBCover_Bolt_20",
-        "GBCover_Bolt_21",
-        "GBCover_Bolt_22",
-        "GB_Flange_Bolt_1",
-        "GB_Flange_Bolt_10",
-        "GB_Flange_Bolt_11",
-        "GB_Flange_Bolt_12",
-        "GB_Flange_Bolt_13",
-        "GB_Flange_Bolt_14",
-        "GB_Flange_Bolt_15",
-        "GB_Flange_Bolt_16",
-        "GB_Flange_Bolt_17",
-        "GB_Flange_Bolt_18",
-        "GB_Flange_Bolt_2",
-        "GB_Flange_Bolt_3",
-        "GB_Flange_Bolt_4",
-        "GB_Flange_Bolt_5",
-        "GB_Flange_Bolt_6",
-        "GB_Flange_Bolt_7",
-        "GB_Flange_Bolt_8",
-        "GB_Flange_Bolt_9",
-        "Gearbox_Centerline_Rib_Port",
-        "Gearbox_Data_Plate_M_MachinedAlloy_0",
-        "Gearbox_FrontCover_M_CastAluminium_0",
-        "Gearbox_Front_Cap_M_YellowPoly_0",
-        "Gearbox_Hatch_M_CastAluminium_0",
-        "Gearbox_Inspection_Cover_M_CastAluminium_0",
-        "Gearbox_M_CastAluminium_0.001",
-        "Gearbox_PropBoss_M_CastAluminium_0",
-        "Gearbox_Ribs_M_CastAluminium_0",
-        "Gearbox_Sight_Glass_M_Brass_0",
-        "Gearbox_Snout_Retainer_M_MachinedAlloy_0",
-        "Gearbox_Top_Breather_M_Brass_0",
-        "Label_Reduction_Gbx"
-      ]
-    },
-    {
-      "component_id": "alternator_1",
-      "subsystem": "electrical",
-      "cylinder": null,
-      "nodes": [
-        "Generator_1_M_CastAluminium_0.001"
-      ]
-    },
-    {
-      "component_id": "alternator_2",
-      "subsystem": "electrical",
-      "cylinder": null,
-      "nodes": [
-        "Generator_2_M_CastAluminium_0"
-      ]
-    },
-    {
-      "component_id": "alternator_wiring",
-      "subsystem": "electrical",
-      "cylinder": null,
-      "nodes": [
-        "Alternator_Loom_Sleeves_M_YellowPoly_0",
-        "Alternator_Mount_Bracket_M_CastAluminium_0",
-        "Alternator_Power_Loom_M_PlasticBlack_0",
-        "Alternator_Term_Post_1",
-        "Alternator_Term_Post_2",
-        "Alternator_Term_Post_3",
-        "Power_Drop_Cable_1",
-        "Power_Drop_Cable_1_Boot",
-        "Power_Drop_Cable_1_Lug",
-        "Power_Drop_Cable_2",
-        "Power_Drop_Cable_2_Boot",
-        "Power_Drop_Cable_2_Lug",
-        "Power_Drop_Cable_3",
-        "Power_Drop_Cable_3_Boot",
-        "Power_Drop_Cable_3_Lug"
-      ]
-    },
-    {
-      "component_id": "belt_drive",
-      "subsystem": "electrical",
-      "cylinder": null,
-      "nodes": [
-        "Belt_Tensioner_M_SteelDark_0",
-        "Serpentine_Belt_M_Rubber_0.001"
-      ]
-    },
-    {
-      "component_id": "starter",
-      "subsystem": "electrical",
-      "cylinder": null,
-      "nodes": [
-        "Starter_B_Terminal_Nut_M_Brass_0",
-        "Starter_Battery_Cable_M_PlasticBlack_0",
-        "Starter_Cable_Tag_M_YellowPoly_0",
-        "Starter_M_MetalPaintedBlack_0.001",
-        "Starter_Ring_Gear_M_Brass_0",
-        "Starter_Solenoid_M_MetalPaintedBlack_0"
-      ]
-    },
-    {
-      "component_id": "ecu_lane_a",
-      "subsystem": "control",
-      "cylinder": null,
-      "nodes": [
-        "ECU_Lane_A_M_MetalPaintedBlack_0.001"
-      ]
-    },
-    {
-      "component_id": "ecu_lane_b",
-      "subsystem": "control",
-      "cylinder": null,
-      "nodes": [
-        "ECU_Lane_B_M_MetalPaintedBlack_0.001"
-      ]
-    },
-    {
-      "component_id": "wiring_harness",
-      "subsystem": "electrical",
-      "cylinder": null,
-      "nodes": [
-        "Common_Rail_Wire_Tray_M_YellowPoly_0",
-        "Connector_Mil_01_M_MachinedAlloy_0",
-        "Connector_Mil_02_M_MachinedAlloy_0",
-        "Connector_Mil_03_M_MachinedAlloy_0",
-        "Connector_Mil_04_M_MachinedAlloy_0",
-        "Connector_Mil_05_M_MachinedAlloy_0",
-        "Connector_Mil_06_M_MachinedAlloy_0",
-        "Connector_Mil_07_M_MachinedAlloy_0",
-        "Connector_Mil_08_M_MachinedAlloy_0",
-        "Connector_Mil_09_M_MachinedAlloy_0",
-        "Connector_Mil_10_M_MachinedAlloy_0",
-        "Connector_Mil_11_M_MachinedAlloy_0",
-        "Connector_Mil_12_M_MachinedAlloy_0",
-        "Harness_Boot_01_M_YellowPoly_0",
-        "Harness_Boot_02_M_YellowPoly_0",
-        "Harness_Boot_03_M_YellowPoly_0",
-        "Harness_Boot_04_M_YellowPoly_0",
-        "Harness_Boot_05_M_YellowPoly_0",
-        "Harness_Boot_06_M_YellowPoly_0",
-        "Harness_Boot_07_M_YellowPoly_0",
-        "Harness_Boot_08_M_YellowPoly_0",
-        "Harness_Boot_09_M_YellowPoly_0",
-        "Harness_Boot_10_M_YellowPoly_0",
-        "Harness_Boot_11_M_YellowPoly_0",
-        "Harness_Boot_12_M_YellowPoly_0",
-        "Harness_Boot_13_M_YellowPoly_0",
-        "Harness_Boot_14_M_YellowPoly_0",
-        "Harness_Boot_15_M_YellowPoly_0",
-        "Harness_Boot_16_M_YellowPoly_0",
-        "Harness_Boot_17_M_YellowPoly_0",
-        "Harness_Boot_18_M_YellowPoly_0",
-        "Harness_Boot_19_M_YellowPoly_0",
-        "Harness_Boot_20_M_YellowPoly_0",
-        "Harness_Boot_21_M_YellowPoly_0",
-        "Harness_Boot_22_M_YellowPoly_0",
-        "Harness_Boot_23_M_YellowPoly_0",
-        "Harness_Boot_24_M_YellowPoly_0",
-        "Harness_Br_Alternators_M_PlasticBlack_0",
-        "Harness_Br_Gearbox_M_PlasticBlack_0",
-        "Harness_Br_Injectors_M_PlasticBlack_0",
-        "Harness_Br_Starter_M_PlasticBlack_0",
-        "Harness_Br_Turbo_M_PlasticBlack_0",
-        "Harness_P_Clamp_01_M_Stainless_0",
-        "Harness_P_Clamp_02_M_Stainless_0",
-        "Harness_P_Clamp_03_M_Stainless_0",
-        "Harness_P_Clamp_04_M_Stainless_0",
-        "Harness_P_Clamp_05_M_Stainless_0",
-        "Harness_P_Clamp_06_M_Stainless_0",
-        "Harness_P_Clamp_07_M_Stainless_0",
-        "Harness_P_Clamp_08_M_Stainless_0",
-        "Harness_P_Clamp_09_M_Stainless_0",
-        "Harness_P_Clamp_10_M_Stainless_0",
-        "Harness_P_Clamp_11_M_Stainless_0",
-        "Harness_P_Clamp_12_M_Stainless_0",
-        "Harness_P_Clamp_13_M_Stainless_0",
-        "Harness_P_Clamp_14_M_Stainless_0",
-        "Harness_P_Clamp_15_M_Stainless_0",
-        "Harness_P_Clamp_16_M_Stainless_0",
-        "Harness_P_Clamp_17_M_Stainless_0",
-        "Harness_P_Clamp_18_M_Stainless_0",
-        "Harness_P_Clamp_19_M_Stainless_0",
-        "Harness_Spine_M_PlasticBlack_0",
-        "Label_Harness_Tag"
-      ]
-    },
-    {
-      "component_id": "engine_mount",
-      "subsystem": "structure",
-      "cylinder": null,
-      "nodes": [
-        "Engine_Mount_Frame_M_SteelDark_0.001",
-        "Engine_Mount_Starboard_M_MachinedAlloy_0",
-        "Mount_Bolt_TorqueSeal",
-        "Mount_Center_Hex_Bolt",
-        "Mount_Isolator_1_M_Rubber_0",
-        "Mount_Isolator_2_M_Rubber_0",
-        "Mount_Isolator_3_M_Rubber_0",
-        "Mount_Isolator_4_M_Rubber_0"
-      ]
-    },
-    {
-      "component_id": "lifting_eyes",
-      "subsystem": "structure",
-      "cylinder": null,
-      "nodes": [
-        "Lift_Eye_Front_M_Steel_0",
-        "Lift_Eye_Rear_M_Steel_0"
-      ]
-    },
-    {
-      "component_id": "sensor_boost",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Sensor_Boost_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "sensor_map",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Sensor_MAP_M_PlasticBlack_0"
-      ]
-    },
-    {
-      "component_id": "sensor_charge_air_temp",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Sensor_Charge_Air_Temp_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "sensor_coolant_temp",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Sensor_Coolant_Temp_M_Brass_0",
-        "Sensor_Coolant_Temp_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "sensor_oil_press",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Sensor_Oil_Press_M_Steel_0.001",
-        "Sensor_Oil_Pressure_M_Steel_0"
-      ]
-    },
-    {
-      "component_id": "sensor_oil_temp",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Sensor_Oil_Temp_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "sensor_fuel_rail_press",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Sensor_Fuel_Rail_Press_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "sensor_fuel_flow",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Sensor_Fuel_Flow_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "sensor_rpm",
-      "subsystem": "sensors",
-      "cylinder": null,
-      "nodes": [
-        "Sensor_RPM_M_Steel_0.001"
-      ]
-    },
-    {
-      "component_id": "flywheel",
-      "subsystem": "core",
-      "cylinder": null,
-      "nodes": [
-        "Flywheel_M_Steel_0"
-      ]
-    },
-    {
-      "component_id": "timing_cover",
-      "subsystem": "core",
-      "cylinder": null,
-      "nodes": [
-        "Timing_Cover_Front_M_CastAluminium_0",
-        "Timing_Cover_Inspection_Plug_M_YellowPoly_0"
-      ]
-    },
-    {
-      "component_id": "valve_cover",
-      "subsystem": "core",
-      "cylinder": null,
-      "nodes": [
-        "VC_Bolt_1",
-        "VC_Bolt_10",
-        "VC_Bolt_2",
-        "VC_Bolt_3",
-        "VC_Bolt_4",
-        "VC_Bolt_5",
-        "VC_Bolt_6",
-        "VC_Bolt_7",
-        "VC_Bolt_8",
-        "VC_Bolt_9",
-        "Valve_Cover_M_PlasticBlack_0.001"
-      ]
-    },
-    {
-      "component_id": "cylinder_head",
-      "subsystem": "core",
-      "cylinder": null,
-      "nodes": [
-        "Cylinder_Head_M_CastAluminium_0.001",
-        "Label_Cyl_Head",
-        "TC_Bolt_1",
-        "TC_Bolt_10",
-        "TC_Bolt_2",
-        "TC_Bolt_3",
-        "TC_Bolt_4",
-        "TC_Bolt_5",
-        "TC_Bolt_6",
-        "TC_Bolt_7",
-        "TC_Bolt_8",
-        "TC_Bolt_9"
-      ],
-      "note": "one object for all cylinders"
-    },
-    {
-      "component_id": "engine_block",
-      "subsystem": "core",
-      "cylinder": null,
-      "nodes": [
-        "BH_Bolt_01",
-        "BH_Bolt_02",
-        "BH_Bolt_03",
-        "BH_Bolt_04",
-        "BH_Bolt_05",
-        "BH_Bolt_06",
-        "BH_Bolt_07",
-        "BH_Bolt_08",
-        "BH_Bolt_09",
-        "BH_Bolt_10",
-        "BH_Bolt_11",
-        "BH_Bolt_12",
-        "BH_Bolt_13",
-        "BH_Bolt_14",
-        "BH_Bolt_15",
-        "BH_Bolt_16",
-        "BH_Bolt_17",
-        "BH_Bolt_18",
-        "Bellhousing_Dowel_1_M_Steel_0",
-        "Bellhousing_Dowel_2_M_Steel_0",
-        "Engine_Block_M_CastAluminium_0.001",
-        "HB_Bolt_L_01",
-        "HB_Bolt_L_02",
-        "HB_Bolt_L_03",
-        "HB_Bolt_L_04",
-        "HB_Bolt_L_05",
-        "HB_Bolt_L_06",
-        "HB_Bolt_L_07",
-        "HB_Bolt_L_08",
-        "HB_Bolt_L_09",
-        "HB_Bolt_L_10",
-        "HB_Bolt_R_01",
-        "HB_Bolt_R_02",
-        "HB_Bolt_R_03",
-        "HB_Bolt_R_04",
-        "HB_Bolt_R_05",
-        "HB_Bolt_R_06",
-        "HB_Bolt_R_07",
-        "HB_Bolt_R_08",
-        "HB_Bolt_R_09",
-        "HB_Bolt_R_10",
-        "Intermediate_Bellhousing_M_CastAluminium_0"
-      ]
-    },
-    {
-      "component_id": "misc",
-      "subsystem": "structure",
-      "cylinder": null,
-      "nodes": [
-        "Hose_Fitting_01_M_AnodizedBlue_0",
-        "Hose_Fitting_02_M_AnodizedBlue_0",
-        "Hose_Fitting_03_M_AnodizedBlue_0",
-        "Hose_Fitting_04_M_AnodizedBlue_0",
-        "Hose_Fitting_05_M_AnodizedBlue_0",
-        "Hose_Fitting_06_M_AnodizedBlue_0",
-        "Hose_Fitting_07_M_AnodizedBlue_0",
-        "Hose_Fitting_08_M_AnodizedBlue_0",
-        "Hose_Fitting_09_M_AnodizedBlue_0",
-        "Hose_Fitting_10_M_AnodizedBlue_0",
-        "Label_Caution_Hot",
-        "Label_EECU",
-        "Label_ID_Plate",
-        "Port_Sensor_Yellow_Cap",
-        "Retainer_Bolt_1",
-        "Retainer_Bolt_2",
-        "Retainer_Bolt_3",
-        "Retainer_Bolt_4",
-        "Retainer_Bolt_5",
-        "Retainer_Bolt_6",
-        "Retainer_Bolt_7",
-        "Retainer_Bolt_8",
-        "Torque_Seal_Marks"
-      ]
+ "engine_id": "vrde_jayem_2_2l",
+ "glb": "assets/web/engines/vrde_jayem_2_2l.glb",
+ "mesh_nodes": 289,
+ "representative_geometry": "After photographs of the engine on the Jayem stand (Aero India 2025, Singapore Airshow 2026); no drawing is public. Assumed: all sizes, everything inside, the gear pair, the water pump with its belt, the propeller governor and the hidden sensors. Radiator, charge air cooler and engine computer belong to the aircraft and are not shown",
+ "view": {"azimuth_deg": 228, "elevation_deg": 20},
+ "generated_by": "scripts/assets/manifest_from_model.py (D122)",
+ "components": [
+  {
+   "component_id": "air_duct",
+   "subsystem": "induction",
+   "cylinder": null,
+   "nodes": [
+    "air_duct__loom",
+    "air_duct__plastic",
+    "air_duct__rubber",
+    "air_duct__steel"
+   ]
+  },
+  {
+   "component_id": "air_filter",
+   "subsystem": "induction",
+   "cylinder": null,
+   "nodes": [
+    "air_filter__plastic",
+    "air_filter__red_cloth",
+    "air_filter__rubber",
+    "air_filter__steel",
+    "air_filter__steel_dark"
+   ]
+  },
+  {
+   "component_id": "alternator_1",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "alternator_1__brass",
+    "alternator_1__cast_warm",
+    "alternator_1__copper",
+    "alternator_1__plastic",
+    "alternator_1__steel",
+    "alternator_1__steel_dark"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "alternator_bracket",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "alternator_bracket__steel",
+    "alternator_bracket__zinc",
+    "alternator_bracket__zinc_blue"
+   ]
+  },
+  {
+   "component_id": "alternator_wiring",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "alternator_wiring__brass",
+    "alternator_wiring__copper",
+    "alternator_wiring__loom"
+   ]
+  },
+  {
+   "component_id": "bell_housing",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "bell_housing__cast",
+    "bell_housing__steel_dark"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "belt_drive",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "belt_drive__rubber"
+   ]
+  },
+  {
+   "component_id": "camshafts",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "camshafts#1__machined",
+    "camshafts#1__steel",
+    "camshafts#2__machined",
+    "camshafts#2__steel"
+   ],
+   "motion": {
+    "camshafts#1__machined": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.31,
+      0.036
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 0.5
+    },
+    "camshafts#1__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.31,
+      0.036
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 0.5
+    },
+    "camshafts#2__machined": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.31,
+      -0.036
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 0.5
+    },
+    "camshafts#2__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.31,
+      -0.036
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 0.5
     }
-  ],
-  "unassigned_nodes": []
+   }
+  },
+  {
+   "component_id": "common_rail",
+   "subsystem": "fuel",
+   "cylinder": null,
+   "nodes": [
+    "common_rail__paint_black",
+    "common_rail__steel_dark",
+    "common_rail__zinc"
+   ]
+  },
+  {
+   "component_id": "connecting_rod_1",
+   "subsystem": "core",
+   "cylinder": 1,
+   "nodes": [
+    "connecting_rod_1__steel",
+    "connecting_rod_1__steel_dark"
+   ],
+   "motion": {
+    "connecting_rod_1__steel": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": 1
+    },
+    "connecting_rod_1__steel_dark": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": 1
+    }
+   }
+  },
+  {
+   "component_id": "connecting_rod_2",
+   "subsystem": "core",
+   "cylinder": 2,
+   "nodes": [
+    "connecting_rod_2__steel",
+    "connecting_rod_2__steel_dark"
+   ],
+   "motion": {
+    "connecting_rod_2__steel": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": -1
+    },
+    "connecting_rod_2__steel_dark": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": -1
+    }
+   }
+  },
+  {
+   "component_id": "connecting_rod_3",
+   "subsystem": "core",
+   "cylinder": 3,
+   "nodes": [
+    "connecting_rod_3__steel",
+    "connecting_rod_3__steel_dark"
+   ],
+   "motion": {
+    "connecting_rod_3__steel": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": -1
+    },
+    "connecting_rod_3__steel_dark": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": -1
+    }
+   }
+  },
+  {
+   "component_id": "connecting_rod_4",
+   "subsystem": "core",
+   "cylinder": 4,
+   "nodes": [
+    "connecting_rod_4__steel",
+    "connecting_rod_4__steel_dark"
+   ],
+   "motion": {
+    "connecting_rod_4__steel": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": 1
+    },
+    "connecting_rod_4__steel_dark": {
+     "kind": "rod",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": 1
+    }
+   }
+  },
+  {
+   "component_id": "coolant_hoses",
+   "subsystem": "cooling",
+   "cylinder": null,
+   "nodes": [
+    "coolant_hoses__hose_red",
+    "coolant_hoses__steel"
+   ]
+  },
+  {
+   "component_id": "crank_pulley",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "crank_pulley__machined",
+    "crank_pulley__steel",
+    "crank_pulley__steel_dark"
+   ],
+   "motion": {
+    "crank_pulley__machined": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 1.0
+    },
+    "crank_pulley__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 1.0
+    },
+    "crank_pulley__steel_dark": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 1.0
+    }
+   }
+  },
+  {
+   "component_id": "crankcase_breather",
+   "subsystem": "lubrication",
+   "cylinder": null,
+   "nodes": [
+    "crankcase_breather__plastic",
+    "crankcase_breather__rubber",
+    "crankcase_breather__steel"
+   ]
+  },
+  {
+   "component_id": "crankshaft",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "crankshaft__machined",
+    "crankshaft__steel"
+   ],
+   "motion": {
+    "crankshaft__machined": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 1.0
+    },
+    "crankshaft__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 1.0
+    }
+   }
+  },
+  {
+   "component_id": "cylinder_head",
+   "subsystem": "combustion",
+   "cylinder": null,
+   "nodes": [
+    "cylinder_head__cast",
+    "cylinder_head__zinc"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "cylinder_liner_1",
+   "subsystem": "combustion",
+   "cylinder": 1,
+   "nodes": [
+    "cylinder_liner_1__steel"
+   ]
+  },
+  {
+   "component_id": "cylinder_liner_2",
+   "subsystem": "combustion",
+   "cylinder": 2,
+   "nodes": [
+    "cylinder_liner_2__steel"
+   ]
+  },
+  {
+   "component_id": "cylinder_liner_3",
+   "subsystem": "combustion",
+   "cylinder": 3,
+   "nodes": [
+    "cylinder_liner_3__steel"
+   ]
+  },
+  {
+   "component_id": "cylinder_liner_4",
+   "subsystem": "combustion",
+   "cylinder": 4,
+   "nodes": [
+    "cylinder_liner_4__steel"
+   ]
+  },
+  {
+   "component_id": "engine_block",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "engine_block__cast_dark",
+    "engine_block__steel",
+    "engine_block__steel_dark",
+    "engine_block__zinc_yellow"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "engine_mount",
+   "subsystem": "structure",
+   "cylinder": null,
+   "nodes": [
+    "engine_mount__cast",
+    "engine_mount__paint_white",
+    "engine_mount__rubber",
+    "engine_mount__steel_dark"
+   ]
+  },
+  {
+   "component_id": "exhaust",
+   "subsystem": "exhaust",
+   "cylinder": null,
+   "nodes": [
+    "exhaust__cast_iron",
+    "exhaust__copper",
+    "exhaust__steel"
+   ]
+  },
+  {
+   "component_id": "exhaust_tailpipe",
+   "subsystem": "exhaust",
+   "cylinder": null,
+   "nodes": [
+    "exhaust_tailpipe__polished",
+    "exhaust_tailpipe__steel"
+   ]
+  },
+  {
+   "component_id": "flywheel",
+   "subsystem": "drivetrain",
+   "cylinder": null,
+   "nodes": [
+    "flywheel__steel"
+   ],
+   "motion": {
+    "flywheel__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 1.0
+    }
+   }
+  },
+  {
+   "component_id": "fuel_line_1",
+   "subsystem": "fuel",
+   "cylinder": 1,
+   "nodes": [
+    "fuel_line_1__zinc_yellow"
+   ]
+  },
+  {
+   "component_id": "fuel_line_2",
+   "subsystem": "fuel",
+   "cylinder": 2,
+   "nodes": [
+    "fuel_line_2__zinc_yellow"
+   ]
+  },
+  {
+   "component_id": "fuel_line_3",
+   "subsystem": "fuel",
+   "cylinder": 3,
+   "nodes": [
+    "fuel_line_3__zinc_yellow"
+   ]
+  },
+  {
+   "component_id": "fuel_line_4",
+   "subsystem": "fuel",
+   "cylinder": 4,
+   "nodes": [
+    "fuel_line_4__zinc_yellow"
+   ]
+  },
+  {
+   "component_id": "fuel_lines_misc",
+   "subsystem": "fuel",
+   "cylinder": null,
+   "nodes": [
+    "fuel_lines_misc__steel",
+    "fuel_lines_misc__zinc_yellow"
+   ]
+  },
+  {
+   "component_id": "fuel_metering_unit",
+   "subsystem": "fuel",
+   "cylinder": null,
+   "nodes": [
+    "fuel_metering_unit__loom",
+    "fuel_metering_unit__machined",
+    "fuel_metering_unit__plastic",
+    "fuel_metering_unit__rubber"
+   ]
+  },
+  {
+   "component_id": "fuel_return",
+   "subsystem": "fuel",
+   "cylinder": null,
+   "nodes": [
+    "fuel_return__brass",
+    "fuel_return__rubber"
+   ]
+  },
+  {
+   "component_id": "gearbox",
+   "subsystem": "drivetrain",
+   "cylinder": null,
+   "nodes": [
+    "gearbox__cast_black",
+    "gearbox__steel",
+    "gearbox__steel_dark"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "gearbox_gears",
+   "subsystem": "drivetrain",
+   "cylinder": null,
+   "nodes": [
+    "gearbox_gears#1__machined",
+    "gearbox_gears#1__steel",
+    "gearbox_gears#2__machined",
+    "gearbox_gears#2__steel",
+    "gearbox_gears__steel_dark"
+   ],
+   "motion": {
+    "gearbox_gears#1__machined": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 1.0
+    },
+    "gearbox_gears#1__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 1.0
+    },
+    "gearbox_gears#2__machined": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.185,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": -0.6046511627906976
+    },
+    "gearbox_gears#2__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.185,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": -0.6046511627906976
+    }
+   }
+  },
+  {
+   "component_id": "glow_plug_1",
+   "subsystem": "combustion",
+   "cylinder": 1,
+   "nodes": [
+    "glow_plug_1__plastic",
+    "glow_plug_1__steel"
+   ]
+  },
+  {
+   "component_id": "glow_plug_2",
+   "subsystem": "combustion",
+   "cylinder": 2,
+   "nodes": [
+    "glow_plug_2__plastic",
+    "glow_plug_2__steel"
+   ]
+  },
+  {
+   "component_id": "glow_plug_3",
+   "subsystem": "combustion",
+   "cylinder": 3,
+   "nodes": [
+    "glow_plug_3__plastic",
+    "glow_plug_3__steel"
+   ]
+  },
+  {
+   "component_id": "glow_plug_4",
+   "subsystem": "combustion",
+   "cylinder": 4,
+   "nodes": [
+    "glow_plug_4__plastic",
+    "glow_plug_4__steel"
+   ]
+  },
+  {
+   "component_id": "head_gasket",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "head_gasket__steel_dark"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "hp_fuel_pump",
+   "subsystem": "fuel",
+   "cylinder": null,
+   "nodes": [
+    "hp_fuel_pump__cast_light",
+    "hp_fuel_pump__steel_dark",
+    "hp_fuel_pump__zinc"
+   ]
+  },
+  {
+   "component_id": "injector_1",
+   "subsystem": "fuel",
+   "cylinder": 1,
+   "nodes": [
+    "injector_1__loom",
+    "injector_1__machined",
+    "injector_1__plastic",
+    "injector_1__rubber",
+    "injector_1__steel"
+   ]
+  },
+  {
+   "component_id": "injector_2",
+   "subsystem": "fuel",
+   "cylinder": 2,
+   "nodes": [
+    "injector_2__loom",
+    "injector_2__machined",
+    "injector_2__plastic",
+    "injector_2__rubber",
+    "injector_2__steel"
+   ]
+  },
+  {
+   "component_id": "injector_3",
+   "subsystem": "fuel",
+   "cylinder": 3,
+   "nodes": [
+    "injector_3__loom",
+    "injector_3__machined",
+    "injector_3__plastic",
+    "injector_3__rubber",
+    "injector_3__steel"
+   ]
+  },
+  {
+   "component_id": "injector_4",
+   "subsystem": "fuel",
+   "cylinder": 4,
+   "nodes": [
+    "injector_4__loom",
+    "injector_4__machined",
+    "injector_4__plastic",
+    "injector_4__rubber",
+    "injector_4__steel"
+   ]
+  },
+  {
+   "component_id": "intake_manifold",
+   "subsystem": "induction",
+   "cylinder": null,
+   "nodes": [
+    "intake_manifold__cast",
+    "intake_manifold__steel_dark",
+    "intake_manifold__zinc"
+   ]
+  },
+  {
+   "component_id": "lifting_eyes",
+   "subsystem": "structure",
+   "cylinder": null,
+   "nodes": [
+    "lifting_eyes__steel",
+    "lifting_eyes__zinc",
+    "lifting_eyes__zinc_blue",
+    "lifting_eyes__zinc_yellow"
+   ]
+  },
+  {
+   "component_id": "main_bearings",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "main_bearings__brass"
+   ]
+  },
+  {
+   "component_id": "oil_cooler",
+   "subsystem": "lubrication",
+   "cylinder": null,
+   "nodes": [
+    "oil_cooler__cast_black",
+    "oil_cooler__steel",
+    "oil_cooler__zinc"
+   ]
+  },
+  {
+   "component_id": "oil_fill_dipstick",
+   "subsystem": "lubrication",
+   "cylinder": null,
+   "nodes": [
+    "oil_fill_dipstick__plastic",
+    "oil_fill_dipstick__steel",
+    "oil_fill_dipstick__zinc_yellow"
+   ]
+  },
+  {
+   "component_id": "oil_filter",
+   "subsystem": "lubrication",
+   "cylinder": null,
+   "nodes": [
+    "oil_filter__paint_white"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "oil_filter_element",
+   "subsystem": "lubrication",
+   "cylinder": null,
+   "nodes": [
+    "oil_filter_element__paper",
+    "oil_filter_element__steel"
+   ]
+  },
+  {
+   "component_id": "oil_pump",
+   "subsystem": "lubrication",
+   "cylinder": null,
+   "nodes": [
+    "oil_pump__cast",
+    "oil_pump__steel",
+    "oil_pump__steel_dark"
+   ]
+  },
+  {
+   "component_id": "oil_sump",
+   "subsystem": "lubrication",
+   "cylinder": null,
+   "nodes": [
+    "oil_sump__cast",
+    "oil_sump__rubber",
+    "oil_sump__steel",
+    "oil_sump__zinc"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "piston_1",
+   "subsystem": "combustion",
+   "cylinder": 1,
+   "nodes": [
+    "piston_1__machined",
+    "piston_1__steel",
+    "piston_1__steel_dark"
+   ],
+   "motion": {
+    "piston_1__machined": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": 1
+    },
+    "piston_1__steel": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": 1
+    },
+    "piston_1__steel_dark": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": 1
+    }
+   }
+  },
+  {
+   "component_id": "piston_2",
+   "subsystem": "combustion",
+   "cylinder": 2,
+   "nodes": [
+    "piston_2__machined",
+    "piston_2__steel",
+    "piston_2__steel_dark"
+   ],
+   "motion": {
+    "piston_2__machined": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": -1
+    },
+    "piston_2__steel": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": -1
+    },
+    "piston_2__steel_dark": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": -1
+    }
+   }
+  },
+  {
+   "component_id": "piston_3",
+   "subsystem": "combustion",
+   "cylinder": 3,
+   "nodes": [
+    "piston_3__machined",
+    "piston_3__steel",
+    "piston_3__steel_dark"
+   ],
+   "motion": {
+    "piston_3__machined": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": -1
+    },
+    "piston_3__steel": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": -1
+    },
+    "piston_3__steel_dark": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": -1
+    }
+   }
+  },
+  {
+   "component_id": "piston_4",
+   "subsystem": "combustion",
+   "cylinder": 4,
+   "nodes": [
+    "piston_4__machined",
+    "piston_4__steel",
+    "piston_4__steel_dark"
+   ],
+   "motion": {
+    "piston_4__machined": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": 1
+    },
+    "piston_4__steel": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": 1
+    },
+    "piston_4__steel_dark": {
+     "kind": "piston",
+     "point": [
+      0.0,
+      0.0,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "up": [
+      0.0,
+      1.0,
+      -0.0
+     ],
+     "throw": 0.048,
+     "rod": 0.152,
+     "pin": 1
+    }
+   }
+  },
+  {
+   "component_id": "prop_flange",
+   "subsystem": "drivetrain",
+   "cylinder": null,
+   "nodes": [
+    "prop_flange__machined",
+    "prop_flange__steel",
+    "prop_flange__steel_dark"
+   ],
+   "motion": {
+    "prop_flange__machined": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.185,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": -0.6046511627906976
+    },
+    "prop_flange__steel": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.185,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": -0.6046511627906976
+    },
+    "prop_flange__steel_dark": {
+     "kind": "spin",
+     "point": [
+      0.0,
+      0.185,
+      -0.0
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": -0.6046511627906976
+    }
+   }
+  },
+  {
+   "component_id": "prop_governor",
+   "subsystem": "drivetrain",
+   "cylinder": null,
+   "nodes": [
+    "prop_governor__cast",
+    "prop_governor__steel",
+    "prop_governor__zinc"
+   ]
+  },
+  {
+   "component_id": "rail_pressure_sensor",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "rail_pressure_sensor__steel"
+   ]
+  },
+  {
+   "component_id": "rail_relief_valve",
+   "subsystem": "fuel",
+   "cylinder": null,
+   "nodes": [
+    "rail_relief_valve__loom",
+    "rail_relief_valve__plastic",
+    "rail_relief_valve__rubber",
+    "rail_relief_valve__zinc"
+   ]
+  },
+  {
+   "component_id": "sensor_boost",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_boost__loom",
+    "sensor_boost__plastic",
+    "sensor_boost__rubber",
+    "sensor_boost__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_cam",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_cam__loom",
+    "sensor_cam__plastic",
+    "sensor_cam__rubber",
+    "sensor_cam__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_charge_air_temp",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_charge_air_temp__loom",
+    "sensor_charge_air_temp__plastic",
+    "sensor_charge_air_temp__rubber",
+    "sensor_charge_air_temp__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_coolant_temp",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_coolant_temp__loom",
+    "sensor_coolant_temp__plastic",
+    "sensor_coolant_temp__rubber",
+    "sensor_coolant_temp__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_crank_1",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_crank_1__loom",
+    "sensor_crank_1__plastic",
+    "sensor_crank_1__rubber",
+    "sensor_crank_1__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_crank_2",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_crank_2__loom",
+    "sensor_crank_2__plastic",
+    "sensor_crank_2__rubber",
+    "sensor_crank_2__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_egt_1",
+   "subsystem": "sensors",
+   "cylinder": 1,
+   "nodes": [
+    "sensor_egt_1__loom",
+    "sensor_egt_1__plastic",
+    "sensor_egt_1__rubber",
+    "sensor_egt_1__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_egt_2",
+   "subsystem": "sensors",
+   "cylinder": 2,
+   "nodes": [
+    "sensor_egt_2__loom",
+    "sensor_egt_2__plastic",
+    "sensor_egt_2__rubber",
+    "sensor_egt_2__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_egt_3",
+   "subsystem": "sensors",
+   "cylinder": 3,
+   "nodes": [
+    "sensor_egt_3__loom",
+    "sensor_egt_3__plastic",
+    "sensor_egt_3__rubber",
+    "sensor_egt_3__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_egt_4",
+   "subsystem": "sensors",
+   "cylinder": 4,
+   "nodes": [
+    "sensor_egt_4__loom",
+    "sensor_egt_4__plastic",
+    "sensor_egt_4__rubber",
+    "sensor_egt_4__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_fuel_rail_press",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_fuel_rail_press__loom",
+    "sensor_fuel_rail_press__plastic",
+    "sensor_fuel_rail_press__rubber"
+   ]
+  },
+  {
+   "component_id": "sensor_gearbox_vibration",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_gearbox_vibration__loom",
+    "sensor_gearbox_vibration__plastic",
+    "sensor_gearbox_vibration__rubber",
+    "sensor_gearbox_vibration__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_map",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_map__loom",
+    "sensor_map__plastic",
+    "sensor_map__rubber",
+    "sensor_map__zinc"
+   ]
+  },
+  {
+   "component_id": "sensor_oil_press",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_oil_press__brass",
+    "sensor_oil_press__loom",
+    "sensor_oil_press__plastic",
+    "sensor_oil_press__rubber",
+    "sensor_oil_press__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_oil_temp",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_oil_temp__brass",
+    "sensor_oil_temp__loom",
+    "sensor_oil_temp__plastic",
+    "sensor_oil_temp__rubber",
+    "sensor_oil_temp__steel"
+   ]
+  },
+  {
+   "component_id": "sensor_rpm",
+   "subsystem": "sensors",
+   "cylinder": null,
+   "nodes": [
+    "sensor_rpm__brass",
+    "sensor_rpm__loom",
+    "sensor_rpm__plastic",
+    "sensor_rpm__rubber",
+    "sensor_rpm__steel"
+   ]
+  },
+  {
+   "component_id": "starter",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "starter__cast",
+    "starter__copper",
+    "starter__paint_black",
+    "starter__plastic",
+    "starter__steel",
+    "starter__steel_dark",
+    "starter__zinc"
+   ]
+  },
+  {
+   "component_id": "starter_pinion",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "starter_pinion__steel"
+   ]
+  },
+  {
+   "component_id": "thermostat",
+   "subsystem": "cooling",
+   "cylinder": null,
+   "nodes": [
+    "thermostat__cast",
+    "thermostat__machined",
+    "thermostat__rubber",
+    "thermostat__steel_dark",
+    "thermostat__zinc"
+   ]
+  },
+  {
+   "component_id": "throttle",
+   "subsystem": "induction",
+   "cylinder": null,
+   "nodes": [
+    "throttle__cast",
+    "throttle__plastic",
+    "throttle__steel_dark",
+    "throttle__zinc"
+   ]
+  },
+  {
+   "component_id": "timing_chain",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "timing_chain__steel",
+    "timing_chain__steel_dark"
+   ]
+  },
+  {
+   "component_id": "timing_cover",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "timing_cover__cast_light",
+    "timing_cover__rubber",
+    "timing_cover__zinc"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "turbo_ducts",
+   "subsystem": "turbo",
+   "cylinder": null,
+   "nodes": [
+    "turbo_ducts__machined",
+    "turbo_ducts__rubber",
+    "turbo_ducts__steel"
+   ]
+  },
+  {
+   "component_id": "turbo_oil_drain",
+   "subsystem": "turbo",
+   "cylinder": null,
+   "nodes": [
+    "turbo_oil_drain__steel"
+   ]
+  },
+  {
+   "component_id": "turbo_oil_feed",
+   "subsystem": "turbo",
+   "cylinder": null,
+   "nodes": [
+    "turbo_oil_feed__brass",
+    "turbo_oil_feed__steel"
+   ]
+  },
+  {
+   "component_id": "turbo_rotor",
+   "subsystem": "turbo",
+   "cylinder": null,
+   "nodes": [
+    "turbo_rotor__exhaust_hot",
+    "turbo_rotor__machined",
+    "turbo_rotor__steel"
+   ],
+   "motion": {
+    "turbo_rotor__exhaust_hot": {
+     "kind": "spin",
+     "point": [
+      0.01,
+      0.312,
+      0.186
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 9
+    },
+    "turbo_rotor__machined": {
+     "kind": "spin",
+     "point": [
+      0.01,
+      0.312,
+      0.186
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 9
+    },
+    "turbo_rotor__steel": {
+     "kind": "spin",
+     "point": [
+      0.01,
+      0.312,
+      0.186
+     ],
+     "axis": [
+      1.0,
+      0.0,
+      -0.0
+     ],
+     "ratio": 9
+    }
+   }
+  },
+  {
+   "component_id": "turbocharger",
+   "subsystem": "turbo",
+   "cylinder": null,
+   "nodes": [
+    "turbocharger__cast",
+    "turbocharger__cast_iron",
+    "turbocharger__steel"
+   ]
+  },
+  {
+   "component_id": "valve_cover",
+   "subsystem": "core",
+   "cylinder": null,
+   "nodes": [
+    "valve_cover__cast_light",
+    "valve_cover__steel_dark",
+    "valve_cover__zinc"
+   ],
+   "glass": true
+  },
+  {
+   "component_id": "valves_1",
+   "subsystem": "combustion",
+   "cylinder": 1,
+   "nodes": [
+    "valves_1__steel",
+    "valves_1__steel_dark"
+   ]
+  },
+  {
+   "component_id": "valves_2",
+   "subsystem": "combustion",
+   "cylinder": 2,
+   "nodes": [
+    "valves_2__steel",
+    "valves_2__steel_dark"
+   ]
+  },
+  {
+   "component_id": "valves_3",
+   "subsystem": "combustion",
+   "cylinder": 3,
+   "nodes": [
+    "valves_3__steel",
+    "valves_3__steel_dark"
+   ]
+  },
+  {
+   "component_id": "valves_4",
+   "subsystem": "combustion",
+   "cylinder": 4,
+   "nodes": [
+    "valves_4__steel",
+    "valves_4__steel_dark"
+   ]
+  },
+  {
+   "component_id": "wastegate",
+   "subsystem": "turbo",
+   "cylinder": null,
+   "nodes": [
+    "wastegate__rubber",
+    "wastegate__steel",
+    "wastegate__zinc_yellow"
+   ]
+  },
+  {
+   "component_id": "water_pump",
+   "subsystem": "cooling",
+   "cylinder": null,
+   "nodes": [
+    "water_pump__cast",
+    "water_pump__steel",
+    "water_pump__steel_dark"
+   ]
+  },
+  {
+   "component_id": "wiring_harness",
+   "subsystem": "electrical",
+   "cylinder": null,
+   "nodes": [
+    "wiring_harness__loom",
+    "wiring_harness__steel",
+    "wiring_harness__steel_dark",
+    "wiring_harness__zinc"
+   ]
+  }
+ ],
+ "unassigned_nodes": []
 }

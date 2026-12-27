@@ -10,6 +10,7 @@ Implements ingest(frame, truth): processing a live tick and ingesting a replayed
 from __future__ import annotations
 
 import copy
+import logging
 import json
 import re
 import threading
@@ -46,6 +47,7 @@ from backend.mission.reliability import ISR_18H_PROFILE
 from backend.mission.glide import UAVGlidePolar
 from backend.diagnose.directive import directive, status_hypotheses
 from backend.diagnose.fly_memory import FlyMemory
+from backend.diagnose.lesson_book import LessonBook
 from backend.diagnose.isolator import BayesianIsolator
 from backend.mission.executive import MissionExecutive, applies, load_mission
 from backend.recording.recorder import SortieRecorder
@@ -54,6 +56,7 @@ from backend.status.evaluator import StatusEvaluator
 
 DT = 1.0                      # simulated seconds per tick (calibrated at this cadence)
 MC_TRIALS = 4000                 # mission-reliability Monte Carlo trials per evaluation (numerical setting)
+logger = logging.getLogger("anumaan.runtime")
 UKF_EVERY = 5                  # observer update every 5 ticks (its own dt is the real elapsed time)
 RELIABILITY_EVERY_S = 30.0       # simulated seconds between mission-reliability Monte Carlo reruns
 WARMUP_TICKS = 900            # ground run-up used to calibrate this tail
@@ -190,6 +193,7 @@ class EngineRuntime:
         self.position: Dict[str, float] = {"lat": float(_start["lat"]), "lon": float(_start["lon"])}
         self.isolator: Optional[BayesianIsolator] = None          # built on the detector's channels at calibration
         self.fly_memory: Optional[FlyMemory] = None               # D92: second opinion on the same residual
+        self.lesson_book: Optional[LessonBook] = None             # D118: keeps what the memory learned across restarts
         self._second_opinion: Optional[Dict[str, Any]] = None
         self._cases: Dict[str, tuple] = {}                        # fault id -> (memory key, averaged residual) last diagnosed
         self._cached_hypotheses: List[Dict[str, Any]] = []
@@ -261,6 +265,8 @@ class EngineRuntime:
             self.detector, self.sensor_fdi = detector, sensor_fdi
             self.isolator = BayesianIsolator(self.engine_id, self.detector.cal.channel_names())
             self.fly_memory = FlyMemory(self.isolator)
+            if self.lesson_book is not None:
+                self.lesson_book.teach(self.fly_memory, self.isolator.channels)
             self.ticks_since_calibration = 0
             self.trends = TrendTracker(self.cfg.limits or {}, self.detector.cal.channel_names(), self.detector.cal.sigma)
             self.adaptive = AdaptiveBaseline(self.detector.cal, self.tail_id)
@@ -404,11 +410,24 @@ class EngineRuntime:
             case = self._cases.pop(fault_id, None) if fault_id else None
             if case is not None and self.fly_memory is not None:
                 self.fly_memory.learn(*case)               # the sign-off confirms the diagnosis: one more lesson (D92)
+                if self.lesson_book is not None:
+                    try:
+                        self.lesson_book.add(*case, self.isolator.channels)
+                    except OSError as exc:                 # a full disk must not stop a repair from being signed off
+                        logger.error("%s: the lesson was learned but could not be saved: %s", self.engine_id, exc)
             if fault_id:
                 self.source.faults[:] = [f for f in self.source.faults if f.fault_id != fault_id]
                 self.injected[:] = [f for f in self.injected if f.get("mode") != fault_id]
             self._reset_inference()
             return before - len(self.source.faults)
+
+    def keep_lessons(self, book: LessonBook) -> int:
+        """Teach the fault memory what earlier runs learned, and write down what it learns from now on."""
+        with self._lock:
+            self.lesson_book = book
+            if self.fly_memory is None or self.isolator is None:      # a live engine is still learning: taught when it is done
+                return 0
+            return book.teach(self.fly_memory, self.isolator.channels)
 
     def _reset_inference(self) -> None:
         """Restart detection, isolation, trends and caches (after clearing or repairing faults); caller holds the lock."""

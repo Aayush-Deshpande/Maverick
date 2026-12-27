@@ -25,6 +25,7 @@ from backend.runtime.hub import load_runtime_settings
 logger = logging.getLogger("anumaan.commands")
 
 _SETTINGS = load_runtime_settings()["security"]
+MAX_KEYS = 5000
 
 
 def cors_origins() -> List[str]:
@@ -44,6 +45,8 @@ class RateLimiter:
     def allow(self, key: str, now: Optional[float] = None) -> bool:
         now = time.monotonic() if now is None else now
         with self._lock:
+            if len(self._hits) > MAX_KEYS:                       # visitors come and go: forget those whose window has passed
+                self._hits = {k: h for k, h in self._hits.items() if h and now - h[-1] < self.window_s}
             hits = self._hits.setdefault(key, deque())
             while hits and now - hits[0] >= self.window_s:
                 hits.popleft()

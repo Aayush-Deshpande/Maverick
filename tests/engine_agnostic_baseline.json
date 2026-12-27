@@ -1,15 +1,35 @@
 {
-  "backend/agent/copilot.py": {
-    "brand": 12,
+  "backend/agent/backup.py": {
+    "brand": 0,
     "cyl": 0,
-    "model": 8
+    "model": 0
+  },
+  "backend/agent/checks.py": {
+    "brand": 0,
+    "cyl": 0,
+    "model": 0
+  },
+  "backend/agent/context.py": {
+    "brand": 0,
+    "cyl": 0,
+    "model": 0
+  },
+  "backend/agent/converse.py": {
+    "brand": 0,
+    "cyl": 0,
+    "model": 0
   },
   "backend/agent/diagnostic_agent.py": {
     "brand": 14,
     "cyl": 0,
     "model": 11
   },
-  "backend/agent/guardrails.py": {
+  "backend/agent/lookups.py": {
+    "brand": 0,
+    "cyl": 0,
+    "model": 0
+  },
+  "backend/agent/providers.py": {
     "brand": 0,
     "cyl": 0,
     "model": 0
@@ -65,6 +85,11 @@
     "model": 0
   },
   "backend/faults/registry.py": {
+    "brand": 0,
+    "cyl": 0,
+    "model": 0
+  },
+  "backend/knowledge/index.py": {
     "brand": 0,
     "cyl": 0,
     "model": 0
@@ -170,6 +195,11 @@
     "model": 0
   },
   "backend/server/api_v1.py": {
+    "brand": 0,
+    "cyl": 0,
+    "model": 0
+  },
+  "backend/server/copilot_api.py": {
     "brand": 0,
     "cyl": 0,
     "model": 0

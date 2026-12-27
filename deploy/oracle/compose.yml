@@ -10,7 +10,9 @@ services:
   api:
     image: anumaan:${ANUMAAN_TAG:?set by deploy.sh}
     environment:
-      ANUMAAN_ISOLATION: shared
+      ANUMAAN_ISOLATION: session          # each visitor gets a private simulation, up to sessions.max_sessions
+      ANUMAAN_OVERFLOW: common            # later visitors share one more
+      ANUMAAN_MONTHLY_DATA_LIMIT_GB: 5000 # never a bill: half of the free 10 TB; then this server stops serving (D117)
       ANUMAAN_LLM_PROVIDER: ${ANUMAAN_LLM_PROVIDER:-none}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
       ANUMAAN_CORS_ORIGINS: ${ANUMAAN_CORS_ORIGINS:?the website addresses, in /opt/anumaan/.env}

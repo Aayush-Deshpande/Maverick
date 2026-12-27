@@ -83,14 +83,15 @@
         },
         "rotax_914": {
           "now": [
-            "cylinder_head_{cyl}"
+            "spark_plugs_{cyl}"
           ],
           "marker": false,
           "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "cylinder_head_{cyl}"
+            "spark_plugs_{cyl}",
+            "ignition_coils"
           ],
           "marker": false,
           "marker_for": null
@@ -156,14 +157,18 @@
         },
         "rotax_914": {
           "now": [
-            "cylinder_head_{cyl}"
+            "cylinder_head_{cyl}",
+            "piston_{cyl}",
+            "valves_{cyl}"
           ],
           "marker": false,
           "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "cylinder_head_{cyl}"
+            "cylinder_head_{cyl}",
+            "piston_{cyl}",
+            "valves_{cyl}"
           ],
           "marker": false,
           "marker_for": null
@@ -179,7 +184,7 @@
         "vrde_jayem_2_2l": {
           "now": [
             "injector_{cyl}",
-            "fuel_line_hp_{cyl}"
+            "fuel_line_{cyl}"
           ],
           "marker": false,
           "marker_for": null
@@ -253,6 +258,10 @@
         },
         "rotax_914": {
           "now": [
+            "piston_1",
+            "piston_2",
+            "piston_3",
+            "piston_4",
             "cylinder_head_1",
             "cylinder_head_2",
             "cylinder_head_3",
@@ -263,6 +272,10 @@
         },
         "rotax_915is": {
           "now": [
+            "piston_1",
+            "piston_2",
+            "piston_3",
+            "piston_4",
             "cylinder_head_1",
             "cylinder_head_2",
             "cylinder_head_3",
@@ -316,7 +329,15 @@
           "channel": "rpm",
           "direction": -1,
           "min_delta": 50,
-          "unit": "rpm"
+          "unit": "rpm",
+          "applies_when": [
+            {
+              "field": "propeller_governor",
+              "in": [
+                false
+              ]
+            }
+          ]
         },
         {
           "channel": "egt[*]",
@@ -351,14 +372,17 @@
           "marker_for": null
         },
         "rotax_914": {
-          "now": [],
-          "marker": true,
-          "marker_for": "ignition CDI modules"
+          "now": [
+            "ignition_modules",
+            "ignition_cables"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "ecu",
-            "fusebox"
+            "ignition_coils",
+            "ecu"
           ],
           "marker": false,
           "marker_for": null
@@ -446,10 +470,11 @@
         },
         "rotax_915is": {
           "now": [
-            "intake_manifold"
+            "injector_{cyl}",
+            "fuel_rail"
           ],
-          "marker": true,
-          "marker_for": "injector of cylinder {cyl}"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -547,7 +572,7 @@
         "vrde_jayem_2_2l": {
           "now": [
             "injector_{cyl}",
-            "fuel_line_hp_{cyl}"
+            "fuel_line_{cyl}"
           ],
           "marker": false,
           "marker_for": null
@@ -643,10 +668,10 @@
         },
         "rotax_915is": {
           "now": [
-            "intake_manifold"
+            "injector_{cyl}"
           ],
-          "marker": true,
-          "marker_for": "injector of cylinder {cyl}"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null,
@@ -890,19 +915,24 @@
           "marker_for": null
         },
         "rotax_914": {
-          "now": ["intake_manifold"],
-          "marker": true,
-          "marker_for": "carburettors (on the intake manifold)"
+          "now": [
+            "fuel_pumps"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "rotax_915is": {
-          "now": [],
-          "marker": true,
-          "marker_for": "fuel pump"
+          "now": [
+            "fuel_pumps",
+            "fuel_pressure_regulator",
+            "sensor_fuel_press"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "austro_ae300": {
           "now": [
             "fuel_metering_unit",
-            "aux_fuel_pump",
             "sensor_fuel_low_press"
           ],
           "marker": false,
@@ -910,7 +940,8 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "fuel_filter"
+            "fuel_metering_unit",
+            "fuel_return"
           ],
           "marker": false,
           "marker_for": null
@@ -985,23 +1016,26 @@
           "marker_for": null
         },
         "rotax_914": {
-          "now": [],
-          "marker": true,
-          "marker_for": "ignition CDI modules"
+          "now": [
+            "ignition_modules",
+            "sensor_rpm"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "ecu"
+            "ecu",
+            "sensor_crank"
           ],
           "marker": false,
           "marker_for": null
         },
         "austro_ae300": {
           "now": [
-            "ecu_lane_a",
-            "ecu_lane_b",
             "sensor_cam",
-            "sensor_crank"
+            "sensor_crank",
+            "wiring_harness"
           ],
           "marker": false,
           "marker_for": null
@@ -1054,7 +1088,15 @@
           "channel": "rpm",
           "direction": -1,
           "min_delta": 50,
-          "unit": "rpm"
+          "unit": "rpm",
+          "applies_when": [
+            {
+              "field": "propeller_governor",
+              "in": [
+                false
+              ]
+            }
+          ]
         }
       ],
       "detect_window_s": 120,
@@ -1076,10 +1118,11 @@
       "components": {
         "rotax_914": {
           "now": [
-            "intake_manifold"
+            "carburettor_1",
+            "carburettor_2"
           ],
-          "marker": true,
-          "marker_for": "carburettors 1-2"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -1140,31 +1183,31 @@
         },
         "rotax_914": {
           "now": [
-            "intake_manifold"
+            "air_filter"
           ],
-          "marker": true,
-          "marker_for": "air filter"
+          "marker": false,
+          "marker_for": null
         },
         "rotax_915is": {
-          "now": [
-            "intake_manifold"
-          ],
-          "marker": true,
-          "marker_for": "air filter"
-        },
-        "austro_ae300": {
           "now": [
             "air_filter"
           ],
           "marker": false,
           "marker_for": null
         },
+        "austro_ae300": {
+          "now": [
+            "turbocharger"
+          ],
+          "marker": false,
+          "marker_for": null
+        },
         "vrde_jayem_2_2l": {
           "now": [
-            "intake_manifold"
+            "air_filter"
           ],
-          "marker": true,
-          "marker_for": "air filter"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -1227,14 +1270,15 @@
       "components": {
         "rotax_914": {
           "now": [
-            "turbo_compressor",
-            "intake_manifold"
+            "boost_pipes",
+            "airbox"
           ],
           "marker": false,
           "marker_for": null
         },
         "rotax_915is": {
           "now": [
+            "boost_pipes",
             "intercooler"
           ],
           "marker": false,
@@ -1243,7 +1287,7 @@
         "austro_ae300": {
           "now": [
             "boost_pipes",
-            "intercooler"
+            "intake_manifold"
           ],
           "marker": false,
           "marker_for": null
@@ -1251,7 +1295,8 @@
         "vrde_jayem_2_2l": {
           "now": [
             "turbo_ducts",
-            "intercooler"
+            "throttle",
+            "intake_manifold"
           ],
           "marker": false,
           "marker_for": null
@@ -1317,24 +1362,28 @@
       "components": {
         "rotax_914": {
           "now": [
-            "wastegate"
+            "wastegate",
+            "wastegate_servo",
+            "turbo_control_unit"
           ],
           "marker": false,
           "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "turbocharger"
+            "wastegate",
+            "magneto_valve_block"
           ],
           "marker": false,
           "marker_for": null
         },
         "austro_ae300": {
           "now": [
-            "turbocharger"
+            "wastegate",
+            "boost_pressure_actuator"
           ],
-          "marker": true,
-          "marker_for": "VGT actuator"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
@@ -1399,24 +1448,28 @@
       "components": {
         "rotax_914": {
           "now": [
-            "wastegate"
+            "wastegate",
+            "wastegate_servo",
+            "turbo_control_unit"
           ],
           "marker": false,
           "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "turbocharger"
+            "wastegate",
+            "magneto_valve_block"
           ],
           "marker": false,
           "marker_for": null
         },
         "austro_ae300": {
           "now": [
-            "turbocharger"
+            "wastegate",
+            "boost_pressure_actuator"
           ],
-          "marker": true,
-          "marker_for": "VGT actuator"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
@@ -1480,18 +1533,12 @@
       "components": {
         "rotax_914": {
           "now": [
-            "turbo_compressor",
-            "turbo_turbine"
+            "turbocharger"
           ],
           "marker": false,
           "marker_for": null
         },
         "rotax_915is": {
-          "now": ["turbocharger"],
-          "marker": false,
-          "marker_for": null
-        },
-        "austro_ae300": {
           "now": [
             "turbocharger",
             "turbo_oil_lines"
@@ -1499,12 +1546,21 @@
           "marker": false,
           "marker_for": null
         },
+        "austro_ae300": {
+          "now": [
+            "turbocharger",
+            "turbo_rotor",
+            "turbo_oil_lines"
+          ],
+          "marker": false,
+          "marker_for": null
+        },
         "vrde_jayem_2_2l": {
           "now": [
-            "turbo_hp",
-            "turbo_lp",
-            "turbo_oil_drain",
-            "turbo_oil_feed"
+            "turbocharger",
+            "turbo_rotor",
+            "turbo_oil_feed",
+            "turbo_oil_drain"
           ],
           "marker": false,
           "marker_for": null
@@ -1583,7 +1639,7 @@
         },
         "austro_ae300": {
           "now": [
-            "intercooler",
+            "intake_manifold",
             "sensor_charge_air_temp"
           ],
           "marker": false,
@@ -1591,7 +1647,7 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "intercooler",
+            "throttle",
             "sensor_charge_air_temp"
           ],
           "marker": false,
@@ -1661,12 +1717,15 @@
       "description": "cooling air degradation",
       "components": {
         "rotax_912is": {
-          "now": ["cooling_air_baffle"],
+          "now": [
+            "cooling_air_baffle"
+          ],
           "marker": true,
           "marker_for": "cylinder {cyl} cooling"
         },
         "rotax_914": {
           "now": [
+            "cylinder_barrel_{cyl}",
             "cylinder_head_{cyl}"
           ],
           "marker": false,
@@ -1674,7 +1733,8 @@
         },
         "rotax_915is": {
           "now": [
-            "cylinder_head_{cyl}"
+            "cylinder_barrel_{cyl}",
+            "air_baffles"
           ],
           "marker": false,
           "marker_for": null
@@ -1741,15 +1801,22 @@
         },
         "rotax_914": {
           "now": [
-            "coolant_lines"
+            "water_pump",
+            "coolant_hoses",
+            "expansion_tank"
           ],
           "marker": false,
           "marker_for": null
         },
         "rotax_915is": {
-          "now": ["coolant_hoses"],
-          "marker": true,
-          "marker_for": "water pump"
+          "now": [
+            "water_pump",
+            "coolant_hoses",
+            "expansion_tank",
+            "sensor_coolant_temp"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "austro_ae300": {
           "now": [
@@ -1825,31 +1892,35 @@
         },
         "rotax_914": {
           "now": [
-            "coolant_lines"
+            "coolant_hoses",
+            "water_pump"
           ],
-          "marker": true,
-          "marker_for": "radiator"
+          "marker": false,
+          "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "coolant_hoses"
+            "coolant_hoses",
+            "water_pump"
           ],
-          "marker": true,
-          "marker_for": "radiator"
+          "marker": false,
+          "marker_for": null
         },
         "austro_ae300": {
           "now": [
-            "water_pump"
+            "coolant_hoses",
+            "thermostat"
           ],
-          "marker": true,
-          "marker_for": "radiator"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "water_pump"
+            "coolant_hoses",
+            "thermostat"
           ],
-          "marker": true,
-          "marker_for": "radiator"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -1906,10 +1977,10 @@
       "components": {
         "austro_ae300": {
           "now": [
-            "water_pump"
+            "thermostat"
           ],
-          "marker": true,
-          "marker_for": "thermostat"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
@@ -1981,22 +2052,27 @@
         },
         "rotax_914": {
           "now": [
-            "crankcase"
+            "oil_pump",
+            "oil_filter",
+            "sensor_oil_press"
           ],
-          "marker": true,
-          "marker_for": "oil tank / oil pump"
+          "marker": false,
+          "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "oil_tank"
+            "oil_pump",
+            "oil_filter",
+            "sensor_oil_press"
           ],
           "marker": false,
           "marker_for": null
         },
         "austro_ae300": {
           "now": [
-            "oil_sump",
+            "oil_pump",
             "oil_filter",
+            "oil_sump",
             "sensor_oil_press"
           ],
           "marker": false,
@@ -2004,8 +2080,9 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "oil_sump",
+            "oil_pump",
             "oil_filter",
+            "oil_sump",
             "sensor_oil_press"
           ],
           "marker": false,
@@ -2066,14 +2143,16 @@
         },
         "rotax_914": {
           "now": [
-            "crankcase"
+            "oil_tank",
+            "oil_lines"
           ],
-          "marker": true,
-          "marker_for": "oil tank"
+          "marker": false,
+          "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "oil_tank"
+            "oil_tank",
+            "oil_lines"
           ],
           "marker": false,
           "marker_for": null
@@ -2155,14 +2234,20 @@
           "marker_for": "oil cooler"
         },
         "rotax_914": {
-          "now": [],
-          "marker": true,
-          "marker_for": "oil cooler"
+          "now": [
+            "oil_lines",
+            "sensor_oil_temp"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "rotax_915is": {
-          "now": [],
-          "marker": true,
-          "marker_for": "oil cooler"
+          "now": [
+            "oil_lines",
+            "sensor_oil_temp"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "austro_ae300": {
           "now": [
@@ -2240,21 +2325,24 @@
         },
         "rotax_914": {
           "now": [
-            "crankcase"
+            "main_bearings",
+            "crankshaft"
           ],
           "marker": false,
           "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "crankcase"
+            "main_bearings",
+            "crankshaft"
           ],
           "marker": false,
           "marker_for": null
         },
         "austro_ae300": {
           "now": [
-            "engine_block",
+            "main_bearings",
+            "crankshaft",
             "oil_filter"
           ],
           "marker": false,
@@ -2262,7 +2350,8 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "engine_block",
+            "main_bearings",
+            "crankshaft",
             "oil_filter"
           ],
           "marker": false,
@@ -2331,6 +2420,7 @@
         },
         "rotax_914": {
           "now": [
+            "gearbox_gears",
             "gearbox"
           ],
           "marker": false,
@@ -2338,6 +2428,7 @@
         },
         "rotax_915is": {
           "now": [
+            "gearbox_gears",
             "gearbox"
           ],
           "marker": false,
@@ -2345,6 +2436,7 @@
         },
         "austro_ae300": {
           "now": [
+            "gearbox_gears",
             "gearbox",
             "sensor_gearbox_temp",
             "sensor_gearbox_press"
@@ -2354,6 +2446,7 @@
         },
         "vrde_jayem_2_2l": {
           "now": [
+            "gearbox_gears",
             "gearbox",
             "sensor_gearbox_vibration"
           ],
@@ -2421,9 +2514,11 @@
           "marker_for": null
         },
         "rotax_915is": {
-          "now": ["gearbox"],
-          "marker": true,
-          "marker_for": "prop flange"
+          "now": [
+            "prop_flange"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "austro_ae300": {
           "now": [
@@ -2493,14 +2588,18 @@
           "marker_for": null
         },
         "rotax_914": {
-          "now": [],
-          "marker": true,
-          "marker_for": "engine mount"
+          "now": [
+            "engine_mount"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "rotax_915is": {
-          "now": [],
-          "marker": true,
-          "marker_for": "engine mount"
+          "now": [
+            "engine_mount"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "austro_ae300": {
           "now": [
@@ -2569,31 +2668,39 @@
         },
         "rotax_914": {
           "now": [
-            "cylinder_head_{cyl}"
+            "piston_{cyl}",
+            "cylinder_barrel_{cyl}",
+            "valves_{cyl}"
           ],
           "marker": false,
           "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "cylinder_head_{cyl}"
+            "piston_{cyl}",
+            "cylinder_barrel_{cyl}",
+            "valves_{cyl}"
           ],
           "marker": false,
           "marker_for": null
         },
         "austro_ae300": {
           "now": [
-            "cylinder_head"
+            "piston_{cyl}",
+            "cylinder_liner_{cyl}",
+            "valves_{cyl}"
           ],
-          "marker": true,
-          "marker_for": "cylinder {cyl}"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "cylinder_head"
+            "piston_{cyl}",
+            "cylinder_liner_{cyl}",
+            "valves_{cyl}"
           ],
-          "marker": true,
-          "marker_for": "cylinder {cyl}"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -2645,20 +2752,24 @@
       "description": "exhaust leak egt imbalance",
       "components": {
         "rotax_912is": {
-          "now": ["exhaust"],
+          "now": [
+            "exhaust"
+          ],
           "marker": true,
           "marker_for": "exhaust port of cylinder {cyl}"
         },
         "rotax_914": {
           "now": [
-            "cylinder_head_{cyl}"
+            "exhaust_pipe_{cyl}",
+            "sensor_egt_{cyl}"
           ],
           "marker": false,
           "marker_for": null
         },
         "rotax_915is": {
           "now": [
-            "cylinder_head_{cyl}"
+            "exhaust_pipe_{cyl}",
+            "sensor_egt_{cyl}"
           ],
           "marker": false,
           "marker_for": null
@@ -2741,14 +2852,18 @@
           "marker_for": null
         },
         "rotax_914": {
-          "now": ["crankcase"],
-          "marker": true,
-          "marker_for": "integrated generator (inside the crankcase)"
+          "now": [
+            "generator"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "rotax_915is": {
-          "now": ["crankcase"],
-          "marker": true,
-          "marker_for": "integrated generator (inside the crankcase)"
+          "now": [
+            "generator"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "austro_ae300": {
           "now": [
@@ -2822,16 +2937,18 @@
           "marker_for": null
         },
         "rotax_914": {
-          "now": [],
-          "marker": true,
-          "marker_for": "voltage regulator"
+          "now": [
+            "voltage_regulator"
+          ],
+          "marker": false,
+          "marker_for": null
         },
         "rotax_915is": {
           "now": [
             "fusebox"
           ],
-          "marker": true,
-          "marker_for": "voltage regulator"
+          "marker": false,
+          "marker_for": null
         },
         "austro_ae300": {
           "now": [
@@ -2917,7 +3034,9 @@
           "marker_for": "battery (airframe-mounted; 2D panel)"
         },
         "rotax_915is": {
-          "now": [],
+          "now": [
+            "starter"
+          ],
           "marker": true,
           "marker_for": "battery (airframe-mounted; 2D panel)"
         },
@@ -2996,11 +3115,11 @@
       "components": {
         "austro_ae300": {
           "now": [
-            "glow_plugs",
+            "glow_plug_{cyl}",
             "glow_control_unit"
           ],
-          "marker": true,
-          "marker_for": "glow plug {cyl} (all four are one object)"
+          "marker": false,
+          "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
@@ -3071,23 +3190,21 @@
         },
         "rotax_915is": {
           "now": [
-            "ecu",
-            "fusebox"
+            "ecu"
           ],
           "marker": false,
           "marker_for": null
         },
         "austro_ae300": {
           "now": [
-            "ecu_lane_a"
+            "wiring_harness"
           ],
           "marker": false,
           "marker_for": null
         },
         "vrde_jayem_2_2l": {
           "now": [
-            "ecu_lane_a",
-            "ecu_lane_b"
+            "wiring_harness"
           ],
           "marker": false,
           "marker_for": null
@@ -3160,12 +3277,19 @@
           "marker": false,
           "marker_for": null
         },
+        "rotax_914": {
+          "now": [
+            "prop_governor"
+          ],
+          "marker": false,
+          "marker_for": null
+        },
         "rotax_915is": {
           "now": [
-            "gearbox"
+            "prop_governor"
           ],
-          "marker": true,
-          "marker_for": "prop_governor"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -3232,7 +3356,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -3241,7 +3365,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -3276,7 +3400,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -3306,19 +3430,93 @@
         },
         "rotax_915is": {
           "by_channel": {
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "coolant_t": [
+              "sensor_coolant_temp"
+            ],
+            "map_kpa": [
+              "sensor_manifold_pressure"
+            ],
+            "charge_t": [
+              "sensor_charge_air_temp"
+            ],
+            "rpm": [
+              "sensor_crank"
+            ],
+            "fuel_p": [
+              "sensor_fuel_press"
+            ],
+            "bus_v": [
+              "fusebox"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
             "*": [
               "ecu"
             ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         },
         "rotax_914": {
           "by_channel": {
-            "*": []
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[2]": [
+              "sensor_cht_2"
+            ],
+            "cht[3]": [
+              "sensor_cht_3"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "map_kpa": [
+              "sensor_airbox_press"
+            ],
+            "charge_t": [
+              "sensor_airbox_temp"
+            ],
+            "rpm": [
+              "sensor_rpm"
+            ],
+            "fuel_p": [
+              "fuel_pumps"
+            ],
+            "coolant_t": [
+              "expansion_tank"
+            ],
+            "bus_v": [
+              "voltage_regulator"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
+            "*": [
+              "turbo_control_unit"
+            ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -3385,7 +3583,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -3394,7 +3592,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -3429,7 +3627,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -3459,19 +3657,93 @@
         },
         "rotax_915is": {
           "by_channel": {
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "coolant_t": [
+              "sensor_coolant_temp"
+            ],
+            "map_kpa": [
+              "sensor_manifold_pressure"
+            ],
+            "charge_t": [
+              "sensor_charge_air_temp"
+            ],
+            "rpm": [
+              "sensor_crank"
+            ],
+            "fuel_p": [
+              "sensor_fuel_press"
+            ],
+            "bus_v": [
+              "fusebox"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
             "*": [
               "ecu"
             ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         },
         "rotax_914": {
           "by_channel": {
-            "*": []
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[2]": [
+              "sensor_cht_2"
+            ],
+            "cht[3]": [
+              "sensor_cht_3"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "map_kpa": [
+              "sensor_airbox_press"
+            ],
+            "charge_t": [
+              "sensor_airbox_temp"
+            ],
+            "rpm": [
+              "sensor_rpm"
+            ],
+            "fuel_p": [
+              "fuel_pumps"
+            ],
+            "coolant_t": [
+              "expansion_tank"
+            ],
+            "bus_v": [
+              "voltage_regulator"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
+            "*": [
+              "turbo_control_unit"
+            ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -3538,7 +3810,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -3547,7 +3819,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -3582,7 +3854,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -3612,19 +3884,93 @@
         },
         "rotax_915is": {
           "by_channel": {
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "coolant_t": [
+              "sensor_coolant_temp"
+            ],
+            "map_kpa": [
+              "sensor_manifold_pressure"
+            ],
+            "charge_t": [
+              "sensor_charge_air_temp"
+            ],
+            "rpm": [
+              "sensor_crank"
+            ],
+            "fuel_p": [
+              "sensor_fuel_press"
+            ],
+            "bus_v": [
+              "fusebox"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
             "*": [
               "ecu"
             ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         },
         "rotax_914": {
           "by_channel": {
-            "*": []
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[2]": [
+              "sensor_cht_2"
+            ],
+            "cht[3]": [
+              "sensor_cht_3"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "map_kpa": [
+              "sensor_airbox_press"
+            ],
+            "charge_t": [
+              "sensor_airbox_temp"
+            ],
+            "rpm": [
+              "sensor_rpm"
+            ],
+            "fuel_p": [
+              "fuel_pumps"
+            ],
+            "coolant_t": [
+              "expansion_tank"
+            ],
+            "bus_v": [
+              "voltage_regulator"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
+            "*": [
+              "turbo_control_unit"
+            ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -3691,7 +4037,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -3700,7 +4046,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -3735,7 +4081,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -3765,19 +4111,93 @@
         },
         "rotax_915is": {
           "by_channel": {
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "coolant_t": [
+              "sensor_coolant_temp"
+            ],
+            "map_kpa": [
+              "sensor_manifold_pressure"
+            ],
+            "charge_t": [
+              "sensor_charge_air_temp"
+            ],
+            "rpm": [
+              "sensor_crank"
+            ],
+            "fuel_p": [
+              "sensor_fuel_press"
+            ],
+            "bus_v": [
+              "fusebox"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
             "*": [
               "ecu"
             ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         },
         "rotax_914": {
           "by_channel": {
-            "*": []
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[2]": [
+              "sensor_cht_2"
+            ],
+            "cht[3]": [
+              "sensor_cht_3"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "map_kpa": [
+              "sensor_airbox_press"
+            ],
+            "charge_t": [
+              "sensor_airbox_temp"
+            ],
+            "rpm": [
+              "sensor_rpm"
+            ],
+            "fuel_p": [
+              "fuel_pumps"
+            ],
+            "coolant_t": [
+              "expansion_tank"
+            ],
+            "bus_v": [
+              "voltage_regulator"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
+            "*": [
+              "turbo_control_unit"
+            ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -3844,7 +4264,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -3853,7 +4273,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -3888,7 +4308,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -3918,19 +4338,93 @@
         },
         "rotax_915is": {
           "by_channel": {
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "coolant_t": [
+              "sensor_coolant_temp"
+            ],
+            "map_kpa": [
+              "sensor_manifold_pressure"
+            ],
+            "charge_t": [
+              "sensor_charge_air_temp"
+            ],
+            "rpm": [
+              "sensor_crank"
+            ],
+            "fuel_p": [
+              "sensor_fuel_press"
+            ],
+            "bus_v": [
+              "fusebox"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
             "*": [
               "ecu"
             ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         },
         "rotax_914": {
           "by_channel": {
-            "*": []
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[2]": [
+              "sensor_cht_2"
+            ],
+            "cht[3]": [
+              "sensor_cht_3"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "map_kpa": [
+              "sensor_airbox_press"
+            ],
+            "charge_t": [
+              "sensor_airbox_temp"
+            ],
+            "rpm": [
+              "sensor_rpm"
+            ],
+            "fuel_p": [
+              "fuel_pumps"
+            ],
+            "coolant_t": [
+              "expansion_tank"
+            ],
+            "bus_v": [
+              "voltage_regulator"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
+            "*": [
+              "turbo_control_unit"
+            ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -3997,7 +4491,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -4006,7 +4500,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -4041,7 +4535,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -4071,19 +4565,93 @@
         },
         "rotax_915is": {
           "by_channel": {
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "coolant_t": [
+              "sensor_coolant_temp"
+            ],
+            "map_kpa": [
+              "sensor_manifold_pressure"
+            ],
+            "charge_t": [
+              "sensor_charge_air_temp"
+            ],
+            "rpm": [
+              "sensor_crank"
+            ],
+            "fuel_p": [
+              "sensor_fuel_press"
+            ],
+            "bus_v": [
+              "fusebox"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
             "*": [
               "ecu"
             ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         },
         "rotax_914": {
           "by_channel": {
-            "*": []
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[2]": [
+              "sensor_cht_2"
+            ],
+            "cht[3]": [
+              "sensor_cht_3"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "map_kpa": [
+              "sensor_airbox_press"
+            ],
+            "charge_t": [
+              "sensor_airbox_temp"
+            ],
+            "rpm": [
+              "sensor_rpm"
+            ],
+            "fuel_p": [
+              "fuel_pumps"
+            ],
+            "coolant_t": [
+              "expansion_tank"
+            ],
+            "bus_v": [
+              "voltage_regulator"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
+            "*": [
+              "turbo_control_unit"
+            ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null
@@ -4150,7 +4718,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "fuel_p": [
               "sensor_fuel_low_press"
@@ -4159,7 +4727,7 @@
               "sensor_fuel_rail_press"
             ],
             "rpm": [
-              "sensor_rpm",
+              "sensor_crank",
               "sensor_crank"
             ],
             "charge_t": [
@@ -4194,7 +4762,7 @@
               "sensor_boost"
             ],
             "fuel_flow": [
-              "sensor_fuel_flow"
+              "fuel_metering_unit"
             ],
             "rail_p": [
               "rail_pressure_sensor"
@@ -4224,19 +4792,93 @@
         },
         "rotax_915is": {
           "by_channel": {
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "coolant_t": [
+              "sensor_coolant_temp"
+            ],
+            "map_kpa": [
+              "sensor_manifold_pressure"
+            ],
+            "charge_t": [
+              "sensor_charge_air_temp"
+            ],
+            "rpm": [
+              "sensor_crank"
+            ],
+            "fuel_p": [
+              "sensor_fuel_press"
+            ],
+            "bus_v": [
+              "fusebox"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
             "*": [
               "ecu"
             ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         },
         "rotax_914": {
           "by_channel": {
-            "*": []
+            "egt[{cyl}]": [
+              "sensor_egt_{cyl}"
+            ],
+            "cht[2]": [
+              "sensor_cht_2"
+            ],
+            "cht[3]": [
+              "sensor_cht_3"
+            ],
+            "cht[{cyl}]": [
+              "cylinder_head_{cyl}"
+            ],
+            "oil_p": [
+              "sensor_oil_press"
+            ],
+            "oil_t": [
+              "sensor_oil_temp"
+            ],
+            "map_kpa": [
+              "sensor_airbox_press"
+            ],
+            "charge_t": [
+              "sensor_airbox_temp"
+            ],
+            "rpm": [
+              "sensor_rpm"
+            ],
+            "fuel_p": [
+              "fuel_pumps"
+            ],
+            "coolant_t": [
+              "expansion_tank"
+            ],
+            "bus_v": [
+              "voltage_regulator"
+            ],
+            "gearbox_t": [
+              "gearbox"
+            ],
+            "*": [
+              "turbo_control_unit"
+            ]
           },
-          "marker": true,
-          "marker_for": "sensor part (not modelled yet; label shows the channel)"
+          "marker": false,
+          "marker_for": null
         }
       },
       "channel_scope": null

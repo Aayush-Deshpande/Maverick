@@ -1,0 +1,1 @@
+{"name":"anumaan-web-models","private":true,"type":"module","description":"Makes the web copies of the engine models (offline tool, not part of the website)","dependencies":{"@gltf-transform/core":"4.5.1","@gltf-transform/extensions":"4.5.1","@gltf-transform/functions":"4.5.1","draco3dgltf":"1.5.7"}}

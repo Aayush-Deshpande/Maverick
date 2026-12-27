@@ -1,7 +1,7 @@
 """AI-07 golden copilot answers: the whole chain on the live runtime (inject -> physics -> detection -> isolation ->
-copilot), no LLM (deterministic answer). For each golden case the answer must name the fault the TWIN diagnosed (equal
-to the injected one only because the evidence says so), give the registry's in-flight mitigation and maintenance
-action with its ATA chapter, report a non-GO status, and cite its sources. Evidence class SIMULATION."""
+copilot), no language model. For each golden case the answers must name the fault the TWIN diagnosed (equal to the injected
+one only because the evidence says so), give the registry's in-flight mitigation and maintenance action, and report a
+non-GO status; the ATA chapter is in the picture a model would get. Evidence class SIMULATION."""
 import json
 from pathlib import Path
 
@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 import backend.server.api_v1 as api_v1
 import backend.server.security as security
 from backend.runtime.hub import RuntimeHub
+from backend.server import copilot_api
 from backend.server.main import app
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -41,7 +42,16 @@ def client():
 @pytest.fixture(autouse=True)
 def no_limits(monkeypatch):
     monkeypatch.setattr(security, "RATE_LIMITER", security.RateLimiter(max_commands=1000, window_s=1.0))
-    monkeypatch.setenv("ANUMAAN_LLM_PROVIDER", "none")
+    for name in ("PER_MINUTE", "ADDRESS_PER_MINUTE"):
+        monkeypatch.setattr(copilot_api, name, security.RateLimiter(max_commands=1000, window_s=1.0))
+
+
+def ask(client, engine, message):
+    r = client.post("/api/v1/copilot/chat", json={"engine_id": engine, "message": message, "conversation_id": "golden"})
+    assert r.status_code == 200, r.text
+    done = [json.loads(x[6:]) for x in r.text.splitlines() if x.startswith("data: ")][-1]
+    assert done["type"] == "done" and done["by"] == "data" and done["model_calls"] == 0
+    return done["text"]
 
 
 @pytest.mark.parametrize("engine,fault,extra", CASES, ids=[f"{e}-{f}" for e, f, _ in CASES])
@@ -59,16 +69,12 @@ def test_golden_answer(client, engine, fault, extra):
         if top and top.get("fault_id") == fault and top.get("posterior", 0) >= 0.7:
             break
     assert top and top.get("fault_id") == fault, f"twin did not isolate {fault} on {engine}: top {top}"
-    ans = client.post("/api/v1/copilot/ask", json={"engine_id": engine, "question": "What is wrong and what do I do?"}).json()
-    s = {x["key"]: x["text"] for x in ans["sections"]}
     spec = REG[fault]
-    assert ans["mode"] == "deterministic"
-    assert not s["what"].startswith("Status GO")
-    assert s["confidence"].startswith(fault)
+    status, why, act, fix = (ask(client, engine, q) for q in ("What is going on?", "Why is this happening?", "What should I do now?", "How do I repair it?"))
+    name = top["name"].replace("_", " ").lower()
+    assert "status is GO" not in status and name in status and name in why
     mit = (spec["mitigation_inflight"]["text"]).split("{")[0].strip()[:40]
-    assert mit and mit in s["mitigation"], (mit, s["mitigation"])
-    act = (spec["maintenance_action"]["text"]).split("{")[0].strip()[:40]
-    assert act in s["fix"] and f"ATA {spec['ata_chapter']}" in s["fix"]
-    assert "tool:get_engine_state" in s["sources"] and "tool:get_hypotheses" in s["sources"]
-    assert f"registry {fault} maintenance_action" in s["sources"]
+    assert mit and mit in act, (mit, act)
+    assert (spec["maintenance_action"]["text"]).split("{")[0].strip()[:40] in fix
+    assert copilot_api._picture(api_v1.services(), engine)["diagnosis"][0]["ata_chapter"] == spec["ata_chapter"]
     client.delete(f"/api/v1/engines/{engine}/faults")

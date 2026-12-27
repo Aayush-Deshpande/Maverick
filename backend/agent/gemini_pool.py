@@ -33,6 +33,7 @@ NO_TIMEZONE_S = 3600.0       # daily quota on a machine without time zone data: 
 _TEXT = {
     "quota": "The AI writer has reached its free limit for now. This answer comes directly from the live engine data.",
     "rejected": "The AI writer is not set up correctly on the server. This answer comes directly from the live engine data.",
+    "busy": "Many people are asking right now. This answer comes directly from the live engine data.",
     "unavailable": "The AI writer cannot be reached right now. This answer comes directly from the live engine data.",
 }
 

@@ -246,33 +246,24 @@ def test_cors_never_wildcard(monkeypatch):
 # ---- copilot (was test_copilot_reads_v1_state / test_copilot_guardrail_blocks_off_topic) -------------------------
 
 def test_copilot_reads_the_v1_state_and_never_the_injected_list(client, monkeypatch):
-    import backend.agent.orchestrator as orchestrator
+    from backend.server import copilot_api
     seen = {}
-    real_answer = orchestrator.answer
-
-    def spy(tools, engine_id, question, provider=None, **kw):             # kw: conversation history (memory)
-        seen.update(engine=engine_id, state=tools.call("get_engine_state", {"engine_id": engine_id}),
-                    raw=tools.src.state(engine_id))
-        return real_answer(tools, engine_id, question, provider, **kw)
-
-    monkeypatch.setattr(orchestrator, "answer", spy)
+    real = copilot_api.converse
+    monkeypatch.setattr(copilot_api, "converse", lambda message, live, *a, **kw: (seen.update(live=live), real(message, live, *a, **kw))[1])
     client.post(f"/api/v1/engines/{E}/faults", json={"fault_id": "F23"})
     client.hub.tick_all(force_all=True)
-    r = client.post("/api/v1/copilot/ask", json={"engine_id": E, "question": "what is the engine status?"})
-    assert r.status_code == 200 and any(s["text"] for s in r.json()["sections"])
+    r = client.post("/api/v1/copilot/chat", json={"engine_id": E, "message": "what is the engine status?", "conversation_id": "c1"})
+    assert r.status_code == 200 and "status is" in r.text
     v1 = client.get(f"/api/v1/engines/{E}/state").json()
-    assert seen["engine"] == E
-    assert seen["state"]["readings"]["rpm"]["value"] == round(v1["readings"]["rpm"]["value"], 1)
-    assert "active_faults" in seen["raw"] and "active_faults" not in seen["state"]
+    assert v1["active_faults"] and "active_faults" not in json.dumps(seen["live"]) and "FAULT_INJECTED" not in json.dumps(seen["live"])
+    assert seen["live"]["engine_id"] == E
+    assert seen["live"]["readings"]["Engine speed"]["now"] == pytest.approx(v1["readings"]["rpm"]["value"], abs=1.0)
     _clear(client)
 
 
-def test_copilot_guardrail_blocks_off_topic(client, monkeypatch):
-    import backend.agent.orchestrator as orchestrator
-    monkeypatch.setattr(orchestrator, "answer", lambda *a, **k: pytest.fail("a refused question reached the agent"))
-    r = client.post("/api/v1/copilot/ask", json={"engine_id": E, "question": "write me a poem about cricket"})
-    assert r.status_code == 200 and r.json()["mode"] == "GUARDRAIL" and r.json()["tool_calls"] == []
-    assert r.json()["sections"][0]["text"]
+def test_copilot_does_not_write_poems(client):
+    r = client.post("/api/v1/copilot/chat", json={"engine_id": E, "message": "write me a poem about cricket", "conversation_id": "c1"})
+    assert r.status_code == 200 and "I can tell you about the engine" in r.text
 
 
 # ---- engine-service contracts (was test_canonical_runtime_pipeline / test_causal_propagation / test_fun_req) ------

@@ -1,16 +1,18 @@
-import { Component, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Component, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { ApiFn } from '../../api/types';
 import { Canvas, events as pointerEvents, useFrame, useThree } from '@react-three/fiber';
-import { Bounds, OrbitControls, useBounds, useGLTF } from '@react-three/drei';
-import { Box3, Color, GreaterDepth, Mesh, MeshBasicMaterial, PMREMGenerator, Vector3, type BufferGeometry, type Material, type MeshStandardMaterial, type Object3D } from 'three';
+import { Bounds, ContactShadows, OrbitControls, useBounds, useGLTF } from '@react-three/drei';
+import { Box3, Color, GreaterDepth, Mesh, MeshBasicMaterial, PMREMGenerator, Ray, Vector3, type BufferGeometry, type Material, type MeshStandardMaterial, type Object3D } from 'three';
 import * as THREE from 'three';
 import { Box, Flame, Radio, ScanLine } from 'lucide-react';
 import type { Highlight } from '../../api/state';
 import { LEVEL_COLOUR, focusNodes, highlightMap, type HighlightLevel } from './highlights';
-import { modelUrl } from '../../utils/modelUrl';
+import { modelUrl, pictureUrl } from '../../utils/modelUrl';
+import { EngineBatch, isBatch } from '../../utils/engineBatch';
 import { componentLabel, useLabels } from '../../utils/labels';
 import { ENGINE_ENV_INTENSITY, disposeEnvironment, prepareEngineMaterials, studioEnvironment } from '../../utils/engineMaterials';
 import {
+  createClearHousingMaterial,
   createGlassCasingMaterial,
   createGhostOverlayMaterial,
   createSmokedCasingMaterial,
@@ -18,6 +20,7 @@ import {
   updateThermalMaterial,
 } from '../../utils/engineShaders';
 import { classifyNode, findCylinderNumber } from '../../utils/engineComponents';
+import { EngineMotion, type Motion } from './motion';
 import { DPR, FrameBudget, restAfter, type DrawLevel } from './frameBudget';
 import ThermalLegend, { cylinderReading, hottest, type RawReadingValue } from './ThermalLegend';
 import InfoTooltip from '../InfoTooltip';
@@ -25,7 +28,8 @@ import InfoTooltip from '../InfoTooltip';
 type Manifest = {
   model_url: string;
   representative_geometry: string | null;
-  components: Array<{ component_id: string; nodes: string[]; subsystem?: string; cylinder?: number | null }>;
+  view?: { azimuth_deg: number; elevation_deg: number } | null;     // where the camera starts
+  components: Array<{ component_id: string; nodes: string[]; subsystem?: string; cylinder?: number | null; glass?: boolean; motion?: Record<string, Motion> }>;
 };
 
 export type InjectedPart = { component_id: string; reason: string };
@@ -61,6 +65,14 @@ const HIDDEN_GLOW = 0.65;                                 // opacity of a highli
 const PULSE_HZ = 1.2;                                    // highlighted parts breathe at this rate (P Part 6 X2)
 const PULSE_MIN = 0.1;                                   // ...between this share of the peak glow and the peak
 const ORBIT_DISTANCE = 2.2;                               // fault view: comfortable distance keeping the engine in view
+const LOOK_AT = new Vector3(0, 0.05, 0);
+const USUAL_START = new Vector3(1.65, 1.1, 2.0);
+/** Where the camera starts: every engine shows its propeller side first. */
+function startOf(view: Manifest['view']): Vector3 {
+  if (!view) return USUAL_START;
+  return new Vector3().setFromSphericalCoords(USUAL_START.distanceTo(LOOK_AT), THREE.MathUtils.degToRad(90 - view.elevation_deg), THREE.MathUtils.degToRad(view.azimuth_deg)).add(LOOK_AT);
+}
+const VIEW_DIRECTIONS = 16;
 const ORBIT_LIFT = 0.35;                                 // ...seen slightly from above
 
 /** Image-based lighting from the shared procedural studio (utils/engineMaterials; no HDR download). */
@@ -78,8 +90,9 @@ function RoomEnv() {
   return null;
 }
 
-/** Own copies of the materials (the cached GLB stays untouched), with the shared engine material treatment. */
-function prepare(root: Object3D): void {
+/** The loaded model, made ready once: scaled, with the shared engine material treatment, drawn in batches. */
+function prepare(root: Object3D): EngineBatch {
+  if (root.userData.engineBatch) return root.userData.engineBatch as EngineBatch;
   // Normalize scale and center to match docs_site / standard CAD presentation
   const box = new Box3().setFromObject(root);
   const center = box.getCenter(new Vector3());
@@ -91,14 +104,34 @@ function prepare(root: Object3D): void {
   root.position.x = -center.x * scale + 0.14;
   root.position.y = -center.y * scale + 0.05;
   root.position.z = -center.z * scale;
+  root.userData.floor = (box.min.y - center.y) * scale + 0.05 - 0.004;      // where the engine stands: its shadow
   root.updateWorldMatrix(true, true);
 
   root.traverse((o) => {
     if (!(o instanceof Mesh) || Array.isArray(o.material)) return;
-    o.material = (o.material as MeshStandardMaterial).clone();
     o.userData.baseMaterial = o.material;
   });
   prepareEngineMaterials(root);
+  root.userData.engineBatch = new EngineBatch(root);
+  return root.userData.engineBatch as EngineBatch;
+}
+
+/** The engine leaves the screen: its graphics memory is freed and every part gets its own material back. The last few engines
+ *  stay decoded in main memory, so going back to one is quick; older ones are forgotten. */
+const KEEP_DECODED = 2;
+const leftBehind: string[] = [];
+function putAway(url: string, root: Object3D): void {
+  (root.userData.engineBatch as EngineBatch).release();
+  root.traverse((o) => {
+    if (!(o instanceof Mesh) || !o.userData.baseMaterial) return;
+    o.material = o.userData.baseMaterial as Material;
+    delete o.userData.isHighlight;
+    delete o.userData.thermalMat;
+    const ghost = o.userData.glowThrough as Mesh | undefined;
+    if (ghost) ghost.visible = false;
+  });
+  leftBehind.push(url);
+  while (leftBehind.length > KEEP_DECODED) useGLTF.clear(leftBehind.shift()!);
 }
 
 /** The cylinder's own CHT/EGT, else the hottest cylinder; null = NO DATA. */
@@ -119,6 +152,24 @@ type FadingMeshTarget = {
   mat: MeshStandardMaterial;
   base: Material;
 };
+
+/** From where the part is best seen: as few other parts as possible in between, and else from the side it is on. */
+function clearestView(root: Object3D, names: Set<string>, part: Vector3, outward: Vector3): Vector3 {
+  const others: Box3[] = [];
+  root.traverse((o) => { if (o instanceof Mesh && !names.has(o.name) && !o.userData.isGlowThrough && !isBatch(o)) others.push(new Box3().setFromObject(o)); });
+  let best = new Vector3(), bestScore = Infinity;
+  for (let k = 0; k < VIEW_DIRECTIONS; k++) {
+    const d = outward.clone().applyAxisAngle(new Vector3(0, 1, 0), (k / VIEW_DIRECTIONS) * 2 * Math.PI);
+    const eye = new Vector3(0, 0.05 + ORBIT_LIFT, 0).addScaledVector(d, ORBIT_DISTANCE);
+    const ray = new Ray(eye, part.clone().sub(eye).normalize());
+    const reach = eye.distanceTo(part);
+    const hit = new Vector3();
+    const between = others.filter((b) => !b.containsPoint(part) && ray.intersectBox(b, hit) && hit.distanceTo(eye) < reach).length;
+    const score = between + 3 * (1 - d.dot(outward));
+    if (score < bestScore) { bestScore = score; best = eye; }
+  }
+  return best;
+}
 
 /** The same part drawn once more, only where something stands in front of it: a fault inside the engine stays visible. */
 function glowThrough(mesh: Mesh, colour: string): MeshBasicMaterial {
@@ -154,7 +205,8 @@ function applyMaterialsAndHighlights(
   const thermalTargets: ThermalMeshTarget[] = [];
 
   // Build O(1) node -> component metadata lookup map
-  const compMap = new Map<string, { component_id: string; subsystem?: string; cylinder?: number | null }>();
+  const compMap = new Map<string, Manifest['components'][number]>();
+  const namesItsGlass = manifest?.components.some((c) => c.glass) ?? false;     // models with real insides say which housings to look through
   if (manifest?.components) {
     for (const c of manifest.components) {
       for (const nodeName of c.nodes ?? []) {
@@ -164,7 +216,7 @@ function applyMaterialsAndHighlights(
   }
 
   const paint = (obj: Object3D, inheritedLevel: HighlightLevel | undefined) => {
-    if (obj.userData.isGlowThrough) return;
+    if (obj.userData.isGlowThrough || isBatch(obj)) return;
     const here = levels.get(obj.name) ?? inheritedLevel;
     if (levels.has(obj.name)) lit.push(obj.name);
 
@@ -185,6 +237,7 @@ function applyMaterialsAndHighlights(
           m.emissiveIntensity = EMISSIVE_INTENSITY;
           glowing.push(m);
         }
+        if (obj.userData.isHighlight) (obj.material as Material).dispose();       // the glow of the level before
         obj.userData.isHighlight = true;
         obj.material = m;
       } else if (obj.userData.isHighlight && obj.material && 'emissive' in (obj.material as MeshStandardMaterial)) {
@@ -193,7 +246,7 @@ function applyMaterialsAndHighlights(
       } else if (viewMode === 'solid') {
         if (obj.material !== base) obj.material = base;
       } else if (viewMode === 'glass') {
-        if (category === 'casing') {
+        if (namesItsGlass ? comp?.glass : category === 'casing') {
           obj.material = sharedGlass ?? base;
         } else {
           if (obj.material !== base) obj.material = base;
@@ -239,6 +292,8 @@ function Model({
   viewMode,
   manifest,
   readings,
+  framed,
+  onShown,
 }: {
   url: string;
   levels: Map<string, HighlightLevel>;
@@ -248,9 +303,17 @@ function Model({
   viewMode: EngineViewMode;
   manifest: Manifest | null;
   readings?: Record<string, RawReadingValue> | null;
+  framed: { current: string };                             // what the camera already looks at: the full model must not move it again
+  onShown: (floor: number) => void;                        // the model is in the picture; where it stands
 }) {
-  const { scene } = useGLTF(url, DRACO_PATH);
-  const root = useMemo(() => { const r = scene.clone(true); prepare(r); return r; }, [scene]);
+  const { scene: root } = useGLTF(url, DRACO_PATH);
+  const batch = useMemo(() => prepare(root), [root]);
+  useEffect(() => {
+    const again = leftBehind.indexOf(url);
+    if (again >= 0) leftBehind.splice(again, 1);
+    onShown(root.userData.floor as number);
+    return () => putAway(url, root);
+  }, [url, root, onShown]);
   const glowing = useRef<MeshStandardMaterial[]>([]);
   const hidden = useRef<MeshBasicMaterial[]>([]);
   const fading = useRef<FadingMeshTarget[]>([]);
@@ -260,7 +323,15 @@ function Model({
   const get = useThree((st) => st.get);
 
   // Shared singleton materials for performance
-  const glassMat = useMemo(() => createGlassCasingMaterial(), []);
+  const motion = useMemo(() => {
+    const all = new Map<string, Motion>();
+    for (const c of manifest?.components ?? []) for (const [node, m] of Object.entries(c.motion ?? {})) all.set(node, m);
+    return new EngineMotion(root, all);
+  }, [root, manifest]);
+  const rpm = useRef<number | null>(null);
+  useEffect(() => { const r = readings?.rpm; rpm.current = typeof r === 'number' ? r : r?.value ?? null; }, [readings]);
+  const hasInsides = manifest?.components.some((c) => c.glass) ?? false;
+  const glassMat = useMemo(() => (hasInsides ? createClearHousingMaterial() : createGlassCasingMaterial()), [hasInsides]);
   const smokedMat = useMemo(() => createSmokedCasingMaterial(), []);
   const ghostMat = useMemo(() => createGhostOverlayMaterial(), []);
 
@@ -287,6 +358,7 @@ function Model({
   }, [readings, viewMode]);
 
   useFrame(({ clock }, delta) => {
+    motion.advance(rpm.current, delta);
     // Pulse: the eye finds the faulty part at once
     const k = PULSE_MIN + (1 - PULSE_MIN) * (0.5 + 0.5 * Math.sin(clock.elapsedTime * 2 * Math.PI * PULSE_HZ));
     for (const m of glowing.current) m.emissiveIntensity = PULSE_PEAK * k;
@@ -300,23 +372,29 @@ function Model({
         if (item.mat.emissiveIntensity > 0.02) {
           activeFading.push(item);
         } else {
+          item.mat.dispose();
           item.mesh.material = item.base;
           delete item.mesh.userData.isHighlight;
         }
       }
       fading.current = activeFading;
     }
+    batch.update();
   });
 
   const target = useMemo(() => focusNodes(levels).join('|'), [levels]);
-  const framed = useRef<Object3D | null>(null);
-
   useEffect(() => {
     if (rotateTimer.current) {
       window.clearTimeout(rotateTimer.current);
       rotateTimer.current = null;
     }
 
+    const view = `${manifest?.model_url}|${target}|${focusRequest}`;
+    const move = framed.current !== view;
+    const start = startOf(manifest?.view);
+    // another engine: the camera is at its place at once, as in the picture shown before
+    if (!framed.current.startsWith(`${manifest?.model_url}|`)) get().camera.position.copy(start);
+    framed.current = view;
     const names = new Set(target ? target.split('|') : []);
     const box = new Box3();
     root.traverse((o) => { if (names.has(o.name)) box.expandByObject(o); });
@@ -337,7 +415,7 @@ function Model({
         }
       }
       // Smoothly animate back to default hero overview framing, looking at engine center
-      bounds.moveTo([1.65, 1.1, 2.0]).lookAt({ target: [0, 0.05, 0] });
+      if (move) bounds.moveTo(start).lookAt({ target: [0, 0.05, 0] });
     } else {
       // Fault injected:
       // Position camera along the vector facing the faulty part, looking towards the engine center
@@ -347,12 +425,7 @@ function Model({
       out.y = 0;
       if (out.lengthSq() < 1e-9) out.set(1, 0, 1);
       out.normalize();
-
-      const camPos = new Vector3(0, 0.05, 0)
-        .addScaledVector(out, ORBIT_DISTANCE)
-        .add(new Vector3(0, ORBIT_LIFT, 0));
-
-      bounds.moveTo(camPos).lookAt({ target: [0, 0.05, 0] });
+      if (move) bounds.moveTo(clearestView(root, names, part, out)).lookAt({ target: [0, 0.05, 0] });
 
       if (controls) {
         controls.autoRotate = false;
@@ -366,15 +439,13 @@ function Model({
         }
       }
     }
-    framed.current = root;
-
     return () => {
       if (rotateTimer.current) {
         window.clearTimeout(rotateTimer.current);
         rotateTimer.current = null;
       }
     };
-  }, [target, focusRequest, root, bounds, autoRotateEnabled, get]);
+  }, [target, focusRequest, root, bounds, autoRotateEnabled, get, manifest, framed]);
 
   useEffect(() => {
     const controls = get().controls as unknown as { autoRotate: boolean; autoRotateSpeed: number } | null;
@@ -384,7 +455,9 @@ function Model({
     }
   }, [autoRotateEnabled, get]);
 
-  return <primitive object={root} />;
+  return (
+    <primitive object={root} />
+  );
 }
 
 /** Watches the frame time and keeps the page responsive on computers without a usable graphics card (frameBudget.ts).
@@ -483,7 +556,10 @@ export default function EngineViewer3D({
   const viewMode = controlledViewMode ?? internalMode;
   const setMode = onViewModeChange ?? setInternalMode;
 
-  const [manifest, setManifest] = useState<Manifest | null>(null);
+  const [loaded, setLoaded] = useState<{ engineId: string; manifest: Manifest } | null>(null);
+  const manifest = engineId ? loaded?.manifest ?? null : null;       // the engine before stays on screen until the next one's part list is here
+  const current = loaded?.engineId === engineId;
+  const framed = useRef('');
   const [error, setError] = useState('');
   const [lit, setLit] = useState<string[]>([]);
   const [focusRequest, setFocusRequest] = useState(0);
@@ -520,23 +596,27 @@ export default function EngineViewer3D({
     return [...(detected ?? []), ...training];
   }, [detected, injected, manifest]);
 
-  const levels = useMemo(() => highlightMap(highlights), [highlights]);
+  const levels = useMemo(() => highlightMap(current ? highlights : []), [current, highlights]);
 
   useEffect(() => {
-    setManifest(null); setError(''); setLit([]);
+    setError(''); setLit([]);
     if (!engineId) return;
-    let current = true;                                     // a slow answer for the previous engine must not win
+    let wanted = true;                                      // a slow answer for the previous engine must not win
     let timer: number | undefined;
     const load = (tries: number) => api(`/api/v1/engines/${encodeURIComponent(engineId)}/components`, 'GET')
-      .then((m) => { if (current) { setError(''); setManifest(m as Manifest); } })
+      .then((m) => { if (wanted) { setError(''); setLoaded({ engineId, manifest: m as Manifest }); } })
       .catch((e) => {
-        if (!current) return;
+        if (!wanted) return;
         setError(String(e?.message ?? e));
         timer = window.setTimeout(() => { void load(tries + 1); }, RETRY_MS[Math.min(tries, RETRY_MS.length - 1)]);
       });
     void load(0);
-    return () => { current = false; window.clearTimeout(timer); };
+    return () => { wanted = false; window.clearTimeout(timer); };
   }, [engineId, api]);
+
+  const [shown, setShown] = useState({ url: '', floor: 0, count: 0 });
+  const modelPath = manifest?.model_url ?? '';
+  const onShown = useCallback((floor: number) => setShown((s) => ({ url: modelPath, floor, count: s.count + 1 })), [modelPath]);
 
   const missing = (highlights ?? []).filter((h) => !h.nodes?.length);
 
@@ -642,9 +722,9 @@ export default function EngineViewer3D({
             <Canvas events={safePointerEvents} camera={{ position: [1.65, 1.1, 2.0], fov: 42 }} dpr={DPR[drawLevel]} frameloop={onScreen && tabVisible && drawLevel !== 'PACED' ? 'always' : 'never'}>
               {onScreen && tabVisible && <FramePacer level={drawLevel} onLevel={setDrawLevel} />}
               <RoomEnv />
-              <directionalLight position={[3, 4, 3]} intensity={1.4} />
-              <Suspense fallback={null}>
-                <Bounds maxDuration={0.9}>
+              <directionalLight position={[3, 4, 3]} intensity={1.6} />
+              <Bounds maxDuration={0.9}>
+                <Suspense key={manifest.model_url} fallback={null}>
                   <Model
                     url={modelUrl(manifest.model_url)}
                     levels={levels}
@@ -654,9 +734,15 @@ export default function EngineViewer3D({
                     viewMode={viewMode}
                     manifest={manifest}
                     readings={readings}
+                    framed={framed}
+                    onShown={onShown}
                   />
-                </Bounds>
-              </Suspense>
+                </Suspense>
+              </Bounds>
+              {/* one shadow for all engines, drawn once more for each: a new one per engine never gave its textures back */}
+              <group visible={viewMode === 'solid' && shown.url === manifest.model_url}>
+                <ContactShadows position={[0, shown.floor, 0]} scale={3.2} blur={2.2} opacity={0.4} far={0.8} resolution={512} frames={shown.count} />
+              </group>
               <OrbitControls
                 makeDefault
                 target={[0, 0.05, 0]}
@@ -670,6 +756,12 @@ export default function EngineViewer3D({
                 maxDistance={12}
               />
             </Canvas>
+            <img
+              src={pictureUrl(manifest.model_url)}
+              alt=""
+              aria-hidden
+              className={`pointer-events-none absolute left-1/2 top-0 h-full max-w-none -translate-x-1/2 transition-opacity duration-300 ${shown.url === manifest.model_url ? 'opacity-0' : 'opacity-100'}`}
+            />
           </ModelBoundary>
         )}
       </div>

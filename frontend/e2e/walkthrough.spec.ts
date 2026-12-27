@@ -2,7 +2,7 @@
    the console and cleared again; the 3D twin injects and clears from its buttons and keyboard; every visible button
    in every workspace is pressed without a page error; the command palette and focus ring work from the keyboard;
    no workspace scrolls sideways at phone, tablet or desktop width; buttons animate (and stop for reduced motion). */
-import { test, expect, type Page, type APIRequestContext } from '@playwright/test';
+import { test, expect, type Page, type APIRequestContext } from './visitor';
 
 const API = 'http://127.0.0.1:8000';
 const WORKSPACES = ['landing', 'runtime', 'twin', 'tactical'];

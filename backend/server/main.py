@@ -7,6 +7,7 @@ one WebSocket /ws/v1 (D3). The pre-v1 endpoints (/api/state, /api/control, /ws/t
 """
 import logging
 import os
+import threading
 import sys
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -34,8 +35,10 @@ from fastapi.staticfiles import StaticFiles                          # noqa: E40
 import backend.server.api_v1 as api_v1_module                       # noqa: E402
 from backend.runtime.hub import load_runtime_settings                # noqa: E402
 from backend.runtime.live_runtime import EngineOwnsControls, live_engine    # noqa: E402
+from backend.server import data_guard  # noqa: E402
 from backend.runtime.sessions import SESSION_HEADER                  # noqa: E402
 from backend.server.api_v1 import router as v1_router                # noqa: E402
+from backend.server.copilot_api import router as copilot_router, warm_up      # noqa: E402
 from backend.server.security import cors_origins                     # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -51,9 +54,11 @@ async def lifespan(app: FastAPI):
         from backend.runtime.singleton import get_hub
         if live_engine(load_runtime_settings()) and isolation() != "shared":
             raise RuntimeError("a live engine needs ANUMAAN_ISOLATION=shared: private copies of one real engine make no sense")
+        data_guard.start_guard()                         # D117: before anything is served
         get_hub()
         if isolation() == "session":                     # one ticker drives every private simulation (Phase 4)
             api_v1_module.session_registry().start()
+        threading.Thread(target=warm_up, daemon=True, name="copilot-warm-up").start()
     yield
     logger.info("[Server] Shutdown complete.")
 
@@ -65,6 +70,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 app.include_router(v1_router)
+app.include_router(copilot_router)
 
 
 @app.exception_handler(EngineOwnsControls)
@@ -113,6 +119,7 @@ class SessionMiddleware:
 
 
 app.add_middleware(SessionMiddleware)
+app.add_middleware(data_guard.DataGuardMiddleware)      # inside CORS, so the web app can read the refusal
 
 # CORS (D52): origins from ANUMAAN_CORS_ORIGINS (comma-separated), else the local dev origins in configs/runtime.json.
 app.add_middleware(CORSMiddleware, allow_origins=cors_origins(), allow_credentials=True, allow_methods=["*"],
@@ -126,7 +133,7 @@ def root() -> Dict[str, Any]:
         "drdo_ps_id": "26054",
         "status": "ONLINE",
         "endpoints": {"api": "/api/v1", "websocket": "/ws/v1", "health": "/health", "ready": "/ready",
-                      "engines": "/api/v1/engines", "focus": "/api/v1/focus", "copilot": "/api/v1/copilot/ask",
+                      "engines": "/api/v1/engines", "focus": "/api/v1/focus", "copilot": "/api/v1/copilot/chat",
                       "docs": "/docs"},
     }
 
@@ -136,7 +143,8 @@ def root() -> Dict[str, Any]:
 def root_liveness() -> Dict[str, Any]:
     """Container liveness probe (M8-01, T-OPS-1): the simulation owner exists (calibration progress is /ready)."""
     return {"status": "UP", "ready": api_v1_module.base_services() is not None, "service": "ANUMAAN Digital Twin Server",
-            "loop_frequency_hz": load_runtime_settings()["tick_rate_hz"]}
+            "loop_frequency_hz": load_runtime_settings()["tick_rate_hz"],
+            "data": None if data_guard.GUARD is None else data_guard.GUARD.summary()}
 
 
 @app.get("/ready")
