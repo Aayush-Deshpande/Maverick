@@ -63,6 +63,31 @@ def test_time_limited_rpm(ev):
     assert st.level == "CAUTION" and st.reasons[0].code == "TIME_LIMIT"
 
 
+def test_914_boost_limits_are_those_of_the_manual():
+    """OM-914 p. 2-2, later serial numbers: continuous 1180 hPa, take-off 1320 hPa for 5 min; the control may overshoot to 1350 hPa for 2 s."""
+    ev, t = StatusEvaluator(load_engine_config("rotax_914")), 0.0
+
+    def level(map_kpa, seconds):
+        nonlocal t
+        for _ in range(seconds):
+            t += 1.0
+            st = ev.evaluate(t, frame(map_kpa=map_kpa, fuel_p=0.25), engine_state="RUNNING")
+        return st.level
+    assert level(117.0, 400) == "GO" and level(131.0, 300) == "GO"
+    assert level(131.0, 5) == "CAUTION"                       # longer than five minutes
+    assert level(100.0, 60) == "GO"
+    assert level(134.0, 2) == "GO" and level(134.0, 3) == "NO-GO"      # an overshoot has to settle
+    assert StatusEvaluator(load_engine_config("rotax_914")).evaluate(0.0, frame(map_kpa=136.0, fuel_p=0.25), engine_state="RUNNING").level == "NO-GO"
+
+
+def test_914_has_its_oil_pressure_limits():
+    """OM-914 p. 2-3. They were missing: an oil pressure loss never reached a limit on this engine."""
+    ev = StatusEvaluator(load_engine_config("rotax_914"))
+    assert ev.evaluate(0.0, frame(fuel_p=0.25), engine_state="RUNNING").level == "GO"
+    assert ev.evaluate(1.0, frame(fuel_p=0.25, oil_p=1.6), engine_state="RUNNING").level == "CAUTION"
+    assert ev.evaluate(2.0, frame(fuel_p=0.25, oil_p=0.6, rpm=3000.0), engine_state="RUNNING").level == "NO-GO"
+
+
 def test_t_sts_4_sensor_quarantine_is_advisory_not_no_go(ev):
     one = ev.evaluate(0, frame(), engine_state="RUNNING", quarantined=["cht_2"])
     assert one.level == "ADVISORY" and one.reasons[0].channel == "cht[2]"
