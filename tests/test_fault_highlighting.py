@@ -95,6 +95,7 @@ def test_fault_highlighting_and_material_swaps():
     fault_mat = mock.MagicMock(name="M_Fault_RedHighlight")
     fault_mat.name = "M_Fault_RedHighlight"
 
+    app.engine_models.ensure = mock.MagicMock()             # loading a model file needs a real Blender; this test is about the lighting
     app.ensure_ghost_materials = mock.MagicMock(return_value=(ghost_mat, fault_mat))
 
     for eid in ['rotax_912is', 'rotax_914', 'rotax_915is', 'austro_ae300', 'vrde_jayem_2_2l']:
