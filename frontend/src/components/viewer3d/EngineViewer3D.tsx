@@ -28,6 +28,7 @@ import InfoTooltip from '../InfoTooltip';
 type Manifest = {
   model_url: string;
   representative_geometry: string | null;
+  view?: { azimuth_deg: number; elevation_deg: number } | null;     // where the camera starts
   components: Array<{ component_id: string; nodes: string[]; subsystem?: string; cylinder?: number | null; glass?: boolean; motion?: Record<string, Motion> }>;
 };
 
@@ -64,6 +65,13 @@ const HIDDEN_GLOW = 0.65;                                 // opacity of a highli
 const PULSE_HZ = 1.2;                                    // highlighted parts breathe at this rate (P Part 6 X2)
 const PULSE_MIN = 0.1;                                   // ...between this share of the peak glow and the peak
 const ORBIT_DISTANCE = 2.2;                               // fault view: comfortable distance keeping the engine in view
+const LOOK_AT = new Vector3(0, 0.05, 0);
+const USUAL_START = new Vector3(1.65, 1.1, 2.0);
+/** Where the camera starts: every engine shows its propeller side first. */
+function startOf(view: Manifest['view']): Vector3 {
+  if (!view) return USUAL_START;
+  return new Vector3().setFromSphericalCoords(USUAL_START.distanceTo(LOOK_AT), THREE.MathUtils.degToRad(90 - view.elevation_deg), THREE.MathUtils.degToRad(view.azimuth_deg)).add(LOOK_AT);
+}
 const VIEW_DIRECTIONS = 16;
 const ORBIT_LIFT = 0.35;                                 // ...seen slightly from above
 
@@ -383,6 +391,9 @@ function Model({
 
     const view = `${manifest?.model_url}|${target}|${focusRequest}`;
     const move = framed.current !== view;
+    const start = startOf(manifest?.view);
+    // another engine: the camera is at its place at once, as in the picture shown before
+    if (!framed.current.startsWith(`${manifest?.model_url}|`)) get().camera.position.copy(start);
     framed.current = view;
     const names = new Set(target ? target.split('|') : []);
     const box = new Box3();
@@ -404,7 +415,7 @@ function Model({
         }
       }
       // Smoothly animate back to default hero overview framing, looking at engine center
-      if (move) bounds.moveTo([1.65, 1.1, 2.0]).lookAt({ target: [0, 0.05, 0] });
+      if (move) bounds.moveTo(start).lookAt({ target: [0, 0.05, 0] });
     } else {
       // Fault injected:
       // Position camera along the vector facing the faulty part, looking towards the engine center

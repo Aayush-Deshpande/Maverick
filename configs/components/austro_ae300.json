@@ -3,6 +3,7 @@
  "glb": "assets/web/engines/austro_ae300.glb",
  "mesh_nodes": 298,
  "representative_geometry": "After the labelled views of the Austro maintenance manual E4.08.04 and Austro's product photograph. Assumed: the idler gear and the shape of the moving parts inside. Radiator, charge air cooler, air filter and engine computer belong to the aircraft and are not shown",
+ "view": {"azimuth_deg": 245, "elevation_deg": 6},
  "generated_by": "scripts/assets/manifest_from_model.py (D122)",
  "components": [
   {

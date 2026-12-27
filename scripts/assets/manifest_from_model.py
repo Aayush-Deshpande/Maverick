@@ -12,6 +12,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from glb_nodes import node_names  # noqa: E402
 
+# where the 3D view starts (Prasad, 27 Dec 2026): the propeller side in front; without an entry the usual view already shows it
+VIEW = {"austro_ae300": {"azimuth_deg": 245, "elevation_deg": 6}, "vrde_jayem_2_2l": {"azimuth_deg": 228, "elevation_deg": 20}}
 REPRESENTATIVE = {
     "austro_ae300": "After the labelled views of the Austro maintenance manual E4.08.04 and Austro's product photograph. Assumed: the idler gear and the shape of the moving "
                     "parts inside. Radiator, charge air cooler, air filter and engine computer belong to the aircraft and are not shown",
@@ -47,7 +49,7 @@ def main(folder, engine):
         motion = {n: side["motion"][n.split("__")[0]] for n in parts[c] if n.split("__")[0] in side["motion"]}
         if motion:
             out[-1]["motion"] = motion
-    doc = {"engine_id": engine, "glb": glb, "mesh_nodes": len(nodes), "representative_geometry": REPRESENTATIVE[engine],
+    doc = {"engine_id": engine, "glb": glb, "mesh_nodes": len(nodes), "representative_geometry": REPRESENTATIVE[engine], **({"view": VIEW[engine]} if engine in VIEW else {}),
            "generated_by": "scripts/assets/manifest_from_model.py (D122)", "components": out, "unassigned_nodes": []}
     (ROOT / "configs" / "components" / f"{engine}.json").write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
     print(engine, len(out), "components", len(nodes), "nodes")

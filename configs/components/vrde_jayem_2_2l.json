@@ -3,6 +3,7 @@
  "glb": "assets/web/engines/vrde_jayem_2_2l.glb",
  "mesh_nodes": 289,
  "representative_geometry": "After photographs of the engine on the Jayem stand (Aero India 2025, Singapore Airshow 2026); no drawing is public. Assumed: all sizes, everything inside, the gear pair, the water pump with its belt, the propeller governor and the hidden sensors. Radiator, charge air cooler and engine computer belong to the aircraft and are not shown",
+ "view": {"azimuth_deg": 228, "elevation_deg": 20},
  "generated_by": "scripts/assets/manifest_from_model.py (D122)",
  "components": [
   {

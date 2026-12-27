@@ -829,6 +829,7 @@ def v1_components(engine_id: str) -> Dict[str, Any]:
     return {"engine_id": engine_id,
             "model_url": "/models/" + Path(m["glb"]).name,          # web copy synced by scripts/assets (D49)
             "representative_geometry": m.get("representative_geometry"),
+            "view": m.get("view"),                                  # where the camera starts; None: the usual place
             "components": [{k: c.get(k) for k in ("component_id", "subsystem", "cylinder", "nodes")}
                            | {k: c[k] for k in ("glass", "motion") if k in c}      # D122: see-through housings, moving parts
                            for c in m["components"]]}
