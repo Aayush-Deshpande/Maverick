@@ -44,7 +44,7 @@ ARCHIVE
                     separate experiment), docs_study_zip, plus older archives
 
 DEPLOY AND CONFIG FILES (root, where the platforms expect them)
-  Dockerfile, .dockerignore, render.yaml (Render deploys main), pytest.ini,
+  Dockerfile, .dockerignore, render.yaml (Render deploys render-old, D113), pytest.ini,
   requirements.txt, requirements-server.txt, requirements-optional.txt (optional features, D36), .env.example
   (.env holds secrets and is never committed), .gitignore, .gitattributes (Git LFS for .blend and other binaries)
   deploy/nginx.conf: reverse proxy for a self-hosted box (static app + /api/v1 + /ws/v1 WebSocket; not used on Render).
