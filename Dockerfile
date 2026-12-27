@@ -11,7 +11,7 @@
 
 # Exact version AND digest: the same base everywhere. Dependabot proposes updates (.github/dependabot.yml), because a
 # pinned digest gets no security fixes by itself.
-FROM python:3.13.18-slim-trixie@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f AS base
+FROM python:3.15.3-slim-trixie@sha256:0f67aa500f18586fe4e9bb124c4431661e28e5254fddab76027fc8b8fc751b8a AS base
 # One maths thread: the matrices are tiny, and one thread per core only makes the cores wait for each other
 # (measured on 16 cores: 90 to 890 % CPU without this, a steady 33 % with it, and the same work done).
 ENV PYTHONUTF8=1 \
