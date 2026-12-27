@@ -83,7 +83,7 @@ def readings_now(state: Dict[str, Any], limits: Dict[str, Any]) -> Dict[str, Any
         lim = limits.get(ch) or limits.get(ch.split("[")[0]) or {}
         item = {"now": r.get("value") if r.get("value") is not None else "NO DATA", "unit": r.get("unit"),
                 "min": lim.get("warning_low"), "max": lim.get("warning_high"), "normal": lim.get("normal"),
-                "short_time_limit": lim.get("time_limited"), "limits_by_speed": lim.get("rpm_rule")}
+                "short_time_limit": lim.get("time_limited"), "limits_by_speed": lim.get("rpm_rule"), "about_the_limit": lim.get("note")}
         if r.get("quality") not in (None, "OK"):
             item["quality"] = r["quality"]
         out[label(ch)] = item

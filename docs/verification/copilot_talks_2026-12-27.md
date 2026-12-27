@@ -10,7 +10,7 @@
 | Input per message | about 2,700 tokens |
 | First words | half within 1.9 s and 3.4 s (two runs); slowest 12.8 s |
 | Engine called healthy at CAUTION or NO-GO | 0 |
-| Questions with one right answer from a manual or config | 13 of 13 right |
+| Questions with one right answer from a manual or config | 15 of 16 right. Wrong in part: 1350 hPa for 5 minutes on the 914. The manual allows 1300 to 1320 hPa for take-off and 1350 only while the pressure settles, 2 s; the model now gets this note |
 | Sentences held back by the checks | 2, both harmless (one correct sentence and one rounded time) |
 
 **The delay is not ours.** A bare call to the model takes 1.1 to 4.4 s on the free tier; preparing the picture and searching take some milliseconds.
