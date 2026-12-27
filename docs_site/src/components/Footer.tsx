@@ -21,7 +21,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               AI-Enabled Real-Time Digital Twin System for Health Monitoring, Fault Prediction and Mission Reliability Enhancement of Aero Piston Engines used in MALE UAVs. Built for DRDO under Smart India Hackathon.
             </p>
             <div className="flex flex-wrap gap-2 pt-1 font-mono text-[10px] text-stone-600 uppercase">
-              <span className="border border-stone-300 px-2 py-0.5 rounded bg-white">Real-Time 20 Hz Telemetry</span>
+              <span className="border border-stone-300 px-2 py-0.5 rounded bg-white">Live data, 20 times a second</span>
               <span className="border border-stone-300 px-2 py-0.5 rounded bg-white">5 Aero Engines</span>
               <span className="border border-stone-300 px-2 py-0.5 rounded bg-white">Interactive 3D Digital Twin</span>
             </div>
@@ -118,7 +118,7 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
             <span>Defence Research and Development Organisation</span>
           </div>
           <div>
-            <span>Verified Physics Ground Truth · Full 5-Engine Propulsion Coverage</span>
+            <span>Five engines, one physical model</span>
           </div>
         </div>
       </div>

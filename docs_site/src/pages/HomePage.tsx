@@ -96,19 +96,16 @@ export const HomePage: React.FC<HomePageProps> = ({
                         {/* Overline & Main Title */}
                         <div className="space-y-3">
                             <span className="block font-mono text-xs uppercase tracking-[0.14em] text-stone-500 font-semibold">
-                                PROJECT ANUMAAN // VIRTUAL ENGINE CORPS
+                                PROJECT ANUMAAN
                             </span>
                             <h1 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-stone-950 leading-[1.15]">
-                                AI-Powered Real-Time Digital Twin for
-                                Aero-Piston Engine Health &amp; Mission
-                                Reliability
+                                A digital twin for the piston engines of long-endurance drones
                             </h1>
                         </div>
 
                         {/* Technical Abstract */}
                         <p className="max-w-3xl text-sm sm:text-base md:text-lg text-stone-600 font-normal leading-relaxed">
-                            A physics-grounded virtual engine framework that
-                            predicts every engine reading from physics, finds what does not fit, names the likely cause and says what it means for the mission. One system for five UAV piston engines.
+                            ANUMAAN knows what a healthy engine should read at every moment of a flight. When the real readings stop matching, it finds the likely cause and says what that means for the mission. It works for five UAV piston engines.
                         </p>
 
                         {/* Tactile Action Buttons */}
@@ -121,7 +118,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 }
                                 className="btn-extend-primary"
                             >
-                                <span>Explore Technical Docs</span>
+                                <span>Read the docs</span>
                                 <ArrowRight size={14} />
                             </button>
                             <button
@@ -129,7 +126,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 className="btn-extend-tactile"
                             >
                                 <Box size={14} />
-                                <span>Inspect 3D Twin (GLB)</span>
+                                <span>Open the 3D engine</span>
                             </button>
                         </div>
                     </div>
@@ -142,15 +139,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <ShieldCheck className="size-5 text-emerald-700 shrink-0 mt-0.5" />
                             <div className="space-y-0.5">
                                 <span className="font-mono text-[10px] uppercase tracking-wider text-emerald-900 font-bold block">
-                                    The diagnosis works blind: it never sees which fault was started
+                                    The diagnosis is never told which fault we started
                                 </span>
                                 <p className="text-xs text-stone-700 leading-relaxed font-sans">
-                                    Injected faults only alter mechanical and thermodynamic variables (fuel flow, friction, air leaks). The 20 Hz Unscented Kalman Filter and Bayesian classifier receive <strong>only noisy simulated sensor telemetry</strong>. Component highlights and root-cause diagnoses are derived mathematically from sensor residual z-scores (<code className="text-stone-900 font-mono text-[11px] bg-white px-1 py-0.5 rounded border border-stone-300">r = y - ŷ</code>), guarded by automated AST test scans (<code className="text-stone-900 font-mono text-[11px] bg-white px-1 py-0.5 rounded border border-stone-300">test_no_truth_leak.py</code>).
+                                    When we start a fault, only the physics changes: fuel flow, friction, an air leak. The Unscented Kalman Filter and the Bayesian classifier run at 20 Hz and see <strong>only noisy simulated sensor telemetry</strong>. They have to work out the cause and the faulty part from the difference between measured and expected readings (<code className="text-stone-900 font-mono text-[11px] bg-white px-1 py-0.5 rounded border border-stone-300">r = y - ŷ</code>), and an automated test scans the code to keep it that way (<code className="text-stone-900 font-mono text-[11px] bg-white px-1 py-0.5 rounded border border-stone-300">test_no_truth_leak.py</code>).
                                 </p>
                             </div>
                         </div>
                         <span className="px-2 py-0.5 rounded border border-emerald-600/30 bg-white font-mono text-[10px] font-semibold text-emerald-800 uppercase tracking-wider shrink-0">
-                            Blind Inference
+                            Checked by a test
                         </span>
                     </div>
                 </div>
@@ -160,16 +157,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
                             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-stone-500 font-semibold block">
-                                [01 // SYSTEM ENTRY POINTS]
+                                [01]
                             </span>
                             <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight">
-                                Two Primary Entry Points
+                                Where would you like to start?
                             </h2>
                         </div>
                         <p className="text-xs text-stone-500 font-mono max-w-md">
-                            Structured into two distinct publication streams:
-                            the rigorous engineering reference and the
-                            chronological field notebook.
+                            How it works, or how we built it.
                         </p>
                     </div>
 
@@ -184,8 +179,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <div className="space-y-5">
                                 <div className="flex items-center justify-between border-b border-stone-100 pb-3">
                                     <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-stone-600 font-bold bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-[2px]">
-                                        SECTION 01 // ARCHITECTURAL
-                                        SPECIFICATION
+                                        HOW IT WORKS
                                     </span>
                                     <span className="font-mono text-[10px] text-stone-400 font-medium">
                                         25 ARTICLES
@@ -200,7 +194,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                         Physics Models · Telemetry Ingest · Fault Diagnostics · Prognostics
                                     </p>
                                     <p className="text-sm text-stone-600 leading-relaxed pt-1">
-                                        Complete architectural reference covering the engine physics, telemetry over the CAN bus, fault diagnosis, remaining life and mission reliability.
+                                        Follow a reading from the engine to a decision: the physics, the CAN bus, fault diagnosis, remaining life and mission reliability.
                                     </p>
                                 </div>
 
@@ -228,7 +222,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             </div>
 
                             <div className="pt-6 mt-6 border-t border-stone-100 flex items-center justify-between font-mono text-xs text-stone-900 font-semibold uppercase tracking-wider group-hover:text-stone-700">
-                                <span>Enter Technical Reference</span>
+                                <span>Read the technical docs</span>
                                 <ArrowRight
                                     size={15}
                                     className="transition-transform group-hover:translate-x-1"
@@ -244,10 +238,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                             <div className="space-y-5">
                                 <div className="flex items-center justify-between border-b border-stone-100 pb-3">
                                     <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-stone-600 font-bold bg-stone-100 border border-stone-200 px-2.5 py-0.5 rounded-[2px]">
-                                        SECTION 02 // STUDENT STORY &amp; MEMORIES
+                                        HOW WE BUILT IT
                                     </span>
                                     <span className="font-mono text-[10px] text-stone-400 font-medium">
-                                        SIH 2026 ARCHIVE
+                                        SIH 2026
                                     </span>
                                 </div>
 
@@ -259,7 +253,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                         College Lab · DRDO Pune Visit · Sleepless Nights · Live Demo
                                     </p>
                                     <p className="text-sm text-stone-600 leading-relaxed pt-1">
-                                        The real, human story behind ANUMAAN: from late-night canteen chai and baffling math bugs to walking through the gates of DRDO Pune and defending our live 3D twin in front of college evaluators.
+                                        Late-night chai, maths bugs we couldn't explain, a visit to DRDO in Pune, and showing a live 3D engine to our college evaluators.
                                     </p>
                                 </div>
 
@@ -274,7 +268,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                     <div className="flex items-center gap-2">
                                         <span className="size-1.5 rounded-full bg-emerald-600" />
                                         <span>
-                                            Hostel grind: Late-night physics coding until 4 AM
+                                            Hostel nights: coding physics until 4 AM
                                         </span>
                                     </div>
                                     <div className="flex items-center gap-2">
@@ -287,7 +281,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             </div>
 
                             <div className="pt-6 mt-6 border-t border-stone-100 flex items-center justify-between font-mono text-xs text-stone-900 font-semibold uppercase tracking-wider group-hover:text-stone-700">
-                                <span>Read Our Student Journey</span>
+                                <span>Read our story</span>
                                 <ArrowRight
                                     size={15}
                                     className="transition-transform group-hover:translate-x-1"
@@ -303,13 +297,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                             <div>
                                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-stone-500 font-semibold block">
-                                    [SYSTEM DEMO // VIDEO WALKTHROUGH]
+                                    [VIDEO]
                                 </span>
                                 <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight">
-                                    Watch ANUMAAN in Action
+                                    See it running
                                 </h2>
                                 <p className="text-xs text-stone-600 mt-1">
-                                    Full flight deck walkthrough, real-time multi-physics fault injection, and 3D digital twin visualization.
+                                    We walk through the flight deck, start a fault and find it on the 3D engine.
                                 </p>
                             </div>
                             <a
@@ -354,7 +348,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             {/* Video Metadata / Chapter Strip */}
                             <div className="px-4 py-3 bg-stone-50 border-t border-stone-200 flex flex-wrap items-center justify-between gap-3 text-xs font-mono text-stone-600">
                                 <div className="flex items-center gap-3">
-                                    <span className="font-semibold text-stone-800">Featured Topics:</span>
+                                    <span className="font-semibold text-stone-800">In the video:</span>
                                     <span>20 Hz Multi-Physics Twin</span>
                                     <span>·</span>
                                     <span>Draco 3D Viewport Modes</span>
@@ -382,11 +376,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                             <div>
                                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-stone-500 font-semibold block">
-                                    [02 // FLEET METRICS &amp; GROUND TRUTH]
+                                    [02]
                                 </span>
                                 <h2 className="text-xl sm:text-2xl font-bold text-stone-900 mt-1 tracking-tight">
-                                    Subsystem Operating Parameters &amp;
-                                    Reachability
+                                    ANUMAAN in numbers
                                 </h2>
                             </div>
                             <p className="text-xs text-stone-500 font-mono max-w-md">
@@ -454,7 +447,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 }
                                 className="font-mono text-[11px] text-stone-900 hover:underline uppercase shrink-0 font-semibold"
                             >
-                                Architecture Spec →
+                                How it fits together →
                             </button>
                         </div>
                     </div>
@@ -465,10 +458,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
                             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-stone-500 font-semibold block">
-                                [03 // FLAGSHIP COMBUSTION SUBSYSTEM]
+                                [03]
                             </span>
                             <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight">
-                                Featured Engineering Article
+                                A good page to start with
                             </h2>
                         </div>
                         <span className="font-mono text-xs text-stone-500 font-semibold">
@@ -589,18 +582,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                             <div>
                                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-stone-500 font-semibold block">
-                                    [04 // CORE ARCHITECTURE BLUEPRINT]
+                                    [04]
                                 </span>
                                 <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight">
-                                    Core System Architecture &amp; Data Path
+                                    From a reading to a decision
                                 </h2>
                             </div>
                             <p className="text-xs text-stone-600 max-w-lg">
-                                Monochrome interactive representation of the
-                                OSA-CBM six-layer pipeline from real-time
-                                ingestion and crank-angle physics to sparse
-                                novelty, Bayesian diagnosis, and mission
-                                reliability.
+                                The path follows the six layers of the OSA-CBM standard, from incoming readings and crank-angle physics to novelty detection, Bayesian diagnosis and mission reliability.
                             </p>
                         </div>
 
@@ -616,10 +605,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <div className="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
                             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-stone-500 font-semibold block">
-                                [05 // SELECTED TECHNICAL MODULES]
+                                [05]
                             </span>
                             <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight">
-                                Selected Technical Articles
+                                More to read
                             </h2>
                         </div>
                         <button
@@ -663,7 +652,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 },
                                 {
                                     label: "Honesty Note",
-                                    value: "Application scoped; established ML family",
+                                    value: "An established method, applied to engine readings",
                                 },
                             ]}
                             sources={[
@@ -837,7 +826,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 {
                                     label: "FORMAT",
                                     value: "Draco GLB",
-                                    subtext: "Ultra-compressed web mesh",
+                                    subtext: "Compressed for the web",
                                 },
                                 {
                                     label: "PLATFORMS",
@@ -848,7 +837,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                             specs={[
                                 {
                                     label: "Highlighting",
-                                    value: "Component-specific fault targeting",
+                                    value: "The faulty part lights up",
                                 },
                                 {
                                     label: "Synchronization",
@@ -874,10 +863,10 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                             <div>
                                 <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-stone-500 font-semibold block">
-                                    [06 // DATASET VERIFICATION TIERS]
+                                    [06]
                                 </span>
                                 <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight">
-                                    Dataset Strategy: What We Tested On
+                                    What we tested it on
                                 </h2>
                             </div>
                             <button
@@ -894,8 +883,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         {/* Visual ML Pipeline */}
                         <div className="p-6 bg-white border border-stone-300 rounded-[2px]">
                             <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-stone-500 font-semibold block mb-4">
-                                Machine Learning &amp; Prognostics Verification
-                                Flow
+                                From raw data to a checked result
                             </span>
                             <div className="grid grid-cols-1 md:grid-cols-5 gap-3 text-center">
                                 {[
@@ -958,7 +946,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                             Domain &amp; Platform
                                         </th>
                                         <th className="p-3.5 font-semibold">
-                                            Engineering Use in ANUMAAN
+                                            What we use it for
                                         </th>
                                         <th className="p-3.5 font-semibold">
                                             Target Subsystem
@@ -1028,13 +1016,13 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">
                         <div>
                             <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-stone-500 font-semibold block">
-                                [07 // STUDENT FIELD NOTEBOOK]
+                                [07]
                             </span>
                             <h2 className="text-2xl sm:text-3xl font-bold text-stone-900 mt-1 tracking-tight">
-                                Our SIH Journey: From College Lab to Defense Digital Twin
+                                Our SIH journey
                             </h2>
                             <p className="text-xs text-stone-500 mt-1 max-w-2xl">
-                                Late nights, endless canteen chai, the 2 Sept visit to DRDO Pune, and standing before our college evaluators.
+                                Late nights, a lot of canteen chai, the 2 Sept visit to DRDO Pune, and the college round.
                             </p>
                         </div>
                         <button
@@ -1053,21 +1041,21 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <div className="extend-card-corner-dots p-6 sm:p-7 border border-stone-300 rounded-[2px] bg-white space-y-4">
                             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
                                 <span className="font-mono text-[10px] uppercase tracking-wider bg-stone-100 px-2 py-0.5 rounded-[2px] border border-stone-200 text-stone-700 font-semibold">
-                                    CHAPTER 01 // GENESIS &amp; DRDO VISIT
+                                    CHAPTER 01
                                 </span>
                                 <span className="font-mono text-xs text-stone-400">
-                                    FIELD MEMOIR
+                                    DRDO VISIT
                                 </span>
                             </div>
                             <h3 className="text-xl font-bold text-stone-950 tracking-tight">
                                 From an Empty Screen to a Working Twin
                             </h3>
                             <p className="text-xs text-stone-600 leading-relaxed">
-                                How six engineering students took on DRDO's toughest UAV propulsion challenge, traveled to DRDO R&amp;DE (Engrs) Pune on 2nd September, and spent weeks of sleepless nights turning textbook math into a living 3D digital twin.
+                                Six of us picked a UAV engine problem from DRDO, visited R&amp;DE (Engrs) in Pune on 2nd September, and spent weeks of late nights turning textbook maths into a working 3D twin.
                             </p>
                             <div className="p-3.5 bg-stone-50 border-l-2 border-stone-800 rounded-[2px] text-xs space-y-1">
                                 <span className="font-mono text-[10px] text-stone-600 uppercase font-semibold block">
-                                    Turning Point at DRDO Pune
+                                    At DRDO Pune
                                 </span>
                                 <p className="text-stone-700 italic">
                                     &ldquo;Walking up to the DRDO gates in Pune made everything real. This was not just a college project for grades; it was about building something that could genuinely safeguard a multi-crore military UAV.&rdquo;
@@ -1090,17 +1078,17 @@ export const HomePage: React.FC<HomePageProps> = ({
                         <div className="extend-card-corner-dots p-6 sm:p-7 border border-stone-300 rounded-[2px] bg-white space-y-4">
                             <div className="flex items-center justify-between border-b border-stone-100 pb-3">
                                 <span className="font-mono text-[10px] uppercase tracking-wider bg-stone-100 px-2 py-0.5 rounded-[2px] border border-stone-200 text-stone-700 font-semibold">
-                                    CHAPTER 02 // DEFENSE &amp; EVALUATION
+                                    CHAPTER 02
                                 </span>
                                 <span className="font-mono text-xs text-stone-400">
-                                    COLLEGE ROUND DEFENSE
+                                    COLLEGE ROUND
                                 </span>
                             </div>
                             <h3 className="text-xl font-bold text-stone-950 tracking-tight">
                                 Facing the Evaluators: College Round to Grand Finale
                             </h3>
                             <p className="text-xs text-stone-600 leading-relaxed">
-                                The nervous energy outside the RSCOE incubation center, standing before senior faculty with our laptops open, running live failure simulations instead of static slides, and getting selected to represent our institute.
+                                Nerves outside the RSCOE incubation centre, live failures instead of slides in front of senior faculty, and being selected to represent our institute.
                             </p>
                             <div className="p-3.5 bg-stone-50 border-l-2 border-stone-800 rounded-[2px] text-xs space-y-1">
                                 <span className="font-mono text-[10px] text-stone-600 uppercase font-semibold block">

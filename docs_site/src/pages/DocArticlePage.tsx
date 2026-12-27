@@ -537,7 +537,7 @@ export const DocArticlePage: React.FC<DocArticlePageProps> = ({ slug, onNavigate
                 Evidence Discipline
               </span>
               <p className="text-[11px] text-stone-600 leading-normal">
-                This article cites only verified repository source files, characterization tests, and manufacturer engine data.
+                Everything on this page comes from our source code, our tests and the engine manufacturers' data.
               </p>
               <div className="pt-1">
                 <span className="font-mono text-[9px] text-stone-400 uppercase">
