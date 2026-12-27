@@ -1,6 +1,6 @@
 import { describe, expect, it, vi, afterEach } from 'vitest';
 import { createEngineStore, DISCONNECTED_AFTER_MS, STALE_AFTER_MS, dataAgeMs } from './engineStore';
-import { SocketManager, RECONNECT_MIN_MS, wsUrl, type SocketLike } from '../api/socket';
+import { HIDDEN_CLOSE_MS, SocketManager, RECONNECT_MIN_MS, wsUrl, type SocketLike } from '../api/socket';
 import type { StateMessage } from '../api/state';
 
 const msg = (engine_id: string, seq: number): StateMessage =>
@@ -96,6 +96,38 @@ describe('socket manager (M0-09)', () => {
     expect(FakeSocket.all).toHaveLength(2);
     FakeSocket.all[1].serverOpen();
     expect(FakeSocket.all[1].sent).toEqual([JSON.stringify({ subscribe: 'fleet' })]);
+    m.stop();
+  });
+
+  it('a tab hidden for long disconnects, and reconnects at once when shown', () => {
+    vi.useFakeTimers();
+    const m = new SocketManager('ws://x/ws/v1', (u) => new FakeSocket(u), createEngineStore(), () => 0);
+    m.subscribe('fleet');
+    m.start();
+    FakeSocket.all[0].serverOpen();
+    m.setVisible(false);
+    vi.advanceTimersByTime(HIDDEN_CLOSE_MS - 1);
+    m.setVisible(true);                                   // back in time: nothing happened
+    vi.advanceTimersByTime(HIDDEN_CLOSE_MS * 2);
+    expect(FakeSocket.all).toHaveLength(1);
+    expect(FakeSocket.all[0].readyState).toBe(1);
+    m.setVisible(false);
+    vi.advanceTimersByTime(HIDDEN_CLOSE_MS * 3);
+    expect(FakeSocket.all[0].readyState).toBe(3);
+    expect(FakeSocket.all).toHaveLength(1);               // no retries while hidden
+    m.setVisible(true);
+    expect(FakeSocket.all).toHaveLength(2);
+    m.stop();
+  });
+
+  it('says when this visitor shares the common simulation', () => {
+    const store = createEngineStore();
+    const m = new SocketManager('ws://x/ws/v1', (u) => new FakeSocket(u), store, () => 0);
+    m.start();
+    FakeSocket.all[0].serverSend({ type: 'subscribed', engines: ['a'], common: true });
+    expect(store.getState().commonSimulation).toBe(true);
+    FakeSocket.all[0].serverSend({ type: 'subscribed', engines: ['a'] });     // the fallback server: one simulation for all
+    expect(store.getState().commonSimulation).toBe(false);
     m.stop();
   });
 

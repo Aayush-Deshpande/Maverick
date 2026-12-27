@@ -69,3 +69,7 @@ set compute-memory quota standard-a1-memory-count to 12 in tenancy
 set block-storage quota total-storage-gb to 200 in tenancy
 ```
 They cover servers and disks only, so keep the budget email alert as well.
+
+Outbound data is free up to 10 TB a month and grows with visitors. The API server counts what it sends and stops serving at
+`ANUMAAN_MONTHLY_DATA_LIMIT_GB` (5000 in `compose.yml`) until the next month (UTC); visitors then get the backup server. The
+total so far is in `https://<name>/health` under `data`. It is stored in the `var` volume: do not delete it.

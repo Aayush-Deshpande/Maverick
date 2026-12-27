@@ -1,4 +1,5 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
+import { useEngineStore } from './store/engineStore';
 import { useServerUrl } from './hooks/useServerUrl';
 import { useTacticalState } from './hooks/useTacticalState';
 import { Header } from './components/Header';
@@ -62,6 +63,7 @@ export function App() {
 
   // One backend URL for every workspace; each workspace runs the one /ws/v1 socket, the header reads the same store
   const { serverUrl, setServerUrl, onFallback } = useServerUrl();
+  const commonSimulation = useEngineStore((st) => st.commonSimulation);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { state, isConnected, dataAgeMs, rateHz } = useTacticalState(serverUrl);
 
@@ -113,6 +115,11 @@ export function App() {
         {onFallback && (
           <p role="status" className="surface-panel px-3 py-2 text-sm text-slate-400">
             The main server is not answering, so you are on the backup server. The simulation started again and may run slower.
+          </p>
+        )}
+        {commonSimulation && (
+          <p role="status" className="surface-panel px-3 py-2 text-sm text-slate-400">
+            Many people are here right now, so you share this engine with other visitors. Their faults and settings show up on your screen too.
           </p>
         )}
         <div className="flex items-center justify-between gap-3 flex-wrap">

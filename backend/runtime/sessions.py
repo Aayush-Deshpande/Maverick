@@ -10,8 +10,10 @@ A session never recalibrates: its engine runtimes are deep copies of the base hu
 first time the session touches that engine. Immutable heavy objects (engine config, RUL model bundle, glide polar)
 are shared between copies, everything that changes while running is copied. One ticker thread drives every session;
 the base hub does not tick in session mode (it only holds the calibrated templates). Sessions idle longer than
-idle_evict_s are dropped; above max_sessions a new visitor is refused with a clear message instead of slowing
-everyone down (the limit is set from measured CPU and memory: docs/verification/sessions_*).
+idle_evict_s are dropped, and a simulation nobody has watched for pause_after_s stands still until its visitor is back
+(a closed tab must not cost CPU). Above max_sessions, visitors who left more than slot_free_after_s ago make room; if nobody
+did, a new visitor is refused with a clear message or, with ANUMAAN_OVERFLOW=common, joins one simulation shared by all
+late visitors: nobody slows the others down (the limit is set from measured CPU and memory: docs/verification/sessions_*).
 """
 from __future__ import annotations
 
@@ -25,10 +27,11 @@ from collections.abc import Mapping
 from typing import Any, Callable, Dict, Iterator, Optional, Set
 
 from backend.runtime.engine_runtime import EngineRuntime, Tick
-from backend.runtime.hub import RuntimeHub, load_runtime_settings
+from backend.runtime.hub import CATCH_UP_TICKS, RuntimeHub, load_runtime_settings
 from backend.runtime.paths import var_path
 
 SESSION_HEADER = "X-ANUMAAN-Session"
+MAX_LATE_VISITORS = 500                                  # ids remembered for the common simulation; the oldest goes first
 SESSION_ID = re.compile(r"^[A-Za-z0-9_-]{8,64}$")        # client-generated (crypto.randomUUID); never a path piece
 _SETTINGS = load_runtime_settings()["sessions"]
 
@@ -55,6 +58,7 @@ def clone_runtime(base: EngineRuntime, work_orders: Any) -> EngineRuntime:
         if shared is not None:
             memo[id(shared)] = shared
     rt = copy.deepcopy(base, memo)
+    rt.lesson_book = None                                # a visitor's sign-offs are not kept (D118)
     rt.recorder = None                                   # a session starts without a recording
     rt.work_orders = work_orders
     return rt
@@ -115,7 +119,17 @@ class SessionHub:
             raise KeyError(engine_id)
         self.selected = engine_id
         if warm_heavy:
-            threading.Thread(target=self.runtimes[engine_id].ensure_heavy, daemon=True).start()
+            threading.Thread(target=self._warm, args=(engine_id,), daemon=True).start()
+
+    def _warm(self, engine_id: str) -> None:
+        """The tier-1 readout is trained once, on the template; every visitor's copy takes it from there."""
+        rt, template = self.runtimes[engine_id], self.base.runtimes[engine_id]
+        if rt.heavy_ready:
+            return
+        template.ensure_heavy()
+        if template.heavy_ready:
+            with rt._lock:
+                rt.reservoir, rt.heavy_ready = copy.deepcopy(template.reservoir), True
 
     def set_active(self, engines) -> None:
         self.active = {e for e in engines if e in self.runtimes}
@@ -128,9 +142,11 @@ class SessionHub:
         """Tick this session's engines. The focus engine ticks every call; the session's other engines tick every
         idle_tick_divisor-th call even when subscribed (fleet cards), so a visitor costs about one engine of CPU."""
         out: Dict[str, Tick] = {}
-        idle_turn = self.tick_count % self.idle_tick_divisor == 0
         watched = self.active | {self.selected}
-        for e in list(watched):
+        for k, e in enumerate(self.engines):
+            if e not in watched:
+                continue
+            idle_turn = (self.tick_count + k) % self.idle_tick_divisor == 0      # one after the other, as in RuntimeHub
             r = self.runtimes[e]                         # clone on first watch
             if not r.ready:
                 continue
@@ -157,6 +173,13 @@ class SessionRegistry:
         self.max_sessions = int(max_sessions if max_sessions is not None
                                 else os.environ.get("ANUMAAN_MAX_SESSIONS", _SETTINGS["max_sessions"]))
         self.idle_evict_s = float(idle_evict_s if idle_evict_s is not None else _SETTINGS["idle_evict_s"])
+        self.overflow_mode = os.environ.get("ANUMAAN_OVERFLOW", _SETTINGS["overflow"])
+        if self.overflow_mode not in ("refuse", "common"):
+            raise ValueError(f"ANUMAAN_OVERFLOW must be 'refuse' or 'common', got {self.overflow_mode!r}")
+        self.slot_free_after_s = float(_SETTINGS["slot_free_after_s"])
+        self.overflow: Dict[str, float] = {}             # visitors in the common simulation -> last seen
+        self._common: Any = None
+        self.pause_after_s = float(_SETTINGS["pause_after_s"])
         self.sessions: Dict[str, Any] = {}               # id -> Services (its .hub is the SessionHub)
         self._lock = threading.Lock()
         self._thread: Optional[threading.Thread] = None
@@ -169,29 +192,61 @@ class SessionRegistry:
             svc = self.sessions.get(session_id)
             if svc is None:
                 self._evict_idle()
+                if session_id in self.overflow:          # stays there: a free slot must not swap the engine under them
+                    return self._join_common(session_id)
                 if len(self.sessions) >= self.max_sessions:
+                    self._evict_idle(self.slot_free_after_s)
+                if len(self.sessions) >= self.max_sessions:
+                    if self.overflow_mode == "common":
+                        return self._join_common(session_id)
                     raise AtCapacity(f"all {self.max_sessions} private simulations are in use; try again shortly")
-                from backend.maintenance.work_orders import WorkOrderStore
-                folder = var_path("sessions") / session_id
-                folder.mkdir(parents=True, exist_ok=True)
-                store = WorkOrderStore(folder / "maintenance.sqlite")
-                hub = SessionHub(self.base, store)
-                svc = self._make_services(hub, store)
-                self.sessions[session_id] = svc
-            svc.hub.last_seen = time.monotonic()
+                svc = self.sessions[session_id] = self._new(session_id)
+            self._seen(svc)
             return svc
 
-    def _evict_idle(self) -> None:
+    def _seen(self, svc: Any) -> None:
         now = time.monotonic()
-        for sid in [s for s, svc in self.sessions.items() if now - svc.hub.last_seen > self.idle_evict_s]:
+        if now - svc.hub.last_seen > self.pause_after_s:
+            svc.resumed()                                # it stood still: the pause is not slowness
+        svc.hub.last_seen = now
+
+    def _new(self, folder_name: str) -> Any:
+        from backend.maintenance.work_orders import WorkOrderStore
+        folder = var_path("sessions") / folder_name
+        folder.mkdir(parents=True, exist_ok=True)
+        store = WorkOrderStore(folder / "maintenance.sqlite")
+        return self._make_services(SessionHub(self.base, store), store)
+
+    def _join_common(self, session_id: str) -> Any:
+        if self._common is None:
+            self._common = self._new("common")           # shorter than any session id, so no visitor can own the folder
+        self._seen(self._common)
+        self.overflow.pop(session_id, None)              # to the end: the first one is the longest away
+        self.overflow[session_id] = time.monotonic()
+        if len(self.overflow) > MAX_LATE_VISITORS:
+            del self.overflow[next(iter(self.overflow))]
+        return self._common
+
+    @staticmethod
+    def _close(svc: Any, folder_name: str) -> None:
+        svc.work_orders.close()
+        shutil.rmtree(var_path("sessions") / folder_name, ignore_errors=True)
+
+    def _evict_idle(self, after_s: Optional[float] = None) -> None:
+        now, limit = time.monotonic(), self.idle_evict_s if after_s is None else min(after_s, self.idle_evict_s)
+        for sid in [s for s, svc in self.sessions.items() if now - svc.hub.last_seen > limit]:
             self.drop(sid, locked=True)
+        for sid in [s for s, seen in self.overflow.items() if now - seen > self.idle_evict_s]:
+            del self.overflow[sid]
+        if self._common is not None and not self.overflow:
+            self._close(self._common, "common")
+            self._common = None
 
     def drop(self, session_id: str, locked: bool = False) -> None:
         def _drop() -> None:
             svc = self.sessions.pop(session_id, None)
             if svc is not None:
-                svc.work_orders.close()
-                shutil.rmtree(var_path("sessions") / session_id, ignore_errors=True)
+                self._close(svc, session_id)
         if locked:
             _drop()
         else:
@@ -200,7 +255,9 @@ class SessionRegistry:
 
     def tick_all(self) -> None:
         with self._lock:
-            live = list(self.sessions.values())
+            now = time.monotonic()                       # an open socket or a request keeps last_seen fresh
+            everyone = list(self.sessions.values()) + ([self._common] if self._common is not None else [])
+            live = [s for s in everyone if now - s.hub.last_seen <= self.pause_after_s]
         for svc in live:
             svc.hub.tick_all(force_all=False)
 
@@ -210,12 +267,13 @@ class SessionRegistry:
         period = 1.0 / self.base.tick_rate_hz
 
         def loop() -> None:
+            due = time.perf_counter()
             while not self._stop.is_set():
-                t0 = time.perf_counter()
                 self.tick_all()
                 with self._lock:
                     self._evict_idle()
-                time.sleep(max(0.0, period - (time.perf_counter() - t0)))
+                due = max(due + period, time.perf_counter() - CATCH_UP_TICKS * period)      # as in RuntimeHub.start
+                time.sleep(max(0.0, due - time.perf_counter()))
 
         self._thread = threading.Thread(target=loop, daemon=True, name="session-ticker")
         self._thread.start()

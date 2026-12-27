@@ -89,7 +89,9 @@ export function useEngineRuntime(serverUrl: string) {
     manager.current = m;
     m.subscribe('fleet');
     m.start();
-    return () => { m.stop(); manager.current = null; };
+    const onVisibility = () => m.setVisible(document.visibilityState === 'visible');
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => { document.removeEventListener('visibilitychange', onVisibility); m.stop(); manager.current = null; };
   }, [serverUrl]);
 
   useEffect(() => {

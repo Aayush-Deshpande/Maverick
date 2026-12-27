@@ -56,6 +56,12 @@
     "default_isolation_note": "shared: one simulation for every client (laptop, LAN, the operator's tunnel). session: every browser session gets a private simulation (deployed site; set ANUMAAN_ISOLATION=session on the host). Prasad 15 Dec 2026.",
     "max_sessions": 3,
     "max_sessions_note": "Private simulations at once. Each costs about one engine of tick CPU (the focus engine at tick_rate_hz, its other engines at tick_rate_hz / idle_tick_divisor) and a few MB; set from the measurement in docs/verification/sessions_2026-12-16.md.",
+    "overflow": "refuse",
+    "overflow_note": "When every private simulation is in use: refuse (HTTP 503 AT_CAPACITY) or common (late visitors share one simulation; the public server sets ANUMAAN_OVERFLOW=common).",
+    "slot_free_after_s": 120,
+    "slot_free_after_s_note": "When every private simulation is in use, one whose visitor has been away for this long makes room for a new visitor. A page reload is much shorter. ASSUMED.",
+    "pause_after_s": 10,
+    "pause_after_s_note": "A private simulation stands still when its visitor has had no open connection and sent no request for this long, and goes on when they are back. A closed tab costs no CPU.",
     "idle_evict_s": 900,
     "idle_evict_s_note": "A session with no request or socket activity for this long is dropped (its private simulation and work orders are discarded)."
   }

@@ -12,6 +12,7 @@ delays the others (T-WS-1). This module never simulates: it reads RuntimeHub.lat
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import contextvars
 import json
 import threading
@@ -25,6 +26,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, WebSocket, WebSock
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, ConfigDict, Field
 
+from backend.server import data_guard
 from backend.server.speed import SpeedMeter
 from backend.faults.manager import FaultManager, RuntimeAdapter
 from backend.sim.maps import maps_for
@@ -77,6 +79,12 @@ class Services:
         if not getattr(hub, "lazy", False):                     # a session hub hands its clones their own store
             for rt in hub.runtimes.values():
                 rt.work_orders = self.work_orders
+
+    def resumed(self) -> None:
+        """A private simulation goes on after a pause: measure its speed from now."""
+        with self._lock:
+            for ch in self.channels.values():
+                ch.speed = SpeedMeter()
 
     def channel(self, engine_id: str) -> EngineChannel:
         with self._lock:
@@ -156,6 +164,11 @@ def services_for(session_id: Optional[str]) -> Services:
         raise HTTPException(400, {"code": "BAD_SESSION", "message": "session id must be 8-64 letters, digits, - or _"}) from None
     except AtCapacity as exc:
         raise HTTPException(503, {"code": "AT_CAPACITY", "message": str(exc)}) from None
+
+
+def in_common_simulation(session_id: Optional[str]) -> bool:
+    """Session mode with every private slot taken: this visitor shares one simulation with the other late visitors."""
+    return _SESSIONS is not None and session_id in _SESSIONS.overflow
 
 
 def services() -> Services:
@@ -912,6 +925,12 @@ class Broadcaster:
     async def _run(self) -> None:
         focus: Dict[int, str] = {}                       # per simulation
         while self.clients:
+            if data_guard.used_up():                     # D117: open sockets are what sends most of the data
+                for c in list(self.clients.values()):
+                    with contextlib.suppress(Exception):
+                        await c.ws.close(code=1013)
+                self.clients.clear()
+                break
             # group clients by the simulation they watch, not by their session id: in shared mode every browser sends
             # its own id but all share ONE simulation, and build_message consumes each new tick once per simulation
             groups: Dict[int, Tuple[Services, List[Client]]] = {}
@@ -1012,7 +1031,7 @@ async def ws_v1(ws: WebSocket) -> None:
                     ch = services().channel(e)
                     if ch.last_message:
                         client.offer(ch.last_message, e)
-                await ws.send_json({"type": "subscribed", "engines": sorted(wanted)})
+                await ws.send_json({"type": "subscribed", "engines": sorted(wanted), "common": in_common_simulation(client.session)})
                 client.offer(focus_message(hub.selected), FOCUS_KEY)
     except WebSocketDisconnect:
         pass

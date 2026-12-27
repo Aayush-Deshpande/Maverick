@@ -8,9 +8,19 @@ Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is pres
 =====================================================================================================================
 RESUME HERE  (last updated 27 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
+Latest (27 Dec, D116-D119, on Beta, NOT RELEASED): lighter engine step, private simulation per visitor, data guard, memory kept.
+              - Engine step after a simulated hour: about half the CPU, same results (tests/twin/test_validity_speed.py, 48 trend
+                cases). D115's fixes now also cover private simulations.
+              - Oracle settings in deploy/oracle/compose.yml: session mode, 3 private + 1 common simulation, 5 TB data limit.
+              - Before release: measure speed on Oracle with 4 simulations for more than 3 minutes; check that /health shows "data".
+              - Left out on purpose: PyTorch, server voices, full speed for unwatched engines (D116).
+              - Checks: backend 1,025 passed plus 111 slow physics tests; browser tests 25 of 25 in shared mode AND in private mode
+                (E2E_ISOLATION=session npm run e2e; the tests now act as one visitor, frontend/e2e/visitor.ts).
+              NEXT: docs/plan/COPILOT_PLAN_2026-12-27.md, step by step (step 1 is this commit).
+              - NEXT: what-if (runs only when asked, in its own process, with a time limit); then manual search quality.
 Latest (27 Dec, D111-D114, LIVE): the website uses the Oracle backend https://api.midnight-ciphers.in and moves to
               Render by itself when Oracle does not answer. Several Gemini keys with fallback; Gemini repaired
-              (google-genai 3.x). Which branch runs where: AGENTS.md. Checks: backend 927 passed (the slow physics tests
+              (google-genai 3.x). Which branch runs where: AGENTS.md. Checks: backend 976 passed (the slow physics tests
               were not run), vitest 84, Playwright 25, tsc and eslint clean. Live site in a real browser: data and Gemini
               from Oracle; with Oracle blocked it moved to Render after 8.6 s. Vercel's own VITE_API_URL overrides
               frontend/.env.production, so both must be changed together. Rollback of the website: vercel rollback to

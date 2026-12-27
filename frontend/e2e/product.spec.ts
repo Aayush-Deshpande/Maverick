@@ -1,7 +1,7 @@
 /* The demo path, end to end: every workspace renders from the live backend, a fault injected through the API is
    diagnosed on every connected screen (two browsers = two devices), all five engine models are served, the copilot
    keeps follow-up context, and the screens pass an axe accessibility scan with no critical issues. */
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './visitor';
 import AxeBuilder from '@axe-core/playwright';
 
 const API = 'http://127.0.0.1:8000';

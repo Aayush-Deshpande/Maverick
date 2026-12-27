@@ -6,6 +6,8 @@ import { engineStore, type EngineStoreState } from '../store/engineStore';
 /* Reconnect backoff (ms): first retry fast, then capped so a sleeping laptop does not hammer the server. */
 export const RECONNECT_MIN_MS = 500;
 export const RECONNECT_MAX_MS = 8000;
+/* A tab hidden this long disconnects. Long enough to show another window during a talk and come back. */
+export const HIDDEN_CLOSE_MS = 120_000;
 /* How often the connection badge re-checks data age. */
 export const AGE_CHECK_MS = 500;
 
@@ -37,6 +39,8 @@ export class SocketManager {
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private ageTimer: ReturnType<typeof setInterval> | null = null;
   private stopped = false;
+  private asleep = false;
+  private hiddenTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(
     private readonly url: string,
@@ -55,8 +59,28 @@ export class SocketManager {
     this.stopped = true;
     if (this.retryTimer) clearTimeout(this.retryTimer);
     if (this.ageTimer) clearInterval(this.ageTimer);
+    if (this.hiddenTimer) clearTimeout(this.hiddenTimer);
     this.ws?.close();
     this.ws = null;
+  }
+
+  /** The tab was hidden or shown. A tab hidden for HIDDEN_CLOSE_MS lets go of the server: nobody is looking, and live
+      updates are the largest part of the server's monthly data. Shown again, it reconnects at once. */
+  setVisible(visible: boolean): void {
+    if (this.hiddenTimer) { clearTimeout(this.hiddenTimer); this.hiddenTimer = null; }
+    if (!visible) {
+      this.hiddenTimer = setTimeout(() => {
+        this.hiddenTimer = null;
+        this.asleep = true;
+        if (this.retryTimer) { clearTimeout(this.retryTimer); this.retryTimer = null; }
+        this.ws?.close();
+      }, HIDDEN_CLOSE_MS);
+    } else if (this.asleep) {
+      this.asleep = false;
+      if (this.stopped) return;
+      this.retryMs = RECONNECT_MIN_MS;
+      this.open();
+    }
   }
 
   subscribe(engines: string[] | 'fleet'): void {
@@ -80,6 +104,7 @@ export class SocketManager {
       this.ws = null;
       if (this.stopped) return;
       this.store.getState().setConnection('DISCONNECTED');
+      if (this.asleep) return;
       this.retryTimer = setTimeout(() => this.open(), this.retryMs);
       this.retryMs = Math.min(this.retryMs * 2, RECONNECT_MAX_MS);
     };
@@ -93,9 +118,12 @@ export class SocketManager {
       this.store.getState().setError('unreadable message from server');
       return;
     }
-    const m = msg as { type?: string; message?: string; engine_id?: string };
+    const m = msg as { type?: string; message?: string; engine_id?: string; common?: boolean };
     if (m.type === 'error') this.store.getState().setError(m.message ?? 'server error');
-    else if (m.type === 'subscribed') this.store.getState().setError(null);
+    else if (m.type === 'subscribed') {
+      this.store.getState().setError(null);
+      this.store.getState().setCommonSimulation(m.common === true);
+    }
     else if (m.type === 'focus') { if (m.engine_id) this.store.getState().setFocus(m.engine_id); }
     else if (m.engine_id) this.store.getState().apply(msg as StateMessage, this.now());
   }
