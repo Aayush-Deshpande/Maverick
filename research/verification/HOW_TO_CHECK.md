@@ -43,3 +43,6 @@ With a Scopus login, search the DOI in Document search instead; that works for e
 
 ## Step 5. The numbers match (when the study notes exist)
 Every number in a study note names its table or figure in the PDF ("Table 3", "Fig. 5"). Open that table and compare.
+
+## Survey papers (28 December 2026)
+Same checks for the 34 papers in `RESEARCH_PAPERS/Survey_Paper/NEW_PAPERS_2026-12-28.md`. Screenshots: `Journal_Scopus_ISSN/Survey_Papers/` and `Paper_Scopus/Survey_Papers/`, same number and name as the paper. An author profile needs up to 9 seconds before it lists the papers.

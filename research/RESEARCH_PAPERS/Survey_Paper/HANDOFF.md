@@ -20,13 +20,14 @@ State on 28 December 2026. Branch `research`, folder `D:\Programming\PS054`.
 | `charting.csv` | One row per paper. Rows DET-1 to DET-5 and DET-7 are done and show the format |
 | `draft/05_2_anomaly_detection.md` | Section 5.2, first draft, shows the style |
 | `../../docs/PAPER_VERDICTS.md` | What each paper is good for, from abstracts and searched passages only: correct it when the text says otherwise |
-| `../../papers/FINAL_PICKS.md` | The 28 papers with DOIs |
+| `NEW_PAPERS_2026-12-28.md` | 34 AI and ML papers with ISSN, DOI, Scopus link and author profile |
+| `../../papers/FINAL_PICKS.md` | The first 28 papers with DOIs |
 | `D:\Programming\PS054\var\survey_text\` | Plain text of the PDFs (local, not in Git) |
 
 The PDFs are in `research/papers/`. Folder names there are only storage. Text file names: `A` = folder Aayush_Deshpande, `P` = Prasad_Bhalerao, `K` = Krushna_Bade, `S` = Suyash_Deshmukh, followed by the file number; `X` = Extra_Credible_Sources. Example: `K01.txt` is `Krushna_Bade/01_...pdf`.
 
 ## What is left, in this order
-0. **New papers:** read `NEW_PAPERS_2026-12-28.md` first. N1 to N8 join the core (N3 first: it is the closest existing review). Save the open PDFs to `research/papers/New_Survey_Papers/`, check the journals marked "check", then chart them with their topic.
+0. **Paper choice (Prasad, 28 December): every paper must be in Scopus, and the focus is AI, ML and agents, not engine physics.** The 34 papers in `NEW_PAPERS_2026-12-28.md` are checked (journal by ISSN, screenshots in `research/verification/`). Read 14 and 19 first: they are the closest existing reviews, and our survey must say what it adds. Then 01, 02, 05, 13, 17, 18, 21, 23, 24. Replace the weakest of the old 28 with them. ReAct (ICLR) and the NASA paper (ASME conference) are conference papers and not checked in Scopus: use them only as background, not in the comparison table; check the journals of the other older papers from leading labs by ISSN. Save the open PDFs to `research/papers/Survey_Papers/` with the same file name as the screenshots.
 1. **5.3 Diagnosis, explanation, AI assistants:** K01, K02, K03, K04, K05, XD1, XD4. Row ids DIA-1 onwards.
 2. **5.4 Remaining life, uncertainty, reliability:** S01, S02, S06, S10, S11, XC3, XE1. Row ids RUL-1 onwards. S06, S11 and S10 are the recommended replacements for S03, S04 and S05 (reasons in PAPER_VERDICTS.md).
 3. **5.1 Digital twins and data pipelines:** A01, A02, A03, A04, A05, XC1, XC2. Row ids TWIN-1 onwards.
