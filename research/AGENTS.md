@@ -26,4 +26,4 @@ The skills live in `.claude/skills/` on this branch only. Pick them yourself fro
 - No em dashes. No AI attribution in commits. Commit only when asked. Never push.
 
 ## Survey paper
-One single paper, never divided between people. Continue from RESEARCH_PAPERS/Survey_Paper/HANDOFF.md. Tools without a skill loader (Codex) can read a skill as plain text in `.claude/skills/<name>/SKILL.md`, only when needed.
+One single paper, never divided between people. Continue from RESEARCH_PAPERS/Survey_Paper/FINAL_PLAN.md (it wins over HANDOFF.md). Tools without a skill loader (Codex) can read a skill as plain text in `.claude/skills/<name>/SKILL.md`, only when needed.
