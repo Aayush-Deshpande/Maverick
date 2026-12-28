@@ -199,3 +199,4 @@ The implementation experiments (E1-E5 in the evaluation doc) run in parallel and
 | 2026-12-21 | Protocol v1 written | n/a |
 | 2026-12-22 | Section 10 now follows the college survey format; details moved to OUTLINE.md | College format received |
 | 2026-12-23 | Structured survey on a 28-paper core; credible non-Scopus sources allowed; database search and PRISMA screening now optional | Team wants about 25 papers (minimum 20) |
+| 2026-12-28 | Charting form: field "tested on unseen unit" (another engine, aircraft or flight) added; charting of module 2 started | It decides how far a result can be trusted |

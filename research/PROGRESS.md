@@ -2,7 +2,7 @@
 
 Branch `research` only. Update this block at every commit and at the end of every session. Rules: [AGENTS.md](AGENTS.md). Project state and results: [context.md](context.md). Instructions: handoff/RESEARCH_PACK_PLAYBOOK.md (local, gitignored).
 
-## Resume here (last updated 26 Dec 2026)
+## Resume here (last updated 28 Dec 2026)
 
 | Field | Value |
 |---|---|
@@ -10,7 +10,7 @@ Branch `research` only. Update this block at every commit and at the end of ever
 | Last commit | see `git log -3` |
 | Waiting on Prasad | (1) results from other AI agents' paper search (prompt given in chat 19 Dec); (2) top 5 papers per member |
 | Exact next step | When agent results arrive: verify every paper (Crossref, not retracted, Scopus Sources by title and ISSN with screenshots, PDF matches), add passing ones to papers/<Member>/ and PAPERS.md, then Prasad picks 5 per member; run scripts/renumber_papers.py with the ORDER picks, then verify_papers.py, build_roster.py, build_member_lists.py, build_verification_folders.py |
-| Survey paper | Protocol v1 at RESEARCH_PAPERS/Survey_Paper/PROTOCOL.md (21 Dec); next: guide approval, Scopus access via library, run S1-S3 |
+| Survey paper | **WRITING STARTED 28 Dec.** RESEARCH_PAPERS/Survey_Paper: charting.csv holds module 2 (6 of 7 papers, Dasgupta PDF missing); draft/05_2_anomaly_detection.md is the first draft. Next: chart modules 3, 4 and 1 the same way (read setup, results and limitations, not only the abstract), then sections 5.1, 5.3, 5.4 and the evidence table 6. Every row still needs a check by its member |
 | Final picks | papers/FINAL_PICKS.md: 28 papers, 7 per member (5 Scopus + 2 credible); waiting for the team yes. Survey is now a structured survey on this core |
 | Fly experiment | DONE 23 Dec (experiments/fly_detector/README.md): improved FlyHash 8.8 -> 40.8 % caught, ties Mahalanobis, slightly behind kNN; real ACES false alarms measured |
 | Extra sources | papers/Extra_Credible_Sources/ (23 Dec): 25 papers from leading labs, Scopus not required (Prasad); A1 PDF must be saved by hand. Seminar picks stay Scopus-only |

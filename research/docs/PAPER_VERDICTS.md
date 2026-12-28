@@ -24,8 +24,8 @@ For the team and the guide. 26 December 2026.
 |---|---|---|---|
 | Grigore-Müler 2026, light aircraft monitoring | **Keep** | **Simulated** Cessna 172 (MATLAB) | Closest aircraft to ours. Its remaining life is hours at touchdown in a simulation, like ours: assumed, not measured |
 | Erdem 2026, fuel flow and exhaust temperature | **Keep, most important** | **Real flights**, four Boeing 747 | Intervals made for 90 % covered 86 to 90 % on average on unseen flights, but only 57 % for exhaust temperature on one of them. A random split understated the error 1.7 to 2.4 times. This is our own finding, on another engine |
-| Zheng 2026, UAV anomalies and their location | **Keep** | Real and simulated flights, injected anomalies | The authors ask for tests on naturally occurring faults |
-| Mudasir 2026, conformal detection | **Keep** | Simulated chemical plant | Near-perfect scores after the fault begins. The authors want thresholds that follow gradual change, which we tested on a real diesel |
+| Zheng 2026, UAV anomalies and their location | **Keep** | One real and one simulated flight, injected anomalies in compass, gyroscope and accelerometer. **No engine data** | The authors ask for tests on naturally occurring faults |
+| Mudasir 2026, conformal detection | **Keep** | Simulated chemical plant | Near-perfect scores only on windows after the fault begins; 34.3 % false alarms when the healthy stretch before it is counted. The authors want thresholds that follow gradual change, which we tested on a real diesel |
 | Nogueira 2026, alarm persistence | **Keep** | Simulation, and one real wind turbine | Our 3-of-5 rule. Counts alarms against delay |
 | Dasgupta 2018, novelty in the fly brain (A1) | **Keep** | Biology and computing | **PDF still missing.** Needs a download by hand |
 | Simon 2014, NASA engine monitoring (B1) | **Keep** | Turbofan data | Measured minus expected, from NASA |
