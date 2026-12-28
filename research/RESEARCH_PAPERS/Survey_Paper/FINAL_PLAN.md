@@ -25,7 +25,7 @@ This file wins over HANDOFF.md, OUTLINE.md and PROTOCOL.md where they differ. On
 | 10 References | IEEE style, every DOI checked |
 
 ## 3. The 35 papers
-Text files are in `D:\Programming\PS054\var\survey_text\`. "PDF missing" means it must be saved by hand to `research/papers/Survey_Papers/`.
+Text files are in `var/survey_text/` of `D:/Programming/PS054`. All 35 papers are on disk (28 December).
 
 | Topic | Paper | DOI | Text |
 |---|---|---|---|
@@ -48,7 +48,7 @@ Text files are in `D:\Programming\PS054\var\survey_text\`. "PDF missing" means i
 | 5.3 | Phoulady 2026 | 10.1109/access.2026.3715214 | N18 |
 | 5.3 | Wang 2026 (review) | 10.3390/electronics15235502 | N19 |
 | 5.3 | Yuan 2026 | 10.1038/s41598-026-36883-7 | K02 |
-| 5.3 | Karhinen 2026 | 10.1016/j.engappai.2025.113342 | PDF missing |
+| 5.3 | Karhinen 2026 | 10.1016/j.engappai.2025.113342 | N21 |
 | 5.3 | Upadrashta 2025 | 10.3390/info17010016 | N22 |
 | 5.3 | Rudin 2019 (Nature Machine Intelligence) | 10.1038/s42256-019-0048-x | XD4 |
 | 5.4 | Fahim 2026 | 10.3390/info17121197 | N01 |
