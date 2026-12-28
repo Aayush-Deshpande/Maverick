@@ -40,20 +40,20 @@ Text files are in `D:\Programming\PS054\var\survey_text\`. "PDF missing" means i
 | 5.2 | Nogueira 2026 | 10.3390/s26123896 | P05 |
 | 5.2 | Reis 2025 | 10.3390/s25164944 | A02 |
 | 5.2 | Sezgin 2026 | 10.3390/s26206376 | N24 |
-| 5.2 | Heddoub 2026 | 10.1016/j.jprocont.2026.103701 | PDF missing |
+| 5.2 | Heddoub 2026 | 10.1016/j.jprocont.2026.103701 | N23 (author version, text read from page images: check numbers in the PDF) |
 | 5.2 | Simon 2014 (NASA) | 10.1115/gt2014-27172 | XB1 |
 | 5.2 | Dasgupta 2018 (PNAS) | 10.1073/pnas.1814448115 | XA1 |
 | 5.2 | Dasgupta 2017 (Science) | 10.1126/science.aam9868 | XA2 |
 | 5.3 | Wei 2026 | 10.1016/j.cja.2026.104600 | N17 (preprint; the final version adds NGAFID data, check it) |
-| 5.3 | Phoulady 2026 | 10.1109/access.2026.3715214 | PDF missing |
+| 5.3 | Phoulady 2026 | 10.1109/access.2026.3715214 | N18 |
 | 5.3 | Wang 2026 (review) | 10.3390/electronics15235502 | N19 |
 | 5.3 | Yuan 2026 | 10.1038/s41598-026-36883-7 | K02 |
 | 5.3 | Karhinen 2026 | 10.1016/j.engappai.2025.113342 | PDF missing |
 | 5.3 | Upadrashta 2025 | 10.3390/info17010016 | N22 |
 | 5.3 | Rudin 2019 (Nature Machine Intelligence) | 10.1038/s42256-019-0048-x | XD4 |
 | 5.4 | Fahim 2026 | 10.3390/info17121197 | N01 |
-| 5.4 | Maione 2026 | 10.1016/j.oceaneng.2026.127078 | PDF missing |
-| 5.4 | Xie 2025 | 10.1038/s41598-025-02643-2 | PDF missing |
+| 5.4 | Maione 2026 | 10.1016/j.oceaneng.2026.127078 | N02 |
+| 5.4 | Xie 2025 | 10.1038/s41598-025-02643-2 | N03 |
 | 5.4 | Galitsky 2026 | 10.3390/pr14020322 | N05 |
 | 5.4 | Zhu 2026 | 10.3390/app16189247 | K04 |
 | 5.4 | Di Maggio 2026 | 10.3390/app16062812 | K05 |
