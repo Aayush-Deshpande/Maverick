@@ -95,4 +95,4 @@ The journals of the 27 papers from 2025 and 2026 are confirmed in Scopus. The 8 
 3. Section 6 from the table, then 7, 8, 4, 9, then abstract, keywords, title.
 4. Check every number against its PDF. Mock review with `.claude/skills/academic-paper-reviewer/SKILL.md`. Then the Word file `Survey_Paper.docx` in the college format, with an AI-use statement.
 Commit after every section and tick it here:
-- [ ] 5.4 - [ ] 5.3 - [ ] 5.5 - [ ] 5.1 - [ ] 5.2 finished - [ ] 6 - [ ] 7 and 8 - [ ] 4 and 9 - [ ] abstract - [ ] number check - [ ] mock review - [ ] Word file
+- [x] 5.4 - [ ] 5.3 - [ ] 5.5 - [ ] 5.1 - [ ] 5.2 finished - [ ] 6 - [ ] 7 and 8 - [ ] 4 and 9 - [ ] abstract - [ ] number check - [ ] mock review - [ ] Word file

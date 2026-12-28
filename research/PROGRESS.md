@@ -10,7 +10,7 @@ Branch `research` only. Update this block at every commit and at the end of ever
 | Last commit | see `git log -3` |
 | Waiting on Prasad | (1) results from other AI agents' paper search (prompt given in chat 19 Dec); (2) top 5 papers per member |
 | Exact next step | When agent results arrive: verify every paper (Crossref, not retracted, Scopus Sources by title and ISSN with screenshots, PDF matches), add passing ones to papers/<Member>/ and PAPERS.md, then Prasad picks 5 per member; run scripts/renumber_papers.py with the ORDER picks, then verify_papers.py, build_roster.py, build_member_lists.py, build_verification_folders.py |
-| Survey paper | **IN PROGRESS. Read RESEARCH_PAPERS/Survey_Paper/FINAL_PLAN.md first.** One single paper, not divided between people. Section 5.2 drafted; next is 5.3 |
+| Survey paper | **IN PROGRESS. Read RESEARCH_PAPERS/Survey_Paper/FINAL_PLAN.md first.** One single paper, not divided between people. Section 5.4 drafted and charted. Next is 5.3. Section 5.2 remains partial |
 | Final picks | papers/FINAL_PICKS.md: 28 papers, 7 per member (5 Scopus + 2 credible); waiting for the team yes. Survey is now a structured survey on this core |
 | Fly experiment | DONE 23 Dec (experiments/fly_detector/README.md): improved FlyHash 8.8 -> 40.8 % caught, ties Mahalanobis, slightly behind kNN; real ACES false alarms measured |
 | Extra sources | papers/Extra_Credible_Sources/ (23 Dec): 25 papers from leading labs, Scopus not required (Prasad); A1 PDF must be saved by hand. Seminar picks stay Scopus-only |
@@ -22,6 +22,10 @@ Branch `research` only. Update this block at every commit and at the end of ever
 | Remaining life | 26 Dec: invented wear speeds and failure rates found in the app. Redesign with published laws tested in experiments/life_physics (faults shorten the right part's life, SIM). Logic and validation of every step: docs/HOW_ANUMAAN_DECIDES.md. Sources: papers/Life_Physics_Sources. Next: settle the open points there, then build on Beta |
 | Fly brain | Improved detector is in the app on Beta (D83), full-app results unchanged. Open: fly wiring with little training data (E19 follow-up) |
 | Then | Phase 4: study notes, dossiers, deck outlines, figure crops for the 20 picks; then Phases 5-6 deliverables; Checkpoint 3 (venues); Phase 7 papers |
+
+## Survey section 5.4 (28 Dec 2026)
+
+Charted N01, N02, N03, N05, K04, K05, K09, XD1 and XD2 from local full texts. Added advantages alongside limitations_stated. Keep ReAct and RAG as method references only. Separate the review from empirical tests. Fahim Table 5 covers 220 cases despite the broader wording in Section 7. Recheck against PDFs at the planned number check. Next is 5.3 under FINAL_PLAN.md.
 
 ## Status
 
