@@ -24,3 +24,6 @@ The skills live in `.claude/skills/` on this branch only. Pick them yourself fro
 - Journals and the college require honest disclosure of AI assistance; `academic-paper` has a disclosure mode. The humanizer improves readability; it is not used to hide AI use.
 - Skills that call paid or external services (OpenRouter figure generation, Parallel search, cross-model Codex checks) are skipped unless Prasad asks.
 - No em dashes. No AI attribution in commits. Commit only when asked. Never push.
+
+## Survey paper
+One single paper, never divided between people. Continue from RESEARCH_PAPERS/Survey_Paper/HANDOFF.md. Tools without a skill loader (Codex) can read a skill as plain text in `.claude/skills/<name>/SKILL.md`, only when needed.

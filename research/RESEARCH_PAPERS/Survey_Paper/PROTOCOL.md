@@ -1,6 +1,6 @@
 # Survey paper protocol (scoping review)
 
-One survey paper for the whole team (M1-M4), written before the implementation paper. This protocol is fixed **before** searching, so the review is reproducible. Any later change goes in the change log at the bottom, with the date and the reason.
+One single survey paper, written before the implementation paper. This protocol is fixed **before** searching, so the review is reproducible. Any later change goes in the change log at the bottom, with the date and the reason.
 
 Reporting standard: PRISMA-ScR, the PRISMA extension for scoping reviews (Tricco et al. 2018, Annals of Internal Medicine; verify the DOI before citing). Background and justification: [../../docs/EVAL_Research_Merit_and_Publication_Strategy.md](../../docs/EVAL_Research_Merit_and_Publication_Strategy.md), Phase 5.
 
@@ -160,11 +160,9 @@ No quality score is required in a scoping review. The yes/no fields (false-alarm
 - **Evidence-class audit:** share of studies that are simulation-only, have no baseline, report no false-alarm rate, etc.
 - **Gaps and agenda** (RQ6), each gap backed by counts from the charting.
 
-## 10. Paper structure and owners
+## 10. Paper structure
 
-One paper; each member drafts the sections for their part, Prasad merges. The structure follows the college survey format (Title, Abstract, Keywords, Introduction, Literature Review, Comparative Analysis, Research Gaps and Challenges, Future Scope, Conclusion, References), with a short "Review method" subsection added to the Introduction. Section-by-section content, owners and lengths: [OUTLINE.md](OUTLINE.md).
-
-Screening load: split the records into four equal piles; each pile is screened by its owner plus one rotating second reviewer.
+One paper, written as a whole and not divided between people. The structure follows the college survey format (Title, Abstract, Keywords, Introduction, Literature Review, Comparative Analysis, Research Gaps and Challenges, Future Scope, Conclusion, References), with a short "Review method" subsection added to the Introduction. Section-by-section content and lengths: [OUTLINE.md](OUTLINE.md).
 
 ## 11. Timeline (target, adjust with the guide)
 
@@ -199,4 +197,5 @@ The implementation experiments (E1-E5 in the evaluation doc) run in parallel and
 | 2026-12-21 | Protocol v1 written | n/a |
 | 2026-12-22 | Section 10 now follows the college survey format; details moved to OUTLINE.md | College format received |
 | 2026-12-23 | Structured survey on a 28-paper core; credible non-Scopus sources allowed; database search and PRISMA screening now optional | Team wants about 25 papers (minimum 20) |
-| 2026-12-28 | Charting form: field "tested on unseen unit" (another engine, aircraft or flight) added; charting of module 2 started | It decides how far a result can be trusted |
+| 2026-12-28 | Charting form: field "tested on unseen unit" (another engine, aircraft or flight) added; charting of anomaly detection started | It decides how far a result can be trusted |
+| 2026-12-28 | No division of the survey between people; sections are by topic only | Team decision |
