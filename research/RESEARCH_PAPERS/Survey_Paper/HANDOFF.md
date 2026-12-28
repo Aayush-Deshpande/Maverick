@@ -12,6 +12,10 @@ State on 28 December 2026. Branch `research`, folder `D:\Programming\PS054`.
 - The 28 papers were chosen, not found by a systematic search. Write "of the papers reviewed", never "of the field". Do not claim PRISMA.
 - Simple English. Results of our own system are not part of the survey, except one disclosed sentence under future scope.
 
+## Which papers (Prasad, 28 December)
+- Years 2025 and 2026. Older only if from a very reputed source (Google, DeepMind, Meta, NASA, MIT, Nature, Science, PNAS). This drops Shen 2024 (two papers), Bi 2024, Khattak 2024 and Li 2024.
+- Each paper must relate to a part of ANUMAAN. Never write that ANUMAAN was built from a paper unless the code or a decision says so: most 2026 papers were found after the system was built. Say "similar to" or "supports".
+
 ## Files
 | File | What |
 |---|---|
