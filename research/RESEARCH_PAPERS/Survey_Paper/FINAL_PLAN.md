@@ -16,7 +16,7 @@ This file wins over HANDOFF.md, OUTLINE.md and PROTOCOL.md where they differ. On
 | 1 Title | above |
 | 2 Abstract | 150 to 250 words: topic, objective, review approach, major findings with numbers, conclusion. Written last |
 | 3 Keywords | UAV engine health monitoring; anomaly detection; fault diagnosis; remaining useful life; LLM agents; digital twin |
-| 4 Introduction | What the topic is, why it matters, what problem, objective. Then: how papers were chosen, and how this survey differs from Wang 2026 and Qi 2026 |
+| 4 Introduction | What the topic is, why it matters, what problem, objective. Then: how papers were chosen, and how this survey differs from Wang 2026 and Di Maggio 2025 (review) |
 | 5 Literature Review | 5.1 digital twins and data; 5.2 anomaly detection (drafted) with a short part on brain-inspired detection; 5.3 fault diagnosis; 5.4 AI agents and assistants; 5.5 remaining useful life |
 | 6 Comparative Analysis | Big table: method, technology, advantages, limitations, **tested on**, unseen machine or flight yes/no, false alarms per hour yes/no, uncertainty yes/no. Then counts and one chart |
 | 7 Research Gaps and Challenges | Each gap backed by a count from section 6 |
@@ -57,7 +57,7 @@ Text files are in `D:\Programming\PS054\var\survey_text\`. "PDF missing" means i
 | 5.4 | Galitsky 2026 | 10.3390/pr14020322 | N05 |
 | 5.4 | Zhu 2026 | 10.3390/app16189247 | K04 |
 | 5.4 | Di Maggio 2026 | 10.3390/app16062812 | K05 |
-| 5.4 | Qi 2026 (review) | 10.1109/jiot.2026.3739695 | PDF missing, library |
+| 5.4 | Di Maggio 2025 (review of LLM agents for maintenance; replaces Qi 2026, which has no free copy) | 10.3390/app152111515 | K09 |
 | 5.4 | Yao 2023, ReAct (Google) | arXiv 2210.03629 | XD1 |
 | 5.4 | Lewis 2020, RAG (Meta) | arXiv 2005.11401 | XD2 |
 | 5.5 | Ozcan 2025 | 10.1038/s41598-025-23473-2 | S01 |
