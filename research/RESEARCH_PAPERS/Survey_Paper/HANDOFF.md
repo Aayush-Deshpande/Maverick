@@ -26,6 +26,7 @@ State on 28 December 2026. Branch `research`, folder `D:\Programming\PS054`.
 The PDFs are in `research/papers/`. Folder names there are only storage. Text file names: `A` = folder Aayush_Deshpande, `P` = Prasad_Bhalerao, `K` = Krushna_Bade, `S` = Suyash_Deshmukh, followed by the file number; `X` = Extra_Credible_Sources. Example: `K01.txt` is `Krushna_Bade/01_...pdf`.
 
 ## What is left, in this order
+0. **New papers:** read `NEW_PAPERS_2026-12-28.md` first. N1 to N8 join the core (N3 first: it is the closest existing review). Save the open PDFs to `research/papers/New_Survey_Papers/`, check the journals marked "check", then chart them with their topic.
 1. **5.3 Diagnosis, explanation, AI assistants:** K01, K02, K03, K04, K05, XD1, XD4. Row ids DIA-1 onwards.
 2. **5.4 Remaining life, uncertainty, reliability:** S01, S02, S06, S10, S11, XC3, XE1. Row ids RUL-1 onwards. S06, S11 and S10 are the recommended replacements for S03, S04 and S05 (reasons in PAPER_VERDICTS.md).
 3. **5.1 Digital twins and data pipelines:** A01, A02, A03, A04, A05, XC1, XC2. Row ids TWIN-1 onwards.
