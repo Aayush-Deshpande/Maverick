@@ -1,6 +1,6 @@
 # 5.2 Anomaly detection and alarm thresholds (first draft)
 
-> Draft of 28 December 2026. Every number comes from the rows DET-1 to DET-7 of [charting.csv](../charting.csv), which name the table or section. Each one is checked in the PDF by a person before it is used. Still missing: Dasgupta 2018 (PDF not on disk). IEEE reference numbers are set at the end.
+> Draft of 28 December 2026. Every number comes from the rows DET-1 to DET-7 of [charting.csv](../charting.csv), which name the table or section. Each one is checked in the PDF by a person before it is used. Still to be added: Dasgupta 2018 (row DET-6). IEEE reference numbers are set at the end.
 
 An anomaly detector answers one question: does the engine behave as it should right now? Most methods learn or model the healthy behaviour, compare it with the measurement, and raise an alarm when the difference passes a threshold. The studies differ in three choices: where the expected value comes from, how the threshold is set, and how many exceedances make an alarm.
 

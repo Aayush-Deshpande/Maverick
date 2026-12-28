@@ -29,7 +29,7 @@ The PDFs are in `research/papers/`. Folder names there are only storage. Text fi
 1. **5.3 Diagnosis, explanation, AI assistants:** K01, K02, K03, K04, K05, XD1, XD4. Row ids DIA-1 onwards.
 2. **5.4 Remaining life, uncertainty, reliability:** S01, S02, S06, S10, S11, XC3, XE1. Row ids RUL-1 onwards. S06, S11 and S10 are the recommended replacements for S03, S04 and S05 (reasons in PAPER_VERDICTS.md).
 3. **5.1 Digital twins and data pipelines:** A01, A02, A03, A04, A05, XC1, XC2. Row ids TWIN-1 onwards.
-4. **DET-6**, Dasgupta 2018: the PDF is missing until it is saved by hand.
+4. **DET-6**, Dasgupta 2018 (novelty detection in the fly brain): `XA1.txt`. Add its row and one short paragraph to 5.2.
 5. **Section 6**, comparison and evidence counts, only from `charting.csv`.
 6. **Sections 7 and 8**, gaps and future scope, each gap backed by a count.
 7. Introduction with a short review method, conclusion, then abstract, keywords and title.

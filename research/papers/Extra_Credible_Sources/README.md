@@ -10,7 +10,7 @@ Checked 23 Dec 2026: title page of every PDF read; DOIs marked with a tick resol
 
 | File | Paper | Source | DOI / arXiv | Use for us |
 |---|---|---|---|---|
-| A1 (PDF missing) | A neural data structure for novelty detection (Dasgupta et al.) | PNAS 2018 | 10.1073/pnas.1814448115 ✓ | The idea behind our FlyHash scorer: "have I seen this before?" Site blocks scripts; open https://pmc.ncbi.nlm.nih.gov/articles/PMC6304992 and save the PDF by hand |
+| A1 | A neural data structure for novelty detection (Dasgupta et al.) | PNAS 2018 | 10.1073/pnas.1814448115 ✓ | The idea behind our FlyHash scorer: "have I seen this before?" |
 | A2 | A neural algorithm for a fundamental computing problem (Dasgupta, Stevens, Navlakha) | Science 2017 (our PDF is the bioRxiv version) | 10.1126/science.aam9868 ✓ | The original FlyHash |
 | A3 | Federated Nearest Neighbor Classification with a Colony of Fruit-Flies (Ram, Sinha) | IBM Research; arXiv, extended version | 2112.07157 | Merging fly memories across a fleet; our `merge()` does this. Related KDD 2021 paper: 10.1145/3447548.3467246 ✓ |
 | A4 | Bio-Inspired Hashing for Unsupervised Similarity Search (Ryali, Hopfield, et al.) | ICML 2020 | 2001.04907 | Learned FlyHash: a possible upgrade to our random one |

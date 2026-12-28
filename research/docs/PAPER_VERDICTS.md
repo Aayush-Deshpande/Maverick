@@ -27,7 +27,7 @@ For the team and the guide. 26 December 2026.
 | Zheng 2026, UAV anomalies and their location | **Keep** | One real and one simulated flight, injected anomalies in compass, gyroscope and accelerometer. **No engine data** | The authors ask for tests on naturally occurring faults |
 | Mudasir 2026, conformal detection | **Keep** | Simulated chemical plant | Near-perfect scores only on windows after the fault begins; 34.3 % false alarms when the healthy stretch before it is counted. The authors want thresholds that follow gradual change, which we tested on a real diesel |
 | Nogueira 2026, alarm persistence | **Keep** | Simulation, and one real wind turbine | Our 3-of-5 rule. Counts alarms against delay |
-| Dasgupta 2018, novelty in the fly brain (A1) | **Keep** | Biology and computing | **PDF still missing.** Needs a download by hand |
+| Dasgupta 2018, novelty in the fly brain (A1) | **Keep** | Biology and computing | PDF on disk since 28 December, not read yet |
 | Simon 2014, NASA engine monitoring (B1) | **Keep** | Turbofan data | Measured minus expected, from NASA |
 
 ## Fault diagnosis and assistants (Krushna)
