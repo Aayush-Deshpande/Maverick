@@ -5,24 +5,37 @@
 | PRN | RBT24CB026 |
 | Module | M2 Anomaly Detection |
 | Seminar topic | Machine Learning for Engine Anomaly Detection and Reliable Alarms |
-| Project | ANUMAAN, an AI-enabled digital twin for UAV engine health monitoring |
+| Project | ANUMAAN: An AI-Enabled Digital Twin for UAV Engine Health Monitoring |
 | Seminar guide | Prof. Vidyashree Kokane |
 
-**My question:** D:\Programming\PS054\FINAL_DELIVERABLES\Prasad_Bhalerao\Scopus_Verification\05_Sezgin2026_FederatedUAV_Sensors.png
+**My question:** Is this difference real, and when should an alarm sound?
+
+**My part of the system:** Anomaly scores, autoencoder, alarm limits and slow drift. An alarm needs 3 unusual checks in the last 5 (one check per second).
+
+## Files
+
+| File | What it is for |
+|---|---|
+| [Slide_Guide_Prasad_Bhalerao.md](Slide_Guide_Prasad_Bhalerao.md) | **Start here.** What to say on each of the 26 slides |
+| [Seminar_Presentation_Prasad_Bhalerao.pptx](Seminar_Presentation_Prasad_Bhalerao.pptx) ([PDF](Seminar_Presentation_Prasad_Bhalerao.pdf)) | The slides, with speaker notes |
+| [Paper_Notes](Paper_Notes) | Study notes for each paper, from the idea to the technical details |
+| [Literature_Survey.docx](../Literature_Survey.docx) ([PDF](../Literature_Survey.pdf)) | Our survey paper, the same for all four |
+| [Seminar_Report_Prasad_Bhalerao.docx](Seminar_Report_Prasad_Bhalerao.docx) ([PDF](Seminar_Report_Prasad_Bhalerao.pdf)) | Seminar report in the college format |
+| [Figures](Figures), [Diagrams](Diagrams) | Original figures of the papers, own diagrams |
+| [Scopus_Verification](Scopus_Verification) | Proof that each journal is indexed in Scopus |
+| [References.md](References.md) | References in IEEE style |
+| Papers | PDFs of the five papers, only on the computer, not in Git |
 
 ## My five papers
 
-1. **Machine Learning Baselines of Engine Fuel Flow and Exhaust Gas Temperature Validated on Unseen Boeing 747-400F Flights** (Erdem et al. 2026, Aerospace). Seven models predict the normal fuel flow and exhaust temperature of real Boeing 747 flights.
-2. **Distributed digital twins for health monitoring: resource constrained aero-engine fleet management** (Hartwell et al. 2024, The Aeronautical Journal). A neural network twin on a real jet engine found signs of a fault six flights early.
-3. **Multi-modal LSTM network for anomaly prediction in piston engine aircraft** (Khattak et al. 2024, Heliyon). An LSTM predicts the temperatures of a piston aircraft engine 120 seconds ahead.
-4. **A Physics-Guided Spatio-Temporal Attention Graph Network for Unsupervised Aircraft Engine Anomaly Detection** (Yan et al. 2026, Mathematics). A graph network that knows engine physics. Its score fell from 0.994 in simulation to 0.855 on real airline data.
-5. **Federated Flight Anomaly Detection with Self-Supervised Forecasting: A Flight-Disjoint Evaluation** (Sezgin 2026, Sensors). Federated learning on UAV flights. Waiting half a second cut false alarms from 66 to about 8 per hour.
+| # | Paper | What we took from it | Notes |
+|---|---|---|---|
+| 1 | Erdem et al. 2026, *Machine Learning Baselines of Engine Fuel Flow and Exhaust Gas Temperature Validated on Unseen Boeing 747-400F Flights* | Predict, then compare | [notes](Paper_Notes/01_Erdem2026_Expected_Value.md) |
+| 2 | Hartwell et al. 2024, *Distributed digital twins for health monitoring: resource constrained aero-engine fleet management* | Score what is unexpected | [notes](Paper_Notes/02_Hartwell2024_Distributed_Twins.md) |
+| 3 | Khattak et al. 2024, *Multi-modal LSTM network for anomaly prediction in piston engine aircraft* | Watch the trend | [notes](Paper_Notes/03_Khattak2024_Piston_LSTM.md) |
+| 4 | Yan et al. 2026, *A Physics-Guided Spatio-Temporal Attention Graph Network for Unsupervised Aircraft Engine Anomaly Detection* | Physics plus data | [notes](Paper_Notes/04_Yan2026_Physics_Graph_Network.md) |
+| 5 | Sezgin 2026, *Federated Flight Anomaly Detection with Self-Supervised Forecasting: A Flight-Disjoint Evaluation* | Wait before the alarm | [notes](Paper_Notes/05_Sezgin2026_Federated_UAV.md) |
 
-## Folder
+**Further papers:** Nogueira et al. 2026, Mudasir et al. 2026, Hundman et al. 2018 ([notes](Paper_Notes/06_Further_Papers.md))
 
-| Folder | State |
-|---|---|
-| Papers | Done, 5 PDFs |
-| Scopus_Verification | Proof that the journal is in Scopus |
-| Paper_Notes, Figures, Diagrams | To be filled next |
-| Presentation, literature survey, seminar report | To be made next |
+Basics, architecture and typical questions: [Study guide](../Shared/Study_Guide/00_Start_Here.md)
