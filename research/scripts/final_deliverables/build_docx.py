@@ -29,8 +29,10 @@ class Cites:
     def n(self, k):
         if k not in self.order: self.order.append(k)
         return self.order.index(k) + 1
-    def fmt(self, t): return re.sub(r"\{(p\d_\d|L\d+)\}", lambda m: "[%d]" % self.n(m[1]), t)
-    def text(self, k): return C.ieee(C.IDX[k] if k[0] == "p" else int(k[1:]))
+    def fmt(self, t): return re.sub(r"\{(p\d_\d|L\d+|ATSB)\}", lambda m: "[%d]" % self.n(m[1]), t)
+    def text(self, k):
+        if k == "ATSB": return "Australian Transport Safety Bureau, \"Engine failures and malfunctions in light aeroplanes 2009-2014,\" Research Report AR-2013-107, Canberra, 2016."
+        return C.ieee(C.IDX[k] if k[0] == "p" else int(k[1:]))
 
 
 # ------------------------------------------------------------------ helpers
@@ -192,7 +194,7 @@ def gaps(d, m): bullets(d, ["**%s.** %s" % g for g in X.GAPS[m["key"]]])
 # ------------------------------------------------------------------ literature surveys
 def survey(m):
     d = new(); footer(d.sections[0]); cover_survey(d, m["topic"], [(m["name"], m["prn"])]); ct = Cites(m["papers"] + ["L%d" % a[0] for a in ALSO[m["key"]]])
-    h(d, "1. Introduction and Problem Statement"); [para(d, t) for t in X.BACKGROUND]; lead(d, "Problem statement:", X.PROBLEM); para(d, X.PROJECT)
+    h(d, "1. Introduction and Problem Statement"); [para(d, ct.fmt(t)) for t in X.BACKGROUND]; lead(d, "Problem statement:", X.PROBLEM); [para(d, t) for t in X.PROJECT]
     h(d, "2. Objectives and Scope (%s: %s)" % (m["module"], m["short"])); lead(d, "Guiding question:", "<i>%s</i>" % m["ask"]); para(d, "**Objectives of this survey:**"); bullets(d, X.OBJ[m["key"]]); lead(d, "Selection of the papers:", X.SELECTION)
     runs(d.add_paragraph(style="TabCaption"), "Table 1: Division of the literature and of the system"); division(d)
     h(d, "3. Review of the Papers"); para(d, "Each paper is described in the same order: the problem, the central idea, the method, the evaluation, strengths and weaknesses, and its use for ANUMAAN.")
@@ -201,12 +203,12 @@ def survey(m):
     further(d, ct, m, "3.6")
     h(d, "4. Comparison and Synthesis"); runs(d.add_paragraph(style="TabCaption"), "Table 2: Comparison of the five papers"); compare(d, m); [para(d, ct.fmt(t)) for t in X.SYNTH[m["key"]]]
     h(d, "5. Research Gaps"); gaps(d, m)
-    h(d, "6. Conclusion"); para(d, X.CONCL[m["key"]][0]); references(d, ct); save(d, m["name"].replace(" ", "_"), "Literature_Survey_" + m["name"].replace(" ", "_"))
+    h(d, "6. Conclusion"); [para(d, ct.fmt(t)) for t in X.CONCL[m["key"]]]; references(d, ct); save(d, m["name"].replace(" ", "_"), "Literature_Survey_" + m["name"].replace(" ", "_"))
 
 
 def combined_survey():
     d = new(); footer(d.sections[0]); cover_survey(d, C.PROJECT, [(m["name"], m["prn"]) for m in C.MEMBERS], "Combined Literature Survey of 20 Papers"); ct = Cites()
-    p = d.add_paragraph(style="Front"); runs(p, "Contents"); toc(d, 'TOC \\o "1-2" \\h \\z'); h(d, "1. Introduction and Problem Statement", 1, True); [para(d, t) for t in X.BACKGROUND]; lead(d, "Problem statement:", X.PROBLEM); para(d, X.PROJECT); lead(d, "Selection of the papers:", X.SELECTION)
+    p = d.add_paragraph(style="Front"); runs(p, "Contents"); toc(d, 'TOC \\o "1-2" \\h \\z'); h(d, "1. Introduction and Problem Statement", 1, True); [para(d, ct.fmt(t)) for t in X.BACKGROUND]; lead(d, "Problem statement:", X.PROBLEM); [para(d, t) for t in X.PROJECT]; lead(d, "Selection of the papers:", X.SELECTION)
     runs(d.add_paragraph(style="TabCaption"), "Table 1: Division of the literature and of the system"); division(d)
     for j, m in enumerate(C.MEMBERS, 2):
         h(d, "%d. %s" % (j, m["short"]), 1, True); lead(d, "Guiding question:", "<i>%s</i>" % m["ask"]); lead(d, "Reviewed by:", "%s (%s)" % (m["name"], m["prn"]))
@@ -214,7 +216,7 @@ def combined_survey():
         further(d, ct, m, "%d.6" % j); h(d, "%d.7 Comparison and Synthesis" % j, 2); runs(d.add_paragraph(style="TabCaption"), "Table %d: Comparison of the papers on %s" % (j, m["short"])); compare(d, m); [para(d, ct.fmt(t)) for t in X.SYNTH[m["key"]]]
     h(d, "6. Findings Across All 20 Papers", 1, True); bullets(d, ["**%s.** %s" % (a, ct.fmt(b)) for a, b in X.FINDINGS]); h(d, "7. Research Gaps")
     for m in C.MEMBERS: h(d, m["short"], 3); gaps(d, m)
-    lead(d, "Gap of the whole chain:", C.GAP); h(d, "8. Conclusion"); [para(d, t) for t in X.TEAM_CONCL]; references(d, ct); save(d, "", "Combined_Literature_Survey_All_20_Papers")
+    lead(d, "Gap of the whole chain:", C.GAP); h(d, "8. Conclusion"); [para(d, ct.fmt(t)) for t in X.TEAM_CONCL]; references(d, ct); save(d, "", "Combined_Literature_Survey_All_20_Papers")
 
 
 # ------------------------------------------------------------------ reports
@@ -237,7 +239,7 @@ def signs(d):
 
 def report(kind, topic, who, abstract, kw, objectives, folder, name, ms):
     d = new(2.5, 1.4, 12); s = d.sections[0]; borders(s); footer(s); one = len(who) == 1; I, my, me = ("I", "my", "me") if one else ("We", "our", "us"); names = ", ".join("%s (PRN %s)" % w for w in who)
-    ct = Cites([k for m in ms for k in m["papers"]] if one else []); tab = [0, 0]; fig = [0, 0]
+    ct = Cites([k for m in ms for k in m["papers"]]); tab = [0, 0]; fig = [0, 0]
     def cap(ch, t):
         if tab[0] != ch: tab[:] = [ch, 0]
         tab[1] += 1; runs(d.add_paragraph(style="TabCaption"), "Table %d.%d: %s" % (ch, tab[1], t)); return "Table %d.%d" % (ch, tab[1])
@@ -252,8 +254,8 @@ def report(kind, topic, who, abstract, kw, objectives, folder, name, ms):
         for t, b in ((n, True), (r, False)): p = d.add_paragraph(); p.alignment = AL.RIGHT; p.paragraph_format.space_after = Pt(0); runs(p, t, 12, b)
     front(d, "Abstract"); para(d, abstract); lead(d, "Keywords:", kw); front(d, "INDEX"); toc(d, 'TOC \\o "1-2" \\h \\z'); front(d, "LIST OF FIGURES"); toc(d, 'TOC \\h \\z \\t "FigCaption,1"'); front(d, "LIST OF TABLES", False); toc(d, 'TOC \\h \\z \\t "TabCaption,1"')
     # 1
-    h(d, "CHAPTER 1: INTRODUCTION", 1, True); h(d, "1.1 Overview of the Topic", 2); [para(d, t) for t in X.BACKGROUND]; h(d, "1.2 Problem Statement", 2); para(d, X.PROBLEM); h(d, "1.3 The Project ANUMAAN", 2); para(d, X.PROJECT)
-    if one: para(d, "This seminar covers module %s, %s. Its question is: <i>%s</i>" % (ms[0]["module"], ms[0]["short"], ms[0]["ask"]))
+    h(d, "CHAPTER 1: INTRODUCTION", 1, True); h(d, "1.1 Overview of the Topic", 2); [para(d, ct.fmt(t)) for t in X.BACKGROUND]; h(d, "1.2 Problem Statement", 2); para(d, X.PROBLEM); h(d, "1.3 The Project ANUMAAN", 2); [para(d, t) for t in X.PROJECT]
+    if one: para(d, "%s The question is: <i>%s</i>" % (X.FOCUS[ms[0]["key"]], ms[0]["ask"]))
     h(d, "1.4 Objectives", 2); bullets(d, objectives); cap(1, "Division of the Work"); division(d)
     # 2
     h(d, "CHAPTER 2: LITERATURE REVIEW", 1, True); para(d, X.SELECTION + " The complete literature survey of the project is our paper <i>%s</i>." % C.SURVEY)
@@ -282,7 +284,7 @@ def report(kind, topic, who, abstract, kw, objectives, folder, name, ms):
     h(d, "CHAPTER 4: APPLICATIONS AND USE CASES", 1, True); h(d, "4.1 Applications", 2); bullets(d, X.APPLICATIONS); h(d, "4.2 Use Cases", 2); [lead(d, a + ".", b) for a, b in X.USE_CASES]; para(d, "These use cases were run with simulated engines."); h(d, "4.3 Benefits", 2); bullets(d, X.BENEFITS)
     h(d, "CHAPTER 5: ADVANTAGES AND LIMITATIONS", 1, True); h(d, "5.1 Advantages and Limitations", 2); cap(5, "Advantages and Limitations"); table(d, [["Advantages", "Limitations"]] + [[a, b] for a, b in zip(X.ADV, X.LIM)], [7.9, 7.9], 10); h(d, "5.2 Challenges", 2); bullets(d, X.CHAL)
     h(d, "CHAPTER 6: FUTURE SCOPE"); para(d, "The following steps are planned, in this order."); cap(6, "Planned Steps"); table(d, [["Step", "Content"]] + [[a, ct.fmt(b)] for a, b in X.FUTURE], [4.2, 11.6], 10, True)
-    h(d, "CHAPTER 7: CONCLUSION", 1, True); [para(d, t) for t in (X.CONCL[ms[0]["key"]] if one else X.TEAM_CONCL)]; references(d, ct, "REFERENCES"); save(d, folder, name)
+    h(d, "CHAPTER 7: CONCLUSION", 1, True); [para(d, ct.fmt(t)) for t in (X.CONCL[ms[0]["key"]] if one else X.TEAM_CONCL)]; references(d, ct, "REFERENCES"); save(d, folder, name)
 
 
 def member_report(m): nm = m["name"].replace(" ", "_"); report("SEMINAR REPORT", m["topic"], [(m["name"], m["prn"])], X.ABSTRACT[m["key"]], X.KEYWORDS[m["key"]], X.OBJ[m["key"]], nm, "Seminar_Report_" + nm, [m])
@@ -291,17 +293,19 @@ def team_report(): report("PROJECT REPORT", C.PROJECT, [(m["name"], m["prn"]) fo
 
 # ------------------------------------------------------------------ synopsis
 def synopsis():
-    d = new(2.0, 1.25, 11.5); s = d.sections[0]; borders(s, "single"); footer(s, "Department of Computer Science and Business Systems"); ct = Cites()
+    d = new(2.0, 1.25, 11.5); s = d.sections[0]; borders(s, "single"); footer(s, "Department of Computer Science and Business Systems"); ct = Cites([k for m in C.MEMBERS for k in m["papers"]])
     p = s.header.paragraphs[0]; runs(p, "Third Year Seminar " + C.AY, 9.5); banner(d); center(d, "Department of Computer Science and Business Systems", 14, True, 20, 12); center(d, "Synopsis", 15, True); center(d, "On", 12, True, 0, 8); center(d, C.PROJECT, 15, True, 0, 18); center(d, "Submitted by", 12, True, 0, 6)
     for m in C.MEMBERS: center(d, "%s (%s)" % (m["name"], m["prn"]), 12.5, True, 0, 3)
     center(d, "Under the Guidance of", 12, True, 18, 4); center(d, C.GUIDE, 13, True, 0, 16); center(d, "For Fulfillment of", 12, True, 0, 4); center(d, "Third Year Seminar (2023 Pattern)", 13, True); center(d, "Academic Year " + C.AY, 12, True)
-    front(d, "Contents"); toc(d, 'TOC \\o "1-2" \\h \\z'); h(d, "Abstract", 1, True); para(d, X.TEAM_ABSTRACT); h(d, "Chapter 1: Introduction", 1, True); [para(d, t) for t in X.BACKGROUND]; para(d, X.PROJECT)
+    front(d, "Contents"); toc(d, 'TOC \\o "1-2" \\h \\z'); h(d, "Abstract", 1, True); para(d, X.TEAM_ABSTRACT); h(d, "Chapter 1: Introduction", 1, True)
+    for t, ps in zip(("1.1 A Reading That Needs a Decision", "1.2 Why It Matters", "1.3 Limits of Present Monitoring", "1.4 What Is Missing"), X.BACKGROUND): h(d, t, 2); para(d, ct.fmt(ps))
+    h(d, "1.5 The Proposed System: ANUMAAN", 2); [para(d, t) for t in X.PROJECT]
     h(d, "Chapter 2: Literature Review", 1, True); para(d, X.SELECTION); runs(d.add_paragraph(style="TabCaption"), "Table 1: Literature review")
     table(d, [["Authors", "Title and journal", "Method", "Limitation"]] + [["%s [%d]" % (PAPERS[k]["cite"], ct.n(k)), "%s <i>(%s)</i>" % (PAPERS[k]["title"], PAPERS[k]["journal"]), PAPERS[k]["method"][0], PAPERS[k]["limits"][0]] for m in C.MEMBERS for k in m["papers"]], [3.0, 5.4, 5.2, 3.4], 9)
     h(d, "2.1 Problem Statement", 2); para(d, X.PROBLEM); h(d, "2.2 Summary of the Literature Review", 2); bullets(d, ["**%s.** %s" % (a, ct.fmt(b)) for a, b in X.FINDINGS]); para(d, C.GAP); h(d, "2.3 Objectives of the Work", 2); bullets(d, ["**%s.** %s" % (a, b) for a, b, _ in C.OBJECTIVES], "1")
     h(d, "Chapter 3: System Architecture", 1, True); h(d, "3.1 Block Diagram", 2); figure(d, os.path.join(DIAG, "System_Architecture.png"), 16.5, 10, "Figure 1: System architecture of ANUMAAN"); h(d, "3.2 Explanation of the Block Diagram", 2)
     bullets(d, ["**%s.** Input: %s. Output: %s." % (a, b[0].lower() + b[1:], c[0].lower() + c[1:]) for a, b, c, _ in X.COMPONENTS]); h(d, "3.3 Hardware and Software", 2); table(d, X.HARDWARE, [4.0, 12.6], 10, True); h(d, "3.4 Feasibility Study", 2); bullets(d, ["**%s feasibility.** %s" % f for f in X.FEASIBILITY]); h(d, "3.5 Results So Far", 2); table(d, X.EVAL, [5.6, 6.8, 4.2], 10); h(d, "3.6 Limits and Next Steps", 2); bullets(d, X.LIM); bullets(d, ["**%s.** %s" % (a, ct.fmt(b)) for a, b in X.FUTURE], "1")
-    h(d, "Chapter 4: Conclusion"); [para(d, t) for t in X.TEAM_CONCL]; references(d, ct, size=9.5, gap=2); center(d, "", 12, before=14); p = d.add_paragraph(); p.alignment = AL.RIGHT; runs(p, C.GUIDE, 12, True); p = d.add_paragraph(); p.alignment = AL.RIGHT; runs(p, "(Project Guide)"); save(d, "Shared", "Synopsis_ANUMAAN")
+    h(d, "Chapter 4: Conclusion", 1, True); [para(d, ct.fmt(t)) for t in X.TEAM_CONCL]; references(d, ct, size=9.5, gap=2); center(d, "", 12, before=14); p = d.add_paragraph(); p.alignment = AL.RIGHT; runs(p, C.GUIDE, 12, True); p = d.add_paragraph(); p.alignment = AL.RIGHT; runs(p, "(Project Guide)"); save(d, "Shared", "Synopsis_ANUMAAN")
 
 
 def save(d, folder, name):

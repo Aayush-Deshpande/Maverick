@@ -110,10 +110,10 @@ def ieee(i):
 
 
 # ------------------------------------------------------------------ project
-INTRO = [("The mission", "MALE UAVs (Medium Altitude, Long Endurance) fly for many hours on surveillance, reconnaissance and strategic defence missions.", "plane"),
-         ("The risk", "The mission depends on the piston engine. A failure in flight can end the mission and cost the aircraft.", "gear"),
-         ("The gap", "Conventional monitoring is reactive. It reports a failure only after something has already gone wrong.", "warn"),
-         ("The goal", "Predict the failure before it happens: detect the change, find the cause and estimate the time left.", "bulb")]
+INTRO = [("The mission", "MALE UAVs (Medium Altitude, Long Endurance) stay in the air for many hours on surveillance, reconnaissance and defence missions.", "plane"),
+         ("The risk", "Nobody on board can hear or smell a failing engine. A failure in flight can end the mission and cost the aircraft.", "gear"),
+         ("The gap", "Conventional monitoring waits until a fixed limit is crossed. It does not say what is wrong or how much time is left.", "warn"),
+         ("The goal", "Notice the change early, find the cause and estimate the time left, while the aircraft can still return.", "bulb")]
 # problem statement 26054, wording kept close to docs/00_official_problem_statement.md
 PS_TITLE = "AI-Enabled Real-Time Digital Twin System for Health Monitoring, Fault Prediction and Mission Reliability Enhancement of Aero Piston Engines used in MALE UAVs"
 PS = [("What is at stake", "MALE UAVs carry out long intelligence, surveillance, maritime and strategic defence missions. A piston engine failure in flight can lead to mission abort, loss of the aircraft or an unsafe recovery.", "flag", "pink"),
@@ -161,11 +161,11 @@ LIMITS = ["It has not been connected to a real UAV engine yet.", "Fault results 
 NEXT = ["Record healthy flights of one real engine and adjust the twin to it.", "Connect to a running engine, only listen, and compare our results with the workshop.",
         "Correct how sure the system is, with the first confirmed real faults.", "Move a light version on board the aircraft."]
 # conclusion slide: one for the whole project, the same in all four decks
-END = [("The problem", "warn", "pink", "An engine failure can cost a MALE UAV its defence mission and the aircraft itself. Conventional monitoring reacts only after the abnormality has occurred."),
-       ("What the papers showed", "books", "purple", "AI can notice a problem early, find the cause and predict the remaining life. But each of our 20 main papers covers only a part of this, and results often get worse on real engines."),
-       ("What we built", "wrench", "green", "ANUMAAN does all of this in one system. It compares the engine with a healthy digital twin, raises an alarm, names the likely cause, estimates the time left and tells the operator what to do."),
-       ("How well it works", "check", "yellow", "In our simulator, its first guess was right for 221 of 284 faults. In 17 hours of real NASA flights with a healthy engine, the main alarm came 5 times by mistake."),
-       ("What comes next", "flag", "orange", "We want to connect a real UAV engine, let the twin learn from its healthy flights, and compare our results with faults that a workshop has confirmed.")]
+END = [("The problem", "warn", "pink", "An engine failure can cost a MALE UAV its defence mission and the aircraft itself. A fixed limit reacts late and does not say what is wrong or how much time is left."),
+       ("What the papers showed", "books", "purple", "AI has a method for every step. But results fall on new data: one detector scored 0.99 in simulation and 0.86 on real flights (1 = perfect). None of our 20 papers tests the whole path."),
+       ("What we built", "wrench", "green", "ANUMAAN connects all steps for five engine types: it compares the engine with a healthy digital twin, raises an alarm, ranks the causes, estimates the time left and gives one clear status."),
+       ("How well it works", "check", "yellow", "Our simulator: the first guess was right for 221 of 284 faults. Real NASA flights with a healthy engine: 5 false alarms in 17 hours, silent 99.8 % of the time."),
+       ("What comes next", "flag", "orange", "Record healthy flights of one real UAV engine, calibrate the twin with them, and compare our warnings with what the workshop finds.")]
 GAP = "Each paper is strong in its own step. None of the 20 tests the whole path, from the sensor to the decision, on a UAV piston engine. ANUMAAN connects the steps."
 
 COMPARE = {

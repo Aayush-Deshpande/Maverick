@@ -37,7 +37,7 @@ How to explain every slide of [your presentation](Seminar_Presentation_Prasad_Bh
 
 **Say it like this**
 
-> Our project is about MALE UAVs. MALE means medium altitude, long endurance. They stay in the air for many hours, for surveillance and defence missions. They depend on a piston engine. If it fails in flight, the mission is over and the aircraft may be lost. Conventional monitoring is reactive: it compares each reading with a fixed limit, and when the limit is crossed, something has already gone wrong. Our goal is to notice the change earlier, find the cause and say how much time is left. On the right you see one of our engines, the Rotax 912, as a 3D model in our application.
+> Our project is about MALE UAVs. MALE means medium altitude, long endurance. They stay in the air for many hours, for surveillance and defence missions, and many of them are driven by a piston engine. In a normal aircraft the pilot hears a rough engine or smells hot oil. In a UAV nobody is on board. The operator sees only numbers, and if the engine fails, the mission is over and the aircraft may be lost. Today's monitoring waits until a fixed limit is crossed. It does not say what is wrong or how much time is left. Our goal is to notice the change earlier, find the cause and estimate the time left, while the aircraft can still return. On the right you see one of our engines, the Rotax 912, as a 3D model in our application.
 
 **What the terms on this slide mean**
 
@@ -49,6 +49,7 @@ How to explain every slide of [your presentation](Seminar_Presentation_Prasad_Bh
 
 **Questions that may come**
 
+- **How often do such engines fail?** For Rotax engines in light aeroplanes, the Australian Transport Safety Bureau counted 87 engine failures and malfunctions from 2009 to 2014, about one in 6,400 flight hours (report AR-2013-107). These aircraft had a pilot. We found no public rate for UAVs.
 - **Why piston engines and not jets?** Many MALE UAVs use them: they need little fuel, which gives long endurance.
 - **Which UAVs?** Our five engines are used or planned for such aircraft, for example the Rotax 914 in this class and the VRDE 2.2 litre engine as an Indian development.
 
@@ -549,7 +550,7 @@ More about these three: [06_Further_Papers](Paper_Notes/06_Further_Papers.md)
 
 **Say it like this**
 
-> Let us put it together. The problem: an engine failure can cost a MALE UAV its mission and the aircraft, and conventional monitoring reacts too late. The papers showed that AI can notice a problem early, find the cause and predict the life, but each of our 20 papers covers only a part, and the results often get worse on real engines. We built one system that does the whole way, from the reading to the decision. In our simulator the first guess is right for 221 of 284 faults, and on 17 hours of real NASA flights the main alarm came 5 times by mistake. Next, we want to connect a real UAV engine.
+> Let us go back to our UAV that climbs and gets hotter. A fixed limit reacts late and does not say what is wrong. The papers showed that AI has a method for every step of this decision. But they also showed that results fall on new data. One detector had an F1 score of 0.99 in simulation and 0.86 on real flights. And none of our 20 main papers tests the whole path. ANUMAAN connects all steps in one running system. In our simulator the first guess was right for 221 of 284 faults. On 17 hours of real NASA flights with a healthy engine there were 5 false alarms, and the system was silent 99.8 percent of the time. The next step is a real UAV engine: record healthy flights, calibrate the twin with them, and compare our warnings with what the workshop finds.
 >
 > IF YOU HAND OVER TO THE NEXT SPEAKER: Now we know that something is wrong. But the alarm does not tell us what. Is it a sensor, an injector or the cooling? Krushna will find out.
 
