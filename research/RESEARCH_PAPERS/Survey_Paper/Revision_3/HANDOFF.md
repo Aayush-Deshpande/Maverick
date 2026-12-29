@@ -8,10 +8,11 @@
 - Rebuild, from audit/: figures.py, build.py, export.py (needs Word), check.py, finish.py. finish.py stops if a different copy is already in the project root. Delete that copy first
 
 ## State
-Rebuilt on 29 December after the brief by Prasad: one connected story from telemetry to maintenance, a running example, no numbers in the abstract, machine learning and deep learning at the centre. The first draft of version 3 is in Git commit 521aa8e. Changes, checks and open points: [revision report](ANUMAAN_v3_Revision_Report.md).
+Rebuilt on 29 December after the brief by Prasad: one connected story from telemetry to maintenance, a running example, no numbers in the abstract, machine learning and deep learning at the centre. The first draft of version 3 is in Git commit 521aa8e. Final version: 64 sources, 25 pages, 4 tables, 10 figures and a supplement (SUPP=1 python build.py). Changes, checks and open points: [revision report](ANUMAAN_v3_Revision_Report.md).
 
 ## Open
 - Wei et al., published version: compare its numbers with the manuscript before submission
-- Full text of the mission-abort study (abstract only)
-- Author order, contact email, target journal, rules on AI-assisted text, conference papers in the reference list
+- Full text of the mission-abort study and of the reviews by Yang and by Mehdipour (abstract only)
+- Open the 11 Springer and Nature links once more, their site was down on 29 December
+- Author order and roles, contact email, funding, conflicts of interest, target journal with its template and its statement on AI-assisted writing
 - Read the paper as a team. A supervisor has not reviewed it

@@ -30,8 +30,8 @@ for m in re.finditer(r'\[(\d+)(?=,|\])',s):
  if int(m[1]) not in order:order.append(int(m[1]))
 ref=lambda i:order.index(i)+1
 # 1 taxonomy of the survey
-A=[('Telemetry and data',['Can the reading','be trusted?']),('Digital twin and state',['What should the','engine be doing?']),('Anomaly detection',['Does the deviation','matter?']),('Fault diagnosis',['What is the','likely cause?'])]
-B=[('Prognostics',['How will the condition','develop?']),('Maintenance decision',['What does it mean for the','mission and the workshop?']),('Operator interface, assistant',['How is the result explained','and questioned?'])]
+A=[('RQ1  Telemetry',['Can the reading','be trusted?']),('RQ2  Digital twin',['What should the','engine be doing?']),('RQ3  Detection',['Does the deviation','matter?']),('RQ4  Diagnosis',['What is the','likely cause?'])]
+B=[('RQ5  Prognostics',['How will the condition','develop?']),('RQ6  Decision',['What does it mean for the','mission and the workshop?']),('RQ7  Assistance',['How is the result explained','and questioned?'])]
 for j,(h,r) in enumerate(A):
  x=306*j;box(x,0,282,124,h,r)
  if j<3:line(f'M{x+282} 62 h21')
@@ -39,18 +39,18 @@ line('M1059 124 V148 H192 V169')
 for j,(h,r) in enumerate(B):
  x=408*j;box(x,174,384,124,h,r,green,teal)
  if j<2:line(f'M{x+384} 236 h21')
-rect(0,318,1200,84,sand);label(600,351,'End-to-end trustworthiness',1190,navy,True,26);label(600,385,'Data quality, uncertainty, calibration, unknown cases and tests on independent flights and engines',1190,navy,False,24)
+rect(0,318,1200,84,sand);label(600,351,'RQ8  Trust in the complete chain',1190,navy,True,26);label(600,385,'What evidence shows that all stages work together on an engine they have never seen?',1190,navy,False,24)
 save(1,404)
 # 2 the 32 studies by stage, coloured by the origin of their data
-G=[('UAV engine on a test stand','#123a5c','white'),('UAV flights and records','#2f6b9d','white'),('Aircraft engines, real or modelled','#7fb0d6',navy),('Simulated turbofans','#c4dbec',navy),('Other machines and processes','#e6e9ec',navy)]
-rows=[('Telemetry and twin',[[],[1,3],[],[28],[]]),('Anomaly detection',[[],[8],[5,6,7,10],[],[9,33,41]]),('Fault diagnosis',[[12],[14],[13,15,16],[],[40,42]]),('Life prediction',[[29],[],[],[4,25,26,27,43,44],[]]),('Assistance',[[],[20],[],[],[2,18,19,22,23,24]])]
-assert sum(len(c) for _,r in rows for c in r)==32
+G=[('Small piston engine, test stand','#123a5c','white'),('UAV flights and records','#2f6b9d','white'),('Other aircraft, real or modelled','#7fb0d6',navy),('Simulated turbofans','#c4dbec',navy),('Other machines and processes','#e6e9ec',navy)]
+rows=[('Telemetry and twin',[[],[1,3],[66],[28],[63,64]]),('Anomaly detection',[[],[8],[5,6,7,10,55,59],[],[9,33,41,54,65]]),('Fault diagnosis',[[12,48,49],[14,50],[13,15,16],[],[40,42,56]]),('Life prediction',[[29],[],[],[4,25,26,27,43,44,60,62],[61]]),('Assistance',[[],[20],[],[],[2,18,19,22,23,24]])]
+assert sum(len(c) for _,r in rows for c in r)==46
 for k,(n,c,_) in enumerate(G):
  X,Y=[(0,0),(400,0),(790,0),(0,40),(400,40)][k];rect(X,Y+4,26,26,c);label(X+36,Y+25,n,400,navy,False,23,'start')
 for j,(n,r) in enumerate(rows):
  y=98+j*68;label(0,y+37,n,232,navy,True,24,'start');x=240
  for k,c in enumerate(r):
-  for v in sorted(map(ref,c)):rect(x,y,112,56,G[k][1]);label(x+56,y+37,f'[{v}]',100,G[k][2],False,24);x+=118
+  for v in sorted(map(ref,c)):rect(x,y,74,56,G[k][1]);label(x+37,y+37,f'[{v}]',72,G[k][2],False,24);x+=80
 save(2,98+5*68)
 # 3 missing reading
 box(0,79,305,135,'Incoming record',['Temperature absent','Time recorded'])
@@ -111,11 +111,11 @@ for j,(title,r,f) in enumerate([('Identify the reading',['Correct engine, cylind
 rect(0,334,1200,60,green);label(600,373,'All checks passed: report the exceedance and leave the cause open for diagnosis.',1190,navy,True,25)
 save(9,398)
 # 10 easier against harder test
-rows=[('Yan [10]','F1, simulated to airline data',.994,.855),('Phoulady [16]','F1, time points to events',.933,.689),('Mudasir [9]','F1, after fault to full runs',.923,.877),('Xie [20]','F1, all questions to new faults',.848,.815),('Sezgin [8]','Detection, new flights to new sessions',.828,.711),('Fahim [19]','Accuracy, known to unseen speed',.673,.433)]
-x0,w0=560,560;X=lambda v:x0+(v-.4)/.6*w0
+rows=[('Yan [10]','F1, simulated to airline data',.994,.855),('Phoulady [16]','F1, time points to events',.933,.689),('Mudasir [9]','F1, after fault to full runs',.923,.877),('Xie [20]','F1, all questions to new faults',.848,.815),('Sezgin [8]','Detection, new flights to new sessions',.828,.711),('Fahim [19]','Accuracy, known to unseen speed',.673,.433),('Aslan [50]','F1, clean to strong noise',.936,.067)]
+x0,w0=560,560;X=lambda v:x0+v*w0
 parts.append(f'<circle cx="572" cy="22" r="10" fill="{blue}"/>');label(592,31,'Easier test',200,navy,False,24,'start')
 rect(762,12,20,20,amber);label(792,31,'Harder test',200,navy,False,24,'start')
-for v in (.4,.6,.8,1):line(f'M{X(v)} 84 V{104+len(rows)*62-14}',grid,False,2);label(X(v),74,f'{v:.1f}',60,navy,False,23)
+for v in (0,.2,.4,.6,.8,1):line(f'M{X(v)} 84 V{104+len(rows)*62-14}',grid,False,2);label(X(v),74,f'{v:.1f}',60,navy,False,23)
 for j,(n,d,a,b) in enumerate(rows):
  y=116+j*62;n=re.sub(r'\[(\d+)\]',lambda m:f'[{order.index(int(m[1]))+1}]',n)
  label(0,y+1,n,300,navy,True,25,'start');label(0,y+27,d,500,navy,False,22,'start')

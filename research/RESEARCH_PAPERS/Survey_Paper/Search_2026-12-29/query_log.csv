@@ -1,0 +1,17 @@
+﻿date,source,query,records reported by the service,retrieved,new after removing duplicates
+2026-12-29,OpenAlex,UAV piston engine fault diagnosis,116,100,100
+2026-12-29,Crossref,UAV piston engine fault diagnosis,365736,100,99
+2026-12-29,OpenAlex,unmanned aerial vehicle engine health monitoring,8111,100,99
+2026-12-29,Crossref,unmanned aerial vehicle engine health monitoring,1939082,100,94
+2026-12-29,OpenAlex,UAV engine remaining useful life prediction,3162,100,92
+2026-12-29,Crossref,UAV engine remaining useful life prediction,813228,100,99
+2026-12-29,OpenAlex,aircraft piston engine anomaly detection machine learning,203,100,88
+2026-12-29,Crossref,aircraft piston engine anomaly detection machine learning,1722963,100,95
+2026-12-29,OpenAlex,digital twin aircraft engine fault diagnosis,1680,100,96
+2026-12-29,Crossref,digital twin aircraft engine fault diagnosis,922125,100,91
+2026-12-29,OpenAlex,UAV flight data anomaly detection deep learning,5465,100,97
+2026-12-29,Crossref,UAV flight data anomaly detection deep learning,2388707,100,79
+2026-12-29,OpenAlex,simulation to real transfer engine fault diagnosis,10095,100,81
+2026-12-29,Crossref,simulation to real transfer engine fault diagnosis,1002536,100,58
+2026-12-29,OpenAlex,large language model aircraft maintenance fault diagnosis,1997,100,82
+2026-12-29,Crossref,large language model aircraft maintenance fault diagnosis,1922052,100,90

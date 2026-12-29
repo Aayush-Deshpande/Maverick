@@ -15,6 +15,8 @@ def ren(m):
  if i not in order:order.append(i)
  return '['+str(order.index(i)+1)
 s=re.sub(r'\[(\d+)(?=,|\])',ren,s)
+SUPP=os.environ.get('SUPP')
+if SUPP:s='# Supplementary Table S1\n\nThis table describes the 46 application studies of the survey “Digital-Twin-Enabled AI for UAV Engine Health Monitoring”. Reference numbers are those of the main paper. The second line in a cell, set in italics, gives the test and the relevance for UAV engines.\n\n'+re.sub(r'\[(\d+)(?=,|\])',ren,read(a/'table_s1.txt')).replace('@T IV|','@T S1|')
 assert set(order)==set(M),set(M)-set(order)-{30}
 refs=bibliog(order);chart(order)
 doc=Document();sec=doc.sections[0];sec.page_width=Mm(210);sec.page_height=Mm(297)
@@ -47,7 +49,7 @@ def table(lines):
  num,caption=lines[0][3:].split('|')
  q=doc.add_paragraph(style='Caption');q.add_run('Table '+num+'. ').bold=True;q.add_run(caption);q.paragraph_format.keep_with_next=True
  n=len(lines[1].split('|'));t=doc.add_table(rows=0,cols=n);t.autofit=False
- widths={3:[1.5,2.33,2.43],4:[1.45,1.45,1.6,1.76],5:[1.27,1.12,1.4,1.17,1.3]}[n]
+ widths={3:[1.72,2.2,2.34],4:[1.15,1.75,1.75,1.61],5:[1.45,1.07,1.34,1.15,1.25]}[n]
  if lines[1].endswith('|Stage|Section'):widths=[3.75,1.85,.66]
  if lines[1].startswith('Stage|Report'):widths=[1.0,1.85,1.6,1.81]
  for col,w in zip(t.columns,widths):col.width=Inches(w)
@@ -96,6 +98,7 @@ for l in s.splitlines():
  elif l.startswith('@Q '):doc.add_paragraph(l[3:],'Equation')
  elif l.startswith('@K '):q=doc.add_paragraph(style='Small');q.add_run('Keywords: ').bold=True;q.add_run(l[3:]+'.');md[-1]='**Keywords:** '+l[3:]+'.'
  else:doc.add_paragraph(l,'Small' if mode=='Abstract' else 'Normal')
+if SUPP:doc.save(o/'ANUMAAN_Survey_Supplementary_S1.docx');raise SystemExit('supplement saved')
 h=doc.add_heading('References',level=1)
 for r in refs:
  txt,url=re.match(r'(.*?)(https://\S+)$',r,re.S).groups();q=doc.add_paragraph(txt,'Reference');link(q,url);q.paragraph_format.left_indent=Mm(8);q.paragraph_format.first_line_indent=Mm(-8)

@@ -12,8 +12,9 @@ M={i:meta(d) for i,d in enumerate(D[:36],1) if i!=35}
 M[39]=meta('10.1214/22-AOS2244')
 for i,title,names,venue,year,url in [(35,'A Unified Approach to Interpreting Model Predictions','Lundberg, Scott M. and Lee, Su-In','Advances in Neural Information Processing Systems 30',2017,'https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html'),(37,'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks','Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and Petroni, Fabio and Karpukhin, Vladimir and Goyal, Naman and Küttler, Heinrich and Lewis, Mike and Yih, Wen-tau and Rocktäschel, Tim and Riedel, Sebastian and Kiela, Douwe','Advances in Neural Information Processing Systems 33',2020,'https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html'),(38,'ReAct: Synergizing Reasoning and Acting in Language Models','Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan','International Conference on Learning Representations',2023,'https://arxiv.org/abs/2210.03629')]:
  M[i]=dict(title=title,authors=names,booktitle=venue,year=str(year),url=url)
-for i,d in {40:'10.1016/j.engappai.2025.113342',41:'10.3390/info17010016',42:'10.1016/j.jprocont.2026.103701',43:'10.32604/cmc.2026.077392',44:'10.1038/s41598-025-19957-w',46:'10.3390/s26020702',47:'10.1038/s41586-025-09029-4'}.items():M[i]=meta(d)
+for i,d in {40:'10.1016/j.engappai.2025.113342',41:'10.3390/info17010016',42:'10.1016/j.jprocont.2026.103701',43:'10.32604/cmc.2026.077392',44:'10.1038/s41598-025-19957-w',46:'10.3390/s26020702',47:'10.1038/s41586-025-09029-4',48:'10.3390/pr12091902',49:'10.1038/s41598-023-44755-7',50:'10.3390/biomimetics11110838',51:'10.1049/dgt2.70029',52:'10.1109/jsen.2024.3451648',53:'10.1609/aaai.v36i7.20680',54:'10.1145/3219819.3219845',55:'10.1115/GT2014-27172',56:'10.3390/s25082378',59:'10.3390/aerospace12070645',60:'10.3390/s26072249',61:'10.3390/app162110864',62:'10.17531/ein/203458',63:'10.3390/electronics15102108',64:'10.1038/s41529-025-00557-y',65:'10.3390/info17010072',66:'10.1017/aer.2024.23',67:'10.1038/s42256-019-0048-x',68:'10.1038/s41586-021-04301-9'}.items():M[i]=meta(d)
 del M[32]
+M[55].update(journal='Proceedings of ASME Turbo Expo 2014',pages='GT2014-27172');M[62]['pages']='203458';M[54]['journal']='Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining';M[53]['journal']='Proceedings of the AAAI Conference on Artificial Intelligence'
 M[16]['online']='2026-07-20';M[26]['online']='2026-11-09';M[7]['online']='2024-01-24'
 def full(m):return ', '.join(' '.join(reversed(n.split(', '))) for n in m['authors'].split(' and '))
 def bibliog(order):
@@ -21,9 +22,9 @@ def bibliog(order):
  for j,i in enumerate(order,1):
   m=M[i];kind='article' if 'doi' in m else 'inproceedings'
   ns=m['authors'].split(' and ')
-  authors=', '.join(' '.join(w[0]+'.' for w in n.split(', ')[1].split())+' '+n.split(', ')[0] for n in ns[:6 if len(ns)<=6 else 1])+(' et al.' if len(ns)>6 else '')
+  authors=', '.join(' '.join('-'.join(z[0]+'.' for z in w.split('-') if z) for w in n.split(', ')[1].split())+' '+n.split(', ')[0] for n in ns[:6 if len(ns)<=6 else 1])+(' et al.' if len(ns)>6 else '')
   s=('Faizanbasha A., U. Rizwan' if i==30 else authors)+', “'+m['title']+'”, '+m.get('journal',m.get('booktitle',''))
-  for k,prefix in [('volume','vol. '),('number','no. '),('pages','pp. ' if '-' in m.get('pages','') else 'Art. ')]:
+  for k,prefix in [('volume','vol. '),('number','no. '),('pages','pp. ' if re.fullmatch(r'\d+-\d+',m.get('pages','')) else 'Paper ' if m.get('pages','').startswith('GT') else 'Art. ')]:
    if m.get(k):s+=', '+prefix+m[k]
   refs.append(f'[{j}] '+s+', '+m['year']+'. '+('https://doi.org/'+m['doi'] if 'doi'in m else m['url']))
   fields={('author' if k=='authors' else k):v for k,v in m.items() if v and k not in ['online','issue_date','registered']}
