@@ -1,0 +1,70 @@
+The available execution credits and context budget are limited. Therefore, prioritize the most academically important improvements and complete as much of the actual revision as possible. Do not spend the remaining resources on unnecessary re-investigation, cosmetic rewriting or generating excessive illustrations.
+There is also an important correction to the research positioning of this paper.
+Although ANUMAAN addresses UAV engine health monitoring, our primary academic domain is:
+Computer Science, Artificial Intelligence, Machine Learning, Data Engineering and Software Systems.
+The aerospace engine is the application domain, not the primary subject of our research.
+We are not attempting to publish a mechanical-engineering paper or an advanced engine-physics study.
+The manuscript must therefore place considerably more emphasis on the computational intelligence and software architecture used to solve the engine-health-monitoring problem.
+Give priority to:
+1. Digital-twin software architecture and data engineering.
+2. Sensor telemetry acquisition, data processing, time-series pipelines and data quality.
+3. Machine-learning algorithms and anomaly detection.
+4. FlyHash, Fly Bloom and brain-inspired computing.
+5. Threshold calibration, conformal methods and false-alarm control.
+6. Bayesian fault diagnosis and probabilistic reasoning.
+7. Explainable AI and diagnostic evidence.
+8. Remaining useful life prediction, uncertainty and predictive maintenance.
+9. LLMs, generative AI, RAG, ReAct and agentic architectures.
+10. Tool integration, verification, human oversight and trustworthy AI.
+11. Real-time processing, communication and software-system integration.
+12. Experimental methodology, evaluation, generalization and research reproducibility.
+The physics-based engine simulator is primarily a mechanism for generating realistic engine telemetry when suitable real-world telemetry is unavailable.
+Explain its role in the data pipeline, why it is needed, what its outputs represent, and what limitations synthetic telemetry introduces.
+Do not devote substantial manuscript space to thermodynamics, combustion, engine-cycle equations or detailed mechanical engineering.
+Physics-informed machine learning, model-based residuals and physics-guided algorithms may still be discussed when they are relevant computational techniques. Explain their mathematical or algorithmic role without turning them into mechanical-engineering lessons.
+Give particular attention to:
+- Physical observations versus estimated digital states.
+- Data synchronization.
+- State estimation.
+- Model residuals.
+- Data ingestion.
+- Sensor validation.
+- Uncertainty.
+- Computational models.
+- Real-time updates.
+- Integration with AI services.
+- Information presentation and operator interaction.
+Explain how these elements work together in a software architecture.
+Do not equate a 3D visualization or a simple sensor dashboard with the complete concept of a digital twin.
+When comparing publications, emphasize their:
+- Algorithms.
+- Data-processing pipelines.
+- Computational architectures.
+- Model assumptions.
+- Features and representations.
+- Calibration techniques.
+- Evaluation methodology.
+- Generalization capabilities.
+- Reliability mechanisms.
+- Explainability.
+- Integration with other software components.
+Use the aerospace domain to establish the practical importance of the problem, not as a reason to discuss extensive engine physics.
+The paper should still explain the complete journey:
+Telemetry and digital-twin data → intelligent data processing → anomaly detection → fault diagnosis → prognostics → LLM-assisted maintenance.
+The main research argument should be that trustworthy engine-health monitoring requires reliability across this entire computational pipeline, rather than simply high accuracy from an individual model.
+Develop the existing telemetry-to-maintenance reporting checklist and trustworthiness framework as important contributions.
+Do not restart the entire manuscript.
+Work directly on the existing good draft.
+Prioritize tasks in this order:
+1. Correct factual errors, incorrect numerical interpretations and missing references.
+2. Reconcile the core-paper collection and supplementary references.
+3. Strengthen the research objectives, novelty and existing-survey comparison.
+4. Improve the digital-twin, data-engineering and AI/ML emphasis.
+5. Improve the comparative analysis and evidence-based research gaps.
+6. Preserve and refine the strongest existing figures and reporting checklist.
+7. Fix formatting, citations, diagrams and document-rendering errors.
+Use existing literature extraction, PDFs, research notes and manuscript content wherever possible. Search for additional information only when necessary to verify an important claim or resolve a material uncertainty.
+Do not ask unnecessary questions. Make defensible decisions based on the available evidence.
+If execution resources run low, prioritize generating a corrected, complete manuscript over creating additional supplementary materials.
+Do not stop after listing recommendations. Implement the highest-priority corrections and produce the updated Word and PDF files.
+Be honest about anything that remains unverified or incomplete

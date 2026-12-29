@@ -1,0 +1,671 @@
+# ANUMAAN SURVEY PAPER — SECOND REVISION AND ACADEMIC QUALITY IMPROVEMENT
+
+Act as a senior academic researcher, journal reviewer, technical editor and expert in digital twins, UAV engine health monitoring, machine learning, predictive maintenance and agentic AI.
+
+I have already generated a complete first draft of our survey paper:
+
+**Digital-Twin-Enabled AI for UAV Engine Health Monitoring: A Survey of Fault Detection, Diagnosis, Prognostics and Intelligent Maintenance**
+
+The current PDF is named:
+
+`COMPLETE_SURVEY_PAPER.pdf`
+
+Your task is to critically review and improve this existing manuscript to produce a substantially stronger second version.
+
+This is a revision task, NOT a request to throw away the existing manuscript and generate a completely different paper.
+
+The current manuscript contains several genuinely strong technical discussions, numerical comparisons, original diagrams and a proposed reporting checklist. Preserve these strengths.
+
+Your job is to improve the academic rigour, source accuracy, research contribution, literature synthesis, visual organization and overall publication readiness.
+
+## 1. FIRST, UNDERSTAND THE EXISTING MANUSCRIPT
+
+Read the complete existing PDF, every page, including:
+
+- All sections and subsections.
+- Abstract and keywords.
+- Research questions.
+- Literature methodology.
+- Every figure and caption.
+- Every comparison table.
+- Numerical results.
+- Research gaps.
+- Future directions.
+- Conclusion.
+- Complete references.
+
+Do not rely only on extracted text. Visually inspect the rendered pages.
+
+Locate the editable source of the manuscript, whether it is DOCX, Markdown, LaTeX or another format.
+
+If the source document is available, revise that source rather than editing the PDF directly.
+
+Also inspect the original research repository and relevant paper PDFs.
+
+The actual publications are the source of truth for academic claims.
+
+The manuscript itself is not automatically correct simply because it was generated in an earlier session.
+
+## 2. PRESERVE THE EXISTING STRENGTHS
+
+The current paper has several features worth preserving.
+
+In particular:
+
+- The opening example involving exhaust temperature during a climb.
+- The distinction between observed sensor measurements and reconstructed or estimated values.
+- The comparison of real, simulated and semi-synthetic data.
+- The mathematical explanation of Mahalanobis distance.
+- The FlyHash and Fly Bloom discussion.
+- The discussion of false-alarm reduction versus detection delay.
+- The distinction between anomaly detection and fault diagnosis.
+- The Bayesian diagnosis explanation.
+- The discussion of SHAP and diagnostic evidence.
+- The comparison of RUL prediction and uncertainty.
+- The LLM verification and hallucination discussion.
+- The proposed telemetry-to-maintenance reporting checklist.
+
+Retain good paragraphs, accurate findings and useful figures.
+
+Improve or expand them only where doing so adds meaningful academic value.
+
+Do not rewrite good material merely to make it sound different.
+
+## 3. CRITICAL CORRECTIONS THAT MUST BE ADDRESSED
+
+These issues were identified during an independent review of the first draft.
+
+Treat them as priorities.
+
+### A. The dynamic mission-abort paper is missing from the reference list
+
+The methodology mentions a selected paper on dynamic mission-abort policies that was available only at abstract level.
+
+The paper is:
+
+"Deep Learning-Stochastic Ensemble for RUL Prediction and Predictive Maintenance with Dynamic Mission Abort Policies"
+
+DOI: 10.1016/j.ress.2025.110919
+
+Verify the exact title, authors, publication information and available publisher text.
+
+Resolve the inconsistency explicitly.
+
+Either:
+
+- Add a correctly verified bibliography entry and identify it as abstract-only, or
+- Remove it from the core-paper count and classify it as supplementary material.
+
+Do not describe its experimental methodology, numerical results or performance beyond what is available in the abstract.
+
+Make sure the stated number of selected papers matches the final evidence register.
+
+### B. Verify the remaining useful life target in He et al. (2026)
+
+Paper:
+
+"A Multi-Sensor Fusion-Based Remaining Useful Life Prediction Model for UAV Engines"
+
+DOI: 10.3390/drones10090705
+
+The current draft describes its remaining useful life target as engine-start cycles.
+
+Investigate the original full paper carefully.
+
+Verify whether the target is expressed as a normalized percentage derived from the chronological sequence of engine-start events, an actual number of remaining starts, or another quantity.
+
+Clarify:
+
+- What the model predicts.
+- How the target is constructed.
+- What the reported units mean.
+- How the training and testing records are divided.
+- Whether the test records belong to the same physical engine.
+- Whether the experiment establishes generalization to a new engine.
+
+Correct the manuscript using the exact source evidence.
+
+Do not blindly accept the earlier draft's wording or this revision brief's interpretation. The original paper determines the correct description.
+
+### C. Reconcile the core 30 papers and supplementary references
+
+The current manuscript contains 38 references while discussing a core collection of 30 papers.
+
+This is acceptable if the distinction is made clear.
+
+Create a literature classification register that identifies:
+
+1. The 30 selected core papers.
+2. Foundational algorithm papers.
+3. Existing literature reviews.
+4. Methodological references.
+5. Supplementary comparative studies.
+
+Identify each by DOI and exact title, not just by its reference number.
+
+Ensure that the 30-paper collection matches the actual canonical research list in the repository.
+
+Do not accidentally count a foundational paper twice or omit a selected paper.
+
+Add an appropriate paper-classification table to the methodology or an appendix.
+
+For every core paper, record its full-text access status:
+
+- Full text inspected.
+- Relevant sections inspected.
+- Publisher text partially inspected.
+- Abstract and metadata only.
+- Full text unavailable.
+
+Never imply that all papers were fully reviewed if they were not.
+
+### D. Correct the reference and citation details
+
+Check every reference against its DOI and the original publisher.
+
+Pay particular attention to:
+
+- Author names and ordering.
+- Exact article titles.
+- Journal names.
+- Volume and issue.
+- Publication year.
+- Online-first dates.
+- Article numbers and page numbers.
+- DOI formatting.
+- Conference versus journal classification.
+
+Verify the current IEEE Xplore bibliographic metadata for Qi et al. and other early-access publications.
+
+Check every numerical finding against the corresponding original paper, including the original table, figure or section.
+
+Pay special attention to the following reported findings:
+
+- Sezgin's alarm persistence results.
+- Mudasir's conformal anomaly-detection results.
+- Fahim's rules-only versus agent-assisted comparison.
+- Fahim's report contradiction audit.
+- Xie's retrieval results.
+- Zhu's retrieval and routing metrics.
+- He et al.'s engine data and RUL target.
+- Lang et al.'s uncertainty and coverage results.
+- Phoulady's annotated flight records.
+
+Do not change numerical findings without evidence.
+
+Where an experiment uses a particular subset or evaluation protocol, state that context alongside its reported result.
+
+Correct visible typographical errors, including the broken page-range rendering on page 12.
+
+### E. Correct the scope and interpretation of digital twin research
+
+The paper title prominently features digital twins, but the current digital-twin foundations section is relatively brief.
+
+Strengthen it substantially.
+
+Compare relevant studies such as:
+
+- Kapteyn et al. (2021).
+- Wu et al. (2025).
+- Wei et al. (2026).
+
+Explain the differences between their digital-twin applications.
+
+In particular:
+
+- Distinguish a physical asset from its digital representation.
+- Distinguish measurements from estimated states.
+- Explain state updating and synchronization.
+- Explain model fidelity.
+- Explain residual-based monitoring.
+- Explain uncertainty.
+- Discuss how digital-twin outputs support downstream decisions.
+- Discuss model validation.
+
+Do not describe a dashboard or a static 3D model as a complete digital twin without evidence of the necessary asset-state relationship.
+
+Kapteyn's work should be used as foundational digital-twin research, with its actual structural application described accurately.
+
+Wu and Wei should be examined for their more direct engine-monitoring relevance.
+
+Avoid turning this section into a thermodynamics or combustion-engineering discussion.
+
+### F. Strengthen the existing-survey comparison
+
+The paper already compares Wang, Hedayati, Qi and Di Maggio.
+
+Expand the comparison.
+
+Create a meaningful table containing dimensions such as:
+
+- Aviation/UAV focus.
+- Digital twins.
+- Telemetry and data pipelines.
+- Anomaly detection.
+- False-alarm reliability.
+- Fault diagnosis.
+- Explainability.
+- Prognostics and RUL.
+- LLMs and agentic systems.
+- Validation and evidence quality.
+
+Verify each entry using the actual review.
+
+Do not mark a topic as absent simply because it is not prominent in an abstract.
+
+The objective is to establish a defensible distinction between this survey and existing surveys.
+
+Do not exaggerate novelty or claim that no previous review exists.
+
+## 4. STRENGTHEN THE PAPER'S CENTRAL RESEARCH CONTRIBUTION
+
+The paper currently has an excellent emerging idea:
+
+**The reliability of an engine-health-monitoring system must be evaluated across the complete transformation from telemetry to maintenance decisions, not through individual model accuracy alone.**
+
+Develop this into the central contribution of the survey.
+
+I recommend formally introducing a:
+
+**Trustworthiness-Oriented Telemetry-to-Maintenance Framework**
+
+Organize it around four dimensions:
+
+A. Data and evidence:
+Where does the information originate? Real telemetry, synthetic telemetry, semi-synthetic faults, public datasets, laboratory measurements and inferred states.
+
+B. Intelligent methods:
+What is being performed? Anomaly detection, diagnosis, root-cause analysis, prognosis, explanation and language-model reasoning.
+
+C. Trustworthiness:
+How reliable is the result? Calibration, false-alarm control, uncertainty, interpretability, sensor reliability, unknown-fault handling and verification.
+
+D. Validation and deployment:
+What has actually been tested? Simulation, laboratory experiments, unseen flights, cross-domain testing, operational data, real-time systems and human-supervised deployment.
+
+This is a synthesis framework proposed by the authors based on the reviewed literature.
+
+Do not claim that it has been experimentally validated.
+
+Explain its motivation, dimensions and practical use in interpreting published research.
+
+### Make the reporting checklist a formal contribution
+
+Table VIII is currently one of the strongest elements of the manuscript.
+
+Develop it further and introduce it explicitly in the Introduction under research contributions.
+
+Explain that the checklist is intended to help researchers report what evidence supports each decision in the engine-health-monitoring pipeline.
+
+Keep the checklist evidence-based.
+
+Avoid presenting it as a universally established standard.
+
+Explain that it is a proposed research contribution requiring further validation.
+
+## 5. IMPROVE THE REVIEW METHODOLOGY
+
+Preserve the honest classification of the paper as a structured narrative survey unless the actual research records demonstrate that a stronger systematic methodology was followed.
+
+Do not artificially upgrade it to a systematic literature review.
+
+Investigate the actual search records and paper-selection materials.
+
+Make the methodology more reproducible by documenting:
+
+- Search databases.
+- Actual search execution dates.
+- Search phrases.
+- Search fields and filters.
+- Publication time range.
+- Inclusion criteria.
+- Exclusion criteria.
+- Duplicate handling, if recorded.
+- Screening and selection decisions.
+- Full-text access.
+- Treatment of older foundational studies.
+- Literature-extraction criteria.
+
+Create a proper research-question table connecting:
+
+- RQ1 to its corresponding section.
+- RQ2 to its corresponding section.
+- RQ3 to its corresponding section.
+- RQ4 to its corresponding section.
+- RQ5 to its corresponding section.
+- RQ6 to its corresponding section.
+
+Do not invent search counts, retrieval totals or PRISMA statistics.
+
+If earlier search records are incomplete, state that clearly.
+
+A transparent structured narrative survey is preferable to a fabricated systematic review.
+
+## 6. IMPROVE TECHNICAL COMPARISON
+
+Do not expand the survey by merely adding more descriptions of individual papers.
+
+Strengthen the comparison across papers.
+
+In particular:
+
+### Anomaly detection
+
+Distinguish:
+
+- Pointwise detection.
+- Event-level detection.
+- False alarms per hour.
+- Detection delay.
+- Time spent in alarm.
+- Missed events.
+- Operating-condition changes.
+- Calibration methodology.
+
+Explain why these measures are not interchangeable.
+
+### FlyHash and Fly Bloom
+
+Clearly distinguish the original algorithms and published biological inspiration from the project's own implementation and adaptation.
+
+Preserve the existing mathematical insight about positive scalar multiplication and top-k sparse projections, but clearly identify its assumptions and scope.
+
+Do not overstate FlyHash's superiority.
+
+### Fault diagnosis
+
+Distinguish:
+
+- Predicted fault class.
+- Ranked fault hypotheses.
+- Posterior probability.
+- Confidence calibration.
+- Confirmed component failure.
+- Sensor fault versus engine fault.
+- Unknown or unsupported faults.
+
+Explain why these are different evaluation targets.
+
+### Prognostics
+
+Distinguish:
+
+- RUL point prediction.
+- Prediction intervals.
+- Empirical coverage.
+- Interval width.
+- Endpoint definitions.
+- Censoring.
+- Same-engine versus new-engine generalization.
+- Future operating conditions.
+
+### LLMs and agentic systems
+
+Compare:
+
+- Text generation.
+- Document retrieval.
+- Tool-augmented reasoning.
+- Diagnostic verification.
+- Hallucination detection.
+- Human oversight.
+- Actual improvement in operator decisions.
+
+Distinguish correct final outputs from correct reasoning and evidence.
+
+Do not imply that a language model can establish engine-health facts independently.
+
+## 7. MISSION RELIABILITY
+
+Keep mission reliability as a meaningful but proportionate part of the prognostics and predictive-maintenance discussion.
+
+Examine the mission-abort study carefully.
+
+Explain how remaining life, predicted degradation, future operating conditions and uncertainty might inform maintenance or mission decisions.
+
+Do not treat an RUL prediction as a direct guarantee that a mission can safely continue.
+
+Do not claim that the literature provides validated mission-abort rules for ANUMAAN's intended aircraft.
+
+Be explicit about the difference between:
+
+- Research demonstrating a predictive method.
+- Research proposing a maintenance policy.
+- Research experimentally validating an operational mission decision.
+
+## 8. IMPROVE THE VISUAL PRESENTATION
+
+The current figures are generally good. Preserve them where appropriate.
+
+Do not redraw everything unnecessarily.
+
+However, add a strong overall taxonomy figure near the beginning of the paper.
+
+It should communicate the relationship between:
+
+Digital twins and telemetry
+→ Anomaly detection
+→ Fault diagnosis
+→ Prognostics
+→ LLM-assisted maintenance
+→ Human-supervised decisions.
+
+Also incorporate the trustworthiness dimensions across the entire pipeline.
+
+Rename the current Figure 1 if needed and renumber all figures consistently.
+
+Use original vector-based research illustrations.
+
+Improve existing figures only when their clarity, scientific meaning or visual hierarchy benefits.
+
+Preserve these particularly useful visuals:
+
+- Missing-data handling workflow.
+- Alarm persistence and false-alarm comparison.
+- RUL and mission-planning relationship.
+- LLM claim-verification workflow.
+- Telemetry-to-maintenance reporting checklist.
+
+Do not add generic decorative aircraft pictures, random 3D images or meaningless AI illustrations.
+
+All diagrams must explain real technical or conceptual information.
+
+Maintain a restrained academic visual style:
+
+- White backgrounds.
+- Consistent typography.
+- Consistent arrow styles.
+- Strong contrast.
+- Properly aligned components.
+- Readable labels.
+- Clear figure captions.
+- No overcrowding.
+- No decorative clutter.
+
+Ensure each figure is referenced in the text.
+
+Tables must remain editable.
+
+Use original research figures or properly attributed adaptations only when permissions and publisher requirements allow.
+
+## 9. IMPROVE THE RESEARCH GAPS AND FUTURE DIRECTIONS
+
+The existing Section 9 has a strong foundation.
+
+Preserve its evidence-based approach.
+
+Further investigate:
+
+1. Independent validation on new physical engines.
+2. Simulation-to-reality transfer.
+3. Reliable event-level alarm evaluation.
+4. Distinguishing actual faults from sensor abnormalities.
+5. Open-set and unknown-fault diagnosis.
+6. RUL uncertainty and engine-level validation.
+7. LLM explanation verification.
+8. Human decision-support evaluation.
+9. End-to-end monitoring-pipeline assessment.
+10. Mission-aware decision-making under uncertainty.
+
+For every claimed gap, identify which studies support its existence.
+
+Avoid claiming that something has never been researched unless the search evidence justifies it.
+
+Make future directions specific and experimentally testable.
+
+Preserve the proposed reporting checklist and develop it as an important output of the paper.
+
+## 10. WRITING STYLE
+
+Retain the strengths of the current writing style.
+
+The current draft is relatively natural, technically clear and avoids excessive generic language.
+
+Maintain that standard.
+
+Use precise academic English with natural sentence structure.
+
+Avoid:
+
+- Generic AI-generated academic filler.
+- Repeated introductory phrases.
+- Empty transitions.
+- Overly dramatic statements.
+- Marketing language.
+- Repetitive conclusions.
+- Artificially complicated vocabulary.
+- Unnecessary long paragraphs.
+- Unexplained abbreviations.
+- Excessive bullet-point writing.
+
+Do not use em dashes.
+
+Use commas, colons, semicolons or separate sentences instead.
+
+Do not replace the current writing with generic academic prose.
+
+Preserve clear technical explanations and well-supported interpretation.
+
+Do not attempt to evade AI-detection systems.
+
+Prioritize authentic research synthesis, accurate attribution and human-verifiable claims.
+
+## 11. CITATIONS AND REFERENCES
+
+Use numbered IEEE-style citations consistently.
+
+Every technical claim and numerical result must have the correct supporting reference.
+
+Verify the relationship between each in-text citation and the bibliography.
+
+Check:
+
+- Missing references.
+- Unused references.
+- Incorrect numbering.
+- Duplicate references.
+- Incorrect author information.
+- Incorrect dates.
+- Incorrect DOI information.
+- Broken URLs.
+- Conference and journal classification.
+
+Preserve foundational references such as FlyHash, Fly Bloom, SHAP, LSTM, RAG and ReAct where they support the explanation.
+
+Clearly distinguish them from the selected core research collection.
+
+Never invent details to complete a reference.
+
+## 12. DOCUMENT FORMATTING
+
+Preserve the existing professional single-column manuscript format.
+
+Unless institutional instructions or a target journal's official template specify otherwise, retain:
+
+- A4 paper.
+- One-inch margins.
+- Times New Roman.
+- 12 pt body text.
+- 16–18 pt title.
+- 14 pt bold main headings.
+- 12 pt bold subsections.
+- 10 pt figure captions.
+- 10–11 pt table captions.
+- Consistent reference formatting.
+- 1.5 line spacing for the general institutional manuscript.
+- Justified paragraphs.
+- Consistent page numbers and headers.
+
+Use Word styles properly.
+
+Do not manually format every paragraph independently.
+
+Do not force the paper into a fixed page count.
+
+The current 26-page manuscript should be allowed to grow or shrink according to actual academic content and the final formatting.
+
+If the eventual journal has a different template, retain this as the general manuscript version and create a separate journal-formatted version only when requested.
+
+## 13. FINAL OUTPUTS
+
+Create a new Version 2 without overwriting the original draft.
+
+Produce:
+
+1. `ANUMAAN_Survey_Paper_v2.docx`
+2. `ANUMAAN_Survey_Paper_v2.pdf`
+3. `ANUMAAN_Survey_Paper_v2.md`
+4. `ANUMAAN_Literature_Evidence_Matrix_v2.csv`
+5. `ANUMAAN_Revision_Report.md`
+
+The revision report should clearly document:
+
+- What was changed.
+- What was preserved.
+- What factual errors were corrected.
+- Which references were added or removed.
+- Which claims remain unverified.
+- Which studies had limited full-text access.
+- Which methodology limitations remain.
+- Which author decisions are still required.
+
+Also include a concise change log comparing Version 1 and Version 2.
+
+## 14. FINAL QUALITY CHECK
+
+Before declaring the revision complete:
+
+- Re-read the entire revised manuscript.
+- Check every major technical claim.
+- Recheck all important numerical findings.
+- Confirm the final reference count.
+- Confirm the core-paper classification.
+- Check the DOI list.
+- Inspect every figure.
+- Inspect every table.
+- Verify citation numbering.
+- Verify the Word document.
+- Verify the PDF.
+- Render and visually inspect representative pages.
+- Correct broken symbols, page ranges and layout problems.
+- Ensure both deliverables contain the same manuscript content.
+
+Do not claim publication readiness merely because the documents look professional.
+
+Give an honest final assessment of outstanding academic and submission requirements.
+
+## FINAL INSTRUCTION
+
+The current manuscript is a good first draft.
+
+Do not destroy its existing strengths.
+
+Think like a demanding but constructive academic reviewer.
+
+Make corrections based on actual evidence, improve the clarity of the research contribution, strengthen comparisons and produce the best defensible second version.
+
+Do not stop after giving recommendations.
+
+Actually implement the revision and generate the new Word and PDF documents.
+
+Start by inspecting the existing manuscript and its source materials.

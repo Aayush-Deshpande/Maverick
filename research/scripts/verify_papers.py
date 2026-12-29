@@ -16,7 +16,7 @@ import pymupdf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAPERS = os.path.join(HERE, "..", "papers")
-MAILTO = "vipulnanaware8@gmail.com"
+MAILTO = os.environ.get("CROSSREF_MAILTO", "")  # contact address for the polite pool, set it locally
 
 
 def norm(s):

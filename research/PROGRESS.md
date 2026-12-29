@@ -2,16 +2,16 @@
 
 Branch `research` only. Update this block at every commit and at the end of every session. Rules: [AGENTS.md](AGENTS.md). Project state and results: [context.md](context.md). Instructions: handoff/RESEARCH_PACK_PLAYBOOK.md (local, gitignored).
 
-## Resume here (last updated 28 Dec 2026)
+## Resume here (last updated 29 Dec 2026)
 
 | Field | Value |
 |---|---|
-| Phase | 2 (docs 08-15) in progress; Phase 3 Checkpoint 2 (paper picks) waiting |
-| Last commit | see `git log -3` |
-| Waiting on Prasad | (1) results from other AI agents' paper search (prompt given in chat 19 Dec); (2) top 5 papers per member |
-| Exact next step | When agent results arrive: verify every paper (Crossref, not retracted, Scopus Sources by title and ISSN with screenshots, PDF matches), add passing ones to papers/<Member>/ and PAPERS.md, then Prasad picks 5 per member; run scripts/renumber_papers.py with the ORDER picks, then verify_papers.py, build_roster.py, build_member_lists.py, build_verification_folders.py |
-| Survey paper | **IN PROGRESS. Read RESEARCH_PAPERS/Survey_Paper/FINAL_PLAN.md first.** One single paper, not divided between people. Section 5.4 drafted and charted. Next is 5.3. Section 5.2 remains partial |
-| Final picks | papers/FINAL_PICKS.md: 28 papers, 7 per member (5 Scopus + 2 credible); waiting for the team yes. Survey is now a structured survey on this core |
+| Phase | Survey manuscript revised, illustrated and checked. Author review pending. |
+| Last commit | See git log -3. Everything is committed. |
+| Exact next step | Survey: follow [PUBLISHING_NEXT_STEPS.md](RESEARCH_PAPERS/Survey_Paper/PUBLISHING_NEXT_STEPS.md). Seminar: the finished pack is in [FINAL_DELIVERABLES](../FINAL_DELIVERABLES/README.md), study from Shared/Study_Guide. |
+| Survey paper, current | **Version 3 (29 Dec): ML and DL focus, title unchanged. Read [HANDOFF](RESEARCH_PAPERS/Survey_Paper/Revision_3/HANDOFF.md).** Version 2 is kept for reference |
+| Survey version 2 | The latest master brief supersedes the older title and section order. See the [verification report](RESEARCH_PAPERS/Survey_Paper/Revision_2/ANUMAAN_Revision_Report.md). |
+| Implementation paper | [Novelty audit](RESEARCH_PAPERS/Survey_Paper/NOVELTY_AUDIT.md). Test whether claims match the correct sensor, unit, engine, time and manual passage. This study is proposed. |
 | Fly experiment | DONE 23 Dec (experiments/fly_detector/README.md): improved FlyHash 8.8 -> 40.8 % caught, ties Mahalanobis, slightly behind kNN; real ACES false alarms measured |
 | Extra sources | papers/Extra_Credible_Sources/ (23 Dec): 25 papers from leading labs, Scopus not required (Prasad); A1 PDF must be saved by hand. Seminar picks stay Scopus-only |
 | Datasets | docs/DATASETS_What_To_Use.md: use ACES (many more channels), NGAFID, Marine Engine Fault; skip bearings, ALFA, SKAB. First step after the Beta deploy: run the app on ACES with the simulator off |
@@ -22,6 +22,30 @@ Branch `research` only. Update this block at every commit and at the end of ever
 | Remaining life | 26 Dec: invented wear speeds and failure rates found in the app. Redesign with published laws tested in experiments/life_physics (faults shorten the right part's life, SIM). Logic and validation of every step: docs/HOW_ANUMAAN_DECIDES.md. Sources: papers/Life_Physics_Sources. Next: settle the open points there, then build on Beta |
 | Fly brain | Improved detector is in the app on Beta (D83), full-app results unchanged. Open: fly wiring with little training data (E19 follow-up) |
 | Then | Phase 4: study notes, dossiers, deck outlines, figure crops for the 20 picks; then Phases 5-6 deliverables; Checkpoint 3 (venues); Phase 7 papers |
+
+## Second survey revision (29 Dec 2026)
+
+Use [Revision_2](RESEARCH_PAPERS/Survey_Paper/Revision_2/HANDOFF.md) and the new root v2 documents. Corrected the normalized life target and added the policy abstract. The register reconciles 30 core and nine additional records. Word and PDF checks passed. Review the remaining publisher and authorship questions in the revision report.
+
+## Survey revision (28 Dec 2026)
+
+Historical first revision. The superseded drafts and ZIPs were moved to the Recycle Bin on 29 December 2026. Use Revision_2. Revised the prose, redrew all five figures, checked the alarm comparison against Tables 9 and 10, and clarified the physical wear endpoint. Word and PDF agree on 364 text items over 26 pages. All 38 bibliography records and 30 chart mappings passed the local checks. The team byline and CSBS affiliation now follow context.md. Only the version 2 copies remain in the project root. Correspondence details and venue remain open.
+
+## Survey manuscript (28 Dec 2026)
+
+Reviewed relevant full-text passages for 28 local papers and one publisher article. Paper 30 remains metadata only. The structured narrative review includes nine supplementary references. The Word and PDF versions matched across 364 text items on 26 pages. The package includes the selection chart, evidence matrix, BibTeX, editable figures and verification report. No application files changed.
+
+## Survey additions (28 Dec 2026)
+
+Added S12 and S13 as 29 and 30 under Section 5.5. Survey title unchanged. Both have Crossref records and November Scopus source-list extracts, rows 12449 and 40299. Local PDF downloads unavailable. Use the online He article and defer extraction for S13 pending full-text access. No draft changes.
+
+## Survey library (28 Dec 2026)
+
+[Library index](RESEARCH_PAPERS/Survey_Paper/README.md) links 28 numbered PDF and PNG pairs. Original files unchanged. 14 author previews, 11 ISSN screenshots and 3 labelled extracts of the November Elsevier source list for 01, 11 and 28. Scopus blocked direct source pages. Verified matched stems and PDF copies. Writing order unchanged.
+
+## Survey selection and novelty audit (28 Dec 2026)
+
+Compared the supplied shortlist and backups with both older selections. PAPER_SCREENING.csv records 104 decisions including 81 local PDFs. Verified paths, identifiers, source-year coverage, links, counts and the 10 retained chart rows. Used Crossref REST works (https://www.crossref.org/documentation/retrieve-metadata/rest-api), Playwright 1.66.0 (https://playwright.dev/docs/api/class-page) and Elsevier's November 2026 source list (https://www.elsevier.com/products/scopus/content). Live Scopus search blocked. See SELECTION.md for the source list link and Wei version distinction. No draft, extraction rows, application code or experiments changed. Earlier survey counts and next steps below are historical.
 
 ## Survey section 5.4 (28 Dec 2026)
 

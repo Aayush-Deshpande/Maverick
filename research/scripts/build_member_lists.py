@@ -15,7 +15,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PAPERS = os.path.join(HERE, "..", "papers")
 SHOTS = "../../verification/Journal_Scopus_Title"
 VER = "../../verification"
-MAILTO = "vipulnanaware8@gmail.com"
+MAILTO = os.environ.get("CROSSREF_MAILTO", "")  # contact address for the polite pool, set it locally
 SOURCES = {}  # doi -> {doi_url, landing, pdf}: papers/_sources.json (Unpaywall, MDPI/PMC pages filled in)
 SCOPUS_ID = {  # Scopus Source ID per journal, read on scopus.com/sources (verification/Journal_Scopus_Coverage.md)
     "Processes": "21100838131", "Sensors": "130124", "Electronics": "21100829272", "npj Materials Degradation": "21101040668",
