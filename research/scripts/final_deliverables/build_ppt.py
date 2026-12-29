@@ -3,6 +3,7 @@
 import os, sys
 from kit import *
 import ancontent as C
+import anscript as N
 from anstory import S as STORY, NOTE
 
 BLUE, GREEN, RED = rgb("2F5597"), rgb("2E7D32"), rgb("B23A3A")
@@ -377,6 +378,22 @@ def new():
     prs = Presentation(); prs.slide_width = Inches(13.333); prs.slide_height = Inches(7.5); return prs
 
 
+def script(m):
+    """Speaker notes for the 26 slides of one deck, in order."""
+    fill = lambda k: N.COMMON[k][0].format(name=m["name"], part=m["short"].replace("Digital Twin and Fly-Inspired AI", "the digital twin and the fly-inspired AI").replace("Anomaly Detection", "anomaly detection").replace("Fault Diagnosis and AI Assistant", "fault diagnosis and the AI assistant").replace("Remaining Life and Decision", "remaining life and the decision"))
+    out = [fill(k) for k in N.ORDER[0]]
+    out += ["\n\n".join("%s: %s" % (h.split(" (")[0].upper(), x) for h, x in zip(N.PARTS, N.PAPER[k])) for k in m["papers"]]
+    for k in N.ORDER[1]:
+        x = N.PART[m["key"]][0] if k == "part" else fill(k)
+        if k == "also":
+            x += " " + " ".join("%s. %s What we took: %s" % (a, w, q) for _, a, w, q in ALSO[m["key"]])
+        if k == "concl":
+            x += "\n\nIF YOU HAND OVER TO THE NEXT SPEAKER: " + m["hand"]
+        out.append(x)
+    assert len(out) == 26
+    return out
+
+
 def member(m):
     prs = new(); s_title(prs, m)
     s_index(prs, ["The Problem and Our Idea", "Team and Division of Work", "Literature Survey: Five Papers", "Comparison and Further Papers", "Problem Statement and Objectives", "How We Built It", "System Architecture", "My Part and an Example", "Results, Feasibility and Limits", "Conclusion and References"],
@@ -384,6 +401,8 @@ def member(m):
     s_intro(prs); s_problem(prs); s_idea(prs); s_division(prs, m); s_matrix(prs, m)
     for n, k in enumerate(m["papers"], 1): s_paper(prs, m, k, n)
     s_compare(prs, m); s_also(prs, m); s_statement(prs); s_objectives(prs); s_method(prs); s_arch(prs, m); s_part(prs, m); s_demo(prs); s_results(prs); s_feas(prs); s_limits(prs); s_concl(prs, m); s_refs(prs, refs_of(m))
+    for s, text in zip(prs.slides, script(m)):
+        notes(s, text)
     nm = m["name"].replace(" ", "_"); p = os.path.join(OUT, nm, "Seminar_Presentation_%s.pptx" % nm); prs.save(p); print(p, len(prs.slides))
 
 

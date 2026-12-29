@@ -45,8 +45,10 @@ Simple solutions are bad. Leaving out the sensor loses information. Filling in t
 
 ## Deeper: how it works technically
 
-- **Generator:** LSTM based, input = the remaining sensors plus the information which ones are missing.
-- **Loss** = GAN loss + reconstruction error + RUL error. The last term makes the repair *task-oriented*.
+- **Generator:** LSTM based. Input = the damaged multi-sensor sequence. A binary mask M marks the missing places.
+- **WGAN-GP:** instead of "real or fake" the discriminator (critic) estimates the Wasserstein distance between real and generated data. A gradient penalty keeps it smooth. That makes the training much more stable than the original GAN.
+- **Generator loss** = adversarial part + η · mean squared error at the masked places. η balances "looks real" against "is exact".
+- Generator and life model are trained in one framework, so the repair becomes *task-oriented*.
 - **Quality of the repair** was also measured with SSIM, a similarity measure from image processing.
 - **Significance:** better than all five comparison models, p < 0.02.
 - **Masked autoencoders** are the alternative: hide parts of the input and learn to fill them in. That is how many foundation models are pretrained.

@@ -3,3 +3,4 @@
 papers/**/*.pdf
 */Papers/*.pdf
 ~$*
+*.tmp
