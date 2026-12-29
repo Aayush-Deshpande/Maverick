@@ -41,24 +41,17 @@ for j,(h,r) in enumerate(B):
  if j<2:line(f'M{x+384} 236 h21')
 rect(0,318,1200,84,sand);label(600,351,'End-to-end trustworthiness',1190,navy,True,26);label(600,385,'Data quality, uncertainty, calibration, unknown cases and tests on independent flights and engines',1190,navy,False,24)
 save(1,404)
-# 2 evidence map
-cols=['UAV engine on','UAV flights and','Aircraft engines','Simulated','Other machines'];cols2=['a test stand','UAV records','(real or modelled)','turbofans','and processes']
-rows=[('Telemetry, twin',[[],[1,3],[],[28],[]]),('Anomaly detection',[[],[8],[5,6,7,10],[],[9,33,41]]),('Fault diagnosis',[[12],[14],[13,15,16],[],[40,42]]),('Life prediction',[[29],[],[],[4,25,26,27,43,44],[]]),('Assistance',[[],[20],[],[],[2,18,19,22,23,24]])]
+# 2 the 32 studies by stage, coloured by the origin of their data
+G=[('UAV engine on a test stand','#123a5c','white'),('UAV flights and records','#2f6b9d','white'),('Aircraft engines, real or modelled','#7fb0d6',navy),('Simulated turbofans','#c4dbec',navy),('Other machines and processes','#e6e9ec',navy)]
+rows=[('Telemetry and twin',[[],[1,3],[],[28],[]]),('Anomaly detection',[[],[8],[5,6,7,10],[],[9,33,41]]),('Fault diagnosis',[[12],[14],[13,15,16],[],[40,42]]),('Life prediction',[[29],[],[],[4,25,26,27,43,44],[]]),('Assistance',[[],[20],[],[],[2,18,19,22,23,24]])]
 assert sum(len(c) for _,r in rows for c in r)==32
-x0,cw,y0,rh=212,197.5,92,100;shade=['#ffffff','#e6eff6','#d3e3ef','#bfd6e8','#abc9e0','#98bcd9','#86b0d2']
-for k,c in enumerate(cols):label(x0+cw*k+cw/2,28,c,cw-4,navy,True,21);label(x0+cw*k+cw/2,54,cols2[k],cw-4,navy,False,20)
-line(f'M{x0+10} 72 H{x0+5*cw-10}',navy,True,2)
+for k,(n,c,_) in enumerate(G):
+ X,Y=[(0,0),(400,0),(790,0),(0,40),(400,40)][k];rect(X,Y+4,26,26,c);label(X+36,Y+25,n,400,navy,False,23,'start')
 for j,(n,r) in enumerate(rows):
- y=y0+j*rh;label(0,y+rh/2+7,n,210,navy,True,22,'start')
+ y=98+j*68;label(0,y+37,n,232,navy,True,24,'start');x=240
  for k,c in enumerate(r):
-  X0=x0+cw*k+3;rect(X0,y+3,cw-6,rh-6,shade[len(c)])
-  if not c:
-   parts.append(f'<rect x="{X0}" y="{y+3}" width="{cw-6}" height="{rh-6}" fill="none" stroke="#b9c6ce" stroke-width="2" stroke-dasharray="6 5"/>');label(X0+cw/2-3,y+rh/2+7,'no study',180,'#5d6f7b',False,22);continue
-  label(X0+cw/2-3,y+(34 if len(c)>3 else 44),str(len(c)),100,navy,True,28)
-  v=sorted(map(ref,c));txt=[', '.join(f'[{i}]' for i in v[:3]),', '.join(f'[{i}]' for i in v[3:])]
-  for q,w in enumerate(z for z in txt if z):label(X0+cw/2-3,y+(60 if len(c)>3 else 74)+q*24,w,cw-10,navy,False,18)
-label(x0+10,y0+5*rh+26,'Close to our application',500,navy,False,20,'start');label(x0+5*cw-10,y0+5*rh+26,'Far from our application',500,navy,False,20,'end')
-save(2,y0+5*rh+36)
+  for v in sorted(map(ref,c)):rect(x,y,112,56,G[k][1]);label(x+56,y+37,f'[{v}]',100,G[k][2],False,24);x+=118
+save(2,98+5*68)
 # 3 missing reading
 box(0,79,305,135,'Incoming record',['Temperature absent','Time recorded'])
 box(370,0,440,134,'Observation history',['Keep the gap and the time','of the last valid reading'])

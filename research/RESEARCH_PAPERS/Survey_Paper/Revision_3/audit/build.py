@@ -7,6 +7,8 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH as A
 from docx.enum.style import WD_STYLE_TYPE
 from docx.enum.section import WD_SECTION,WD_ORIENT
 s=read(a/'body.txt')
+import os
+LEAD=float(os.environ.get('LEAD','1.0'))          # LEAD=1.5 gives the line spacing of the college rules
 order=[]
 def ren(m):
  i=int(m[1])
@@ -26,12 +28,12 @@ def style(n,size,bold=False,space=6,lead=1.5,align=A.JUSTIFY,before=0,keep=False
  if n in ['Title','Heading 1','Heading 2','Caption','Reference','Equation']:pf.keep_together=True
  if n=='Title':
   for z in st.element.pPr.findall(qn('w:pBdr')):st.element.pPr.remove(z)
-style('Normal',11.5,space=5,lead=1.14);style('Title',16,True,9,1.1,A.CENTER,0,True)
-style('Heading 1',13.5,True,4,1.1,A.LEFT,9,True);style('Heading 2',11.5,True,3,1.1,A.LEFT,6,True)
-style('Small',10.5,False,5,1.12);style('Byline',11,False,8,1.1,A.CENTER,0,True)
+style('Normal',12,space=6,lead=LEAD);style('Title',16,True,9,1.1,A.CENTER,0,True)
+style('Heading 1',14,True,5,1.0,A.LEFT,10,True);style('Heading 2',12,True,3,1.0,A.LEFT,6,True)
+style('Small',11,False,6,LEAD);style('Byline',11,False,8,1.1,A.CENTER,0,True)
 style('Caption',10,False,7,1.1,A.LEFT,3,False,'20394B')
-style('Cell',9.5,False,1,1.02,A.LEFT,1);style('CellS',9,False,0.5,1.0,A.LEFT,0.5);style('Reference',9.5,False,3,1.04,A.LEFT,0)
-style('Equation',12,False,7,1.2,A.CENTER,2)
+style('Cell',9.5,False,1,1.02,A.LEFT,1);style('CellS',9,False,0.5,1.0,A.LEFT,0.5);style('Reference',10,False,2,1.0,A.LEFT,0)
+style('Equation',12,False,6,1.0,A.CENTER,2)
 style('Running',9,False,0,1,A.LEFT,0,False,'455966')
 h=sec.header.paragraphs[0];h.style='Running';h.text='Digital-Twin-Enabled AI for UAV Engine Health Monitoring'
 f=sec.footer.paragraphs[0];f.style='Running';f.alignment=A.RIGHT;field=OxmlElement('w:fldSimple');field.set(qn('w:instr'),'PAGE');f._p.append(field)
