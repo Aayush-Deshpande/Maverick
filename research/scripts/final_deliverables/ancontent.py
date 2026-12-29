@@ -4,6 +4,7 @@ ANUMAAN comes from docs/verification or docs_site/technical on branch Beta and k
 import re
 import build_folder as F
 
+SURVEY = "Digital-Twin-Enabled AI for UAV Engine Health Monitoring: A Survey of Fault Detection, Diagnosis, Prognostics and Intelligent Maintenance"
 PROJECT = "ANUMAAN: An AI-Enabled Digital Twin for UAV Engine Health Monitoring"
 SHORT = "ANUMAAN"
 COLLEGE_SUB = "(An Autonomous Institute affiliated to Savitribai Phule Pune University)"

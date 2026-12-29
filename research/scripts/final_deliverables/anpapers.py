@@ -92,7 +92,7 @@ P = {
 "p2_2": _p("AI on a real jet engine",
     "A jet engine produces far more data than an aircraft can send. How do you find the few seconds that matter?",
     ["A small CNN runs on the engine computer and predicts every signal together with its uncertainty.", "If a reading surprises the model, it gets a high novelty score and is sent to the ground.", "The ground retrains the twin and sends the new version back to the engine."],
-    ["It found a real, known fault, and there were signs of it six flights earlier.", "Similar signs were already visible three and six flights earlier. The existing system had missed them.", "It runs live with at most 20 % of a small processor."],
+    ["It found a real, known fault, and there were signs of it six flights earlier.", "The existing monitoring system had not reported these early signs.", "It runs live with at most 20 % of a small processor."],
     ["One engine and one confirmed fault.", "The early signs could not be confirmed."],
     "Score how surprising a reading is compared with the twin. That is what our detector does with every residual.",
     ("Fig. 1", "What runs on the computer of the engine"),
