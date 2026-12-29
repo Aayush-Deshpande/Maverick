@@ -4,3 +4,5 @@ papers/**/*.pdf
 */Papers/*.pdf
 ~$*
 *.tmp
+# ready-made package for sharing, only copies of files in this folder
+study.zip
