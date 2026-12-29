@@ -5,6 +5,7 @@ from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.enum.text import WD_ALIGN_PARAGRAPH as A
 from docx.enum.style import WD_STYLE_TYPE
+from docx.enum.section import WD_SECTION,WD_ORIENT
 s=read(a/'body.txt')
 order=[]
 def ren(m):
@@ -29,26 +30,35 @@ style('Normal',12);style('Title',16,True,9,1.1,A.CENTER,0,True)
 style('Heading 1',14,True,5,1.1,A.LEFT,10,True);style('Heading 2',12,True,4,1.15,A.LEFT,7,True)
 style('Small',11,False,6,1.22);style('Byline',11,False,8,1.1,A.CENTER,0,True)
 style('Caption',10,False,7,1.1,A.LEFT,3,False,'20394B')
-style('Cell',10,False,2,1.08,A.LEFT,2);style('CellS',9,False,2,1.05,A.LEFT,2);style('Reference',10.5,False,5,1.08,A.LEFT,0)
+style('Cell',10,False,2,1.08,A.LEFT,2);style('CellS',8.5,False,1,1.0,A.LEFT,1);style('Reference',10.5,False,5,1.08,A.LEFT,0)
 style('Equation',12,False,7,1.2,A.CENTER,2)
 style('Running',9,False,0,1,A.LEFT,0,False,'455966')
-h=sec.header.paragraphs[0];h.style='Running';h.text='UAV ENGINE HEALTH MONITORING     /     DIGITAL TWINS AND INTELLIGENT MAINTENANCE'
-f=sec.footer.paragraphs[0];f.style='Running';f.alignment=A.RIGHT;f.add_run('Survey    /    ');field=OxmlElement('w:fldSimple');field.set(qn('w:instr'),'PAGE');f._p.append(field)
+h=sec.header.paragraphs[0];h.style='Running';h.text='Digital-Twin-Enabled AI for UAV Engine Health Monitoring'
+f=sec.footer.paragraphs[0];f.style='Running';f.alignment=A.RIGHT;field=OxmlElement('w:fldSimple');field.set(qn('w:instr'),'PAGE');f._p.append(field)
+def borders(cell,**kw):
+ pr=cell._tc.get_or_add_tcPr();b=OxmlElement('w:tcBorders')
+ for side in ('top','bottom'):
+  if side in kw:
+   e=OxmlElement('w:'+side);e.set(qn('w:val'),'single');e.set(qn('w:sz'),str(kw[side]));e.set(qn('w:color'),'000000');b.append(e)
+ pr.append(b)
 def table(lines):
  num,caption=lines[0][3:].split('|')
  q=doc.add_paragraph(style='Caption');q.add_run('Table '+num+'. ').bold=True;q.add_run(caption);q.paragraph_format.keep_with_next=True
  n=len(lines[1].split('|'));t=doc.add_table(rows=0,cols=n);t.autofit=False
- widths={3:[1.5,2.33,2.43],4:[1.35,1.45,1.7,1.76],5:[1.1,1.42,1.2,1.32,1.22]}[n]
+ widths={3:[1.5,2.33,2.43],4:[1.45,1.4,1.6,1.81],7:[1.25,1.5,1.45,1.45,1.55,1.4,1.35]}[n]
+ if lines[1].endswith('|Stage|Section'):widths=[3.75,1.85,.66]
+ if lines[1].startswith('Group|'):widths=[1.75,1.7,2.81]
  for col,w in zip(t.columns,widths):col.width=Inches(w)
  for j,l in enumerate(lines[1:]):
   rr=t.add_row();pr=rr._tr.get_or_add_trPr();pr.append(OxmlElement('w:cantSplit'))
   if j==0:pr.append(OxmlElement('w:tblHeader'))
-  assert len(l.split('|'))==n,l
-  for k,(cell,v) in enumerate(zip(rr.cells,l.split('|'))):
-   cell.width=Inches(widths[k]);shade=OxmlElement('w:shd');shade.set(qn('w:fill'),'20445B' if j==0 else ('EAF1F4' if j%2 else 'F6F8FA'));cell._tc.get_or_add_tcPr().append(shade)
-   z=cell.paragraphs[0];z.style='Cell' if n<5 else 'CellS';z.paragraph_format.keep_with_next=j<len(lines)-2
-   r=z.add_run(v);r.bold=j==0 or k==0
-   if not j:r.font.color.rgb=RGBColor.from_string('FFFFFF')
+  grp=l.startswith('@G ');vals=[l[3:]]+['']*(n-1) if grp else l.split('|');assert len(vals)==n,l
+  for k,(cell,v) in enumerate(zip(rr.cells,vals)):
+   cell.width=Inches(widths[k]);last=j==len(lines)-2;borders(cell,**({'top':10,'bottom':6} if j==0 else {'bottom':10} if last else {'bottom':2} if n==7 or grp else {}))
+   z=cell.paragraphs[0];z.style='Cell' if n<5 else 'CellS';z.paragraph_format.keep_with_next=(j<len(lines)-2) if n<7 else (j==0 or grp)
+   r=z.add_run(v);r.bold=j==0 or grp;r.italic=grp
+   if grp and k==0:cell.merge(rr.cells[-1])
+   if grp:break
  gap=doc.add_paragraph();gap.paragraph_format.space_after=Pt(0);gap.paragraph_format.line_spacing=Pt(7)
 md=[];mode='';rows=[]
 for l in s.splitlines():
@@ -56,12 +66,15 @@ for l in s.splitlines():
  if l.startswith('@T '):rows=[l];continue
  if l=='@E':
   table(rows);num,cap=rows[0][3:].split('|')
-  md.append('**Table '+num+'. '+cap+'**\n\n|' +rows[1]+'|\n|'+'---|'*len(rows[1].split('|'))+'\n'+'\n'.join('|'+z+'|' for z in rows[2:]));rows=[];continue
+  md.append('**Table '+num+'. '+cap+'**\n\n|' +rows[1]+'|\n|'+'---|'*len(rows[1].split('|'))+'\n'+'\n'.join('|'+('*'+z[3:]+'*'+'|'*(len(rows[1].split('|'))-1) if z.startswith('@G ') else z)+'|' for z in rows[2:]));rows=[];continue
  if rows:rows.append(l);continue
  if l.startswith('@F '):
   num,cap=l[3:].split('|');pic='FIGURES/Fig'+num+'.png';q=doc.add_paragraph();q.alignment=A.CENTER;q.paragraph_format.keep_with_next=True;q.paragraph_format.line_spacing=1;q.paragraph_format.space_after=Pt(1)
   shape=q.add_run().add_picture(str(o/pic),width=Inches(6.21));shape._inline.docPr.set('descr',re.sub(r'\s*\[.*?\]','',cap));c=doc.add_paragraph(style='Caption');c.add_run('Figure '+num+'. ').bold=True;c.add_run(cap)
   md.append('![Figure '+num+']('+pic+')\n\n**Figure '+num+'.** '+cap);continue
+ if l in ('@L','@P'):
+  ns=doc.add_section(WD_SECTION.NEW_PAGE);wide=l=='@L';ns.orientation=WD_ORIENT.LANDSCAPE if wide else WD_ORIENT.PORTRAIT
+  ns.page_width,ns.page_height=(Mm(297),Mm(210)) if wide else (Mm(210),Mm(297));ns.left_margin=ns.right_margin=Inches(.87) if wide else Inches(1);continue
  md.append(l.replace('@Q ',''))
  if l.startswith('# '):doc.add_paragraph(l[2:],'Title');doc.core_properties.title=l[2:]
  elif l.startswith('@By '):
@@ -74,7 +87,7 @@ for l in s.splitlines():
  elif l.startswith('## '):mode=l[3:];doc.add_heading(mode,level=1)
  elif l.startswith('### '):doc.add_heading(l[4:],level=2)
  elif l.startswith('@Q '):doc.add_paragraph(l[3:],'Equation')
- elif l.startswith('**'):q=doc.add_paragraph(style='Small');q.add_run('Keywords  ').bold=True;q.add_run(l.split('**')[-1].strip())
+ elif l.startswith('@K '):q=doc.add_paragraph(style='Small');q.add_run('Keywords: ').bold=True;q.add_run(l[3:]+'.');md[-1]='**Keywords:** '+l[3:]+'.'
  else:doc.add_paragraph(l,'Small' if mode=='Abstract' else 'Normal')
 h=doc.add_heading('References',level=1);h.paragraph_format.page_break_before=True
 for r in refs:

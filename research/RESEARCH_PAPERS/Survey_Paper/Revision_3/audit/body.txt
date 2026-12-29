@@ -4,386 +4,415 @@
 
 ## Abstract
 
-Engines on unmanned aerial vehicles (UAVs) produce sensor data every second, and machine learning is increasingly used to turn that data into warnings, diagnoses and life estimates. This survey reviews how researchers built these systems. We follow the path of the data from a digital twin and its telemetry, through anomaly detection, fault diagnosis and remaining useful life prediction, to language models that explain the result. For each study we describe the idea, the pipeline, the training data and the test. The review covers 30 core papers, one of them available only as an abstract, and nine supporting sources. Autoencoders, recurrent networks, Transformers, graph networks, tree ensembles, Bayesian models and a fly-inspired memory all appear. Two patterns stand out. First, scores often fall when the test becomes harder. A graph network reached an F1 score of 0.994 on simulated engines and 0.855 on airline recordings. A boosted-tree life predictor did worse than a constant guess once the test respected time order. Second, the input features and the test design often mattered more than the choice of network. We close with research gaps and a checklist for fair evaluation.
+The engine of an unmanned aerial vehicle (UAV) produces a continuous stream of sensor readings, but the readings alone do not tell an operator whether something is wrong, what has caused it, or how long the engine can still be used. This survey examines how digital twins and artificial intelligence turn such telemetry into reliable health information and useful maintenance support. We follow the data along one path. It begins with the collection and preparation of sensor readings and continues through the estimation of expected engine behaviour, anomaly detection, fault diagnosis and the prediction of remaining useful life. It ends with the interfaces and language-model assistants through which people receive the results. At each stage we compare the learning methods that researchers have proposed, the data on which they were trained, and the way in which they were tested. Two observations recur along this path. Reported performance usually weakens when a model faces data that is truly new to it, and the quality of the data and the reference model often matters as much as the choice of network. An error made early in the chain also travels to every later stage. We therefore argue that such systems should be evaluated from sensor to recommendation, and we propose a reporting checklist for that purpose.
 
-**Keywords**  Machine learning, deep learning, digital twin, anomaly detection, fault diagnosis, remaining useful life
+@K anomaly detection; deep learning; digital twin; fault diagnosis; remaining useful life; unmanned aerial vehicle
 
 ## 1. Introduction
 
-### 1.1 Background and motivation
+### 1.1 A reading that needs an explanation
 
-A UAV engine reports its speed, temperatures, pressures and vibration many times a minute. The traditional way to use these numbers is a fixed limit. If the oil temperature passes a certain value, a light comes on. This is easy to understand, but it reacts late, and it ignores what is normal for the present flight condition. A temperature that is fine during a climb may be strange during a steady cruise.
+Consider a UAV that is climbing to its patrol altitude. The exhaust temperature of one cylinder begins to rise. It is still below the limit in the engine manual, so no warning appears, yet it is higher than the operator remembers from earlier flights. The rise may be harmless, because an engine works harder in a climb. It may come from a sensor that has started to drift. It may also be the first sign of a fault that will end the mission two hours later.
 
-Machine learning offers another way. A model can learn what normal data looks like and point out what does not fit. A second model can suggest which fault is behind the change. A third can estimate how much life is left. More recently, language models have been added at the end of the chain to answer questions in plain words. Each step is a different learning problem, with its own data, its own models and its own way of going wrong.
+To decide what to do, the operator needs answers to a series of questions, and each depends on the one before it. Can the reading be trusted? What should the temperature be at this altitude and power? Is the difference large enough to matter? Which fault would explain it? How quickly will it get worse? Should the flight continue, and what should the maintenance crew look at first? A fixed limit answers none of these questions. It only reports that a value has been crossed, usually after the useful time for a decision has passed.
 
-This survey is written from the side of computer science. The engine is the application. What interests us is the software around it: how the data is prepared, which models were tried, how they were trained, and whether the reported score would survive on a machine the model has never seen.
+Machine learning has been applied to every one of these questions, and digital twins have been proposed as the framework that holds the answers together. The research, however, is usually divided by technique. One group of papers improves anomaly detectors, another predicts remaining life on benchmark data, and a third studies language models for maintenance. Each contributes something valuable, but a reader who wants to build a complete monitoring system must work out alone how the pieces fit. This survey tries to close that gap. Its central question is the following: how can raw UAV engine telemetry be transformed into reliable health information and useful maintenance support?
 
-### 1.2 From fixed limits to learned models
+### 1.2 Why one good algorithm is not enough
 
-The studies we read form a rough progression. Early statistical methods describe normal data with a mean and a spread. Classical machine learning methods, such as isolation forests, support vector machines and boosted trees, learn a boundary or a mapping from features that a person designed. Deep networks learn the features as well. Long short-term memory (LSTM) networks [36] read a sequence step by step. Transformers compare all steps of a window with each other. Graph networks add the relations between sensors. Large language models (LLMs) work on text and can call other programs as tools.
+The stages of a monitoring system depend on each other. A detector compares a measurement with an expected value, so it can be no better than the model that supplies the expectation. A diagnosis starts from the deviations that the detector passes on. A life estimate assumes that the condition of the engine has been recognized correctly, and an explanation written by a language model repeats whatever the earlier stages have concluded. In our example, an undetected sensor drift could be reported as an anomaly, diagnosed as a combustion fault, turned into a short life estimate and finally explained to the operator in fluent and convincing sentences.
 
-It is tempting to read this as a ladder on which every step is better than the last. The results do not support that. In several of the studies below a simple model matches a complex one, and in one case it wins on the real data after losing on the simulated data [10, Table 9].
+A digital twin offers a way to organize this chain. We use the term for a computational model of one particular asset that is updated with observations from that asset and supports decisions about it. Kapteyn et al. [1] express the idea as a loop in which observations update an estimate of the hidden state, and the estimate guides the next action. Seen in this way, the twin is the shared state on which detection, diagnosis and prediction all rely.
 
-### 1.3 Where the digital twin fits
+### 1.3 The application behind this survey
 
-A digital twin is a computer model of one particular machine that is kept up to date with data from that machine. Kapteyn et al. [1] describe it as a loop. Observations update an estimate of the hidden state, and the estimate supports a decision. For a machine learning engineer the twin has two practical uses. It supplies an expected value to compare each measurement with, and it can generate labelled examples of faults that are too rare or too dangerous to record.
+Our interest in the question comes from ANUMAAN, a ground-side monitoring application that we are developing for aero piston engines. It receives engine readings from a simulator, from a data bus or from a recorded flight, compares them with a model of the healthy engine, ranks possible faults, estimates how long limits will hold, and presents the result on an operator console with a three-dimensional engine view and a conversational assistant. It has been exercised with simulated engines and with recorded flight data. It has not been connected to a physical UAV engine.
 
-### 1.4 Why the task is difficult for machine learning
+We use the application in this paper as a source of practical questions and not as evidence. Where a design problem in ANUMAAN helps to explain why a research topic matters, we say so. Its experimental results are outside the scope of this review, and all findings reported below come from the cited literature.
 
-Three properties of the data cause most of the trouble. Faults are rare, so a data set may hold a thousand healthy flights and ten faulty ones [10, Section 5]. Neighbouring samples are almost identical, so a random split puts near copies of the training data into the test set [6]. Labels are uncertain, because a fault is often inferred from the same signals that the model later reads [16]. A model can reach an excellent score by profiting from any of the three.
+### 1.4 Existing surveys and the remaining gap
 
-### 1.5 Existing surveys and what is missing
+Several reviews cover parts of the path. Wang et al. [17] examine anomaly detection in general aviation flight data and ask what further evidence would link an anomaly to real degradation. Hedayati et al. [34] review diagnosis and prognosis for satellites and UAVs. Qi et al. [32] trace industrial fault diagnosis from conventional classifiers to language models and agents, and Di Maggio [21] discusses what autonomous agents could take over in predictive maintenance. Table I shows where these reviews end and what a complete view of a UAV engine monitoring system still needs.
 
-Wang et al. [17] reviewed anomaly detection in general aviation flight data and asked what evidence links an anomaly to real degradation. Among the 13 empirical studies in their core set, none reported formally calibrated uncertainty [17, p. 3]. Hedayati et al. [34] covered diagnosis and prognosis for satellites and UAVs. Qi et al. [32] followed industrial fault diagnosis from classical models to language models and agents. Di Maggio [21] looked at AI agents in predictive maintenance. Table I compares their scope with ours.
-
-@T I|Existing surveys and the focus of this one
-Survey|What it covers|What we add
-Wang et al. [17]|Anomaly detection in general aviation flight data|The learning methods themselves, and the steps after detection
-Hedayati et al. [34]|Diagnosis and prognosis for satellites and UAVs|Recent deep learning, language models and agents
-Qi et al. [32], abstract|Industrial diagnosis from classical models to agents|A UAV engine setting and a comparison of test designs
-Di Maggio [21]|AI agents in predictive maintenance|The machine learning models that feed the agent
-This survey|Detection, diagnosis, life prediction and explanation|One comparison of pipelines, and of how scores change under harder tests
+@T I|Existing reviews and the part of the path they leave open
+Review|Main subject|What remains open for our question
+Wang et al. [17]|Anomalies in general aviation flight data and their link to degradation|How a detected anomaly is passed on to diagnosis, life prediction and advice
+Hedayati et al. [34]|Diagnosis and prognosis for satellites and UAVs|Engine telemetry as a data engineering problem, and assistants based on language models
+Qi et al. [32] (abstract)|Industrial diagnosis from classifiers to agents|The special conditions of UAV engines, where labelled faults are rare
+Di Maggio [21]|AI agents in predictive maintenance|The detection and prediction models that supply the agent with facts
 @E
 
-### 1.6 Objective and contributions
+### 1.5 Research questions and contributions
 
-We ask one question of every paper. What did the authors build, and what does their test really show? The survey makes three contributions. It describes the pipelines of the core studies in the same plain format, so that a reader can compare them. It collects the cases in which one study reports both an easier and a harder test, and shows what happened to the score. It turns the lessons into a checklist for future work. Figure 1 shows the path that the survey follows. Our own project, ANUMAAN, motivated the topic. Its results are not part of this review.
+We divide the central question into the seven research questions in Table II. They follow the order in which a reading is processed, and they also define the structure of the paper. Figure 1 shows the resulting taxonomy. It describes the research field and not the architecture of a particular product. In a running system several of these functions work in parallel, and an assistant may draw on all of them.
 
-@F 1|The pipeline followed in this survey. Each block is a separate learning problem. The lower lines name methods found in the reviewed studies.
+The paper makes three contributions. It connects research on telemetry, twins, detection, diagnosis, prognosis and assistance into one line of reasoning, with attention to what each stage hands to the next. It compares the reviewed studies by their data, methods and test design, including the cases in which the same method was examined under an easier and a harder test. Finally, it turns the comparison into a reporting checklist that covers the path from sensor to recommendation.
 
-## 2. How the papers were chosen
-
-This is a structured narrative survey. We started from reading lists collected during the project and from saved OpenAlex searches with phrases such as “false alarm rate engine health monitoring flight data” and “LLM agent fault diagnosis”. The project register holds 106 records. From these we selected 30 core journal papers. Nine more sources supply original methods or related reviews. Bibliographic details were checked against Crossref, and journal coverage against Scopus source records.
-
-A paper was preferred when it had an identifiable learning task, a clear source of data and a test that could be examined. Studies of UAVs and aircraft engines came first. We also kept studies on bearings, ships, wind turbines and chemical plants when they answer a question that the engine papers leave open. Older papers were kept when they introduced a method that is still in use.
-
-For every core paper we noted five things: the problem, the idea, the pipeline, the result and the test. We read the relevant sections of 29 core papers. For the mission-abort study [30] and the related survey by Qi et al. [32] only the abstract was available. For Wei et al. [15] we used the manuscript version available to us, and its numbers may differ from the published article. The search was targeted, the early search history is incomplete, and one team made the selection, so we do not claim to have found every relevant paper.
-
-## 3. Data and digital twins for learning
-
-### 3.1 The twin as a source of state and data
-
-Kapteyn et al. [1] wanted a twin that could be built the same way for a whole fleet. Their idea was to write the twin as a probabilistic graphical model, a chain in which each step holds the hidden state, the observation, the action and the reward. They tested it on a UAV wing. Real measurements first adjusted the structural model to the individual aircraft. A simulated flight then showed damage being estimated from strain readings and used to choose gentler manoeuvres. The calibration used a physical aircraft, while the damage during flight was synthetic.
-
-Wu et al. [4] connected a twin directly to a deep network. Sensor data feeds an improved Transformer that estimates remaining life, and the estimate colours a three-dimensional engine model. They timed the main software modules and found average responses below 90 ms [4, Table 8]. That shows the display can keep up with the data. Whether operators decide better with it was not tested.
-
-Wei et al. [15] used the twin as a data factory. Real fault recordings for light aircraft are scarce, so they simulated flights with 19 types of engine fault and trained a classifier on the result. We return to this study in Section 5, because its comparison of input features is one of the most useful results in the collection.
-
-### 3.2 Preparing the telemetry
-
-Real telemetry is irregular. Channels arrive at different rates, packets are lost and clocks drift. Reis and Reis [3] addressed this before any learning takes place. Their pipeline fits smooth B-spline curves to the uneven samples, reads the curves at regular times, extracts features and then runs a small detector. Everything runs on board. A five-second window took about 42 ms on a Jetson Nano and 60 ms on a Raspberry Pi 4 [3, p. 9]. The weakness of any reconstruction is that a smooth curve can hide the sudden loss of a signal, which may itself be the fault. A reconstructed value should therefore carry a flag that marks it as estimated.
-
-### 3.3 Real, simulated and mixed data
-
-The source of the data decides what a good score means. Arias Chao et al. [28] built N-CMAPSS, a widely used benchmark, by feeding recorded flight conditions into a turbofan simulator and adding modelled wear until the engine reaches the end of its life. The set contains 128 simulated engines. It gives complete life histories, which airlines rarely have. A model trained on it also learns the assumptions of the wear model.
-
-Li et al. [12] went the other way. They ran a real UAV engine on the ground, created faults on purpose and recorded vibration at 20 kHz. The faults are real and their causes are known, but each was recorded under a single operating condition. He et al. [29] ran one small UAV engine for 81.7 hours until severe cylinder and piston wear, which is rare and valuable data. Table II sets these sources side by side.
-
-@T II|Where the training and test data come from
-Study|Source of the inputs|Source of the labels
-Arias Chao et al. [28]|Recorded flight conditions driving a simulator|Modelled wear until end of life
-Yan et al. [10]|N-CMAPSS, and airline flight recordings|Simulated health state, and 10 flights with rotor vibration
-Li et al. [12]|Vibration of a real UAV engine on the ground|Faults created on purpose
-He et al. [29]|One real UAV engine run for 81.7 hours|Position in the sequence of engine starts
-Phoulady and Phoulady [16]|Logs of piston aircraft|Intervals marked by one trained annotator
-Reis and Reis [3]|UAV flight logs|Recorded cases and added synthetic faults
-Karkadakattil [14]|Simulated UAV telemetry|Faults injected by the simulator
+@T II|Research questions along the path from telemetry to maintenance
+Question|Stage|Section
+RQ1. How can sensor readings be collected and represented so that later stages can trust them?|Telemetry engineering|3
+RQ2. How can software estimate what the engine should be doing?|Digital twin and expected behaviour|3
+RQ3. When is a deviation worth an alarm?|Anomaly detection|4
+RQ4. What is the most plausible cause, and is it a known one?|Fault diagnosis|5
+RQ5. How will the condition develop, and how certain is the forecast?|Prognostics|6
+RQ6. How can the result support a person without misleading them?|Interfaces and assistance|7
+RQ7. What evidence shows that the whole chain can be trusted?|End-to-end evaluation|8
 @E
 
-## 4. Machine learning for anomaly detection
+@F 1|Taxonomy of this survey. Each stage answers a question that the previous stage leaves open. The lower bar marks the concern shared by all stages.
 
-### 4.1 The basic idea
+## 2. Review methodology
 
-An anomaly detector learns what healthy data looks like and gives every new sample a score. A high score means that the sample does not fit. Two families dominate. A reconstruction model, such as an autoencoder, compresses the input and tries to rebuild it. A forecasting model predicts the next value from the past. In both cases the error becomes the score. No fault examples are needed for training, which suits a field in which faults are rare. A threshold then turns the score into an alarm, and that last step causes as many problems as the network itself.
+### 2.1 Search and selection
 
-### 4.2 Classical methods as a baseline
+This is a structured narrative survey. The starting point was a collection of papers assembled during our project, which we extended with targeted OpenAlex searches. Typical search phrases were “false alarm rate engine health monitoring flight data”, “LLM agent fault diagnosis” and “retrieval augmented generation maintenance”. We also followed references to the original descriptions of the methods. The project register contains 106 records. We gave priority to studies of UAV and aircraft engines that have an identifiable learning task, a described data source and a test that can be examined. Studies from other fields were included when they isolate a question that the engine literature leaves open, for example the effect of waiting before an alarm is raised. Hardware design and combustion modelling were left out.
 
-The simplest useful detector describes healthy data by its mean μ and covariance Σ. For a new vector r the squared Mahalanobis distance is
+The search was not a systematic review. Its early steps were not fully logged, the selection was made by one team, and we make no claim to have found every relevant paper.
 
-@Q D² = (r − μ)ᵀ Σ⁻¹ (r − μ)    (1)
+### 2.2 Sources and access
 
-It measures how unusual a combination of readings is, even when each reading looks harmless alone. Isolation forests, one-class support vector machines and nearest-neighbour distances serve the same purpose without assuming a bell-shaped distribution. They train in seconds and are easy to explain, so a deep model should have to beat them.
+The bibliography contains 39 sources. Thirty form the core collection, all of them journal articles. Nine are supporting sources, namely six descriptions of general methods [31], [35], [36], [37], [38], [39], two related reviews [32], [34] and one comparison study on alarm rules [33].
 
-Often it does not beat them by much. Grigore-Müler and Costea [5] built a full monitoring chain for a simulated Cessna 172S. An autoencoder raises an anomaly score, an LSTM forecasts remaining life, and a rule-based state machine decides whether to report. On four healthy test flights the autoencoder raised false flags on 0.97% of the time steps, an isolation forest on 1.02% and a one-class support vector machine on 0.92% [5, p. 63]. The three are practically equal. It was the rule layer after them that removed the false reports. The comparison covered healthy flights only, and the authors leave a comparison of the detectors on faulty flights to future work.
+We examined the relevant sections of 29 core papers in full text. For the remaining core paper, a study on mission-abort decisions [30], only the abstract was available, and we use it only to describe its aim. The same applies to the supporting review by Qi et al. [32]. For Wei et al. [15] we worked with a manuscript version, so its numbers may differ from the published article. Bibliographic data were checked against Crossref. Journal coverage was checked against Scopus source records, which does not prove that each article is indexed.
 
-### 4.3 Learning normal behaviour with regression
+### 2.3 What was extracted and how it is used
 
-Erdem et al. [6] asked how well a model can predict the fuel flow and exhaust temperature of a healthy engine. A good prediction would turn the gap between expected and measured values into a health indicator. They trained seven models, from linear regression to LightGBM, a multilayer perceptron and an LSTM, on recordings of four Boeing 747-400F flights. Each flight came from a different aircraft and was held out in turn.
+For every study we recorded the source of the data, the origin of the labels, the learning method, the way in which training and test data were separated, the main result and the limitations. The origin of the evidence matters for our question, because a method that works on a bearing or a wind turbine has not been shown to work on a UAV engine. We therefore distinguish the five groups in Table III and return to them whenever a result is interpreted. Reviews, original method papers and the study available only as an abstract are not assigned to a group.
 
-The perceptron was best for fuel flow and the LSTM for temperature, but no difference between two models was statistically significant with only four flights. The more important result concerns the test. With a random split LightGBM reached a fuel-flow error of 48.0 kg/h. On an unseen flight the same model reached 115.1 kg/h [6, Table 8]. The random split had made it look more than twice as good, because neighbouring seconds of one flight are almost copies of each other.
-
-Khattak et al. [7] worked closer to our topic, with recordings from an aircraft with a six-cylinder piston engine. They wanted a warning two minutes before a critical temperature. Their pipeline smooths 15 channels, cuts them into 120-second windows and feeds an LSTM with separate branches, which predicts cylinder head and oil temperature 120 seconds ahead. In their first case study the root mean square error for cylinder head temperature was 22.02 for a decision tree, 15.91 for a small feed-forward network and 4.11 for a standard LSTM [7, Table 2]. Their own regularized version improved on that. Here memory of the past clearly helps. The study defines the event itself by temperature limits, so it shows that temperatures can be forecast. It does not show that the engine was about to stop.
-
-### 4.4 Deep networks for sequences and sensor graphs
-
-Yan et al. [10] started from the observation that most detectors look at time and forget that sensors influence each other. Their model treats each sensor as a node in a graph. Some links come from engine physics and others from correlations in healthy data. Attention layers then weigh the links and the time steps, and the reconstruction error is the anomaly score. They compared it with eight other detectors, first on simulated N-CMAPSS engines and then, after training again, on recordings from an airline.
-
-On the simulated engines the graph model reached an F1 score of 0.994. On the airline data it reached 0.855, and every other model dropped as well [10, Tables 6 and 9]. The order of the models also changed. A Transformer autoencoder beat a plain autoencoder in simulation, with 0.968 against 0.923. On the airline data the plain autoencoder was slightly ahead, with 0.804 against 0.797, and a one-class support vector machine was ahead of an LSTM autoencoder. The test set contained only five abnormal flights, cut into 57,366 windows, so the real evidence is smaller than the number of windows suggests.
-
-Reis and Reis [3] combined two weak views instead of building one strong network. After the spline step described above, an LSTM autoencoder checks the shape of the signal over time and an isolation forest checks the statistics of the window. They report 93.6% accuracy on PX4 flight logs with added synthetic faults. The choice of small models was deliberate, since the pipeline has to share the flight computer with other tasks.
-
-### 4.5 Learning across flights without sharing the data
-
-Sezgin [8] looked at a practical obstacle. Flight data often cannot leave the operator, so a model cannot be trained in one place. The study trains an LSTM forecaster with federated learning. Each client trains on its own flights and sends only model weights, which are averaged. The data set, ALFA, contains 47 flights of a real UAV. Of the 36 flights with a failure, 23 are engine failures and the rest concern control surfaces, which makes it one of the few public UAV sets with real engine failures.
-
-Federated training came close to training on all data together. It detected 83.3% of the failed flights against 84.4%, with an area under the curve of 0.908 against 0.904. The clients were created by splitting one data set, so the study shows that the method works on uneven data. It does not cover the practical side of separate operators.
-
-### 4.6 A fly-inspired detector
-
-Not every idea in this field comes from larger networks. Dasgupta et al. [31] studied how the fruit fly recognizes smells. The fly spreads a small input over a much larger set of neurons through sparse random connections and then keeps only the most active few. The authors turned this into a hashing method, now called FlyHash, in which similar inputs share many active positions. In a second study Dasgupta et al. [11] showed that the fly also stores what it has smelled before. Each time a smell appears, the connections of its active neurons become weaker, so a familiar smell gives a weak response and a new one a strong response. They translated this into a data structure related to a Bloom filter.
-
-For engine data the recipe is short, as Figure 2 shows. Take a vector of sensor deviations x, multiply it by a fixed sparse random matrix W, keep the k largest outputs, and look up how familiar those positions are. There is nothing to train by gradient descent, the memory is small, and new healthy data can be added at any time. This makes the idea attractive for a small on-board computer.
-
-@F 2|FlyHash used as a novelty detector, drawn after the ideas in [31] and [11]. Only the memory changes during learning. The random projection stays fixed.
-
-There is one trap. If every deviation doubles, W(2x) is simply 2Wx, the same positions win and the code does not change. The method recognizes the pattern of a deviation but not its size. A growing fault with a constant pattern would look equally familiar all the time. Any use in health monitoring therefore needs an extra input for the magnitude, and a comparison with equation (1) at the same false-alarm rate. We found no engine study among our core papers that has made this comparison.
-
-### 4.7 Turning scores into alarms
-
-A score needs a threshold. Conformal prediction gives a principled one. Collect the scores of n healthy calibration samples and compare the new score s with them [39]:
-
-@Q p(s) = (1 + number of calibration scores ≥ s) / (n + 1)    (2)
-
-If the calibration data and the new healthy data come from the same distribution, raising an alarm when p(s) is below 0.05 gives false alarms on at most 5% of healthy samples on average. No assumption about the shape of the distribution is needed. The condition that both come from the same distribution is the weak point.
-
-Mudasir et al. [9] show what happens when it fails. They trained a temporal convolutional network with attention to forecast a simulated chemical plant and combined the forecast error with a frequency score. On sampled windows the F1 score was 0.9998. On complete recordings that start with healthy operation and later become faulty, it was 0.8772. The share of healthy windows that raised a false alarm went from 3.6% in the evaluation limited to data after the fault to 34.3% on the complete recordings [9, Section 4.4]. The model still caught the same share of faults. It had never been calibrated for the healthy stretch at the start of a faulty run.
-
-A second tool is persistence, which means waiting until the score has stayed high for a while. Nogueira et al. [33] compared four detectors on simulated and real wind turbine data and found the same behaviour in all of them. A little persistence removes many false alarms, and too much delays the warning and hides weak faults. Sezgin [8, Table 9] gives numbers for a UAV. Waiting for half a second cut false alarms from 66.00 to 8.17 per hour. Detection fell from 87.2% to 82.8% of the failed flights, and the median delay grew from 0.72 to 3.38 seconds, as Figure 3 shows. These rates rest on about 3.18 hours of healthy flight, added up over five repeated runs, so they are rough estimates.
-
-@F 3|The price of fewer false alarms, from Sezgin [8, Table 9]. The first two rows differ only in the waiting time. The last row also uses a higher threshold. Each column has its own scale.
-
-Table III summarizes the detection studies.
-
-@T III|Anomaly detection studies
-Study|Idea and model|Data|Result|Weak point
-Grigore-Müler and Costea [5]|Autoencoder, LSTM and rules in one chain|Simulated Cessna 172S|0.97% false flags, similar to two classical models|Detectors compared on healthy flights only
-Erdem et al. [6]|Predict normal values with seven models|4 airline flights|Error 48.0 kg/h random, 115.1 on unseen flight|Four flights, one route
-Khattak et al. [7]|Multi-branch LSTM, 120 s ahead|Recorded piston aircraft flights|LSTM error 4.11, decision tree 22.02|Event defined by a temperature limit
-Yan et al. [10]|Graph of sensors with attention|Simulated engines and airline flights|F1 0.994 simulated, 0.855 real|Five abnormal test flights
-Reis and Reis [3]|Spline, LSTM autoencoder, isolation forest|UAV logs with added faults|93.6% accuracy, runs on board|Synthetic faults
-Sezgin [8]|Federated LSTM forecaster|47 UAV flights|83.3% of failed flights found|Little healthy flight time
-Mudasir et al. [9]|Convolutional forecaster, conformal threshold|Simulated chemical plant|F1 0.9998 sampled, 0.8772 full runs|Healthy start of faulty runs causes alarms
+@T III|Groups of evidence and what they can support
+Group|Studies|What the group can show
+UAV engine on a test stand|[12], [29]|Behaviour of real UAV engine signals under known or natural damage
+UAV platform and flight data|[1], [3], [8], [14], [20]|Handling of UAV telemetry, structure and maintenance records, without piston engine faults
+General aviation and airline engines|[5], [6], [7], [10], [13], [15], [16]|Real or simulated aircraft engine data that is close to our setting
+Simulated turbofan benchmarks|[4], [25], [26], [27], [28]|Comparison of life prediction methods under controlled conditions
+Industrial and marine systems|[2], [9], [18], [19], [22], [23], [24], [33]|Principles of calibration, alarm rules and language-model assistance
 @E
 
-## 5. Machine learning for fault diagnosis
+## 3. Telemetry engineering and software digital twins
 
-### 5.1 From “something is wrong” to “this is wrong”
+The operator in our example first needs to know whether the temperature reading is real, and then what the temperature should have been. The first is a problem of data engineering. The second is the core task of a digital twin. We treat them together, because a twin that is updated with badly prepared data will drift away from the engine it represents.
 
-Detection answers yes or no. Diagnosis has to choose between causes, and it usually needs labelled examples of each. This is where the shortage of data hurts most. The studies below use four ways around it: borrowing a network trained on ordinary images, simulating the faults, adding expert knowledge, and labelling old recordings by hand.
+### 3.1 From sensor messages to consistent data
 
-### 5.2 Borrowing a vision network
+Engine readings reach the ground through several interfaces and at different rates. Temperatures change slowly and may be sent once per second, while vibration is sampled thousands of times per second. Messages can arrive late, in the wrong order or not at all. Before any model is applied, each value needs a name, a unit, the time at which it was measured and a mark that says whether it is valid. The time of measurement is easily confused with the time of arrival. If a delayed temperature is combined with the latest throttle position, the pair describes a state that the engine was never in, and in a climb this alone can look like an anomaly.
 
-Li et al. [12] had only a small set of recordings from a real UAV engine. Their idea was to turn a vibration problem into an image problem. The pipeline converts each vibration segment into a colour picture that shows which frequencies are active at which time. The pictures go into ResNet-18, a network already trained on millions of everyday photographs. Its early layers stay frozen and only the last layer learns the engine faults. A search algorithm sets the learning parameters.
+A common data format protects the later stages from such details. In ANUMAAN, for instance, a simulated engine, a bus connection and a recorded flight all deliver the same record, and the format has no field for the fault that a simulator has injected. The monitoring software therefore cannot read the answer by accident. The same separation is worth demanding from any study that trains on simulated faults.
 
-The best version reached 97.18% on five engine states [12, Table 4]. The approach is clever and easy to reproduce. The test deserves a closer look. The paper describes 50 samples per state, of which five are for testing. That makes 25 test pictures, and one mistake would change the accuracy by four points, so the reported value cannot come from one pass over 25 pictures. The samples were also drawn at random from the same recordings, so a test picture can be a close neighbour of a training picture. A stronger test would keep one complete engine run aside.
+### 3.2 Missing and damaged readings
 
-### 5.3 Learning from simulated faults
+Two strategies for incomplete telemetry appear in the literature. The first repairs the signal. Reis and Reis [3] fit smooth spline curves through irregular UAV readings and evaluate the curves at regular intervals, so that a small detector can run on board with an input of fixed length. Tang [27] trains a generative network that fills in the channels of failed sensors before remaining life is predicted. The second strategy treats the gap as information. Phoulady and Phoulady [16] look for the traces that faulty sensors leave in piston engine logs, because the disturbance itself is what the maintenance crew should find.
 
-Karkadakattil [14] simulated everything. A generator produces accelerometer, gyroscope, motor speed, battery and position signals of a UAV and injects faults such as battery sag and gyroscope drift. Overlapping windows are cut from the signals, 60 simple statistics are computed for each window, and a random forest classifies them. The accuracy is 99.33%. Such a value is expected when the training and test windows overlap and come from the same generator. The strength of the study is that the whole pipeline is open to inspection, since the true cause is known for every sample.
+The two strategies can work against each other. A repaired signal keeps a predictor running, but it may also replace the sudden loss of a sensor with a plausible curve and so hide the very event that should be reported. Figure 2 shows a simple way to serve both purposes. The estimate is passed on to the functions that need a complete input, while the gap and the age of the last real reading remain visible to the diagnosis and to the operator.
 
-Wei et al. [15] took simulation further. They knew that a classifier sees a fault more clearly when normal behaviour has been subtracted. Their twin therefore flies every simulated flight twice, once with the fault and once without, and gives the difference to the classifier. Such a perfect mirror does not exist in a real aircraft, so they also trained a recurrent network to predict the healthy flight and used the difference from that prediction.
+@F 2|Handling of a missing temperature reading. The estimate supports prediction, and the gap stays visible for diagnosis.
 
-They then ran the comparison that is missing in most papers. With the same convolutional network, the mirrored difference gave a macro F1 of 0.961, the predicted difference 0.955, the raw signals 0.914 and simple differences between time steps 0.726. With the same mirrored input, a ResNet, an LSTM, a Transformer and a plain convolutional network all landed between 0.962 and 0.967. The choice of network mattered more on raw signals, where a Transformer reached 0.951, and the two classical classifiers on the mirrored input stayed behind at 0.944 and 0.919. Taken over all 24 combinations, the authors estimate that the quality of the input matters about five times as much as the choice of classifier. All of this was measured on simulated flights in the manuscript we read.
+### 3.3 Simulator, digital twin and three-dimensional view
 
-### 5.4 Adding expert knowledge
+Once the data are in order, they can be compared with a model. Three terms are often mixed at this point. A simulator calculates how an engine of a given type behaves. A digital twin is tied to one individual engine and changes when new observations arrive. A three-dimensional view displays a state, whether or not a model stands behind it.
 
-Yuan et al. [13] worked with 634 written fault records of aircraft engines. Their goal was to trace a visible symptom, such as loss of thrust, back to a deep cause, such as a crack. Bayes’ rule gives the probability of a cause h after evidence e:
+The reviewed studies place the emphasis differently. Kapteyn et al. [1] come closest to the full definition. They adjusted a structural model to an individual aircraft with physical measurements and then updated its state during a flight, although the damage in that flight was simulated. Wu et al. [4] concentrate on the connection between model and user. A deep network estimates the condition of a turbofan, and the result colours a three-dimensional model quickly enough for live use. Wei et al. [15] use the twin mainly as a source of data, since real fault recordings of light aircraft are scarce. All three are useful, but only a state that is updated from measurements can tell our operator what this particular engine should be doing now.
 
-@Q P(h | e) = P(e | h) P(h) / [Σⱼ P(e | hⱼ) P(hⱼ)]    (3)
+### 3.4 Expected behaviour and residuals
 
-A Bayesian network applies this rule along a chain of causes. Its weakness is that rare causes have too few records to estimate the probabilities. The authors filled the gap in two ways. Engineers’ knowledge fixes which level of the engine can influence which other level, and a graph attention network learns how critical each cause is and uses that as a starting probability. The correct cause was ranked first in 82% of cases, against 71% for a graph network that treats all neighbours equally [13, p. 15]. The records were split at random, so how the method performs on a new engine type remains open.
+The most important product of the twin is the expected value. Let y be a measured reading, ŷ the value expected for the present operating condition, and σ the normal scatter of their difference. The normalized residual is
 
-### 5.5 Labelling old recordings
+@Q r = (y − ŷ) / σ    (1)
 
-Phoulady and Phoulady [16] had the opposite problem. They had 30,318 flight logs of piston aircraft and no labels. They first used simple rules to find 501 suspicious flights. One annotator, trained by maintenance experts, then marked in 379 of them when and in which channel a sensor fault or a sticking valve seemed to appear. An expert checked a small random sample. Three model families learned to reproduce the marks: XGBoost, a temporal convolutional network and U-Net, which was first made for medical images.
+For the climbing UAV, ŷ already contains the higher temperature that belongs to a climb. What remains in r is the part that the flight condition does not explain. This is why residuals are a better input for learning than raw readings, and the literature gives direct support for the idea. Wei et al. [15] trained the same convolutional classifier on four kinds of input from simulated flights. Residuals from a perfect healthy reference gave a macro F1 score of 0.961, residuals from a learned reference 0.955 and raw readings 0.914. The perfect reference exists only in a simulator, which makes the small loss of the learned one the more relevant result.
 
-Point by point the best model reached a macro F1 of 0.9325. When the authors counted complete events of the two fault types, the same model reached 0.6888 [16, pp. 10 to 11]. The networks found the right region but broke one event into several pieces. For a technician who receives alerts, the second number is closer to daily work. The study had no separate test set beyond the validation flights, and no repair records to confirm the marks.
+A learned reference has its own weakness. Erdem et al. [6] predicted the fuel flow and exhaust temperature of airliner engines with seven models, from linear regression to recurrent networks. When the seconds of all flights were mixed at random, a boosted-tree model reached a fuel-flow error of 48.0 kg/h. For a flight that was completely left out, which was also a different aircraft, the error rose to 115.1 kg/h [6, Table 8]. A residual of this size may say more about the reference than about the engine. The expected value therefore needs a statement of its uncertainty, and the reference must be tested on unseen flights before its residuals are called health indicators.
 
-### 5.6 Explaining the prediction
+### 3.5 Where training data come from
 
-SHAP is the most common explanation method in these papers. It divides a prediction fairly among the input features [35]. Karkadakattil [14] used it to show that gyroscope drift and battery voltage drove the random forest. Özcan [25] used it for remaining life. The method explains the model and not the machine. If two sensors carry the same information, the credit can move from one to the other without any change in the engine. A useful extra test is to remove the most important channel and see whether the diagnosis still holds. Table IV lists the diagnosis studies.
+Reference models, detectors and classifiers all need data, and real engine faults are rare. Researchers have responded in three ways. Some damage or wear out a real engine under supervision. Li et al. [12] recorded the vibration of a UAV engine with deliberately created faults, and He et al. [29] ran a small UAV engine for about 82 hours until severe cylinder and piston wear. Such data are authentic but cover few conditions. Others simulate. The N-CMAPSS data set [28] feeds recorded flight conditions into a turbofan model and adds modelled wear until the end of life, which yields the complete histories that operators rarely possess. A third group adds artificial disturbances to real recordings, as Reis and Reis [3] did with flight logs, and so keeps the natural noise while the fault itself remains synthetic.
 
-@T IV|Fault diagnosis studies
-Study|Idea and model|Data|Result|Weak point
-Li et al. [12]|Vibration as pictures, pre-trained ResNet-18|Real UAV engine, five states|97.18% accuracy|Very small test, same recordings
-Karkadakattil [14]|60 statistics, random forest, SHAP|Simulated UAV telemetry|99.33% accuracy|Overlapping windows, one generator
-Wei et al. [15]|Difference from a healthy twin, several networks|Simulated light aircraft, 19 faults|Macro F1 0.961, raw signals 0.914|Simulated flights in the version read
-Yuan et al. [13]|Bayesian network with graph attention|634 written fault records|Right cause first in 82%|Random split of records
-Phoulady and Phoulady [16]|XGBoost, convolutional network, U-Net|379 labelled piston flights|F1 0.9325 by point, 0.6888 by event|One annotator, no separate test set
+None of these sources is sufficient alone. A model trained on simulated faults also learns the assumptions of the simulator, and a model trained on one real engine learns that engine. We will meet both effects again in the following sections. For now, the twin has provided a trusted reading, an expected value and a residual. It has not yet said whether the residual is large enough to disturb the operator, and this is the task of anomaly detection.
+
+## 4. AI-based anomaly detection and alarm reliability
+
+A detector receives the residuals and must separate ordinary scatter from the beginning of a problem. It has to do so mostly without examples of faults. The usual solution is to learn what normal data look like and to measure how far a new observation departs from it. The methods differ in how they describe “normal”, and this difference decides which deviations they can see.
+
+### 4.1 Statistical and classical machine learning methods
+
+The simplest description uses the mean μ and the covariance Σ of healthy residual vectors. The squared Mahalanobis distance
+
+@Q D² = (r − μ)ᵀ Σ⁻¹ (r − μ)    (2)
+
+becomes large when a combination of readings is unusual, even if each reading alone looks acceptable. In our example, a slightly high exhaust temperature together with a slightly low fuel flow may be more suspicious than either of them. Isolation forests, one-class support vector machines and nearest-neighbour methods pursue the same aim without assuming a particular distribution. They need little data, train quickly and can be explained to an operator.
+
+These methods are also the right yardstick for deeper models. Grigore-Müler and Costea [5] compared an autoencoder with an isolation forest and a one-class support vector machine on healthy flights of a simulated light aircraft. All three marked about one percent of the time steps as abnormal, so on this test the deep model had no advantage. Whether it would find faults earlier was left for future work.
+
+### 4.2 Deep learning on time series
+
+Classical detectors usually look at one moment at a time. Many engine problems, however, show themselves in the way that signals develop, and this is where deep learning has more to offer. Two principles dominate. Reconstruction models, such as autoencoders, compress a window of data and rebuild it, on the assumption that a network trained on healthy data will rebuild a faulty window badly. Forecasting models, often long short-term memory (LSTM) networks [36], predict the next values and treat the forecast error as the score. A reconstruction model may miss a fault that it has learned to copy, and a forecasting model may adapt once the fault has filled its input window.
+
+The studies closest to our application use forecasting. Khattak et al. [7] predicted the cylinder head and oil temperatures of a six-cylinder piston aircraft engine 120 seconds ahead. For the cylinder head temperature, an LSTM reduced the error to about a fifth of that of a decision tree [7, Table 2], which shows that the history of the signal carries information. The critical event was itself defined by temperature limits, so the study demonstrates early forecasting of a temperature and not of a confirmed engine failure. Sezgin [8] trained an LSTM forecaster on flights of a small fixed-wing UAV in which engine power or control surfaces were made to fail on purpose. The training was federated. Each client kept its flights and shared only model weights, with almost no loss compared with central training. The aircraft and its failures are far from a wearing piston engine, but the evaluation of alarms in this study is among the most complete, and we return to it below.
+
+Neither approach considers explicitly how sensors influence each other. Yan et al. [10] addressed this with a graph network in which every sensor is a node and the links come partly from engine physics and partly from correlations in healthy data. The model was the best of nine on simulated turbofan engines and also on real airline recordings. Its F1 score, however, fell from 0.994 to 0.855 between the two [10, Tables 6 and 9], and the order of the simpler models changed as well. A Transformer-based autoencoder that was clearly better than a plain autoencoder in simulation was slightly worse on the airline data. More capacity helps when the additional structure is present in the data. It does not replace a test under real conditions.
+
+### 4.3 Unfamiliar patterns and fly-inspired memory
+
+All methods so far compress normal behaviour into the parameters of a model. An alternative is to remember it. This is attractive for engine monitoring, because a pattern may be new without resembling any known fault, and because a memory can be extended without training a network again.
+
+A compact form of such a memory was found in biology. Dasgupta et al. [31] showed that the fruit fly identifies smells by spreading a small input over many neurons through sparse random connections and keeping only the few most active ones. The resulting code, known as FlyHash, preserves similarity, since similar inputs activate many of the same neurons. In later work, Dasgupta et al. [11] described how the fly uses this code to judge novelty. The connections of neurons that have been active before are weakened, so a familiar smell produces a weak signal and an unknown one a strong signal. The authors related this mechanism to the Bloom filter of computer science, and we refer to the resulting detector as a fly Bloom filter, or FlyBloom.
+
+Figure 3 transfers the principle to engine residuals. A vector r is multiplied by a fixed sparse random matrix W, the k largest results are kept, and their positions are compared with the positions used during healthy operation. No gradient-based training is needed, and the memory is small enough for an on-board computer.
+
+@F 3|Novelty detection with a fly-inspired memory, drawn after the ideas in [31] and [11]. Only the memory changes during learning, while the random projection stays fixed.
+
+The principle has a consequence that matters for health monitoring. If all residuals double, W(2r) equals 2Wr and the same positions win. The code therefore describes the pattern of a deviation but not its size, and a fault that grows without changing its pattern would remain equally familiar. We encountered this problem in the design of our own detector, where the magnitude of the residual has to be supplied as additional information. The original studies [31], [11] were not concerned with engines, and we found no published comparison of this approach with equation (2) on engine data at an equal false-alarm rate. For the present, it is a promising idea and not an established method in this field.
+
+### 4.4 From a score to an alarm
+
+Every detector described above produces a score, and a threshold must turn it into a decision. Setting this threshold by trial on one data set is a common source of disappointment. Conformal methods offer a more principled way. Given the scores of n healthy calibration samples, the p-value of a new score s is [39]
+
+@Q p(s) = (1 + number of calibration scores ≥ s) / (n + 1)    (3)
+
+If calibration and operation follow the same distribution, an alarm at p(s) ≤ 0.05 affects on average no more than five percent of healthy samples, whatever the detector behind the score. The condition is essential. Mudasir et al. [9] applied conformal thresholds to a simulated chemical plant. When only data recorded after a fault were evaluated, 3.6% of the healthy windows raised an alarm. When complete recordings were used, including the healthy period before the fault, the share rose to 34.3% [9, Section 4.4]. The detector had not changed. It had met a kind of healthy operation that its calibration did not cover. A detector calibrated only in cruise could face the same problem when the aircraft begins to climb.
+
+A second instrument is persistence, which means that an alarm is raised only after the score has remained high for some time. Nogueira et al. [33] compared four detectors on wind turbine data and found the same trade-off in all of them. A moderate waiting time removes many false alarms, and a long one hides weak faults. Sezgin [8] quantified the effect for the UAV flights. Waiting for half a second reduced false alarms from 66 to about 8 per hour, but fewer failures were found and the typical delay grew from less than one second to more than three, as Figure 4 shows. The available healthy flight time was short, so the hourly rates should be read as rough values.
+
+@F 4|The cost of fewer false alarms, after Sezgin [8, Table 9]. The first two rows differ only in the waiting time. The last row also uses a higher threshold. Each column has its own scale.
+
+The best setting depends on the user. An operator who controls several aircraft may accept a few seconds of delay in exchange for silence, while a sudden loss of oil pressure allows no waiting. What a study should report is the pair of values, false alarms per hour of healthy operation and delay after the start of a fault. Among the detection studies in our collection, only Sezgin [8] gives both.
+
+### 4.5 What detection leaves open
+
+Taken together, these studies show that deviations in engine data can be found automatically, that sequence models help when the development over time matters, and that calibration decides whether operators will accept the result. They do not show that a detector trained on one aircraft can be used on the next without adjustment. When Sezgin held out complete groups of flights instead of single flights, detection fell from 82.8% to 71.1% of the failures at the same alarm setting [8, Table 10].
+
+There is also a limit that no detector can overcome. The alarm tells our operator that the exhaust temperature does not fit the climb. It does not say whether the thermocouple, the fuel injector or the ignition is responsible, although each would require a different action. This is the step from detection to diagnosis.
+
+## 5. Intelligent fault diagnosis and explainable AI
+
+Diagnosis asks for the cause of a deviation. It is harder than detection in one important respect. Normal behaviour can be learned from many hours of ordinary flight, but a classifier of faults needs examples of each fault, and for a UAV engine there may be none. The approaches below can be understood as different answers to this shortage. One group transfers knowledge from other data, one encodes expert knowledge, and one extracts labels from old recordings.
+
+### 5.1 Is it the engine or the sensor?
+
+The first question is whether the engine has changed at all. A drifting thermocouple and an overheating cylinder can produce the same curve in a single channel. They differ in what the other channels show. If a cylinder really runs hotter, its cylinder head temperature should follow, and the engine may lose some power. If only one reading moves while everything connected with it stays as expected, the sensor is the more likely cause. Sensor validation is therefore a form of diagnosis and needs the relations between channels, which the twin already provides.
+
+Phoulady and Phoulady [16] studied this distinction on real piston aircraft data. From more than 30,000 flight logs, simple rules selected suspicious flights, and an annotator trained by maintenance experts marked the intervals that looked like a sensor fault or a sticking exhaust valve. Neural networks then learned to find these intervals. Measured time point by time point, the best model reached a macro F1 score of 0.933. Measured by complete events, the same model reached 0.689, because it often broke one event into several pieces [16, pp. 10 to 11]. The authors point out that the labels describe visual patterns and were not confirmed by repair records, and that no separate test set was reserved. The study thus shows that such signatures can be located in real logs. It cannot show how often the marked cause was the true one.
+
+### 5.2 Learning from few or simulated faults
+
+When examples are few, a model can borrow experience. Li et al. [12] converted the vibration of a UAV engine into time-frequency images and classified them with ResNet-18, an image network trained beforehand on everyday photographs. Only its last layer was trained on engine data. The reported accuracy for five engine states is 97.2%. The result is encouraging because it was obtained on a real UAV engine. The test set, however, is described as five samples per state, drawn at random from the same recordings as the training data, and the reported accuracy cannot result from a single pass over so few samples. We read the study as evidence that the transfer idea works in principle.
+
+The alternative is to simulate the missing faults. Karkadakattil [14] generated UAV telemetry with injected faults in motor, battery and sensors, and a random forest classified it with an accuracy of more than 99%. Wei et al. [15] simulated 19 engine faults of a light aircraft and, as described in Section 3.4, found that residuals are a better input than raw readings. In their comparison of 24 combinations, the type of input had a considerably larger effect than the type of classifier. With the best input, four different deep networks were almost equal, while two classical classifiers followed at some distance. Both studies test on data from the same generator that produced the training data. They can therefore compare designs with each other, but they cannot tell how large the loss on a real engine would be.
+
+### 5.3 Reasoning with probabilities
+
+A classifier that outputs a single label hides how close the decision was. Probabilistic methods keep several candidates and rank them, which suits our operator better, because a ranked list shows what to check first and what else is possible. For evidence e and possible causes h, Bayes’ rule gives
+
+@Q P(h | e) = P(e | h) P(h) / Σⱼ P(e | hⱼ) P(hⱼ)    (4)
+
+The prior P(h) allows experience to enter. A frequent fault is preferred over a rare one until the evidence speaks against it. This is also the point at which data are most often missing. Yuan et al. [13] worked with 634 written records of aircraft engine faults and wanted to trace visible symptoms back to their deeper causes, for which few examples exist. They restricted the possible links in a Bayesian network with engineering knowledge and used graph attention to estimate the prior importance of each cause. The true cause was ranked first in about 82% of cases, compared with 71% for a simpler graph network. Since the records were divided at random, the result applies to records of the same kind.
+
+Equation (4) contains a trap that is easy to overlook. The probabilities are distributed among the causes on the list. If the true cause is not on the list, one of the others can still receive a high probability. A diagnostic system therefore needs a way to say that none of the known faults fits. Here the memory of Section 4.3 reappears in a second role, because a pattern that is unfamiliar to it is also a reason to distrust the ranking. ANUMAAN follows this idea by placing such a memory beside a Bayesian ranking as a second opinion, without letting it change the decision. In the reviewed literature, the detection of unknown engine faults is rarely tested.
+
+### 5.4 Showing the evidence
+
+A ranked cause convinces a technician only if the reasons can be inspected. SHAP values [35] are the most common tool for this purpose in the reviewed studies. They divide a prediction among the input features. Karkadakattil [14] used them to show which sensor statistics drive the classification, and Özcan [25] applied them to life prediction. The explanation refers to the model and not to the engine. When two sensors carry similar information, the credit may move from one to the other although nothing has changed physically.
+
+A more demanding check removes the most important channel and observes whether the diagnosis survives. If the suspected injector fault disappears as soon as one thermocouple is ignored, the operator should know that the whole diagnosis rests on that sensor. Residuals help here as well, because they can be shown directly: the exhaust temperature is higher than expected, the fuel flow is lower, and the other cylinders are normal.
+
+The reviewed work shows that causes can be ranked and explained when the faults are known and similar data are available. It gives little information about faults that were never seen, and none about how the condition will develop. An injector that is slightly blocked may allow the mission to be completed, or it may not. A diagnosis names the problem. To plan with it, the operator needs a view of the future.
+
+## 6. Remaining useful life and predictive maintenance
+
+Prognostics extends the diagnosis in time. The central quantity is the remaining useful life (RUL), the time or number of flights until a defined end. The definition of that end deserves attention, because very different quantities are given the same name.
+
+### 6.1 What the target means
+
+On the turbofan benchmarks, life is counted in flights until a simulated health index reaches zero [28]. The data are complete, and the target is exact because it was calculated. For a real engine, the end must be observed. He et al. [29] ran a UAV engine until severe wear of cylinder and piston, repaired smaller faults on the way and did not count them as the end of life. They then labelled each engine start by its position in the sequence, from 100% for the first start to 0% for the last. This is a sensible target for learning, but it is a relative position. It becomes a number of hours only when the total number of starts is known, which is the case after the engine has failed and not before.
+
+The difference is important for our operator. A statement that 40% of life remains does not say whether the next flight of six hours can be completed. We return to this point in Section 6.4.
+
+### 6.2 Models for life prediction
+
+The models resemble those used for detection, but the task gives longer sequences more weight. Tree ensembles form one group. Özcan [25] combined boosted trees with features from the sensor history and used the forecast to schedule maintenance. Deep sequence models form the other. Wu et al. [4] modified a Transformer so that it learns the position of each time step, and removed one component after the other to show which of them matters. On the C-MAPSS benchmark its average error was lower than that of convolutional and recurrent networks and of an earlier Transformer. Lang et al. [26] used Mamba, a sequence model whose cost grows only in proportion to the length of the input, and averaged many models trained on differently smoothed data. For UAV engines, He et al. [29] joined convolutions of several sizes with an attention-based Transformer and reported a very small error on their engine data.
+
+It would be wrong to rank these models by their reported errors, since the subsets, window lengths and test procedures differ. How strongly the procedure can influence the result was demonstrated by Özcan [25]. On the official split of one subset, a boosted-tree model had a mean absolute error of about 5 flights. When training and test data were separated in time with a gap between them, the error rose to about 85 flights. A constant guess, the average life of the training engines, would have been wrong by about 57 [25, Table 10]. The author concludes that the model does not yet beat this simple reference under the stricter test. He et al. [29] divided the starts of the engine at random into two halves, so that every test start has training starts immediately before and after it. They avoided overlapping windows and state openly that a test on further engines is missing. Their study shows that wear leaves a readable trace in the sensors of a UAV engine. It does not show that the life of a second engine can be predicted.
+
+### 6.3 Uncertainty and failing sensors
+
+A forecast that will influence a mission must include its own uncertainty. Lang et al. [26] let the members of their ensemble disagree, widened the prediction interval where they did, and corrected the lower and upper ends separately with conformal calibration. In almost all benchmark settings, the corrected intervals contained the true value as often as promised. For a single test engine, however, a standard conformal method with a target of 80% covered only 35% of the true values, and the separate correction was needed to restore the promise [26, p. 13]. An average over many engines can hide a failure on one of them, while an operator is responsible for exactly one.
+
+Forecasts also depend on the sensors that remain. Tang [27] let a generative adversarial network reconstruct missing channels before the prediction and showed on benchmark data that the error grows by more than a third without this step. The method assumes that the system knows which sensor has failed. A sensor that continues to deliver plausible but wrong values would pass unnoticed, which leads back to the sensor diagnosis of Section 5.1 and shows again how closely the stages are connected.
+
+### 6.4 From a forecast to a decision
+
+A life estimate becomes useful when it changes a plan. At this point four quantities are often confused, although each answers a different question. Table IV separates them.
+
+@T IV|Four quantities that should not be confused in mission and maintenance planning
+Quantity|Question it answers|Typical basis
+Remaining useful life|How long until the engine or a part is worn out?|Degradation model trained on complete life histories
+Time to a limit|When will a reading reach its permitted limit if the present trend continues?|Trend of the residual in the present flight
+Mission outlook|How likely is it that no limit is reached before the planned landing?|Time to a limit combined with the remaining flight profile
+Statistical reliability|How often do engines of this type lose power in service?|Failure rate of a fleet, without knowledge of this engine
 @E
 
-## 6. Machine learning for remaining useful life
+For the climbing UAV, the time to a limit and the mission outlook matter during the flight, while remaining useful life matters for the workshop. A fleet failure rate describes an average healthy engine and says nothing about the one with the rising temperature. Figure 5 shows the step that is easily forgotten. A relative life percentage must be converted into time under the planned load before it can be compared with a mission.
 
-### 6.1 What the model predicts
+@F 5|From a forecast to a planning question. The example uses the relative life label of He et al. [29, Section 3.1].
 
-Remaining useful life (RUL) is the time or number of flights left before a defined end. It is a regression problem on sequences, and it needs recordings that run until the end. Almost all studies therefore use the simulated C-MAPSS turbofan data. Results on this benchmark should not be ranked across papers without care, because the window length, the cap on the target and the split differ.
+The reviewed studies treat this step only briefly. Özcan [25] schedules maintenance when the predicted life falls below a fixed number of flights. The mission-abort study [30], of which we could read only the abstract, aims to connect a deep learning forecast with a policy for ending a mission. We found no study that tests such a decision rule on a UAV piston engine. The calculations may nevertheless produce a sound recommendation. It then has to reach a person who understands it, trusts it to the right degree and can question it.
 
-### 6.2 Tree ensembles
+## 7. Ground-control interfaces and intelligent maintenance assistance
 
-Özcan [25] argued that maintenance teams need a model they can inspect. The pipeline builds features from the sensor history, trains several boosted-tree models, combines the best ones and explains them with SHAP. A scheduling step then plans maintenance when the predicted life drops below 15 cycles. On the official split of the FD001 subset, the combination of LightGBM and CatBoost reached a root mean square error of 6.62 cycles.
+At the end of the path, several models have produced a large number of results: residuals, alarms, ranked causes, forecasts and intervals. The operator of our example has little time and a simple question, namely what is happening and what should be done. The last stage is therefore a matter of communication. It can also introduce new errors, even if every earlier stage was correct.
 
-The author then repeated the test under stricter rules, which few papers do. The new split respects time order and leaves a gap between training and test data. For LightGBM the mean absolute error rose from 5.04 to 85.08 cycles. A null model that always predicts the average life of the training set scored 57.42 [25, Table 10]. Once the leak through neighbouring samples was closed, the model was worse than a constant guess. The author states this openly and concludes that better temporal features or sequence models are needed.
+### 7.1 Showing the state of the engine
 
-### 6.3 Recurrent networks, Transformers and Mamba
+A graphical interface can connect a result with a place. In the system of Wu et al. [4], the predicted condition changes the colour of a three-dimensional engine model, and the modules respond in less than a tenth of a second. A highlighted cylinder is understood faster than a table of numbers. The same clarity can mislead, because a coloured part looks certain. If two causes are almost equally probable, the display should show both. The effect of such displays on the decisions of operators was not measured in any of the reviewed studies.
 
-Wu et al. [4] improved a Transformer for this task. A standard Transformer adds fixed position codes to the sequence. They let the network learn the codes, applied two attention layers in a row and changed the final layers. Across the four C-MAPSS subsets the average error was 11.65, against 13.25 for an earlier Transformer, 20.55 for an LSTM variant and 24.42 for a convolutional network [4, Table 4]. They also removed one part at a time. Without the learned position codes the error grew by 21.8%, the largest loss of the three. This kind of ablation tells the reader which idea did the work.
+### 7.2 Language models that look things up
 
-He et al. [29] moved to a real UAV engine. Convolutions of several sizes pick up short patterns, an attention block weighs the channels, and a small Transformer follows the longer trend. The reported root mean square error is 1.29 on a scale from 0 to 100, with an R² of 0.986. The label is the position of each engine start in the whole sequence, from 100% for the first to 0% for the last. The recording of this one engine was divided at random into two halves [29, Section 3.1]. The model therefore saw starts from just before and just after every test start. The authors took care to cut windows after the split and state that a test on further engines is still missing. The result shows that wear leaves a readable trace in the sensors. It does not yet show that the life of a second engine can be predicted.
+A display shows what the system has concluded, but it cannot answer a follow-up question. Large language models (LLMs) can, and this explains the interest in them. Their weakness is equally well known. They produce fluent text even when they lack the facts. Most maintenance studies therefore restrict the model to a role in which it retrieves facts and explains them, while detection and diagnosis remain with other software.
 
-Lang et al. [26] replaced the Transformer by Mamba, a sequence model whose cost grows only linearly with the length of the input. They trained many copies on data smoothed to different degrees and combined them. Their main interest, however, was the uncertainty of the answer.
+Retrieval-augmented generation (RAG) is the first building block. The system searches a document collection and gives the relevant passages to the model together with the question [37]. Xie et al. [20] applied it to UAV troubleshooting and extended the usual search by meaning with a keyword search and a graph of faults and causes. The answers agreed better with reference answers, and the share of unsupported content fell from 35% to 17% [20, Table 1]. Zhu et al. [18] observed that some questions concern the condition of a machine and others the content of a manual. Their system first decides which source is needed, and this decision was almost always right. For questions that need both sources, the correct passage was found in first place in only 60% of cases [18, Table 10]. An assistant may thus know where to look and still quote the wrong page. For an aircraft engine this includes the danger of quoting a correct procedure for a different engine variant.
 
-### 6.4 How sure is the prediction?
+### 7.3 Assistants that use tools
 
-A single number such as “40 flights left” is risky to act on. Lang et al. [26] let their ensemble output a range and corrected its width with conformal prediction. Where the members disagree, the range becomes wider, and the lower and upper ends are corrected separately. On C-MAPSS the ranges reached the promised coverage in 22 of 24 settings and were clearly narrower than those of standard methods.
+The second building block is the use of tools. In the ReAct scheme, the model alternates between reasoning and calling a function whose result it then reads [38]. Applied to our example, an assistant could request the temperature history, compare the cylinders and then open the matching chapter of the manual. Di Maggio [22] offered vibration analyses to a language model in this way and stored every step, so that an engineer can repeat the calculation without the assistant. Maione et al. [23] combined the idea with continuous monitoring on a ship. A Transformer autoencoder watches the generators permanently, and a locally installed language model is consulted only when an operator asks or an anomaly has been confirmed. Papacharalampopoulos et al. [2] separated the two functions in a control system and found that control performance was the same with and without the language model, whose contribution was the written record.
 
-The most instructive part is the test on single engines of N-CMAPSS. The target was that 80% of true values lie inside the range. For one engine the standard conformal method covered only 34.8% [26, p. 13]. Their separate correction raised this to 84.1%. An average over all windows can look fine while one engine is badly served. The authors say clearly that conformal prediction promises coverage on average and not for each engine.
+These designs agree on a principle that we also follow in ANUMAAN. The assistant can read the state of the monitoring system, but the alarm, the diagnosis and the forecast do not depend on it. If the language model fails, monitoring continues.
 
-### 6.5 When sensors fail
+### 7.4 When correct numbers support a wrong statement
 
-Tang [27] asked what happens to a life predictor when some sensors stop working. The pipeline first lets a generative adversarial network fill in the missing channels. One network invents plausible values and a second tries to tell them from real ones. A predictor with convolutional and LSTM layers then estimates life from the repaired data. With the generator the error was 12.15, and without it 16.89 [27, Table 5]. A Transformer without repair scored 13.52. The method treats sensors that are silent. A sensor that keeps sending believable but wrong values is a different problem, and the evaluation we read does not cover it.
+Separating the functions protects the diagnosis but not the explanation. Fahim et al. [19] examined this carefully with bearing data. Their agents used analysis tools, and fixed rules checked the location of the fault. With the agents, 67.3% of the locations were correct, and with the rules alone 66.4%, so the language models hardly improved the diagnosis. The authors then compared the text of 100 reports with the tool results. Almost all quoted numbers were correct, yet 79 reports contained at least one statement that the tools contradicted [19, Section 5.2]. A typical error was to claim that a frequency matched a fault when it did not.
 
-### 6.6 From a number to a plan
+It is therefore not enough to check whether a number exists in the data. Figure 6 shows the checks that a simple claim requires. The value must belong to the right engine, the right sensor and the right moment, the limit must apply to this engine, and the comparison itself must be true. Even then, the cause remains open. Galitsky and Rybalov [24] go one step further and search for a rival explanation that fits the evidence better. On constructed process-control cases, this detected unsupported explanations more reliably than simpler logic, although many still passed.
 
-A life estimate is useful only when it changes a plan. Özcan [25] used a fixed threshold. The mission-abort study [30], known to us only from its abstract, combines a deep learning forecast with a stochastic model to decide when to stop a mission. Both need a forecast in the unit of the plan, such as hours or flights. A percentage like the one in [29] cannot be converted without knowing the full life in advance. Table V summarizes the prediction studies.
+@F 6|Checks for a claim made by an assistant. A supported statement about a limit is not yet a diagnosis.
 
-@T V|Remaining useful life studies
-Study|Idea and model|Data|Result|Weak point
-Özcan [25]|LightGBM, CatBoost, SHAP, scheduling|Simulated turbofans|Error 5.04 official, 85.08 time-ordered|Worse than the null model at 57.42
-Wu et al. [4]|Transformer with learned positions|Simulated turbofans|Average error 11.65, LSTM variant 20.55|Benchmark only
-He et al. [29]|Multi-scale convolution and Transformer|One real UAV engine|Error 1.29 on a scale of 100|Random split of one engine
-Lang et al. [26]|Mamba ensemble with conformal range|Simulated turbofans|Coverage of one engine 34.8% to 84.1%|No promise for each engine
-Tang [27]|Generative repair of missing sensors|Simulated turbofans|Error 12.15, without repair 16.89|Silent sensors only
-@E
+### 7.5 The role of the person
 
-## 7. Generative AI for explanation and maintenance support
+A frequently proposed safeguard is to involve a human when the system is uncertain. Fahim et al. [19] show the limit of this idea. Their system asked for review when its sources disagreed. When all sources were misled by the same signal, they agreed, and the error passed without review. Di Maggio [21] adds that supervision becomes more difficult as agents take over more tasks. An assistant helps a technician most when it names the missing observation, for example the cylinder head temperature that would separate a sensor drift from real overheating.
 
-### 7.1 Why a language model is added
+The evidence for this stage comes mostly from bearings, ships and simulated processes. It supports principles of design and does not prove a benefit for UAV operators. None of the studies compared technicians working on the same engine case with and without an assistant. The question that remains is also the most general one. How can we know that the complete chain, from the first sensor reading to the final sentence, deserves trust?
 
-The models above return numbers. A technician wants to know what the number means and what to do next. Language models can bridge this gap, but they can also state something false in a confident tone. The studies in this section share one design rule. The language model should not calculate or guess. It should fetch results from other programs and put them into words.
+## 8. Integrated comparative analysis
 
-### 7.2 Looking things up first
+The previous sections followed the path of the data. We now look across it. Table VI, at the end of this section, summarizes the studies by stage, with the origin of their data, the method, the test, the main finding, the main limitation and the relevance for UAV engine monitoring. Three observations follow from this comparison.
 
-Retrieval-augmented generation (RAG) searches a document collection and gives the best passages to the model together with the question [37]. Xie et al. [20] applied it to UAV troubleshooting. They argued that a plain text search misses how faults are connected. So they built a graph of faults and causes from maintenance records and combined three searches: by keyword, by meaning and along the graph. An open language model with 72 billion parameters wrote the answer. Against search by meaning alone, the F1 score rose from 76.59% to 84.83%, and the hallucination rate fell from 35.43% to 16.67% [20, Table 1]. For new faults the F1 score was 81.50%. The score counts words shared with a reference answer, and another language model judged the hallucinations, so neither shows that a repair would succeed.
+### 8.1 Performance depends on how new the test data are
 
-Zhu et al. [18] noticed that questions need different sources. A question about the state of one bearing needs the database of the twin. A question about mounting a seal needs the manual. Some questions need both. Their system first sends each question down one of four paths. The routing was right for 97.9% of 140 questions. For questions that need both sources, the best search placed the right passage first in only 60% of cases [18, Table 10]. Choosing the right source is easier than finding the right page.
+Eight studies report results for the same approach under an easier and a harder condition. Table V lists them, and Figure 7 shows the six that use comparable scores between zero and one. In every case the harder condition gave the weaker result. The reasons differ. In [6], a random split placed close neighbours of the training data in the test set, and in [25] the author attributes the loss to the control of leakage over time. In [10], the simulation was replaced by reality. In [9], the test contained a type of healthy operation that was absent before. In [16], the predictions stayed the same and only the counting changed from time points to events.
 
-### 7.3 Models that use tools
-
-ReAct introduced a simple loop in which the model thinks, calls a tool, reads the result and thinks again [38]. Di Maggio [22] built an open-source server that offers vibration analysis tools to a language model through a standard protocol. The model chooses a tool and its settings, the tool calculates, and every step is stored, so an engineer can repeat the analysis. It is a proof of concept without an accuracy test.
-
-Maione et al. [23] combined both worlds on ship data. A Transformer autoencoder watches the generators all the time. A small language model that runs on board is called only when an operator asks something or an anomaly has been confirmed. It has six fixed tools, for example to read a sensor or fetch a trend. All four artificial faults were found, although a slow drift took 1,206 minutes to be noticed [23, Table 4]. The separation is good engineering, because detection goes on even when the language model is switched off. Papacharalampopoulos et al. [2] measured the same principle for a controlled process. With and without the language model the control performance was identical [2, Table 1]. The model only wrote the explanation.
-
-### 7.4 Can the explanation be trusted?
-
-Fahim et al. [19] ran the most careful test in this group. Several language model agents examined bearing vibrations with tools, while fixed rules checked their claims. On 220 cases the agents located the fault correctly in 67.3% of cases, and the rules alone in 66.4%. The language models added almost nothing to the diagnosis. The authors then checked the text. Of 100 reports, 79 contained at least one statement that contradicted the tools, although nearly all quoted numbers were correct [19, Section 5.2]. The models copied the values correctly and drew the wrong conclusion from them.
-
-Galitsky and Rybalov [24] tried to catch such errors with logic. Their checker looks for a rival explanation that fits the evidence better and rejects the answer if it finds one. On 500 made-up process scenarios the F1 score for finding hallucinations rose from 0.57 with plain logic to 0.72 with the full method [24, Table 9]. This helps, and it still leaves many errors. Table VI compares these systems.
-
-@T VI|Generative AI studies
-Study|Idea and model|Data|Result|Weak point
-Xie et al. [20]|Keyword, meaning and graph search with an LLM|UAV fault records and manuals|F1 76.59% to 84.83%|Word overlap, not repair success
-Zhu et al. [18]|Router between twin database and manual|140 bearing questions|Routing 97.9%, right passage first 60%|Questions made for the study
-Di Maggio [22]|Analysis tools offered to an LLM|Demonstration bearing data|Every step can be repeated|No accuracy test
-Maione et al. [23]|Transformer autoencoder and LLM with six tools|Ship data with added faults|Four of four faults found|Slow drift found after 1,206 min
-Papacharalampopoulos et al. [2]|LLM writes the log of a controller|Simulated processes|Same control with and without LLM|Quality of text not scored
-Fahim et al. [19]|LLM agents checked by rules|Two bearing data sets|67.3%, rules alone 66.4%|79 of 100 reports contain a false statement
-Galitsky and Rybalov [24]|Logic searches for rival explanations|500 made-up scenarios|F1 0.57 to 0.72|Constructed cases
-@E
-
-## 8. Comparative analysis
-
-### 8.1 Scores under easier and harder tests
-
-Several studies report two results for the same or a retrained model, one under a friendly test and one under a demanding test. We collected them in Table VII because they answer the question that matters most for practice. What happens to the score when conditions become more realistic?
-
-@T VII|The same method under an easier and a harder test
-Study|Easier test|Harder test|Change
-Erdem et al. [6, Table 8]|Random split|Unseen flight and aircraft|Fuel-flow error 48.0 to 115.1 kg/h
+@T V|The same approach under an easier and a harder condition
+Study|Easier condition|Harder condition|Change
+Erdem et al. [6]|Random split|Unseen flight and aircraft|Error 48.0 to 115.1 kg/h
 Yan et al. [10]|Simulated engines|Airline recordings, trained again|F1 0.994 to 0.855
-Sezgin [8, Table 10]|Unseen flights|Unseen flight sessions|Detection 82.8% to 71.1%
+Sezgin [8]|Unseen flights|Unseen groups of flights|Detection 82.8% to 71.1%
 Mudasir et al. [9]|Data after the fault|Complete recordings|F1 0.923 to 0.877
-Phoulady and Phoulady [16]|Each time point|Complete events|F1 0.933 to 0.689
-Özcan [25, Table 10]|Official split|Time order with a gap|Error 5.04 to 85.08 cycles
+Phoulady and Phoulady [16]|Time points|Complete events|F1 0.933 to 0.689
+Özcan [25]|Official split|Separation in time|Error 5.0 to 85.1 flights
 Fahim et al. [19]|Known speeds and real damage|Unseen speed|Accuracy 67.3% to 43.3%
-Xie et al. [20]|All questions|New faults|F1 84.8% to 81.5%
+Xie et al. [20]|All questions|Questions on new faults|F1 84.8% to 81.5%
 @E
 
-In all eight studies the harder condition gave the weaker result, as Figure 4 shows for six of them. The size of the drop differs widely, and the reasons differ too. For Erdem and Özcan the easier test let neighbouring samples leak into the test set. For Yan the data itself changed from simulation to reality. For Phoulady the predictions stayed the same and only the counting changed. We chose these studies because they report both sides, so the table shows what can happen and not how often it happens. Sezgin also gives a useful warning. In the harder test the area under the curve rose slightly, from 0.912 to 0.928, while detection fell. A good ranking score does not guarantee good alarms. The single engine with 34.8% coverage in [26] tells the same story for uncertainty: an average can hide the case that matters.
+These studies were included in the table because they report both conditions, so the comparison shows what can happen and not how often it happens. It nevertheless changes the way in which a single high score should be read. The question is always what the test data had in common with the training data.
 
-@F 4|Results of the same method under an easier and a harder test, from the sources in Table VII. The scores measure different things and should be compared only within a row.
+@F 7|Results of the same approach under an easier and a harder condition, taken from Table V. The scores measure different things and should be compared only within a row.
 
-### 8.2 Does the more complex model win?
+### 8.2 The quality of the input often outweighs the size of the model
 
-The second pattern concerns the choice of model. Table VIII lists the studies that compared a simple and a complex option under equal conditions.
+Deep learning brought a clear gain where the development over time is the essential information, as in the forecasts of [7] and the life prediction of [4]. In detection the picture is mixed. Classical detectors matched an autoencoder on healthy flights in [5], and a plain autoencoder kept up with a Transformer-based one on airline data in [10]. In [6], no difference between two models was statistically significant with four flights. The most direct comparison is that of Wei et al. [15], in which the step from raw readings to residuals had more influence than the choice among several networks. For a research group with limited resources, this suggests an order of work. A reliable reference model and an honest test come first, a simple detector second, and a deeper network where it shows a benefit.
 
-@T VIII|Simple and complex models under equal conditions
-Study|Comparison|Outcome
-Grigore-Müler and Costea [5]|Autoencoder against two classical detectors|Practically equal on healthy flights
-Erdem et al. [6]|Seven models from linear to LSTM|No significant difference between pairs
-Yan et al. [10], airline data|Plain autoencoder against Transformer autoencoder|0.804 against 0.797, the simple one slightly ahead
-Wei et al. [15]|Four networks on the same input, four inputs for the same network|Networks within 0.005, inputs up to 0.24 apart
-Fahim et al. [19]|LLM agents against fixed rules|67.3% against 66.4%
-Khattak et al. [7]|LSTM against trees and a small network|LSTM clearly better
-Wu et al. [4]|Transformer against LSTM and convolution|Transformer better on the benchmark
+### 8.3 Errors travel along the chain
+
+The third observation concerns the connections between the stages, which individual studies rarely examine. A reconstructed sensor value that is not marked as such can suppress an alarm. A reference model that does not know the climb creates false alarms, and these reach the diagnosis as evidence. A Bayesian ranking without an “unknown” option turns an unfamiliar fault into a familiar one with high confidence. A life estimate inherits the wrong diagnosis, and the assistant describes it in confident language. In the opposite direction, a good design can stop an error. The rule layer in [5] removed the remaining false flags of the detectors, and the separation in [23] keeps monitoring independent of the language model.
+
+None of the reviewed studies follows an error through all stages. Most evaluate one of them with perfect input from the others. This is the main reason why the results of single studies cannot simply be multiplied into an estimate for a complete system, and it leads directly to the research gaps.
+
+@L
+@T VI|Integrated comparison of the reviewed studies along the path from telemetry to maintenance
+Study|Data and labels|Method|Test and measure|Main finding|Limitation|Relevance to UAV engines
+@G Telemetry and digital twin
+Kapteyn et al. [1]|UAV wing tests, simulated damage in flight|Probabilistic graphical model|Demonstration on one aircraft|State estimate can guide the next action|No engine, synthetic damage|Pattern for a twin that is updated
+Reis and Reis [3]|UAV logs with added faults|Spline repair, LSTM autoencoder, isolation forest|Accuracy, run time on small computers|Repair and detection can run on board|Synthetic faults|UAV telemetry, on-board use
+Arias Chao et al. [28]|Real flight conditions, simulated turbofan wear|Data set|128 simulated engines|Complete life histories|Modelled wear law|Benchmark for methods only
+@G Anomaly detection
+Grigore-Müler and Costea [5]|Simulated light aircraft|Autoencoder, LSTM and rules|False flags on healthy flights|Deep and classical detectors equal|Detectors not compared on faults|Piston aircraft, simulated
+Erdem et al. [6]|Four airline flights, healthy|Seven regression models|Random split and unseen flight|Error more than doubles on unseen flight|One route, four aircraft|Shows how to test a reference model
+Khattak et al. [7]|Recorded piston aircraft flights|LSTM with several branches|Error 120 s ahead|History improves the forecast|Event defined by a limit|Real piston engine signals
+Sezgin [8]|47 UAV flights with induced failures|Federated LSTM forecaster|Unseen flights and sessions, alarms per hour|Waiting lowers false alarms and adds delay|Short healthy time, sudden failures|UAV flights, no piston engine
+Yan et al. [10]|Simulated turbofans and airline recordings|Graph network with attention|F1 on both sources|Performance lower on real data|Five abnormal test flights|Value of sensor relations
+Mudasir et al. [9]|Simulated chemical plant|Convolutional forecaster, conformal threshold|Partial and complete recordings|False alarms rise in unseen healthy operation|Other domain|Principle of calibration
+Nogueira et al. [33]|Simulated and real wind turbines|Four detectors with waiting time|False alarms and delay|Same trade-off for all detectors|Other domain|Principle of persistence
+@G Fault diagnosis
+Li et al. [12]|UAV engine with created faults|Vibration images, pre-trained ResNet-18|Random split, accuracy|Transfer from images is possible|Very small test set, same recordings|Direct UAV engine evidence
+Phoulady and Phoulady [16]|379 marked piston aircraft flights|XGBoost and convolutional networks|Points and events, F1|Signatures can be located, events are fragmented|One annotator, no repair records|Real piston engine logs
+Karkadakattil [14]|Simulated UAV telemetry|Random forest with SHAP|Random split of windows|Transparent complete pipeline|Same generator for training and test|UAV platform, simulated
+Wei et al. [15]|Simulated light aircraft, 19 faults|Twin residuals with several networks|24 combinations, F1|Input matters more than classifier|Simulated, manuscript version|Closest to a twin-based diagnosis
+Yuan et al. [13]|634 written engine fault records|Bayesian network with graph attention|Rank of the true cause|Knowledge helps with rare causes|Random split of records|Aircraft engines, no telemetry
+@G Prognostics
+He et al. [29]|UAV engine run until worn out|Convolutions and Transformer|Random halves of one life history|Wear is visible in the sensors|One engine history, relative life label|Direct UAV engine evidence
+Özcan [25]|Simulated turbofans|Boosted trees with SHAP|Official and time-ordered split|Worse than a constant guess in the strict test|Benchmark only|Warning about test design
+Wu et al. [4]|Simulated turbofans|Modified Transformer, 3D twin|Error on four subsets|Lower error than recurrent networks|No test with users|Link from model to display
+Lang et al. [26]|Simulated turbofans|Mamba ensemble, conformal intervals|Coverage, also for single engines|Average coverage can hide one engine|Benchmark only|Uncertainty for the single engine
+Tang [27]|Simulated turbofans, missing sensors|Generative repair and predictor|Error with and without repair|Repair keeps the forecast usable|Failed sensor must be known|Robustness to sensor loss
+@G Intelligent assistance
+Xie et al. [20]|UAV fault records and manuals|RAG with text and graph search|Agreement with reference answers|Fewer unsupported answers|No check of the repair itself|UAV maintenance records
+Zhu et al. [18]|Bearing data and a manual|Question routing with RAG|140 constructed questions|Right source, not always right page|Other domain|Separates state and manual questions
+Di Maggio [22]|Bearing demonstration data|LLM with analysis tools|Demonstration|Every step can be repeated|No accuracy measured|Principle of traceable tools
+Maione et al. [23]|Ship data with added faults|Transformer autoencoder and LLM|Four added faults|Monitoring runs without the LLM|Few artificial faults|Principle of separation
+Papacharalampopoulos et al. [2]|Simulated processes|Twin-based control with an LLM log|Control error with and without LLM|LLM does not change the control|Text quality not measured|Principle of separation
+Fahim et al. [19]|Two bearing data sets|LLM agents checked by rules|Diagnosis and statements in reports|Correct numbers in false statements|Other domain|Need to check claims
+Galitsky and Rybalov [24]|500 constructed scenarios|Logic with rival explanations|F1 for false explanations|Rival causes reveal weak claims|Constructed cases|Principle of claim checking
 @E
-
-Deep sequence models did help when the task was to forecast or to follow a long trend, as in [7] and [4]. For detection on healthy or real data the advantage was small or absent. In the study that varied both, better input features brought more than a different network, although the network still mattered on raw signals. For a team with limited time, this suggests an order of work. Build a sound reference for normal behaviour first, test a simple model honestly, and add depth only where it pays.
-
-### 8.3 What the pipelines have in common
-
-Read together, the studies share a structure even though the authors come from different fields. Data is cleaned and cut into windows. A model of normal behaviour produces an expected value. The difference becomes a score, and a rule turns the score into an action. The parts around the network do much of the work. Rules removed the false reports in [5], persistence reduced the false alarms in [8] and [33], and rules carried the diagnosis in [19]. These parts are rarely named in the title of a paper, and they decide whether the system can be used.
+@P
 
 ## 9. Research gaps and challenges
 
-### 9.1 Few real engine failures
+### 9.1 Few independent engine histories
 
-Only a handful of the core studies use recordings of real engine faults. ALFA has 23 flights with engine failures [8], Li et al. created faults on one engine [12], and He et al. followed one engine to its end [29]. Most of the others rely on simulation or on related machines. A model for UAV piston engines still lacks a shared public data set with several engines.
+Only two core studies use data from a UAV engine on a test stand [12], [29], and each describes a single engine. The flight data with induced failures [8] come from a small UAV whose failures were switched on suddenly and not developed by wear. The piston aircraft logs in [7] and [16] are real, but their fault labels rest on temperature limits or on visual patterns. A shared data set with several UAV piston engines, natural faults and confirmed repairs does not exist among the sources we found. Until it does, claims about transfer to a new engine remain open.
 
-### 9.2 Tests that are too friendly
+### 9.2 Alarms without a common measure
 
-Random splits remain common, even for windows cut from one recording. Table VII shows how much this can hide. A study that reports only the easier result leaves the reader unable to judge it.
+Studies count time steps, windows, flights or events, and few report the hours of healthy operation behind a false-alarm rate. Two detectors with the same F1 score can therefore mean very different workloads for an operator. The missing measure is simple, and its absence is a matter of habit more than of technology.
 
-### 9.3 No agreed unit for false alarms
+### 9.3 Causes that are not on the list
 
-Some papers count time steps, some windows and some events. Among the detection studies in Table III, only Sezgin [8] reports false alarms per hour together with the delay. Without a common unit, detectors cannot be compared.
+Most diagnostic models assume that the fault is one of those seen in training. In service, the unfamiliar case is the dangerous one. Methods that recognize unfamiliar patterns exist, but their combination with a diagnosis, and the cost of unnecessary “unknown” answers, have hardly been studied for engines.
 
-### 9.4 Unknown faults
+### 9.4 Forecasts for one engine and one mission
 
-Most classifiers must choose one of the faults they were trained on. In service the next fault may be a new one. A method that can answer “unknown” is needed, and novelty memories such as [11] are a candidate that has hardly been tested on engines.
+Benchmarks reward small average errors over many simulated engines. A mission needs a statement about one engine, in units of time, under the planned load, with an uncertainty that holds for this engine. The gap between these two tasks is visible in the coverage problem of [26] and in the relative target of [29].
 
-### 9.5 Uncertainty for the single machine
+### 9.5 Advice without measured benefit
 
-Conformal methods give a promise on average. The operator of one aircraft needs to know how good the promise is for that aircraft. The failure for one engine in [26] shows that the gap is real.
+Assistants based on language models can retrieve manuals and explain results, but the reviewed evaluations measure text agreement, source selection or consistency with tools. Whether a technician finds the cause sooner, or is misled less often, remains unknown.
 
-### 9.6 Explanations that sound right
+## 10. Future research directions
 
-Correct numbers in a sentence do not make the sentence true [19]. Checks that compare a claim with its source, including the right sensor and the right moment, are at an early stage.
+### 10.1 Experiments that connect the stages
 
-## 10. Future scope
+The gaps suggest experiments that are possible with present means. A first one would replay the same held-out flights through several detectors, among them equation (2), a sequence model and a fly-inspired memory with magnitude information, all set to the same number of false alarms per hour. The remaining differences in delay would then show the real value of each representation. A second would compare training on simulated faults, on recorded faults and on both, with a test on the same physical engine that none of the models has seen. A third would hold out complete engines in life prediction and always report a constant guess beside the model.
 
-### 10.1 Directions for research
+For the assistant, pairs of questions are informative. The same snapshot of the engine can be used to ask first for the exhaust temperature and then for the coolant temperature. Both numbers are present, but only one answers each question, and a system that merely checks for existing numbers would accept either. ANUMAAN in its present form has this limitation, which makes it a suitable object for such a test.
 
-The gaps suggest concrete next steps. For detection, several detectors, among them a fly-inspired memory and a plain Mahalanobis distance, should be compared on the same unseen flights at the same number of false alarms per hour. For diagnosis, networks should be trained on simulated faults, on real faults and on both, and then tested on the same real engine, so that the value of the simulator becomes visible. For life prediction, whole engines should be held out, and every result should be shown next to a constant guess. For language models, the interesting measure is how often a false statement reaches the user, and how many correct answers are lost when a checker becomes stricter. Federated learning is a natural way to combine the data of several operators, and it still needs a test with operators that are really separate.
+Finally, an error should be followed through the chain. A delayed packet, a drifting sensor or an unknown fault can be introduced at the beginning, and the first stage that changes its output can be recorded, together with the final advice. Such end-to-end tests need no new algorithm. They need the willingness to evaluate the complete system.
 
-### 10.2 A checklist for fair evaluation
+### 10.2 A reporting checklist
 
-Table IX condenses the lessons into questions that an author can answer in a few lines, and that a reader can use to judge a paper.
+Table VII summarizes what a study should report at each stage so that others can judge how far its result reaches. Not every study covers every row. The checklist helps to state clearly where the evidence ends. It is a proposal and should itself be tested, for example by letting independent readers reconstruct a decision with and without the listed information.
 
-@T IX|Checklist for machine learning studies in engine health monitoring
-Step|Report|Compare with
-Data|Source, number of machines and flights, who made the labels|The number of independent recordings, not only windows
-Split|What is held out: sample, flight, engine or site|A random split, to show the difference
-Detection|False alarms per hour, delay and missed events|A simple statistical detector at the same alarm rate
-Diagnosis|Known causes, unknown cases and confidence|The same model without its strongest channel
-Life prediction|Unit, end point and range of the estimate|A constant guess and an age-only model
-Language model|Share of false statements and refused answers|Direct tool output without a language model
-Deployment|Computer, time for each window and memory|The same pipeline on the target hardware
+@T VII|Proposed reporting checklist from telemetry to maintenance
+Decision|Minimum information|Control or failure to include
+Update the state|Asset, time of measurement and arrival, validity, model version|Delayed packets and missing channels
+Select data|Number of assets and flights, conditions, origin of labels|Separation by flight or engine before windows are cut
+Raise an alarm|Score, calibration data, waiting time, healthy hours|Simple detector at the same alarm rate, missed events, delay
+Name a cause|List of causes, confidence, missing channels|Unknown faults, inspection results, removal of the strongest channel
+Estimate life|End point, unit, future load, interval width|Constant guess, results for each engine
+Generate advice|Time of the snapshot, source passage, tool results, refusals|Outdated data, wrong sensor, answer without a language model
+Evaluate use|Task of the operator, permitted actions, follow-up|The same case without assistance
 @E
 
 ## 11. Conclusion
 
-We followed sensor data from the engine to the explanation and looked at how each step has been solved with machine learning. Researchers have tried almost every family of models, from distance measures and tree ensembles to Transformers, graph networks, Mamba and language model agents. Many of the ideas are good, and several can be reused directly: compare with a twin before classifying, borrow a trained vision network when data is scarce, learn across operators without moving the data, and keep the language model away from the calculation.
+We began with a temperature that rises during a climb and an operator who has to decide what it means. The survey has shown that research offers a method for every step of the answer. Telemetry engineering makes the reading trustworthy. A digital twin states what the reading should be. Detectors decide whether the difference deserves attention, diagnostic models rank its causes, and prognostic models estimate how the condition will develop. Interfaces and language models bring the result to the person who has to act.
 
-The numbers need more care than the ideas. In the eight studies that allowed a comparison, a harder test always gave a weaker result, and in one case the model fell behind a constant guess. More complex networks helped in forecasting but often made little difference in detection. For UAV engines we therefore see the largest benefit in better data, honest splits and good features, followed by careful calibration, and only then in larger models.
+The survey has also shown that these steps form one system. Each stage inherits the errors of the one before it, and most of the published evidence concerns single stages under favourable conditions. Performance usually declined when the data were truly new, and careful data preparation, a good reference model and honest calibration often contributed as much as a larger network. The direct evidence for UAV piston engines is still small, and results from turbofan benchmarks, wind turbines or bearings can guide the design but cannot replace it.
 
-This survey has limits. The papers were selected by hand, one core paper was available only as an abstract, one was read in a manuscript version, and the comparisons in Table VII come from studies that chose to report both sides. Within these limits the message is clear. A model for engine health should be judged on a machine it has never seen.
+Raw telemetry can therefore be turned into reliable health information if the complete path is treated as the object of research. The most useful next step is to evaluate complete chains on engines that the models have never seen, with alarms counted per hour, unknown faults included, forecasts stated for the individual engine, and explanations checked against their sources. A system that passes such a test could tell our operator what is wrong, how certain it is, and how much time is left to act.

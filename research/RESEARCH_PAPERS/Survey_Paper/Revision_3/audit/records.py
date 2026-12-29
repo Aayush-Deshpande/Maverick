@@ -37,7 +37,7 @@ def chart(order):
   assert r['doi_or_arxiv'].lower()==m['doi'].lower()
   lines.append(f"| {i:02} | {ref} | [{m['title']}]({r['source']}) | {full(m)} | {m['journal']} ({m['year']}) | {m['issn']} | {task}. {result}. | {why}. |")
   file=next((p/'PapersPDF').glob(f'{i:02}_*.pdf'),None)
-  status='Relevant sections inspected' if i<29 else ('Publisher text partially inspected' if i==29 else 'Abstract and metadata only, full text unavailable')
+  status='Relevant sections inspected' if i<29 else ('Relevant sections inspected' if i==29 else 'Abstract and metadata only, full text unavailable')
   na='Not applicable' if i in (17,18,20,21,24) else 'Not verified in inspected passages'
   hz={3:'10 to 50 Hz (p. 10)',6:'1 Hz grid (p. 33)',7:'1 Hz (p. 5)',8:'10 Hz aligned grid (p. 10)',10:'1 Hz (Section 5)',12:'20 kHz (Section 4)',23:'5 s interval (p. 6)',29:'1 Hz (Section 3.1)'}.get(i,na)
   size={2:'Four benchmark scenarios (p. 1)',3:'Up to 60 channels, 16 retained (p. 10)',4:'FD001 to FD004 train and test counts in Table 2',5:'4 flights, 14,404 steps (p. 63)',6:'4 flights, 18.438 h (p. 5)',7:'Five test flights (results)',8:'47 flights x 5 seeds (Table 9 note)',10:'1335 healthy and 10 abnormal flights (Section 5)',12:'35 train, 10 validation and 5 test per state (p. 16)',13:'634 records (Table 3)',14:'70/30 split (p. 18)',16:'379 annotated flights (pp. 5 to 6)',17:'13 empirical studies (p. 3)',18:'140 questions (Table 4)',19:'220 primary cases (Table 5), 100 reports (Section 5.2)',20:'100 queries (Overall performance)',23:'4 injections (Table 4)',24:'500 process scenarios (Section 8.1)',28:'128 simulated units (p. 5, Table 2)',29:'294107 records (Section 3.1)'}.get(i,'Not verified in inspected passages')

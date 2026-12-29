@@ -1,4 +1,4 @@
-"""Draws the four figures of version 3 as SVG and PNG (headless Chrome)."""
+"""Draws the seven figures of version 3 as SVG and PNG (headless Chrome)."""
 from pathlib import Path
 from xml.sax.saxutils import escape
 import subprocess,tempfile
@@ -23,24 +23,35 @@ def save(n,h):
   png=pic.with_suffix('.png')
   subprocess.run([r'C:\Program Files\Google\Chrome\Application\chrome.exe','--headless','--disable-gpu','--no-first-run','--disable-background-networking','--disable-extensions','--no-default-browser-check','--hide-scrollbars','--user-data-dir='+tmp,'--force-device-scale-factor=3',f'--window-size=1200,{h}','--screenshot='+str(png),pic.as_uri()],check=True,timeout=25,stderr=subprocess.DEVNULL)
   im=Image.open(png);assert im.size==(3600,h*3),im.size
-# 1 pipeline
-for j,(t,q,r) in enumerate([('Data and twin','Clean, align, simulate',['Digital twin','B-spline repair','Simulator']),('Detection','Is it normal?',['Autoencoder, LSTM','Graph network','FlyHash memory']),('Diagnosis','Which fault?',['ResNet, U-Net','Random forest','Bayesian network']),('Life prediction','How long is left?',['Boosted trees','Transformer','Mamba']),('Explanation','What does it mean?',['Language model','Document search','Tools and rules'])]):
- x=244*j;f,c=(green,teal) if j%2 else (pale,blue)
- rect(x,0,224,212,f);rect(x,0,224,6,c);label(x+112,42,t,218,navy,True,26);label(x+112,78,q,218,navy,False,22)
- line(f'M{x+20} 94 H{x+204}',grid,False,2)
- for k,s in enumerate(r):label(x+112,126+k*32,s,218,navy,False,23)
- if j<4:line(f'M{x+224} 106 h17')
-rect(0,232,1200,54,sand);label(600,267,'For every block: what data was used, what was held out, and what happened to the score?',1190,navy,True,25)
-save(1,290)
-# 2 FlyHash
-for j,(t,r) in enumerate([('Input x',['Deviations of the','sensors from normal']),('Expand',['Multiply by a fixed','sparse random W']),('Compete',['Keep only the','k largest outputs']),('Look up',['How often were these','positions used before?'])]):
+# 1 taxonomy of the survey
+A=[('Telemetry and data',['Can the reading','be trusted?']),('Digital twin and state',['What should the','engine be doing?']),('Anomaly detection',['Does the deviation','matter?']),('Fault diagnosis',['What is the','likely cause?'])]
+B=[('Prognostics',['How will the condition','develop?']),('Maintenance decision',['What does it mean for the','mission and the workshop?']),('Operator interface, assistant',['How is the result explained','and questioned?'])]
+for j,(h,r) in enumerate(A):
+ x=306*j;box(x,0,282,124,h,r)
+ if j<3:line(f'M{x+282} 62 h21')
+line('M1059 124 V148 H192 V169')
+for j,(h,r) in enumerate(B):
+ x=408*j;box(x,174,384,124,h,r,green,teal)
+ if j<2:line(f'M{x+384} 236 h21')
+rect(0,318,1200,84,sand);label(600,351,'End-to-end trustworthiness',1190,navy,True,26);label(600,385,'Data quality, uncertainty, calibration, unknown cases and tests on independent flights and engines',1190,navy,False,24)
+save(1,404)
+# 2 missing reading
+box(0,79,305,135,'Incoming record',['Temperature absent','Time recorded'])
+box(370,0,440,134,'Observation history',['Keep the gap and the time','of the last valid reading'])
+box(370,158,440,134,'Model estimate',['Infer from other channels','Mark as estimated'],green,teal)
+box(876,0,324,134,'Fault diagnosis',['Check for dropout','or a stale signal'])
+box(876,158,324,134,'Health prediction',['Use the estimate only','if the model allows it'],green,teal)
+line('M305 146 H337 V67 H364');line('M337 146 V225 H364');line('M810 67 H870');line('M810 225 H870')
+save(2,295)
+# 3 FlyHash
+for j,(t,r) in enumerate([('Residuals r',['Deviations from','expected behaviour']),('Expand',['Multiply by a fixed','sparse random W']),('Compete',['Keep only the','k largest outputs']),('Look up',['How often were these','positions used before?'])]):
  x=306*j;box(x,0,282,144,t,r,green if j%2 else pale,teal if j%2 else blue)
  if j<3:line(f'M{x+282} 72 h21')
 line('M1059 144 V176')
 rect(0,180,588,60,sand);label(294,219,'Often used: familiar, low novelty score',580,navy,True,25)
 rect(612,180,588,60,sand);label(906,219,'Rarely used: new pattern, high score',580,navy,True,25)
-save(2,244)
-# 3 persistence (Sezgin, Table 9)
+save(3,244)
+# 4 persistence (Sezgin, Table 9)
 label(0,35,'Threshold / wait',265,navy,True,26,'start')
 for j,(name,vals,cap) in enumerate([('False alarms per hour',['66.00','8.17','4.40'],70),('Flights detected (%)',['87.2','82.8','72.2'],100),('Median delay (s)',['0.72','3.38','6.05'],7)]):
  x=284+j*310;label(x+103,35,name,300,navy,True,25)
@@ -49,8 +60,22 @@ for j,(name,vals,cap) in enumerate([('False alarms per hour',['66.00','8.17','4.
  for z,val in enumerate(vals):
   y=101+z*63;rect(x,y,202*float(val)/cap,24,blue);label(x+212,y+21,val,90,navy,True,25,'start')
 for z,t in enumerate(['0.990 / 0 s','0.990 / 0.5 s','0.995 / 2 s']):label(0,121+63*z,t,255,navy,False,26,'start')
-save(3,274)
-# 4 easier against harder test
+save(4,274)
+# 5 forecast and planning
+box(0,0,542,134,'What the model predicts',['Relative life percentage based on','the order of engine starts'])
+box(658,0,542,134,'What the planner needs',['Time available under the planned','load, including a reserve'],green,teal)
+line('M271 134 V171');line('M929 134 V171')
+rect(0,176,1200,92,sand);label(600,211,'Can the percentage be related to time under the expected load?',1190,navy,True)
+label(600,250,'Without a validated conversion, the forecast cannot establish a time margin.',1190,sz=25)
+save(5,272)
+# 6 claim check
+label(600,32,'Claim under review: the exhaust temperature exceeded the applicable limit.',1198,navy,True)
+for j,(title,r,f) in enumerate([('Identify the reading',['Correct engine, cylinder','and time?'],'Request the right record'),('Check the limit',['Correct manual, engine','variant and unit?'],'Find the applicable limit'),('Test the comparison',['Does the reading really','exceed the limit?'],'Correct the statement')]):
+ x=418*j;box(x,65,364,133,title,r);line(f'M{x+182} 198 v49');label(x+218,233,'No',60,navy,True,24);rect(x,253,364,60,sand);label(x+182,292,f,356,navy,False,25)
+ if j<2:line(f'M{x+364} 128 h49');label(x+391,108,'Yes',51,navy,False,23)
+rect(0,334,1200,60,green);label(600,373,'All checks passed: report the exceedance and leave the cause open for diagnosis.',1190,navy,True,25)
+save(6,398)
+# 7 easier against harder test
 rows=[('Yan [10]','F1, simulated to airline data',.994,.855),('Phoulady [16]','F1, time points to events',.933,.689),('Mudasir [9]','F1, after fault to full runs',.923,.877),('Xie [20]','F1, all questions to new faults',.848,.815),('Sezgin [8]','Detection, new flights to new sessions',.828,.711),('Fahim [19]','Accuracy, known to unseen speed',.673,.433)]
 x0,w0=560,560;X=lambda v:x0+(v-.4)/.6*w0
 parts.append(f'<circle cx="572" cy="22" r="10" fill="{blue}"/>');label(592,31,'Easier test',200,navy,False,24,'start')
@@ -58,7 +83,6 @@ rect(762,12,20,20,amber);label(792,31,'Harder test',200,navy,False,24,'start')
 for v in (.4,.6,.8,1):line(f'M{X(v)} 84 V{104+len(rows)*62-14}',grid,False,2);label(X(v),74,f'{v:.1f}',60,navy,False,23)
 import re,sys
 sys.path.insert(0,str(Path(__file__).parent))
-num=NUM if 'NUM' in globals() else {}
 s=(Path(__file__).parent/'body.txt').read_text(encoding='utf-8');order=[]
 for m in re.finditer(r'\[(\d+)(?=,|\])',s):
  if int(m[1]) not in order:order.append(int(m[1]))
@@ -68,4 +92,4 @@ for j,(n,d,a,b) in enumerate(rows):
  line(f'M{X(b)} {y} H{X(a)}','#8ea3b0',False,4)
  parts.append(f'<circle cx="{X(a)}" cy="{y}" r="10" fill="{blue}" stroke="white" stroke-width="2"/>');rect(X(b)-10,y-10,20,20,amber)
  rect(X(a)+14,y-12,72,24,'white');label(X(a)+18,y+8,f'{a:.3f}',80,navy,False,22,'start');rect(X(b)-86,y-12,72,24,'white');label(X(b)-18,y+8,f'{b:.3f}',80,navy,False,22,'end')
-save(4,104+len(rows)*62)
+save(7,104+len(rows)*62)
