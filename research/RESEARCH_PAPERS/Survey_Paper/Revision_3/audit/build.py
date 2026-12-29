@@ -30,7 +30,7 @@ style('Normal',11.5,space=5,lead=1.14);style('Title',16,True,9,1.1,A.CENTER,0,Tr
 style('Heading 1',13.5,True,4,1.1,A.LEFT,9,True);style('Heading 2',11.5,True,3,1.1,A.LEFT,6,True)
 style('Small',10.5,False,5,1.12);style('Byline',11,False,8,1.1,A.CENTER,0,True)
 style('Caption',10,False,7,1.1,A.LEFT,3,False,'20394B')
-style('Cell',9.5,False,1,1.02,A.LEFT,1);style('CellS',8,False,0.5,1.0,A.LEFT,0.5);style('Reference',9.5,False,3,1.04,A.LEFT,0)
+style('Cell',9.5,False,1,1.02,A.LEFT,1);style('CellS',9,False,0.5,1.0,A.LEFT,0.5);style('Reference',9.5,False,3,1.04,A.LEFT,0)
 style('Equation',12,False,7,1.2,A.CENTER,2)
 style('Running',9,False,0,1,A.LEFT,0,False,'455966')
 h=sec.header.paragraphs[0];h.style='Running';h.text='Digital-Twin-Enabled AI for UAV Engine Health Monitoring'
@@ -45,7 +45,7 @@ def table(lines):
  num,caption=lines[0][3:].split('|')
  q=doc.add_paragraph(style='Caption');q.add_run('Table '+num+'. ').bold=True;q.add_run(caption);q.paragraph_format.keep_with_next=True
  n=len(lines[1].split('|'));t=doc.add_table(rows=0,cols=n);t.autofit=False
- widths={3:[1.5,2.33,2.43],4:[1.45,1.45,1.6,1.76],7:[1.25,1.5,1.45,1.45,1.55,1.4,1.35]}[n]
+ widths={3:[1.5,2.33,2.43],4:[1.45,1.45,1.6,1.76],5:[1.27,1.12,1.4,1.17,1.3]}[n]
  if lines[1].endswith('|Stage|Section'):widths=[3.75,1.85,.66]
  if lines[1].startswith('Stage|Report'):widths=[1.0,1.85,1.6,1.81]
  for col,w in zip(t.columns,widths):col.width=Inches(w)
@@ -54,16 +54,17 @@ def table(lines):
   if j==0:pr.append(OxmlElement('w:tblHeader'))
   grp=l.startswith('@G ');vals=[l[3:]]+['']*(n-1) if grp else l.split('|');assert len(vals)==n,l
   for k,(cell,v) in enumerate(zip(rr.cells,vals)):
-   cell.width=Inches(widths[k]);last=j==len(lines)-2;borders(cell,**({'top':10,'bottom':6} if j==0 else {'bottom':10} if last else {'bottom':2} if n==7 or grp else {}))
-   z=cell.paragraphs[0];z.style='Cell' if n<5 else 'CellS';z.paragraph_format.keep_with_next=(j<len(lines)-2) if n<7 else (j==0 or grp)
-   r=z.add_run(v);r.bold=j==0 or grp;r.italic=grp
+   cell.width=Inches(widths[k]);last=j==len(lines)-2;borders(cell,**({'top':10,'bottom':6} if j==0 else {'bottom':10} if last else {'bottom':2} if n==5 or grp else {}))
+   z=cell.paragraphs[0];z.style='Cell' if n<5 else 'CellS';z.paragraph_format.keep_with_next=(j<len(lines)-2) if n<5 else (j==0 or grp)
+   v,_,second=v.partition('~');r=z.add_run(v);r.bold=j==0 or grp;r.italic=grp
+   if second:z2=cell.add_paragraph(second,z.style);z2.paragraph_format.keep_with_next=z.paragraph_format.keep_with_next;z2.runs[0].italic=True;z2.runs[0].bold=j==0
    if grp and k==0:cell.merge(rr.cells[-1])
    if grp:break
  gap=doc.add_paragraph();gap.paragraph_format.space_after=Pt(0);gap.paragraph_format.line_spacing=Pt(7)
 def link(q,url):
  rid=doc.part.relate_to(url,'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink',is_external=True)
  e=OxmlElement('w:hyperlink');e.set(qn('r:id'),rid);run=q.add_run(url);run.font.color.rgb=RGBColor.from_string('1F4E79');e.append(run._r);q._p.append(e)
-WIDE={'6':4.7,'7':4.7,'8':5.2,'10':4.9}
+WIDE={}
 md=[];mode='';rows=[]
 for l in s.splitlines():
  if not l:continue
@@ -97,6 +98,6 @@ h=doc.add_heading('References',level=1)
 for r in refs:
  txt,url=re.match(r'(.*?)(https://\S+)$',r,re.S).groups();q=doc.add_paragraph(txt,'Reference');link(q,url);q.paragraph_format.left_indent=Mm(8);q.paragraph_format.first_line_indent=Mm(-8)
 doc.core_properties.last_modified_by=''
-save(o/'ANUMAAN_Survey_Paper_v3.md','\n\n'.join(md+['## References']+refs)+'\n')
+save(o/'ANUMAAN_Survey_Paper_v3.md','\n\n'.join(x.replace('~','<br>') for x in md+['## References']+refs)+'\n')
 doc.save(o/'ANUMAAN_Survey_Paper_v3.docx')
 print(len(order),len(doc.tables),len(doc.inline_shapes),len(' '.join(l for l in s.splitlines() if '|' not in l and not l.startswith(('#','@'))).split()),order)

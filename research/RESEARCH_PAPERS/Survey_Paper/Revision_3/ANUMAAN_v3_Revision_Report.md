@@ -7,7 +7,7 @@
 - Each stage opens with what the previous stage left unanswered and closes with what it cannot answer itself. Order: telemetry, twin, detection, diagnosis, prognosis, decision, interface and assistant, trust in the whole chain.
 - Telemetry and the twin share one section, because the residual joins them. Interfaces and language models share another. Sections compare studies by approach and no longer list them one by one.
 - The abstract contains no result numbers. The centre is machine learning and deep learning. Language models are the last stage.
-- Six tables and ten figures on 24 pages. New: the evidence map (Figure 2), simulated faults to a real engine (Figure 6), one model under two tests (Figure 7), easier against harder tests (Figure 10). The former Tables V to IX became one integrated comparison.
+- Six tables and ten figures on 25 pages, all A4 portrait. Table text is at least 9 pt and figure text about 8 pt or larger. New: the evidence map (Figure 2), simulated faults to a real engine (Figure 6), one model under two tests (Figure 7), easier against harder tests (Figure 10). The former Tables V to IX became one integrated comparison.
 - The reporting checklist was kept and extended by a column for what each stage hands over to the next.
 
 ## What is new in this survey

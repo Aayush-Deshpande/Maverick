@@ -326,7 +326,7 @@ The evidence for this stage comes mostly from bearings, ships and simulated proc
 
 ## 8. Integrated comparative analysis
 
-The previous sections followed the path of the data. We now look across it and ask what the evidence says about the chain as a whole. Table V, at the end of this section, summarizes the application studies by stage, with the origin of their data, the method, the test, the main finding, the main limitation and the relevance for UAV engine monitoring.
+The previous sections followed the path of the data. We now look across it and ask what the evidence says about the chain as a whole. Table V, at the end of this section, summarizes the application studies by stage, with the origin of their data, the method, the test, the main finding, the main limitation and the relevance for UAV engine monitoring. The second line in a cell, set in italics, gives the test and the relevance.
 
 ### 8.1 Performance depends on how new the test data are
 
@@ -361,45 +361,45 @@ Individual studies rarely examine what one stage does to the next. A reconstruct
 
 **Table V. Integrated comparison of the reviewed studies along the path from telemetry to maintenance**
 
-|Study|Data and labels|Method|Test and measure|Main finding|Limitation|Relevance to UAV engines|
-|---|---|---|---|---|---|---|
-|*Telemetry and digital twin*|||||||
-|Kapteyn et al. [1]|UAV wing tests, simulated damage in flight|Probabilistic graphical model|Demonstration on one aircraft|State estimate can guide the next action|No engine, synthetic damage|Pattern for a twin that is updated|
-|Reis and Reis [17]|UAV logs with added faults|Spline repair, LSTM autoencoder, isolation forest|Accuracy, run time on small computers|Repair and detection can run on board|Synthetic faults|UAV telemetry, on-board use|
-|Arias Chao et al. [24]|Real flight conditions, simulated turbofan wear|Data set|128 simulated engines|Complete life histories|Modelled wear law|Benchmark for methods only|
-|*Anomaly detection*|||||||
-|Grigore-Müler and Costea [25]|Simulated light aircraft|Autoencoder, LSTM and rules|False flags on healthy flights|Deep and classical detectors equal|Detectors not compared on faults|Piston aircraft, simulated|
-|Erdem et al. [21]|Four airline flights, healthy|Seven regression models|Random split and unseen flight|Error more than doubles on unseen flight|One route, four aircraft|Shows how to test a reference model|
-|Khattak et al. [26]|Recorded piston aircraft flights|LSTM with several branches|Error 120 s ahead|History improves the forecast|Event defined by a limit|Real piston engine signals|
-|Sezgin [27]|47 UAV flights with induced failures|Federated LSTM forecaster|Unseen flights and sessions, alarms per hour|Waiting lowers false alarms and adds delay|Short healthy time, sudden failures|UAV flights, no piston engine|
-|Yan et al. [28]|Simulated turbofans and airline recordings|Graph network with attention|F1 on both sources|Performance lower on real data|Five abnormal test flights|Value of sensor relations|
-|Mudasir et al. [30]|Simulated chemical plant|Convolutional forecaster, conformal threshold|Partial and complete recordings|False alarms rise in unseen healthy operation|Other domain|Principle of calibration|
-|Upadrashta and Wijaya [29]|Ship diesel engine with induced faults|Stacked autoencoder, support vector machine|Balanced accuracy for each fault|One fault found almost always, another often missed|One engine|Real turbocharged piston engine|
-|Nogueira et al. [31]|Simulated and real wind turbines|Four detectors with waiting time|False alarms and delay|Same trade-off for all detectors|Other domain|Principle of persistence|
-|*Fault diagnosis*|||||||
-|Li et al. [22]|UAV engine with created faults|Vibration images, pre-trained ResNet-18|Random split, accuracy|Transfer from images is possible|Very small test set, same recordings|Direct UAV engine evidence|
-|Phoulady and Phoulady [19]|379 marked piston aircraft flights|XGBoost and convolutional networks|Points and events, F1|Signatures can be located, events are fragmented|One annotator, no repair records|Real piston engine logs|
-|Karkadakattil [32]|Simulated UAV telemetry|Random forest with SHAP|Random split of windows|Transparent complete pipeline|Same generator for training and test|UAV platform, simulated|
-|Wei et al. [15]|Simulated light aircraft, 19 faults|Twin residuals with several networks|24 combinations, F1|Input matters more than classifier|Simulated, manuscript version|Closest to a twin-based diagnosis|
-|Karhinen et al. [33]|Simulated faults, real gas engine|Convolutional network with adaptation|Test on the real engine|Adaptation and healthy data close the gap|One real fault|Real piston engine, transfer from simulation|
-|Heddoub et al. [16]|Valve benchmark and simulated plant|Conformal regions for each known fault|Rejection of unseen faults|Unknown faults rejected, most rejections are ordinary|Other domain|Principle for unknown faults|
-|Yuan et al. [34]|634 written engine fault records|Bayesian network with graph attention|Rank of the true cause|Knowledge helps with rare causes|Random split of records|Aircraft engines, no telemetry|
-|*Prognostics*|||||||
-|He et al. [23]|UAV engine run until worn out|Convolutions and Transformer|Random halves of one life history|Wear is visible in the sensors|One engine history, relative life label|Direct UAV engine evidence|
-|Özcan [35]|Simulated turbofans|Boosted trees with SHAP|Official and time-ordered split|Worse than a constant guess in the strict test|Benchmark only|Warning about test design|
-|Wu et al. [20]|Simulated turbofans|Modified Transformer, 3D twin|Error on four subsets|Lower error than recurrent networks|No test with users|Link from model to display|
-|Lang et al. [36]|Simulated turbofans|Mamba ensemble, conformal intervals|Coverage, also for single engines|Average coverage can hide one engine|Benchmark only|Uncertainty for the single engine|
-|Jiang et al. [37]|Simulated turbofans|Forecasts with expert weights|Health grade in four levels|Expert indicators help several models|No UAV engine data despite the title|Health grading|
-|Xue et al. [38]|Simulated turbofans|Transformer with LSTM, alarm threshold|Cost for different thresholds|Best threshold depends on model error and costs|Assumed costs|From forecast to maintenance plan|
-|Tang [18]|Simulated turbofans, missing sensors|Generative repair and predictor|Error with and without repair|Repair keeps the forecast usable|Failed sensor must be known|Robustness to sensor loss|
-|*Intelligent assistance*|||||||
-|Xie et al. [39]|UAV fault records and manuals|RAG with text and graph search|Agreement with reference answers|Fewer unsupported answers|No check of the repair itself|UAV maintenance records|
-|Zhu et al. [40]|Bearing data and a manual|Question routing with RAG|140 constructed questions|Right source, not always right page|Other domain|Separates state and manual questions|
-|Di Maggio [41]|Bearing demonstration data|LLM with analysis tools|Demonstration|Every step can be repeated|No accuracy measured|Principle of traceable tools|
-|Maione et al. [42]|Ship data with added faults|Transformer autoencoder and LLM|Four added faults|Monitoring runs without the LLM|Few artificial faults|Principle of separation|
-|Papacharalampopoulos et al. [43]|Simulated processes|Twin-based control with an LLM log|Control error with and without LLM|LLM does not change the control|Text quality not measured|Principle of separation|
-|Fahim et al. [44]|Two bearing data sets|LLM agents checked by rules|Diagnosis and statements in reports|Correct numbers in false statements|Other domain|Need to check claims|
-|Galitsky and Rybalov [45]|500 constructed scenarios|Logic with rival explanations|F1 for false explanations|Rival causes reveal weak claims|Constructed cases|Principle of claim checking|
+|Study|Data and labels|Method<br>Test and measure|Main finding|Limitation<br>Relevance to UAV engines|
+|---|---|---|---|---|
+|*Telemetry and digital twin*|||||
+|Kapteyn et al. [1]|UAV wing tests, simulated damage in flight|Probabilistic graphical model<br>Demonstration on one aircraft|State estimate can guide the next action|No engine, synthetic damage<br>Pattern for a twin that is updated|
+|Reis and Reis [17]|UAV logs with added faults|Spline repair, LSTM autoencoder, isolation forest<br>Accuracy, run time on small computers|Repair and detection can run on board|Synthetic faults<br>UAV telemetry, on-board use|
+|Arias Chao et al. [24]|Real flight conditions, simulated turbofan wear|Data set<br>128 simulated engines|Complete life histories|Modelled wear law<br>Benchmark for methods only|
+|*Anomaly detection*|||||
+|Grigore-Müler and Costea [25]|Simulated light aircraft|Autoencoder, LSTM and rules<br>False flags on healthy flights|Deep and classical detectors equal|Detectors not compared on faults<br>Piston aircraft, simulated|
+|Erdem et al. [21]|Four airline flights, healthy|Seven regression models<br>Random split and unseen flight|Error more than doubles on unseen flight|One route, four aircraft<br>Shows how to test a reference model|
+|Khattak et al. [26]|Recorded piston aircraft flights|LSTM with several branches<br>Error 120 s ahead|History improves the forecast|Event defined by a limit<br>Real piston engine signals|
+|Sezgin [27]|47 UAV flights with induced failures|Federated LSTM forecaster<br>Unseen flights and sessions, alarms per hour|Waiting lowers false alarms and adds delay|Short healthy time, sudden failures<br>UAV flights, no piston engine|
+|Yan et al. [28]|Simulated turbofans and airline recordings|Graph network with attention<br>F1 on both sources|Performance lower on real data|Five abnormal test flights<br>Value of sensor relations|
+|Mudasir et al. [30]|Simulated chemical plant|Convolutional forecaster, conformal threshold<br>Partial and complete recordings|False alarms rise in unseen healthy operation|Other domain<br>Principle of calibration|
+|Upadrashta and Wijaya [29]|Ship diesel engine with induced faults|Stacked autoencoder, support vector machine<br>Balanced accuracy for each fault|One fault found almost always, another often missed|One engine<br>Real turbocharged piston engine|
+|Nogueira et al. [31]|Simulated and real wind turbines|Four detectors with waiting time<br>False alarms and delay|Same trade-off for all detectors|Other domain<br>Principle of persistence|
+|*Fault diagnosis*|||||
+|Li et al. [22]|UAV engine with created faults|Vibration images, pre-trained ResNet-18<br>Random split, accuracy|Transfer from images is possible|Very small test set, same recordings<br>Direct UAV engine evidence|
+|Phoulady and Phoulady [19]|379 marked piston aircraft flights|XGBoost and convolutional networks<br>Points and events, F1|Signatures can be located, events are fragmented|One annotator, no repair records<br>Real piston engine logs|
+|Karkadakattil [32]|Simulated UAV telemetry|Random forest with SHAP<br>Random split of windows|Transparent complete pipeline|Same generator for training and test<br>UAV platform, simulated|
+|Wei et al. [15]|Simulated light aircraft, 19 faults|Twin residuals with several networks<br>24 combinations, F1|Input matters more than classifier|Simulated, manuscript version<br>Closest to a twin-based diagnosis|
+|Karhinen et al. [33]|Simulated faults, real gas engine|Convolutional network with adaptation<br>Test on the real engine|Adaptation and healthy data close the gap|One real fault<br>Real piston engine, transfer from simulation|
+|Heddoub et al. [16]|Valve benchmark and simulated plant|Conformal regions for each known fault<br>Rejection of unseen faults|Unknown faults rejected, most rejections are ordinary|Other domain<br>Principle for unknown faults|
+|Yuan et al. [34]|634 written engine fault records|Bayesian network with graph attention<br>Rank of the true cause|Knowledge helps with rare causes|Random split of records<br>Aircraft engines, no telemetry|
+|*Prognostics*|||||
+|He et al. [23]|UAV engine run until worn out|Convolutions and Transformer<br>Random halves of one life history|Wear is visible in the sensors|One engine history, relative life label<br>Direct UAV engine evidence|
+|Özcan [35]|Simulated turbofans|Boosted trees with SHAP<br>Official and time-ordered split|Worse than a constant guess in the strict test|Benchmark only<br>Warning about test design|
+|Wu et al. [20]|Simulated turbofans|Modified Transformer, 3D twin<br>Error on four subsets|Lower error than recurrent networks|No test with users<br>Link from model to display|
+|Lang et al. [36]|Simulated turbofans|Mamba ensemble, conformal intervals<br>Coverage, also for single engines|Average coverage can hide one engine|Benchmark only<br>Uncertainty for the single engine|
+|Jiang et al. [37]|Simulated turbofans|Forecasts with expert weights<br>Health grade in four levels|Expert indicators help several models|No UAV engine data despite the title<br>Health grading|
+|Xue et al. [38]|Simulated turbofans|Transformer with LSTM, alarm threshold<br>Cost for different thresholds|Best threshold depends on model error and costs|Assumed costs<br>From forecast to maintenance plan|
+|Tang [18]|Simulated turbofans, missing sensors|Generative repair and predictor<br>Error with and without repair|Repair keeps the forecast usable|Failed sensor must be known<br>Robustness to sensor loss|
+|*Intelligent assistance*|||||
+|Xie et al. [39]|UAV fault records and manuals|RAG with text and graph search<br>Agreement with reference answers|Fewer unsupported answers|No check of the repair itself<br>UAV maintenance records|
+|Zhu et al. [40]|Bearing data and a manual|Question routing with RAG<br>140 constructed questions|Right source, not always right page|Other domain<br>Separates state and manual questions|
+|Di Maggio [41]|Bearing demonstration data|LLM with analysis tools<br>Demonstration|Every step can be repeated|No accuracy measured<br>Principle of traceable tools|
+|Maione et al. [42]|Ship data with added faults|Transformer autoencoder and LLM<br>Four added faults|Monitoring runs without the LLM|Few artificial faults<br>Principle of separation|
+|Papacharalampopoulos et al. [43]|Simulated processes|Twin-based control with an LLM log<br>Control error with and without LLM|LLM does not change the control|Text quality not measured<br>Principle of separation|
+|Fahim et al. [44]|Two bearing data sets|LLM agents checked by rules<br>Diagnosis and statements in reports|Correct numbers in false statements|Other domain<br>Need to check claims|
+|Galitsky and Rybalov [45]|500 constructed scenarios|Logic with rival explanations<br>F1 for false explanations|Rival causes reveal weak claims|Constructed cases<br>Principle of claim checking|
 
 ## 9. Research gaps and challenges
 
