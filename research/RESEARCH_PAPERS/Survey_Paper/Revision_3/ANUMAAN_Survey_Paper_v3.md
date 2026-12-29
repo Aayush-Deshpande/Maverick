@@ -87,7 +87,7 @@ For every application study we recorded the source of the data, the origin of th
 
 ![Figure 2](FIGURES/Fig2.png)
 
-**Figure 2.** Evidence map of the 32 application studies. Each study appears once, at its main stage. The distance from a real UAV engine grows from left to right.
+**Figure 2.** Evidence map of the 32 application studies. Large numbers count the studies, and each study appears once, at its main stage. A zero means that none of the 32 studies falls into that field. The distance from a real UAV engine grows from left to right.
 
 Two of the 32 studies use a UAV engine on a test stand. One belongs to diagnosis and one to life prediction. The other fields of that column are empty, including the one for anomaly detection. We return to the map in Section 9, after the individual stages have been discussed.
 

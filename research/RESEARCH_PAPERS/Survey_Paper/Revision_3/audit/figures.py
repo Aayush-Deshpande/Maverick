@@ -53,7 +53,7 @@ for j,(n,r) in enumerate(rows):
  for k,c in enumerate(r):
   X0=x0+cw*k+3;rect(X0,y+3,cw-6,rh-6,shade[len(c)])
   if not c:
-   parts.append(f'<rect x="{X0}" y="{y+3}" width="{cw-6}" height="{rh-6}" fill="none" stroke="#b9c6ce" stroke-width="2" stroke-dasharray="6 5"/>');label(X0+cw/2-3,y+rh/2+7,'no study',180,'#5d6f7b',False,20);continue
+   parts.append(f'<rect x="{X0}" y="{y+3}" width="{cw-6}" height="{rh-6}" fill="none" stroke="#b9c6ce" stroke-width="2" stroke-dasharray="6 5"/>');label(X0+cw/2-3,y+rh/2+7,'0',180,'#5d6f7b',False,28);continue
   label(X0+cw/2-3,y+(34 if len(c)>3 else 44),str(len(c)),100,navy,True,28)
   v=sorted(map(ref,c));txt=[', '.join(f'[{i}]' for i in v[:3]),', '.join(f'[{i}]' for i in v[3:])]
   for q,w in enumerate(z for z in txt if z):label(X0+cw/2-3,y+(60 if len(c)>3 else 74)+q*24,w,cw-10,navy,False,18)
