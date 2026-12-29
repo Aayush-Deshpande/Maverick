@@ -1,0 +1,5 @@
+# The papers belong to their publishers and are large (over 400 MB). They stay on the computer only.
+# Every paper has study notes (Paper_Notes), a DOI in References.md, and its file name in papers/PAPERS.md.
+papers/**/*.pdf
+*/Papers/*.pdf
+~$*

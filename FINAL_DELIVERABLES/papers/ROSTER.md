@@ -1,0 +1,95 @@
+# Paper roster
+
+All 64 papers of the survey, divided between the four members like in research/papers. In each folder 01 to 05 are the main papers with one slide each, 06 to 08 are the short mentions on the slide "We also used", and the rest belongs to the same topic. Ref. is the number in the survey.
+
+## M1 Digital Twin and Fly-Inspired AI: Aayush Deshpande (RBT24CB045)
+
+Question: What should a healthy engine look like right now?
+
+| # | Role | Title | Authors | Journal | Ref. | File |
+|---|---|---|---|---|---|---|
+| 01 | main paper | A probabilistic graphical model foundation for enabling predictive digital twins at scale | Kapteyn et al. 2021 | Nature Computational Science | [1] | [PDF](Aayush_Deshpande/01_A_probabilistic_graphical_model_foundation_for_enabling_predictive_digital_twins_at_scal.pdf) |
+| 02 | main paper | An intelligent fault diagnosis method for general aviation aircraft based on multi-fidelity digital twin with LLM-driven multi-agent calibration and hybrid-provenance failure-mode knowledge injection | Wei et al. 2026 | Chinese Journal of Aeronautics | [8] | [PDF](Aayush_Deshpande/02_An_intelligent_fault_diagnosis_method_for_general_aviation_aircraft_based_on_multi_fidel.pdf) |
+| 03 | main paper | Virtual sensing-enabled digital twin framework for real-time monitoring of nuclear systems leveraging deep neural operators | Hossain et al. 2025 | npj Materials Degradation | [15] | [PDF](Aayush_Deshpande/03_Virtual_sensing_enabled_digital_twin_framework_for_real_time_monitoring_of_nuclear_syste.pdf) |
+| 04 | main paper | Magnetic control of tokamak plasmas through deep reinforcement learning | Degrave et al. 2022 | Nature | [42] | [PDF](Aayush_Deshpande/04_Magnetic_control_of_tokamak_plasmas_through_deep_reinforcement_learning.pdf) |
+| 05 | main paper | A neural data structure for novelty detection | Dasgupta et al. 2018 | Proceedings of the National Academy of Sciences | [34] | [PDF](Aayush_Deshpande/05_A_neural_data_structure_for_novelty_detection.pdf) |
+| 06 | also used | Whole-body physics simulation of fruit fly locomotion | Vaxenburg et al. 2025 | Nature | [32] | [PDF](Aayush_Deshpande/06_Whole_body_physics_simulation_of_fruit_fly_locomotion.pdf) |
+| 07 | also used | Edge-Based Real-Time Fault Detection in UAV Systems via B-Spline Telemetry Reconstruction and Lightweight Hybrid AI | Reis and Reis 2025 | Sensors | [13] | [PDF](Aayush_Deshpande/07_Edge_Based_Real_Time_Fault_Detection_in_UAV_Systems_via_B_Spline_Telemetry_Reconstructio.pdf) |
+| 08 | also used | Life prediction and health assessment of aero-engine gas path using digital twin and deep learning | Wu et al. 2025 | Complex & Intelligent Systems | [17] | [PDF](Aayush_Deshpande/08_Life_prediction_and_health_assessment_of_aero_engine_gas_path_using_digital_twin_and_dee.pdf) |
+| 09 | same topic | Hardware–Software Co-Optimized Lightweight Real-Time CAN Intrusion Detection and Prevention System for ECUs | Jang et al. 2026 | Electronics | [12] | [PDF](Aayush_Deshpande/09_Hardware_Software_Co_Optimized_Lightweight_Real_Time_CAN_Intrusion_Detection_and_Prevent.pdf) |
+| 10 | same topic | A neural algorithm for a fundamental computing problem | Dasgupta et al. 2017 | Science | [33] | [PDF](Aayush_Deshpande/10_A_neural_algorithm_for_a_fundamental_computing_problem.pdf) |
+| 11 | same topic | Cognitive Supervisory Control with LLM Reasoning Agent for Fault-Tolerant Process Systems: A Digital Twin Perspective | Papacharalampopoulos et al. 2026 | Processes | [62] | [PDF](Aayush_Deshpande/11_Cognitive_Supervisory_Control_with_LLM_Reasoning_Agent_for_Fault_Tolerant_Process_System.pdf) |
+| 12 | same topic | Fault Diagnosis and Prognosis of Satellites and Unmanned Aerial Vehicles: A Review | Hedayati et al. 2024 | Applied Sciences | [4] | [PDF](Aayush_Deshpande/12_Fault_Diagnosis_and_Prognosis_of_Satellites_and_Unmanned_Aerial_Vehicles_A_Review.pdf) |
+| 13 | same topic | Integrating Digital Twins, Data Management and Artificial Intelligence for Predictive Maintenance in Aviation: A Comprehensive Review | Mehdipour et al. 2026 | Digital Twins and Applications | [5] | not on disk |
+
+## M2 Anomaly Detection: Prasad Bhalerao (RBT24CB026)
+
+Question: Is this difference real, and when should an alarm sound?
+
+| # | Role | Title | Authors | Journal | Ref. | File |
+|---|---|---|---|---|---|---|
+| 01 | main paper | Machine Learning Baselines of Engine Fuel Flow and Exhaust Gas Temperature Validated on Unseen Boeing 747-400F Flights | Erdem et al. 2026 | Aerospace | [20] | [PDF](Prasad_Bhalerao/01_Machine_Learning_Baselines_of_Engine_Fuel_Flow_and_Exhaust_Gas_Temperature_Validated_on.pdf) |
+| 02 | main paper | Distributed digital twins for health monitoring: resource constrained aero-engine fleet management | Hartwell et al. 2024 | The Aeronautical Journal | [18] | [PDF](Prasad_Bhalerao/02_Distributed_digital_twins_for_health_monitoring_resource_constrained_aero_engine_fleet_m.pdf) |
+| 03 | main paper | Multi-modal LSTM network for anomaly prediction in piston engine aircraft | Khattak et al. 2024 | Heliyon | [26] | [PDF](Prasad_Bhalerao/03_Multi_modal_LSTM_network_for_anomaly_prediction_in_piston_engine_aircraft.pdf) |
+| 04 | main paper | A Physics-Guided Spatio-Temporal Attention Graph Network for Unsupervised Aircraft Engine Anomaly Detection | Yan et al. 2026 | Mathematics | [28] | [PDF](Prasad_Bhalerao/04_A_Physics_Guided_Spatio_Temporal_Attention_Graph_Network_for_Unsupervised_Aircraft_Engin.pdf) |
+| 05 | main paper | Federated Flight Anomaly Detection with Self-Supervised Forecasting: A Flight-Disjoint Evaluation | Sezgin 2026 | Sensors | [27] | [PDF](Prasad_Bhalerao/05_Federated_Flight_Anomaly_Detection_with_Self_Supervised_Forecasting_A_Flight_Disjoint_Ev.pdf) |
+| 06 | also used | Anomaly Detection in Wind Turbines: Persistence-Based Alarm Confirmation for False-Alarm Mitigation and Detection-Latency Trade-Offs | Nogueira et al. 2026 | Sensors | [38] | [PDF](Prasad_Bhalerao/06_Anomaly_Detection_in_Wind_Turbines_Persistence_Based_Alarm_Confirmation_for_False_Alarm.pdf) |
+| 07 | also used | RBC-AD: conformal anomaly detection with explicit false-alarm control for the Tennessee Eastman Process | Mudasir et al. 2026 | Connection Science | [37] | [PDF](Prasad_Bhalerao/07_RBC_AD_conformal_anomaly_detection_with_explicit_false_alarm_control_for_the_Tennessee_E.pdf) |
+| 08 | also used | Detecting Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic Thresholding | Hundman et al. 2018 | Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining | [39] | [PDF](Prasad_Bhalerao/08_Detecting_Spacecraft_Anomalies_Using_LSTMs_and_Nonparametric_Dynamic_Thresholding.pdf) |
+| 09 | same topic | Hybrid Deep Learning and Decision-Logic Framework for Predictive Health Monitoring of General Aviation Aircraft | Grigore-Müler and Costea 2026 | Technologies | [24] | [PDF](Prasad_Bhalerao/09_Hybrid_Deep_Learning_and_Decision_Logic_Framework_for_Predictive_Health_Monitoring_of_Ge.pdf) |
+| 10 | same topic | A Comparative Study of Unsupervised Deep Learning Methods for Anomaly Detection in Flight Data | Jasra et al. 2025 | Aerospace | [29] | [PDF](Prasad_Bhalerao/10_A_Comparative_Study_of_Unsupervised_Deep_Learning_Methods_for_Anomaly_Detection_in_Fligh.pdf) |
+| 11 | same topic | AI/ML Based Anomaly Detection and Fault Diagnosis of Turbocharged Marine Diesel Engines: Experimental Study on Engine of an Operational Vessel | Upadrashta and Wijaya 2025 | Information | [31] | [PDF](Prasad_Bhalerao/11_AI_ML_Based_Anomaly_Detection_and_Fault_Diagnosis_of_Turbocharged_Marine_Diesel_Engines.pdf) |
+| 12 | same topic | On Cost-Effectiveness of Language Models for Time Series Anomaly Detection | Yassine et al. 2026 | Information | [30] | [PDF](Prasad_Bhalerao/12_On_Cost_Effectiveness_of_Language_Models_for_Time_Series_Anomaly_Detection.pdf) |
+| 13 | same topic | A Model-Based Anomaly Detection Approach for Analyzing Streaming Aircraft Engine Measurement Data | Simon and Rinehart 2014 | Proceedings of ASME Turbo Expo 2014 | [19] | [PDF](Prasad_Bhalerao/13_A_Model_Based_Anomaly_Detection_Approach_for_Analyzing_Streaming_Aircraft_Engine_Measure.pdf) |
+| 14 | same topic | Towards a Rigorous Evaluation of Time-Series Anomaly Detection | Kim et al. 2022 | Proceedings of the AAAI Conference on Artificial Intelligence | [40] | [PDF](Prasad_Bhalerao/14_Towards_a_Rigorous_Evaluation_of_Time_Series_Anomaly_Detection.pdf) |
+| 15 | same topic | Testing for outliers with conformal p-values | Bates et al. 2023 | The Annals of Statistics | [36] | [PDF](Prasad_Bhalerao/15_Testing_for_outliers_with_conformal_p_values.pdf) |
+| 16 | same topic | Flight Data Anomaly Detection for General Aviation: Evidence Requirements for Performance Degradation Assessment and Continuing Airworthiness-A Review | Wang et al. 2026 | Electronics | [3] | [PDF](Prasad_Bhalerao/16_Flight_Data_Anomaly_Detection_for_General_Aviation_Evidence_Requirements_for_Performance.pdf) |
+| 17 | same topic | Deep Learning-Assisted Unmanned Aerial Vehicle Flight Data Anomaly Detection: A Review | Yang et al. 2024 | IEEE Sensors Journal | [2] | not on disk |
+| 18 | same topic | Long Short-Term Memory | Hochreiter and Schmidhuber 1997 | Neural Computation | [25] | not on disk |
+
+## M3 Fault Diagnosis and AI Assistant: Krushna Bade (RBT24CB002)
+
+Question: What is the likely cause, and can the explanation be trusted?
+
+| # | Role | Title | Authors | Journal | Ref. | File |
+|---|---|---|---|---|---|---|
+| 01 | main paper | Retrospective Detection and Temporal Localization of Sensor-Fault and Valve-Sticking Signatures in Piston Aircraft Flight Logs | Phoulady and Phoulady 2026 | IEEE Access | [16] | [PDF](Krushna_Bade/01_Retrospective_Detection_and_Temporal_Localization_of_Sensor_Fault_and_Valve_Sticking_Sig.pdf) |
+| 02 | main paper | Research on a Small-Sample Fault Diagnosis Method for UAV Engines Based on an MSSST and ACS-BPNN Optimized Deep Convolutional Network | Li et al. 2024 | Processes | [10] | [PDF](Krushna_Bade/02_Research_on_a_Small_Sample_Fault_Diagnosis_Method_for_UAV_Engines_Based_on_an_MSSST_and.pdf) |
+| 03 | main paper | Data-driven torsional vibration-based fault diagnosis of large internal combustion engines without real fault data | Karhinen et al. 2026 | Engineering Applications of Artificial Intelligence | [44] | [PDF](Krushna_Bade/03_Data_driven_torsional_vibration_based_fault_diagnosis_of_large_internal_combustion_engin.pdf) |
+| 04 | main paper | An intelligent guided troubleshooting method for aircraft based on HybirdRAG | Xie et al. 2025 | Scientific Reports | [57] | [PDF](Krushna_Bade/04_An_intelligent_guided_troubleshooting_method_for_aircraft_based_on_HybirdRAG.pdf) |
+| 05 | main paper | Bearing Fault Diagnosis with Tool-Augmented LLM Agents: A Rule-Verified Multi-Agent System for Collaborative Manufacturing | Fahim et al. 2026 | Information | [63] | [PDF](Krushna_Bade/05_Bearing_Fault_Diagnosis_with_Tool_Augmented_LLM_Agents_A_Rule_Verified_Multi_Agent_Syste.pdf) |
+| 06 | also used | Physics-Informed Telemetry Simulation and Shap-Based Explainable Machine Learning for Multi-Sensor UAV Fault Diagnosis | Karkadakattil 2026 | Transactions on Aerospace Research | [41] | [PDF](Krushna_Bade/06_Physics_Informed_Telemetry_Simulation_and_Shap_Based_Explainable_Machine_Learning_for_Mu.pdf) |
+| 07 | also used | Improved bayesian network with graph attention and prior algorithm for aircraft engine fault root cause analysis | Yuan et al. 2026 | Scientific Reports | [45] | [PDF](Krushna_Bade/07_Improved_bayesian_network_with_graph_attention_and_prior_algorithm_for_aircraft_engine_f.pdf) |
+| 08 | also used | Measuring Domain Shift in Vibration Signals to Improve Cross-Domain Diagnosis of Piston Aero Engine Faults | Shen et al. 2024 | Processes | [21] | [PDF](Krushna_Bade/08_Measuring_Domain_Shift_in_Vibration_Signals_to_Improve_Cross_Domain_Diagnosis_of_Piston.pdf) |
+| 09 | same topic | Acoustic emission-based intelligent identification of piston aero-engine ignition advance angle anomalies | Yang et al. 2023 | Scientific Reports | [22] | not on disk |
+| 10 | same topic | Acoustic Fault Diagnosis in UAV Propulsion Systems Using GA-Optimized Bio-Inspired Liquid Neural Networks | Aslan and Altinors 2026 | Biomimetics | [35] | [PDF](Krushna_Bade/10_Acoustic_Fault_Diagnosis_in_UAV_Propulsion_Systems_Using_GA_Optimized_Bio_Inspired_Liqui.pdf) |
+| 11 | same topic | Class-conditional conformal prediction with discriminant-analysis backbones for reliable open-set fault diagnosis in safety-critical industrial systems | Heddoub et al. 2026 | Journal of Process Control | [9] | [PDF](Krushna_Bade/11_Class_conditional_conformal_prediction_with_discriminant_analysis_backbones_for_reliable.pdf) |
+| 12 | same topic | A Generalized Convolutional Neural Network Model Trained on Simulated Data for Fault Diagnosis in a Wide Range of Bearing Designs | Kiakojouri and Wang 2025 | Sensors | [43] | [PDF](Krushna_Bade/12_A_Generalized_Convolutional_Neural_Network_Model_Trained_on_Simulated_Data_for_Fault_Dia.pdf) |
+| 13 | same topic | A Digital-Twin-Based and RAG-Based LLM Agent Framework for Intelligent Bearing Diagnosis and Maintenance | Zhu et al. 2026 | Applied Sciences | [58] | [PDF](Krushna_Bade/13_A_Digital_Twin_Based_and_RAG_Based_LLM_Agent_Framework_for_Intelligent_Bearing_Diagnosis.pdf) |
+| 14 | same topic | Predictive Maintenance MCP: An Open-Source Framework for Bridging Large Language Models and Industrial Condition Monitoring via the Model Context Protocol | Di Maggio 2026 | Applied Sciences | [60] | [PDF](Krushna_Bade/14_Predictive_Maintenance_MCP_An_Open_Source_Framework_for_Bridging_Large_Language_Models_a.pdf) |
+| 15 | same topic | Agentic AI for autonomous condition monitoring and predictive maintenance of marine vessels | Maione et al. 2026 | Ocean Engineering | [61] | [PDF](Krushna_Bade/15_Agentic_AI_for_autonomous_condition_monitoring_and_predictive_maintenance_of_marine_vess.pdf) |
+| 16 | same topic | Neuro-Symbolic Verification for Preventing LLM Hallucinations in Process Control | Galitsky and Rybalov 2026 | Processes | [64] | [PDF](Krushna_Bade/16_Neuro_Symbolic_Verification_for_Preventing_LLM_Hallucinations_in_Process_Control.pdf) |
+| 17 | same topic | A Unified Approach to Interpreting Model Predictions | Lundberg and Lee 2017 |  | [46] | not on disk |
+| 18 | same topic | Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead | Rudin 2019 | Nature Machine Intelligence | [48] | [PDF](Krushna_Bade/18_Stop_explaining_black_box_machine_learning_models_for_high_stakes_decisions_and_use_inte.pdf) |
+| 19 | same topic | Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks | Lewis et al. 2020 |  | [56] | [PDF](Krushna_Bade/19_Retrieval_Augmented_Generation_for_Knowledge_Intensive_NLP_Tasks.pdf) |
+| 20 | same topic | ReAct: Synergizing Reasoning and Acting in Language Models | Yao et al. 2023 |  | [59] | [PDF](Krushna_Bade/20_ReAct_Synergizing_Reasoning_and_Acting_in_Language_Models.pdf) |
+| 21 | same topic | A Review of Fault Diagnosis Methods: From Traditional Machine Learning to Large Language Model Fusion Paradigm | Nie et al. 2026 | Sensors | [6] | [PDF](Krushna_Bade/21_A_Review_of_Fault_Diagnosis_Methods_From_Traditional_Machine_Learning_to_Large_Language.pdf) |
+| 22 | same topic | Toward Autonomous LLM-Based AI Agents for Predictive Maintenance: State of the Art, Challenges, and Future Perspectives | Di Maggio 2025 | Applied Sciences | [7] | [PDF](Krushna_Bade/22_Toward_Autonomous_LLM_Based_AI_Agents_for_Predictive_Maintenance_State_of_the_Art_Challe.pdf) |
+
+## M4 Remaining Life and Decision: Suyash Deshmukh (RBT24CB022)
+
+Question: How long will it last, and what should be done?
+
+| # | Role | Title | Authors | Journal | Ref. | File |
+|---|---|---|---|---|---|---|
+| 01 | main paper | Interpretable ensemble remaining useful life prediction enables dynamic maintenance scheduling for aircraft engines | Özcan 2025 | Scientific Reports | [47] | [PDF](Suyash_Deshmukh/01_Interpretable_ensemble_remaining_useful_life_prediction_enables_dynamic_maintenance_sche.pdf) |
+| 02 | main paper | Multi-Sensor Ensembles With Uncertainty-Adaptive Conformal Calibration for Aero-Engine Remaining Useful Life Prediction | Lang et al. 2026 | IEEE Access | [49] | [PDF](Suyash_Deshmukh/02_Multi_Sensor_Ensembles_With_Uncertainty_Adaptive_Conformal_Calibration_for_Aero_Engine_R.pdf) |
+| 03 | main paper | A deep learning framework for remaining useful life prediction of turbofan engines with partial sensor failure | Tang 2026 | PLOS One | [14] | [PDF](Suyash_Deshmukh/03_A_deep_learning_framework_for_remaining_useful_life_prediction_of_turbofan_engines_with.pdf) |
+| 04 | main paper | A Multi-Sensor Fusion-Based Remaining Useful Life Prediction Model for UAV Engines | He et al. 2026 | Drones | [11] | [PDF](Suyash_Deshmukh/04_A_Multi_Sensor_Fusion_Based_Remaining_Useful_Life_Prediction_Model_for_UAV_Engines.pdf) |
+| 05 | main paper | Predictive maintenance programs for aircraft engines based on remaining useful life prediction | Xue et al. 2025 | Scientific Reports | [53] | [PDF](Suyash_Deshmukh/05_Predictive_maintenance_programs_for_aircraft_engines_based_on_remaining_useful_life_pred.pdf) |
+| 06 | also used | Aircraft Engine Run-to-Failure Dataset under Real Flight Conditions for Prognostics and Diagnostics | Arias Chao et al. 2021 | Data | [23] | [PDF](Suyash_Deshmukh/06_Aircraft_Engine_Run_to_Failure_Dataset_under_Real_Flight_Conditions_for_Prognostics_and.pdf) |
+| 07 | also used | Turbofan Engine Remaining Useful Life Prediction with Reliable Prediction Intervals via LSTM-Based Quantile Regression and Conformal Calibration | Diao et al. 2026 | Sensors | [52] | [PDF](Suyash_Deshmukh/07_Turbofan_Engine_Remaining_Useful_Life_Prediction_with_Reliable_Prediction_Intervals_via.pdf) |
+| 08 | also used | Bearing Remaining Useful Life Prediction and Maintenance Decision Support Using a Large Language Model | Wang et al. 2026 | Applied Sciences | [50] | [PDF](Suyash_Deshmukh/08_Bearing_Remaining_Useful_Life_Prediction_and_Maintenance_Decision_Support_Using_a_Large.pdf) |
+| 09 | same topic | Optimal Imperfect Predictive Maintenance Based on Interval Remaining Useful Life Prediction | He et al. 2025 | Eksploatacja i Niezawodność – Maintenance and Reliability | [54] | [PDF](Suyash_Deshmukh/09_Optimal_Imperfect_Predictive_Maintenance_Based_on_Interval_Remaining_Useful_Life_Predict.pdf) |
+| 10 | same topic | Health Status Assessment of Unmanned Aerial Vehicle Engine Based on AHP Enhancement and Multimodal Fusion | Jiang et al. 2026 | Computers, Materials & Continua | [51] | [PDF](Suyash_Deshmukh/10_Health_Status_Assessment_of_Unmanned_Aerial_Vehicle_Engine_Based_on_AHP_Enhancement_and.pdf) |
+| 11 | same topic | Deep learning-stochastic ensemble for RUL prediction and predictive maintenance with dynamic mission abort policies | Faizanbasha A. and Rizwan 2025 | Reliability Engineering & System Safety | [55] | not on disk |
