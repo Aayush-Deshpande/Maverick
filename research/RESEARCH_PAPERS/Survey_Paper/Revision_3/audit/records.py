@@ -12,6 +12,8 @@ M={i:meta(d) for i,d in enumerate(D[:36],1) if i!=35}
 M[39]=meta('10.1214/22-AOS2244')
 for i,title,names,venue,year,url in [(35,'A Unified Approach to Interpreting Model Predictions','Lundberg, Scott M. and Lee, Su-In','Advances in Neural Information Processing Systems 30',2017,'https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html'),(37,'Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks','Lewis, Patrick and Perez, Ethan and Piktus, Aleksandra and Petroni, Fabio and Karpukhin, Vladimir and Goyal, Naman and Küttler, Heinrich and Lewis, Mike and Yih, Wen-tau and Rocktäschel, Tim and Riedel, Sebastian and Kiela, Douwe','Advances in Neural Information Processing Systems 33',2020,'https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html'),(38,'ReAct: Synergizing Reasoning and Acting in Language Models','Yao, Shunyu and Zhao, Jeffrey and Yu, Dian and Du, Nan and Shafran, Izhak and Narasimhan, Karthik and Cao, Yuan','International Conference on Learning Representations',2023,'https://arxiv.org/abs/2210.03629')]:
  M[i]=dict(title=title,authors=names,booktitle=venue,year=str(year),url=url)
+for i,d in {40:'10.1016/j.engappai.2025.113342',41:'10.3390/info17010016',42:'10.1016/j.jprocont.2026.103701',43:'10.32604/cmc.2026.077392',44:'10.1038/s41598-025-19957-w',46:'10.3390/s26020702',47:'10.1038/s41586-025-09029-4'}.items():M[i]=meta(d)
+del M[32]
 M[16]['online']='2026-07-20';M[26]['online']='2026-11-09';M[7]['online']='2024-01-24'
 def full(m):return ', '.join(' '.join(reversed(n.split(', '))) for n in m['authors'].split(' and '))
 def bibliog(order):
@@ -23,7 +25,7 @@ def bibliog(order):
   s=('Faizanbasha A., U. Rizwan' if i==30 else authors)+', “'+m['title']+'”, '+m.get('journal',m.get('booktitle',''))
   for k,prefix in [('volume','vol. '),('number','no. '),('pages','pp. ' if '-' in m.get('pages','') else 'Art. ')]:
    if m.get(k):s+=', '+prefix+m[k]
-  refs.append(f'[{j}] '+s+', '+m['year']+'. '+('doi: '+m['doi']+'.' if 'doi'in m else m['url']))
+  refs.append(f'[{j}] '+s+', '+m['year']+'. '+('https://doi.org/'+m['doi'] if 'doi'in m else m['url']))
   fields={('author' if k=='authors' else k):v for k,v in m.items() if v and k not in ['online','issue_date','registered']}
   bib.append('@'+kind+'{study'+str(i)+',\n'+',\n'.join('  '+k+' = {'+('{'+v+'}' if k=='title' else v).replace('&',r'\&')+'}' for k,v in fields.items())+'\n}')
  save(o/'REFERENCES.bib','\n\n'.join(bib)+'\n')

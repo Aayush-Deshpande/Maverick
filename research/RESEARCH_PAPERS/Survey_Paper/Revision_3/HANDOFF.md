@@ -12,6 +12,6 @@ Rebuilt on 29 December after the brief by Prasad: one connected story from telem
 
 ## Open
 - Wei et al., published version: compare its numbers with the manuscript before submission
-- Full text of the mission-abort study and of Qi et al. (abstracts only)
+- Full text of the mission-abort study (abstract only)
 - Author order, contact email, target journal, rules on AI-assisted text, conference papers in the reference list
 - Read the paper as a team. A supervisor has not reviewed it

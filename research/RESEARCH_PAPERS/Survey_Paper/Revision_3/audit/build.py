@@ -26,11 +26,11 @@ def style(n,size,bold=False,space=6,lead=1.5,align=A.JUSTIFY,before=0,keep=False
  if n in ['Title','Heading 1','Heading 2','Caption','Reference','Equation']:pf.keep_together=True
  if n=='Title':
   for z in st.element.pPr.findall(qn('w:pBdr')):st.element.pPr.remove(z)
-style('Normal',12);style('Title',16,True,9,1.1,A.CENTER,0,True)
-style('Heading 1',14,True,5,1.1,A.LEFT,10,True);style('Heading 2',12,True,4,1.15,A.LEFT,7,True)
-style('Small',11,False,6,1.22);style('Byline',11,False,8,1.1,A.CENTER,0,True)
+style('Normal',11.5,space=5,lead=1.14);style('Title',16,True,9,1.1,A.CENTER,0,True)
+style('Heading 1',13.5,True,4,1.1,A.LEFT,9,True);style('Heading 2',11.5,True,3,1.1,A.LEFT,6,True)
+style('Small',10.5,False,5,1.12);style('Byline',11,False,8,1.1,A.CENTER,0,True)
 style('Caption',10,False,7,1.1,A.LEFT,3,False,'20394B')
-style('Cell',10,False,2,1.08,A.LEFT,2);style('CellS',8.5,False,1,1.0,A.LEFT,1);style('Reference',10.5,False,5,1.08,A.LEFT,0)
+style('Cell',9.5,False,1,1.02,A.LEFT,1);style('CellS',8,False,0.5,1.0,A.LEFT,0.5);style('Reference',9.5,False,3,1.04,A.LEFT,0)
 style('Equation',12,False,7,1.2,A.CENTER,2)
 style('Running',9,False,0,1,A.LEFT,0,False,'455966')
 h=sec.header.paragraphs[0];h.style='Running';h.text='Digital-Twin-Enabled AI for UAV Engine Health Monitoring'
@@ -45,9 +45,9 @@ def table(lines):
  num,caption=lines[0][3:].split('|')
  q=doc.add_paragraph(style='Caption');q.add_run('Table '+num+'. ').bold=True;q.add_run(caption);q.paragraph_format.keep_with_next=True
  n=len(lines[1].split('|'));t=doc.add_table(rows=0,cols=n);t.autofit=False
- widths={3:[1.5,2.33,2.43],4:[1.45,1.4,1.6,1.81],7:[1.25,1.5,1.45,1.45,1.55,1.4,1.35]}[n]
+ widths={3:[1.5,2.33,2.43],4:[1.45,1.45,1.6,1.76],7:[1.25,1.5,1.45,1.45,1.55,1.4,1.35]}[n]
  if lines[1].endswith('|Stage|Section'):widths=[3.75,1.85,.66]
- if lines[1].startswith('Group|'):widths=[1.75,1.7,2.81]
+ if lines[1].startswith('Stage|Report'):widths=[1.0,1.85,1.6,1.81]
  for col,w in zip(t.columns,widths):col.width=Inches(w)
  for j,l in enumerate(lines[1:]):
   rr=t.add_row();pr=rr._tr.get_or_add_trPr();pr.append(OxmlElement('w:cantSplit'))
@@ -60,6 +60,10 @@ def table(lines):
    if grp and k==0:cell.merge(rr.cells[-1])
    if grp:break
  gap=doc.add_paragraph();gap.paragraph_format.space_after=Pt(0);gap.paragraph_format.line_spacing=Pt(7)
+def link(q,url):
+ rid=doc.part.relate_to(url,'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink',is_external=True)
+ e=OxmlElement('w:hyperlink');e.set(qn('r:id'),rid);run=q.add_run(url);run.font.color.rgb=RGBColor.from_string('1F4E79');e.append(run._r);q._p.append(e)
+WIDE={'6':4.7,'7':4.7,'8':5.2,'10':4.9}
 md=[];mode='';rows=[]
 for l in s.splitlines():
  if not l:continue
@@ -70,7 +74,7 @@ for l in s.splitlines():
  if rows:rows.append(l);continue
  if l.startswith('@F '):
   num,cap=l[3:].split('|');pic='FIGURES/Fig'+num+'.png';q=doc.add_paragraph();q.alignment=A.CENTER;q.paragraph_format.keep_with_next=True;q.paragraph_format.line_spacing=1;q.paragraph_format.space_after=Pt(1)
-  shape=q.add_run().add_picture(str(o/pic),width=Inches(6.21));shape._inline.docPr.set('descr',re.sub(r'\s*\[.*?\]','',cap));c=doc.add_paragraph(style='Caption');c.add_run('Figure '+num+'. ').bold=True;c.add_run(cap)
+  shape=q.add_run().add_picture(str(o/pic),width=Inches(WIDE.get(num,6.21)));shape._inline.docPr.set('descr',re.sub(r'\s*\[.*?\]','',cap));c=doc.add_paragraph(style='Caption');c.add_run('Figure '+num+'. ').bold=True;c.add_run(cap)
   md.append('![Figure '+num+']('+pic+')\n\n**Figure '+num+'.** '+cap);continue
  if l in ('@L','@P'):
   ns=doc.add_section(WD_SECTION.NEW_PAGE);wide=l=='@L';ns.orientation=WD_ORIENT.LANDSCAPE if wide else WD_ORIENT.PORTRAIT
@@ -89,9 +93,9 @@ for l in s.splitlines():
  elif l.startswith('@Q '):doc.add_paragraph(l[3:],'Equation')
  elif l.startswith('@K '):q=doc.add_paragraph(style='Small');q.add_run('Keywords: ').bold=True;q.add_run(l[3:]+'.');md[-1]='**Keywords:** '+l[3:]+'.'
  else:doc.add_paragraph(l,'Small' if mode=='Abstract' else 'Normal')
-h=doc.add_heading('References',level=1);h.paragraph_format.page_break_before=True
+h=doc.add_heading('References',level=1)
 for r in refs:
- q=doc.add_paragraph(r,'Reference');q.paragraph_format.left_indent=Mm(8);q.paragraph_format.first_line_indent=Mm(-8)
+ txt,url=re.match(r'(.*?)(https://\S+)$',r,re.S).groups();q=doc.add_paragraph(txt,'Reference');link(q,url);q.paragraph_format.left_indent=Mm(8);q.paragraph_format.first_line_indent=Mm(-8)
 doc.core_properties.last_modified_by=''
 save(o/'ANUMAAN_Survey_Paper_v3.md','\n\n'.join(md+['## References']+refs)+'\n')
 doc.save(o/'ANUMAAN_Survey_Paper_v3.docx')
