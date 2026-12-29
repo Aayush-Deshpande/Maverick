@@ -42,7 +42,7 @@ MEMBERS = [
                 ("Alarm rule", "the engine is checked once per second. If 3 of the last 5 checks are unusual, the alarm starts."),
                 ("CUSUM", "adds up small differences, so it also finds a fault that grows very slowly.")],
          out="Result: an alarm, and the list of readings that are unusual.",
-         concl="My part decides when a difference is large enough for an alarm. The system checks the engine once every second. An alarm comes only if at least 3 of the last 5 checks look unusual, so one short jump in a reading is ignored. In 17 hours of real NASA flights we had 5 false alarms. Our goal is one in ten hours.",
+         concl="My part decides when a difference is large enough for an alarm. The system checks the engine once every second. An alarm comes only if at least 3 of the last 5 checks look unusual, so one short jump in a reading is ignored. In 17 hours of real NASA flights, the main alarm came 5 times by mistake and the slow-drift warning 9 times. Our goal is one in ten hours.",
          todo="The false alarms have to come down. For that we need longer healthy recordings of one real engine, so that the alarm limits fit it better.",
          hand="Now we know that something is wrong. But the alarm does not tell us what. Is it a sensor, an injector or the cooling? Krushna will find out."),
     dict(key="krushna", module="M3", short="Fault Diagnosis and AI Assistant", ask="What is the cause, and can we trust the explanation?",
@@ -55,7 +55,7 @@ MEMBERS = [
                 ("Sensor or engine", "a wrong sensor is always one of the possible causes."),
                 ("Second opinion", "the fly-inspired memory compares the case with earlier ones and learns from repairs."),
                 ("Repair advice", "comes from a fixed fault list, never from a language model."),
-                ("AI assistant (RAG)", "searches live state and manuals, then answers. The numbers in its answer are checked.")],
+                ("AI assistant (RAG)", "semantic search in the manuals plus live engine data, then the LLM answers. Its numbers are checked.")],
          out="Result: the likely causes, each with a probability, the evidence and what to check.",
          concl="My part finds the cause. The system compares the difference with the pattern of every known fault and gives each one a probability. A wrong sensor is always one of the options. The AI assistant explains the result in simple words, but it does not choose the fault.",
          todo="The fault patterns come from our simulator. They still have to be compared with confirmed faults of real engines.",
@@ -142,28 +142,28 @@ RULES = [("The AI never sees the answer", "The simulator knows which fault was s
 TECH = [("Engine and AI", ["Python, NumPy, SciPy", "scikit-learn", "Our own fly-inspired detector"], "code"),
         ("Server", ["FastAPI and WebSocket", "Docker", "Cloud server with a backup"], "db"),
         ("Screens", ["React and TypeScript", "Three.js for the 3D engine", "Works in a normal browser"], "laptop"),
-        ("Assistant", ["Gemini, or a local model", "Search in manuals by meaning", "Works without internet too"], "robot")]
+        ("Assistant", ["LLM: Gemini, or local with Ollama", "RAG: semantic search in manuals", "Function calling for live data"], "robot")]
 FEAS = [("Technical", ["Runs live today with five engines", "Needs 200 MB of memory. A laptop has 8,000 or more", "A new reading is on the screen in a few milliseconds"], "laptop", "blue"),
         ("Financial", ["Open-source software", "Free cloud server", "No special hardware"], "card", "green"),
         ("Operational", ["Opens in a browser", "Only gives advice, a person decides", "A new engine is a new data file"], "people", "yellow")]
 RESULTS = [  # question, answer in plain words, tested on, colour, icon
-    ("How often is there a false alarm?", "We played 17 hours of real NASA flights with a healthy engine through our system. It raised 5 false alarms, about one every three and a half hours. Our goal is one in ten hours, so this still has to get better.", "Real flights (NASA)", "yellow", "warn"),
+    ("How often is there a false alarm?", "We played 17 hours of real NASA flights with a healthy engine through our system. The main alarm was silent 99.8 % of the time and came 5 times by mistake. The warning for slow drift came 9 times. Our target is one false alarm in ten hours.", "Real flights (NASA)", "yellow", "warn"),
     ("Does it find the right fault?", "We started 284 faults in simulated engines that the system had never seen. In 221 cases its first guess was right. In 246 cases the right fault was among its first three guesses.", "Our simulator", "green", "search"),
-    ("Is the remaining life correct?", "The system gives a range, for example 200 to 400 hours. We checked it on 100 new simulated engines. In 94 to 97 out of 100 checks, depending on the engine type, the true value was inside the range.", "Our simulator", "blue", "clock"),
+    ("Is the remaining life correct?", "The system gives a range, for example 8 to 61 hours. We checked it on 100 new simulated engines. In 94 to 97 out of 100 checks, the true value was inside the range. But the ranges are still wide.", "Our simulator", "blue", "clock"),
     ("What happens on another machine?", "We also tried recordings of a real ship diesel engine. There the system said it was 93 % sure, but it was right in only 57 % of the cases. Before real use it needs data of real faults.", "Real ship engine", "pink", "gear")]
 IDEA = [("gear", "Real engine", "sends its readings: speed, temperatures, pressures"), ("cube", "Digital twin", "a computer model of the same engine in perfect health"), ("question", "Compare", "do both show the same values?"),
         ("robot", "AI", "finds out what is wrong and how long it can wait"), ("people", "Operator", "sees what to do: fly on, come back or land")]
 IDEA_EX = [("Example 1: nothing is wrong", "The UAV climbs and the engine gets hotter. The twin climbs too, and it also gets hotter. Both show the same temperature, so there is no alarm.", "green"),
            ("Example 2: something is wrong", "The engine gets hotter, but the twin stays cooler. The climb cannot explain this temperature. ANUMAAN reports it even if no limit is crossed yet.", "pink")]
 LIMITS = ["It has not been connected to a real UAV engine yet.", "Fault results come from our simulator. Real fault recordings of these engines are not public.",
-          "It still raises more false alarms on real flights than we want.", "Some engine data is not public, so we had to assume it. These values are marked."]
+          "False alarms on real NASA flights: 5 in 17 hours, silent 99.8 % of the time. Target: 1 in 10 hours.", "Some engine data is not public, so we had to assume it. These values are marked."]
 NEXT = ["Record healthy flights of one real engine and adjust the twin to it.", "Connect to a running engine, only listen, and compare our results with the workshop.",
         "Correct how sure the system is, with the first confirmed real faults.", "Move a light version on board the aircraft."]
 # conclusion slide: one for the whole project, the same in all four decks
 END = [("The problem", "warn", "pink", "An engine failure can cost a MALE UAV its defence mission and the aircraft itself. Conventional monitoring reacts only after the abnormality has occurred."),
        ("What the papers showed", "books", "purple", "AI can notice a problem early, find the cause and predict the remaining life. But each of our 20 main papers covers only a part of this, and results often get worse on real engines."),
        ("What we built", "wrench", "green", "ANUMAAN does all of this in one system. It compares the engine with a healthy digital twin, raises an alarm, names the likely cause, estimates the time left and tells the operator what to do."),
-       ("How well it works", "check", "yellow", "In our simulator, its first guess was right for 221 of 284 faults. In 17 hours of real NASA flights with a healthy engine, it raised 5 false alarms."),
+       ("How well it works", "check", "yellow", "In our simulator, its first guess was right for 221 of 284 faults. In 17 hours of real NASA flights with a healthy engine, the main alarm came 5 times by mistake."),
        ("What comes next", "flag", "orange", "We want to connect a real UAV engine, let the twin learn from its healthy flights, and compare our results with faults that a workshop has confirmed.")]
 GAP = "Each paper is strong in its own step. None of the 20 tests the whole path, from the sensor to the decision, on a UAV piston engine. ANUMAAN connects the steps."
 
@@ -176,7 +176,7 @@ COMPARE = {
     ["LSTM with two branches", "Real piston aircraft", "Two minutes of warning", "Watch the trend"], ["Graph attention network", "Simulated and airline", "Weaker on real flights", "Physics plus data"], ["Federated LSTM", "Real UAV flights", "66 false alarms per hour, then only 8", "Wait before the alarm"]],
  "krushna": [["Paper", "AI method", "Data", "Key result", "What we took"],
     ["TCN and U-Net", "Real piston aircraft logs", "Good per second, weaker per event", "A wrong sensor is a cause too"], ["ResNet-18, transfer learning", "Real UAV engine", "97 % correct, small test", "Learn from few examples"],
-    ["CNN, sim-to-real", "Simulated, real gas engine", "Found 58 %, later 100 % of the faults", "Add healthy real data"], ["RAG with knowledge graph", "Aircraft fault records", "Invented answers: 35 down to 17 of 100", "Search, then answer"], ["LLM agents and rules", "Bearings", "79 of 100 reports had an error", "AI explains, rules decide"]],
+    ["CNN, sim-to-real", "Simulated, real gas engine", "Found 58 %, later 100 % of the faults", "Add healthy real data"], ["RAG with knowledge graph", "Aircraft fault records", "Hallucinations: from 35 % to 17 %", "Search, then answer"], ["LLM agents and rules", "Bearings", "79 of 100 reports had an error", "AI explains, rules decide"]],
  "suyash": [["Paper", "AI method", "Data", "Key result", "What we took"],
     ["Boosted tree ensemble", "Simulated jet engines", "Wrong by 5 flights, by 85 in a strict test", "Test on new engines"], ["Mamba ensemble, conformal", "Simulated jet engines", "Range failed for one engine", "Range per engine"],
     ["GAN with LSTM", "Simulated jet engines", "39 % more error without repair", "Replace a dead sensor"], ["Convolution, Transformer", "Real UAV engine", "Wear seen over 82 hours", "Normal sensors show wear"], ["Transformer and LSTM", "Simulated jet engines", "12 % lower cost", "From forecast to decision"]]}

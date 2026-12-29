@@ -48,7 +48,7 @@ def arch(s, y0=1.2):
     y2 = y1 + h + g; arrow(s, X + W - w / 2, y1 + h, X + W - w / 2, y2, **line)
     box(s, X, y2, W, hb, "Server (FastAPI, WebSocket): sends the result to all screens 20 times per second", pal="grey", size=12, lw=1.0)
     y3 = y2 + hb + g; w4 = (W - 0.6) / 4
-    for i, (ic, a, c, mod) in enumerate([("arch_advice", "LIVE CONSOLE", "status, readings, work orders", None), ("arch_cube", "3D ENGINE", "the affected part lights up", "M1"), ("arch_chat", "AI ASSISTANT (RAG)", "answers by text or voice", "M3"), ("arch_mission", "MISSION AND REPLAY", "route, glide range, old flights", "M4")]):
+    for i, (ic, a, c, mod) in enumerate([("arch_advice", "LIVE CONSOLE", "status, readings, work orders", None), ("arch_cube", "3D ENGINE", "the affected part lights up", "M1"), ("arch_chat", "AI ASSISTANT (RAG)", "LLM with semantic search", "M3"), ("arch_mission", "MISSION AND REPLAY", "route, glide range, old flights", "M4")]):
         x = X + i * (w4 + 0.2); line_box(s, x, y3, w4, h3 - 0.1); arrow(s, x + w4 / 2, y2 + hb, x + w4 / 2, y3, **line)
         picture_fit(s, os.path.join(ASSETS, ic + ".png"), x + 0.1, y3 + 0.11, 0.55, 0.5, border=False)
         tb(s, x + 0.7, y3, w4 - 0.72, h3 - 0.1, [{"t": a, "size": 11.5, "bold": True, "color": HEAD, "font": D}, {"t": c, "size": 10.8, "font": D}], anchor=MSO_ANCHOR.MIDDLE)
