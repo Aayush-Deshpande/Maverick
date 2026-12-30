@@ -11,6 +11,11 @@ resume point: research/PROGRESS.md (rules: research/AGENTS.md). Work stays in re
 =====================================================================================================================
 RESUME HERE  (last updated 27 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
+Latest (30 Dec, merged into Beta, NOT released): fixes only, no new features (D126-D128).
+              - Real flights: confident wrong fault names nearly gone, drift alarms halved in number but on for longer (goal not reached).
+              - Remaining-life ranges 23 % narrower; five models retrained (fleet data: D:/AI/handoff/fleet_2026-12-30).
+              - Film, README, docs home and replay box name planned parts as planned.
+              - NEXT: Prasad pushes Beta and decides on a release. Then: more recorded flights at great height; real faults.
 Latest (27 Dec, late): docs viewer showed two engines in one another when another was chosen while the first still loaded; repaired,
               with the application's light and views. 912 iS: stainless exhaust instead of brown, calmer light parts. Both sites published.
 Latest (27 Dec evening): RELEASED. Oracle runs f027077 (D116-D125), website published by hand (Vercel, anumaan-7421-2e3n5na7z).
@@ -794,3 +799,13 @@ Questions:    (3) M0-08b changed tests/test_causal_propagation.py::test_engine_s
   remaps are pinned. All asset/fault tests pass (75).
 - Prop spin skipped: only the 914 has separate flange nodes, two pieces with different origins and no known axis;
   spinning them would need a Blender look (AGENTS: ask Prasad).
+
+---------------------------------------------------------------------------------------------------------------------
+30 Dec 2026  Fixes on branch drift-warning (D126-D128)
+- detect/cusum.py flight_slices, block_means, flight_drift_level; detect/detector.py unseen_flights, healthy_covariance;
+  diagnose/isolator.py healthy_cov (whitening); prognose/rul_model.py spread model; bench_aces_app.py also reports the
+  reasons for ADVISORY and the reading behind the drift alarm.
+- ADVISORY is on for most of the NASA flights because the oil really stayed below the manual's normal 90 C: correct.
+- Tests: 1,142 passed, no failures (tests/detect/test_cusum.py, tests/diagnose/test_healthy_variation.py,
+  tests/prognose/test_rul_model.py extended); vitest 103; tsc, eslint, build, ruff clean.
+- Method: Lei et al. 2018, Distribution-Free Predictive Inference for Regression (locally weighted conformal prediction).

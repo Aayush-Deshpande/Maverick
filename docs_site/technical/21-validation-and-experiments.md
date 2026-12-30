@@ -16,9 +16,10 @@ A result keeps its label wherever it is quoted. Simulator accuracy is never pres
 
 | Question | Evidence | Result | Report |
 |---|---|---|---|
-| How often is a healthy real engine called faulty? | REAL_FLIGHT, 17.1 h | **0.53 false alarms per hour** (95 % range 0.24 to 1.00). Our goal is 0.1 | `docs/verification/bench_aces_app_2026-12-27.md` |
+| How often is a healthy real engine called faulty? | REAL_FLIGHT, 17.1 h | **0.35 main alarms per hour** (95 % range 0.13 to 0.76) and 0.23 slow-drift alarms per hour. Our goal is 0.1 each | `docs/verification/bench_aces_app_2026-12-30.md` |
+| How often does a healthy real engine get a confident fault name? | REAL_FLIGHT, 17.1 h | 0.2 % of the time for an engine fault, 3.3 % with sensor faults (before: 6.8 % and 9.2 %) | same report |
 | Are the manual's limits crossed in normal flight? | REAL_FLIGHT, 36.0 h | No temperature or speed limit was crossed | `docs/verification/bench_aces_2026-12-26.md` |
-| Is a slow change in one reading found? | Real flights with an added change | Oil and coolant temperature +20 °C: 6 of 7 days each. Head temperature +20 °C: 4 of 7. Oil pressure -1 bar: 3 of 7 | same report |
+| Is a slow change in one reading found? | Real flights with an added change | Coolant and head temperature +20 °C: 6 of 7 days each. Oil temperature +20 °C: 5 of 7. Oil pressure -1 bar: 4 of 7 | same report |
 | Is a real engine event noticed? | REAL_FLIGHT, two stretches without combustion | **Both,** 48 s before the exhaust fell below 400 °C. Two events are too few for a rate | same report |
 | Is the right fault named? | SIMULATION, 284 faults on unseen engines | In the first three for 246, first for 221 | [Fault diagnosis](11-fault-diagnosis.md) |
 | Does the name stay while the fault lasts? | SIMULATION, 568 held faults | 92 % of the time | `scripts/verify/held_faults.py` |

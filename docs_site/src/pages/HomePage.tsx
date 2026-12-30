@@ -589,7 +589,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                                 </h2>
                             </div>
                             <p className="text-xs text-stone-600 max-w-lg">
-                                The path follows the six layers of the OSA-CBM standard, from incoming readings and crank-angle physics to novelty detection, Bayesian diagnosis and mission reliability.
+                                The path follows the six layers of the OSA-CBM standard, from incoming readings and the physics twin to novelty detection, Bayesian diagnosis and mission reliability.
                             </p>
                         </div>
 

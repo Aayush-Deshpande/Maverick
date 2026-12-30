@@ -3,7 +3,7 @@
 
 AI-enabled real-time digital twin for health monitoring, fault prediction and mission reliability
 enhancement of aero piston engines used in MALE UAVs. Physics-based twin, ML fault detection,
-per-cylinder crank-angle combustion diagnostics, conformal-calibrated RUL, computed mission
+Bayesian fault diagnosis over 37 engine and 7 sensor faults, conformal-calibrated RUL, computed mission
 reliability, 3D CAD visualization, and a React ground control station.
 
 ## Live system

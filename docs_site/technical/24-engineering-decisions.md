@@ -138,6 +138,13 @@ The fixes were designed after looking at these flights, so other flights are nee
 **Result.** With such events left out: 9 % of the time, and the same coolant rise is found on 6 of 7 days (FLIGHT). Our goal is 1 %.
 **Lesson.** Fewer alarms is not better detection. Measure both.
 
+### 10a. Judge a flight only by what other flights taught (D126)
+**Problem.** Two weak points had one cause. The drift alarm was often on in healthy flight, and the diagnosis named faults with confidence on a healthy engine. Both had learned what is normal from flights the model already knew.
+**Choice.** Each healthy flight is left out once and judged by a model of the others. The differences found this way set the drift allowance, and the diagnosis treats them as noise, including which readings usually move together.
+**Result (FLIGHT, 17.1 h).** Confident wrong names of engine faults fell from 6.8 % to 0.2 % of the time. Slow-drift alarms fell from 0.53 to 0.23 per hour, and more of the added slow faults were found (30 instead of 27 of 42).
+**Not solved.** When the drift alarm comes, it stays on: 12.4 % of the time, against 9.5 % before and a goal of 1 %. The rest are long flights above 40,000 ft, and only three such flights were available to learn from.
+**Lesson.** A model that is asked about its own homework always looks good.
+
 ### 11. Recalibrate after each healthy flight
 **Problem.** By the later test days the engine ran two to three noise widths warmer than in the first week.
 **Choice.** `EngineRuntime.calibrate_from` learns from all earlier flights that ended without a finding.

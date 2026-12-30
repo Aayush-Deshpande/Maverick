@@ -97,3 +97,25 @@ def test_cross_fitting_uses_every_engine_and_still_covers_new_ones():
         all_.append(np.mean(b.predict(T[0]).upper - b.predict(T[0]).lower))
         hold.append(coverage_by_engine(b.predict(T[0]), T[1], T[2])["one_check"])
     assert np.mean(hold) >= 0.93 and np.mean(all_) < np.mean(few)
+
+
+def test_the_interval_is_narrow_where_the_estimate_is_good():
+    """One reading tells how well the life can be known. The width follows it, and unseen engines are still covered."""
+    def engines(seed, n):
+        rng = np.random.default_rng(seed)
+        X, y, g = [], [], []
+        for k in range(n):
+            hard, life = rng.random() < 0.3, rng.uniform(300, 900)
+            t = np.linspace(0, 0.9 * life, 12)
+            off = rng.normal(0, 90 if hard else 10)                  # shared by the engine's samples, as in reality
+            X.append(np.c_[life - t + off, np.full(12, float(hard))])
+            y.append(life - t)
+            g.append(np.full(12, k))
+        return np.vstack(X), np.concatenate(y), np.concatenate(g)
+
+    m = ConformalRUL(alpha=0.05).fit_cross(*engines(0, 120))
+    X, y, g = engines(1, 200)
+    r = m.predict(X)
+    width, hard = r.upper - r.lower, X[:, 1] == 1.0
+    assert coverage_by_engine(r, y, g)["one_check"] >= 0.92
+    assert width[~hard].mean() < 0.5 * width[hard].mean()

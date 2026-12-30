@@ -1,7 +1,7 @@
 """M3-02 two-sided CUSUM on residual z-scores: slow drifts that never cross a one-frame threshold are caught."""
 import numpy as np
 
-from backend.detect.cusum import H_MIN, TwoSidedCusum, drift_allowance
+from backend.detect.cusum import H_MIN, TwoSidedCusum, drift_allowance, flight_drift_level, flight_slices
 from backend.detect.detector import conformal_threshold
 
 K = 0.5
@@ -104,3 +104,29 @@ def test_one_event_in_the_record_does_not_switch_the_drift_alarm_off():
     clean = drift_allowance(Z, K)
     Z[12000:12400, 4] = -10.0
     assert np.allclose(drift_allowance(Z, K), clean, atol=0.35) and drift_allowance(Z, K)[4] < 3.0
+
+
+def separate_flights(rng, n_flights, seconds, day_sigma):
+    """Healthy flights of one engine: each day has its own small offset per reading (weather, fuel, sensor warm-up)."""
+    return [rng.normal(size=(seconds, N_CH)) + rng.normal(0, day_sigma, N_CH) for _ in range(n_flights)]
+
+
+def test_the_allowance_comes_from_flights_the_model_has_not_seen():
+    """NASA ACES (30 Dec 2026): the end of the last flights says little about the next day; unseen flights differ by several sigma."""
+    flights = separate_flights(np.random.default_rng(0), 12, 7200, 1.0)
+    k, h = flight_drift_level(flights, K, 1.0, per_hour=0.1, alpha=0.01)
+    assert (k > K).all() and h >= H_MIN
+    fresh = separate_flights(np.random.default_rng(1), 10, 7200, 1.0)
+    on = np.mean([np.mean(TwoSidedCusum(N_CH, k, cap=2 * h).run(z) > h) for z in fresh])
+    old_k = drift_allowance(flights[-1], K)                         # one flight only, as before
+    old_h = max(conformal_threshold(TwoSidedCusum(N_CH, old_k).run(flights[-1]), 0.01), H_MIN)
+    old = np.mean([np.mean(TwoSidedCusum(N_CH, old_k, cap=2 * old_h).run(z) > old_h) for z in fresh])
+    assert old > 0.3 and on < old / 3
+    z = separate_flights(np.random.default_rng(2), 1, 7200, 0.3)[0]
+    z[3600:, 3] += np.minimum(np.arange(3600) / 1800, 1.0) * 6.0    # a slow change of 6 sigma over half an hour is still found
+    assert (TwoSidedCusum(N_CH, k, cap=2 * h).run(z) > h)[3600:].any()
+
+
+def test_flights_are_separated_by_long_gaps_only():
+    t = np.r_[np.arange(0, 600), np.arange(700, 1300), 90000 + np.arange(0, 500)]       # a short dropout is not a new flight
+    assert flight_slices(t) == [(0, 1200), (1200, 1700)]

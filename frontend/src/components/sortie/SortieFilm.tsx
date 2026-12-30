@@ -572,15 +572,15 @@ export function SortieFilm({ onRunDemo, onOpenConsole, onOpenTwin, evidenceHref,
           <p className="so-final-hi"><span lang="hi">अनुमान</span> · inference</p>
           <p className="so-final-line">The digital twin that listens to the engine.</p>
           <ul className="so-pillars">
-            <li><b>Listens to the crankshaft</b><span>Cylinder by cylinder, cycle by cycle. Five of the eight faults DRDO named live in the vibration.</span></li>
-            <li><b>Thinks on board</b><span>One accelerometer outruns the whole datalink. Only 29 bytes a second go down.</span></li>
-            <li><b>Keeps working when jammed</b><span>Link lost: it keeps watching, queues its findings, and alerts through the autopilot.</span></li>
+            <li><b>Listens to the engine</b><span>Shaft, propeller and firing orders of the vibration, every second. Five of the eight faults DRDO named live in the vibration.</span></li>
+            <li><b>Next: thinks on board</b><span>One accelerometer outruns the whole datalink. The aircraft would send only 29 bytes a second.</span></li>
+            <li><b>Next: keeps working when jammed</b><span>Link lost: the on-board part would keep watching and queue its findings.</span></li>
             <li><b>Knows the unknown</b><span>A fruit-fly circuit flags faults that no one ever labelled.</span></li>
-            <li><b>The fleet learns, the data stays</b><span>Memories merge across aircraft over thin links: federated, signed, frozen in flight.</span></li>
+            <li><b>Next: the fleet learns, the data stays</b><span>Memories of several aircraft can be merged without sharing flights. The film shows it; the console does not do it yet.</span></li>
             <li><b>Advises, never flies</b><span>A STANAG 4586 telemetry consumer, never a controller. The crew decides.</span></li>
           </ul>
           <p className="so-final-next"><b>First rung</b> · the same software on VRDE's test cell: seeded faults, and data that DRDO owns.</p>
-          <p className="so-final-note">The film is a simulated sortie; the detector, reservoir and fleet merge in it ran live in this browser. The fault was injected through the console's own API ({INJECTION.method} {INJECTION.path}).</p>
+          <p className="so-final-note">The film is a scripted, simulated sortie, and its glide distances belong to the story; the detector, reservoir and fleet merge in it ran live in this browser. The fault was injected through the console's own API ({INJECTION.method} {INJECTION.path}).</p>
           <div className="so-final-actions">
             <button type="button" className="so-btn so-btn-hot" onClick={onRunDemo} tabIndex={ended ? 0 : -1}><Play size={16} aria-hidden /> Run the 60-second demo</button>
             <button type="button" className="so-btn so-btn-ghost" onClick={onOpenTwin} tabIndex={ended ? 0 : -1}><Box size={16} aria-hidden /> Inject a fault in the 3D twin</button>
@@ -599,8 +599,8 @@ export function SortieFilm({ onRunDemo, onOpenConsole, onOpenTwin, evidenceHref,
         <div className={`so-gate${armed ? ' is-shown' : ''}`} role="dialog" aria-modal="true" aria-labelledby="so-gate-title">
           {armed && (
             <div className="so-gate-inner" key={canBegin ? 'ready' : 'loading'}>
-              <p id="so-gate-title" className="so-gate-title">What we built, running</p>
-              <p className="so-gate-lede">Two and a half minutes. One aircraft, one engine, one fault caught while every gauge was green. How ANUMAAN listens, thinks on board, and brings the airframe home.</p>
+              <p id="so-gate-title" className="so-gate-title">One sortie, told as a film</p>
+              <p className="so-gate-lede">Two and a half minutes. One aircraft, one engine, one fault caught while every gauge was green. How ANUMAAN listens, warns early and helps to bring the airframe home. Steps that are still planned say so.</p>
               {canBegin ? (
                 <div className="so-gate-actions" key="actions">
                   <button ref={gateBtn} type="button" className="so-btn so-btn-light" onClick={() => begin(true)}><Volume2 size={17} aria-hidden /> Begin with sound</button>

@@ -14,6 +14,10 @@ therefore adds, per channel, the largest five-minute mean of the healthy held-ou
 more; blocks in which any channel is beyond WANDER_LIMIT are left out with their neighbours, because one abnormal event would otherwise raise
 the allowance above anything the clipped residual can reach and switch the detector off; a short ground run-up says nothing about wander and keeps the textbook k). The sums are capped at CAP_FACTOR times
 the threshold, so the alarm ends soon after the shift does.
+A record of several separate flights says more: every flight has its own small offsets (weather, fuel, sensors), and the
+end of the last one does not show them. flight_drift_level takes residuals of flights the calibration was NOT fitted on
+(detector.unseen_flights): the allowance covers FLIGHT_SHARE of their five-minute means, and the level is set so
+that these flights hold no more drift events than the target rate allows.
 A channel whose z is 0 (shielded / unmeasured) adds nothing and its sums decay by k per frame.
 """
 from __future__ import annotations
@@ -37,6 +41,26 @@ MIN_BLOCKS = 10
 WANDER_LIMIT = 6.0            # a five-minute mean beyond this is an event, not wander (the calibration's outlier limit)
 H_MIN = 5.0                   # smallest decision interval, in sigma-seconds (Montgomery, ch. 9: h = 5 with k = 0.5)
 CAP_FACTOR = 2.0
+FLIGHT_GAP_S = 1800.0         # a longer pause between readings starts another flight; a shorter one is a dropout
+MIN_FLIGHTS = 4               # fewer flights do not show how days differ
+FLIGHT_SHARE = 0.95           # chosen on NASA ACES calibration days 080-088 only, each flight left out in turn
+
+
+def flight_slices(t: Sequence[float]) -> List[Tuple[int, int]]:
+    """(start, end) index of every flight in a record: a long pause, or a clock that starts again, separates two."""
+    step = np.diff(np.asarray(t, dtype=float))
+    cuts = [0, *(np.flatnonzero((step > FLIGHT_GAP_S) | (step < 0)) + 1).tolist(), len(t)]
+    return list(zip(cuts[:-1], cuts[1:]))
+
+
+def block_means(Z: np.ndarray, block: int) -> np.ndarray:
+    """Mean of each complete block without abnormal events: blocks beyond WANDER_LIMIT go, with their neighbours."""
+    n = len(Z) // block
+    if n == 0:
+        return np.empty((0, Z.shape[1]))
+    means = Z[: n * block].reshape(n, block, -1).mean(1)
+    event = np.convolve(np.abs(means).max(1) > WANDER_LIMIT, np.ones(3), "full")[1:-1] > 0       # an event rarely fits one block
+    return means[~event]
 
 
 def drift_allowance(Z: np.ndarray, k: float, block: int = BLOCK_S) -> np.ndarray:
@@ -44,9 +68,7 @@ def drift_allowance(Z: np.ndarray, k: float, block: int = BLOCK_S) -> np.ndarray
     n = len(Z) // block
     if n < MIN_BLOCKS:
         return np.full(Z.shape[1], float(k))
-    means = np.abs(Z[: n * block].reshape(n, block, -1).mean(1))
-    event = np.convolve(means.max(1) > WANDER_LIMIT, np.ones(3), "same") > 0        # and its neighbours: it rarely fits one block
-    calm = means[~event]
+    calm = np.abs(block_means(Z, block))
     return k + (calm.max(0) if len(calm) else np.zeros(Z.shape[1]))
 
 
@@ -81,3 +103,23 @@ class TwoSidedCusum:
     def reset(self) -> None:
         self.pos[:] = 0.0
         self.neg[:] = 0.0
+
+
+def flight_drift_level(flights: Sequence[np.ndarray], k: float, dt: float, per_hour: float, alpha: float,
+                       join_s: float = 60.0) -> Tuple[np.ndarray, float]:
+    """(allowance per channel, alarm level) from the clipped residuals of healthy flights unseen by the calibration."""
+    calm = np.abs(np.vstack([block_means(z, max(1, round(BLOCK_S / dt))) for z in flights]))
+    allowance = k + (np.quantile(calm, FLIGHT_SHARE, axis=0) if len(calm) else np.zeros(flights[0].shape[1]))
+    stats = [TwoSidedCusum(len(allowance), allowance).run(z, dt) for z in flights]
+    pooled = np.sort(np.concatenate(stats))
+    allowed = int(per_hour * len(pooled) * dt / 3600.0)
+
+    def events(level: float) -> int:
+        at = [np.flatnonzero(s > level) * dt for s in stats]
+        return sum(1 + int((np.diff(a) > join_s).sum()) for a in at if len(a))
+
+    lo, hi = min(len(pooled) - 1, int(np.ceil((len(pooled) + 1) * (1.0 - alpha))) - 1), len(pooled) - 1
+    while lo < hi:                                           # the lowest level, at least the share-of-time one
+        mid = (lo + hi) // 2
+        lo, hi = (lo, mid) if events(pooled[mid]) <= allowed else (mid + 1, hi)
+    return allowance, max(float(pooled[hi]), H_MIN)

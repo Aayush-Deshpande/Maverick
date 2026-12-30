@@ -34,7 +34,8 @@ import numpy as np
 from backend.core.frame import Frame
 from backend.detect.autoencoder import AutoencoderScorer
 from backend.detect.calibration import Z_CLIP, TailCalibration
-from backend.detect.cusum import BLOCK_S, CAP_FACTOR, H_MIN, LONG_RECORD_S, TwoSidedCusum, drift_allowance, load_detect_config
+from backend.detect.cusum import (BLOCK_S, CAP_FACTOR, H_MIN, LONG_RECORD_S, MIN_FLIGHTS, TwoSidedCusum, block_means, drift_allowance, flight_drift_level,
+                                  flight_slices, load_detect_config)
 from backend.detect.reference import MAX_GAP_S
 from backend.detect.scorers import FlyMagnitudeScorer, MaxAbsZ, Mahalanobis
 
@@ -97,6 +98,7 @@ class ResidualDetector:
         self.cal = calibration
         self.cusum = cusum                       # M3-02: slow-drift accumulator (None on old saved detectors)
         self._last_t: Optional[float] = None
+        self.healthy_cov: Optional[np.ndarray] = None    # spread of healthy flights around the twin, for the isolator
         self.novelty = novelty                   # M3-04: autoencoder novelty scorer (None on old saved detectors)
         self.novelty_gate = PersistenceGate(gate.k, gate.n) if gate is not None else PersistenceGate()
         self.scorers = {s.name: s for s in scorers}
@@ -133,10 +135,16 @@ class ResidualDetector:
         z_ho = np.clip(raw_ho, -Z_CLIP, Z_CLIP)                            # scored the same way in service
         cusum = TwoSidedCusum(len(cal.channel_names()), drift_allowance(z_ho, dc["cusum_k_sigma"]["value"], max(1, round(BLOCK_S / dt))))
         thr[cusum.name] = max(conformal_threshold(cusum.run(z_ho, dt), alpha), H_MIN)
+        unseen, healthy_cov = unseen_flights(frames), None
+        if unseen and sum(map(len, unseen)) * dt >= LONG_RECORD_S:         # several flights: how healthy days really differ
+            cusum.k, thr[cusum.name] = flight_drift_level(unseen, dc["cusum_k_sigma"]["value"], dt, rate, alpha, join)
+            healthy_cov = healthy_covariance(unseen, max(1, round(BLOCK_S / dt)))
         cusum.cap = CAP_FACTOR * thr[cusum.name]
         ae = AutoencoderScorer(dc["autoencoder"]).fit(Ztr)
         thr[ae.name] = ae.evt_threshold(ae.score(Zho), float(dc["autoencoder"]["evt_alpha"]["value"]))
-        return cls(cal, scorers, thr, alpha, gate, cusum, ae)
+        det = cls(cal, scorers, thr, alpha, gate, cusum, ae)
+        det.healthy_cov = healthy_cov
+        return det
 
     # ---- inference -----------------------------------------------------------------------
     def score(self, frame: Frame, top_k: int = 3, shielded_channels: Sequence[str] | None = None) -> DetectionResult:
@@ -163,6 +171,30 @@ class ResidualDetector:
         return DetectionResult(frame.t, scores, ratios, raw, self.gate.update(raw),
                                [(names[i], float(z[i])) for i in order], drift=drift, novelty=novelty, z_raw=z_raw,
                                channel_names=list(names))
+
+
+FOLDS = 5
+
+
+def unseen_flights(frames: Sequence[Frame]) -> List[np.ndarray]:
+    """Clipped residuals of every flight in the record, each scored by a calibration fitted without it (whole flights in
+    FOLDS groups, so the cost stays at FOLDS extra fits). Empty when the record holds too few flights."""
+    parts = [frames[a:b] for a, b in flight_slices([f.t for f in frames])]
+    if len(parts) < MIN_FLIGHTS:
+        return []
+    folds, out = min(FOLDS, len(parts)), [np.empty(0)] * len(parts)
+    for k in range(folds):
+        cal = TailCalibration.fit([f for i, p in enumerate(parts) if i % folds != k for f in p])
+        for i in range(k, len(parts), folds):
+            cal.reference.last_t = None
+            out[i] = np.vstack([cal.z(f) for f in parts[i]])
+    return out
+
+
+def healthy_covariance(flights: Sequence[np.ndarray], block: int) -> np.ndarray:
+    """Second moment of the five-minute mean residuals of unseen healthy flights (abnormal blocks left out)."""
+    means = np.vstack([block_means(z, block) for z in flights])
+    return means.T @ means / max(len(means), 1)
 
 
 def _gate_statistic(scores: np.ndarray, gate: PersistenceGate) -> np.ndarray:
