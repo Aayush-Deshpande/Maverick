@@ -4,6 +4,17 @@
 
 Own check on 30 December 2026: the text of version 4 was compared with 149 available sources (full papers and abstracts). **22 of about 6,200 words, 0.35 %, are part of an identical sequence of 7 words.** All of them are fixed terms such as "long short-term memory (LSTM) network".
 
+Two more searches on the same day looked for our sentences in papers we never used:
+
+| Search | Version 4 | Version 3 |
+|---|---|---|
+| Exact phrases of 8 words in Europe PMC full texts | 31 of 1,091 phrases also occur elsewhere | 81 of 2,183 |
+| Phrases of 8 words in OpenAlex full texts on engines, faults, UAVs and AI | 703 phrases, matches in 12 of 15 groups with loose matching, in 3 with strict matching | 1,093 phrases, loose matching only |
+
+The matches we could trace are ordinary wording such as "Scopus and Web of Science were not searched", mostly in unrelated papers (medicine, biology). The strict search of version 4 left two groups with 21 and 8 papers whose phrase was not traced, because the free searches of the day were used up. No paper was found that shares a passage with ours. As a control, copied sentences were searched the same way and found at once.
+
+A free web checker (Prepostseo) showed 0 % for a 115-word sample of version 4 and 100 % for a copied abstract. It then asked for a human check, so the whole paper was not run through it.
+
 This is not the official report. A service such as Turnitin compares with far more texts. Many Indian institutions use the UGC levels, where [up to 10 % similarity has no penalty](https://casrai.org/guides/ugc-india-anti-plagiarism-regulations-2018).
 
 - [ ] Get the official report from the college library or the guide.

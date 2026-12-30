@@ -6,7 +6,7 @@ import anprose as X
 from build_docx import *
 E = os.path.join(OUT, "EIS_Submission"); DG = os.path.join(E, "diagrams"); os.makedirs(E, exist_ok=True)
 SITE = "www.midnight-ciphers.in"
-def banner(d, w=16.5):  # own header: the semester of this schedule is VI
+def banner(d, w=16.5):  # own header: semester VI
     p = d.add_paragraph(); p.alignment = AL.CENTER; p.add_run().add_picture(os.path.join(OUT, "Shared", "assets", "header_semester_6.png"), width=Cm(w))
 def out(d, n): d.core_properties.author = "Group 1, CSBS"; d.core_properties.title = n.replace("_", " "); p = os.path.join(E, n + ".docx"); d.save(p); print(p)
 def cover(d, kind, note):
@@ -113,4 +113,8 @@ def workbook():
     h(d, "5. Meetings with the Guide", 1, True); table(d, [["No.", "Date", "Discussed", "Remarks of the guide", "Signature"]] + [[str(i), "\n\n", "", "", ""] for i in range(1, 9)], [1.2, 2.6, 5.4, 5.4, 2.4], 10.5)
     h(d, "6. Known Weak Points and Next Work", 1, True); table(d, [["Point", "Present value", "Planned work"], ["False main alarms on real flights", "5 in 17.1 hours, target 1 in 10 hours", "Find the cause per reading and altitude, improve the twin"], ["Warning for slow drift", "On for 9.5 % of healthy flight time, target 1 %", "Same analysis"], ["Remaining life", "Ranges are wide, wear speeds are assumed", "Better data or a clear statement of the limits"], ["Real engine", "Not connected", "Healthy recordings, then listening only"], ["On-board computer, fleet learning", "Prototypes, not connected", "Decide with the guide whether they stay in the scope"]], [4.8, 5.6, 6.6], 10.5, True)
     h(d, "7. Weekly Progress, January to March 2027"); W = ["4 January", "11 January", "18 January", "25 January", "1 February", "8 February", "15 February", "22 February", "1 March", "8 March", "15 March"]; table(d, [["Week from", "Planned", "Done", "Guide"]] + [[w, "\n", "", ""] for w in W], [2.8, 6.0, 6.0, 2.2], 10.5, True); out(d, "Project_Workbook_ANUMAAN")
-if __name__ == "__main__": srs(); onepage(); workbook()
+def eis_synopsis():
+    import build_docx as BD; old = BD.banner; BD.banner = banner
+    try: BD.synopsis("eis")
+    finally: BD.banner = old
+if __name__ == "__main__": srs(); onepage(); workbook(); eis_synopsis()

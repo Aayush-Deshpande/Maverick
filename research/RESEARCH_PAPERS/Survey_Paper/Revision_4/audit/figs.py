@@ -22,7 +22,7 @@ def flow():
         arrow(a, 27, ys[i], 27, ys[i + 1] + hs[i + 1]); ym = (ys[i] + ys[i + 1] + hs[i + 1]) / 2; a.plot([27, 57], [ym, ym], lw=.6, color=NAVY); a.text(58, ym, t, fontsize=6.8, va="center")
     box(a, 58, 14, 41, 7, "60 sources kept from the\nearlier project collection", fs=7); box(a, 14, 1, 72, 7.5, "103 sources, 81 application studies", BLUE, "white", 8.5, True); arrow(a, 27, 14, 27, 8.5); arrow(a, 78, 14, 78, 8.5); save(f, "Fig3.png")
 def tax():
-    f, a = ax0(7.0, 3.3, 200, 100); box(a, 55, 90, 90, 8.5, "AI methods for UAV engine health monitoring", NAVY, "white", 10, True)
+    f, a = ax0(7.0, 2.45, 200, 100); box(a, 55, 90, 90, 8.5, "AI methods for UAV engine health monitoring", NAVY, "white", 10, True)
     col = [("Reference models\nand digital twins", [("Physical model", "gas path analysis, observer"), ("Kalman filter", "single, bank, hybrid"), ("Probabilistic twin", "Bayesian network"), ("Learned, hybrid twin", "regression, network, fusion"), ("Signal repair", "splines, virtual sensors")]),
            ("Anomaly\ndetection", [("Classical ML", "isolation forest, SVM"), ("Autoencoder", "dense, convolutional"), ("Forecasting", "LSTM, Transformer"), ("Graph network", "physical and causal links"), ("Alarm rule", "conformal, persistence")]),
            ("Fault\ndiagnosis", [("Classical ML", "ANN, SVM, trees"), ("Deep network", "CNN, LSTM, attention"), ("Transfer learning", "machine, load, sensor"), ("Simulation to real", "adaptation, healthy data"), ("Probabilistic", "Bayesian, conformal")]),

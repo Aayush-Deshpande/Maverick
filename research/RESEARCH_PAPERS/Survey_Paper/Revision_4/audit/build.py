@@ -123,7 +123,7 @@ for l in body.splitlines():
     elif l.startswith("@KEY"): q = d.add_paragraph(style="Abs"); q.add_run("Index Terms: ").italic = True; q.add_run(l[5:] + ".")
     elif l.startswith("# "): nh[0] += 1; nh[1] = 0; q = d.add_heading(level=1); caps(q, "%s. %s" % (ROM[nh[0] - 1], l[2:])); first = True; mdout.append("## %s. %s" % (ROM[nh[0] - 1], l[2:]))
     elif l.startswith("## "): nh[1] += 1; d.add_heading("%s. %s" % ("ABCDEFGHIJ"[nh[1] - 1], l[3:]), 2); mdout.append("### " + l[3:])
-    elif l.startswith("- "): q = para("•  " + l[2:], "Item"); q.paragraph_format.left_indent = Mm(6); q.paragraph_format.first_line_indent = Mm(-3); mdout.append(cite(l))
+    elif l.startswith("- "): q = para("•\t" + l[2:], "Item"); q.paragraph_format.left_indent = Mm(6); q.paragraph_format.first_line_indent = Mm(-3); q.paragraph_format.tab_stops.add_tab_stop(Mm(6)); mdout.append(cite(l))
     elif l.startswith("@EQ"): q = d.add_paragraph(style="Eq"); q.paragraph_format.first_line_indent = 0; q.add_run(l[5:]); r = q.add_run("     (%s)" % l[3]); r.italic = False
     elif l.startswith("@FIG"): n = l[4]; w = n in "14"; cols(1 if w else 2); fig(n, w); cols(2)
     elif l.startswith("@TAB"):

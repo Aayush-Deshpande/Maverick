@@ -292,20 +292,21 @@ def team_report(): report("PROJECT REPORT", C.PROJECT, [(m["name"], m["prn"]) fo
 
 
 # ------------------------------------------------------------------ synopsis
-def synopsis():
+def synopsis(kind="seminar"):
+    eis = kind == "eis"; what = "Engineering Innovation & Society-I" if eis else "Third Year Seminar (2023 Pattern)"
     d = new(2.0, 1.25, 11.5); s = d.sections[0]; borders(s, "single"); footer(s, "Department of Computer Science and Business Systems"); ct = Cites([k for m in C.MEMBERS for k in m["papers"]])
-    p = s.header.paragraphs[0]; runs(p, "Third Year Seminar " + C.AY, 9.5); banner(d); center(d, "Department of Computer Science and Business Systems", 14, True, 20, 12); center(d, "Synopsis", 15, True); center(d, "On", 12, True, 0, 8); center(d, C.PROJECT, 15, True, 0, 18); center(d, "Submitted by", 12, True, 0, 6)
+    p = s.header.paragraphs[0]; runs(p, ("EIS-I Project " if eis else "Third Year Seminar ") + C.AY, 9.5); banner(d); center(d, "Department of Computer Science and Business Systems", 14, True, 20, 12); center(d, "Synopsis", 15, True); center(d, "On", 12, True, 0, 8); center(d, C.PROJECT, 15, True, 0, 18); center(d, "Submitted by", 12, True, 0, 6)
     for m in C.MEMBERS: center(d, "%s (%s)" % (m["name"], m["prn"]), 12.5, True, 0, 3)
-    center(d, "Under the Guidance of", 12, True, 18, 4); center(d, C.GUIDE, 13, True, 0, 16); center(d, "For Fulfillment of", 12, True, 0, 4); center(d, "Third Year Seminar (2023 Pattern)", 13, True); center(d, "Academic Year " + C.AY, 12, True)
-    front(d, "Contents"); toc(d, 'TOC \\o "1-2" \\h \\z'); h(d, "Abstract", 1, True); para(d, X.TEAM_ABSTRACT); h(d, "Chapter 1: Introduction", 1, True)
-    for t, ps in zip(("1.1 A Reading That Needs a Decision", "1.2 Why It Matters", "1.3 Limits of Present Monitoring", "1.4 What Is Missing"), X.BACKGROUND): h(d, t, 2); para(d, ct.fmt(ps))
+    center(d, "Under the Guidance of", 12, True, 18, 4); center(d, C.GUIDE, 13, True, 0, 16); center(d, "For Fulfillment of", 12, True, 0, 4); center(d, what, 13, True); center(d, "Academic Year " + C.AY + (", Semester VI" if eis else ""), 12, True)
+    front(d, "Contents"); toc(d, 'TOC \\o "1-2" \\h \\z'); h(d, "Abstract", 1, True); para(d, X.TEAM_ABSTRACT.replace("This report", "This synopsis")); h(d, "Chapter 1: Introduction", 1, True)
+    for t, ps in zip(("1.1 Initial Situation", "1.2 Motivation", "1.3 Limits of Present Monitoring", "1.4 Research Gap"), X.BACKGROUND): h(d, t, 2); para(d, ct.fmt(ps))
     h(d, "1.5 The Proposed System: ANUMAAN", 2); [para(d, t) for t in X.PROJECT]
-    h(d, "Chapter 2: Literature Review", 1, True); para(d, X.SELECTION); runs(d.add_paragraph(style="TabCaption"), "Table 1: Literature review")
+    h(d, "Chapter 2: Literature Review", 1, True); para(d, X.SELECTION.replace("For this seminar", "For this project") if eis else X.SELECTION); runs(d.add_paragraph(style="TabCaption"), "Table 1: Literature review")
     table(d, [["Authors", "Title and journal", "Method", "Limitation"]] + [["%s [%d]" % (PAPERS[k]["cite"], ct.n(k)), "%s <i>(%s)</i>" % (PAPERS[k]["title"], PAPERS[k]["journal"]), PAPERS[k]["method"][0], PAPERS[k]["limits"][0]] for m in C.MEMBERS for k in m["papers"]], [3.0, 5.4, 5.2, 3.4], 9)
     h(d, "2.1 Problem Statement", 2); para(d, X.PROBLEM); h(d, "2.2 Summary of the Literature Review", 2); bullets(d, ["**%s.** %s" % (a, ct.fmt(b)) for a, b in X.FINDINGS]); para(d, C.GAP); h(d, "2.3 Objectives of the Work", 2); bullets(d, ["**%s.** %s" % (a, b) for a, b, _ in C.OBJECTIVES], "1")
     h(d, "Chapter 3: System Architecture", 1, True); h(d, "3.1 Block Diagram", 2); figure(d, os.path.join(DIAG, "System_Architecture.png"), 16.5, 10, "Figure 1: System architecture of ANUMAAN"); h(d, "3.2 Explanation of the Block Diagram", 2)
     bullets(d, ["**%s.** Input: %s. Output: %s." % (a, b[0].lower() + b[1:], c[0].lower() + c[1:]) for a, b, c, _ in X.COMPONENTS]); h(d, "3.3 Hardware and Software", 2); table(d, X.HARDWARE, [4.0, 12.6], 10, True); h(d, "3.4 Feasibility Study", 2); bullets(d, ["**%s feasibility.** %s" % f for f in X.FEASIBILITY]); h(d, "3.5 Results So Far", 2); table(d, X.EVAL, [5.6, 6.8, 4.2], 10); h(d, "3.6 Limits and Next Steps", 2); bullets(d, X.LIM); bullets(d, ["**%s.** %s" % (a, ct.fmt(b)) for a, b in X.FUTURE], "1")
-    h(d, "Chapter 4: Conclusion", 1, True); [para(d, ct.fmt(t)) for t in X.TEAM_CONCL]; references(d, ct, size=9.5, gap=2); center(d, "", 12, before=14); p = d.add_paragraph(); p.alignment = AL.RIGHT; runs(p, C.GUIDE, 12, True); p = d.add_paragraph(); p.alignment = AL.RIGHT; runs(p, "(Project Guide)"); save(d, "Shared", "Synopsis_ANUMAAN")
+    h(d, "Chapter 4: Conclusion", 1, True); [para(d, ct.fmt(t)) for t in X.TEAM_CONCL]; references(d, ct, size=9.5, gap=2); center(d, "", 12, before=14); p = d.add_paragraph(); p.alignment = AL.RIGHT; runs(p, C.GUIDE, 12, True); p = d.add_paragraph(); p.alignment = AL.RIGHT; runs(p, "(Project Guide)"); save(d, "EIS_Submission" if eis else "Shared", "Synopsis_ANUMAAN")
 
 
 def save(d, folder, name):

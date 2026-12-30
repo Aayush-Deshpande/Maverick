@@ -8,7 +8,7 @@ Schedule of the department, status on 30 December 2026.
 | **15 Jan 2027** | Applications to at least 5 conferences, with proof | [Conference_Plan.md](Conference_Plan.md) | Ask the guide about the procedure, then submit |
 | 31 Jan 2027 | 50 % implementation, demonstration | [www.midnight-ciphers.in](https://www.midnight-ciphers.in) | Practise the demonstration |
 | 15 Feb 2027 | 75 % implementation | same | Work after the review |
-| 28 Feb 2027 | Synopsis | [Synopsis](../Shared/Synopsis_ANUMAAN.docx) | Update after the review; its header still shows the seminar and semester I |
+| 28 Feb 2027 | Synopsis | [Synopsis](Synopsis_ANUMAAN.docx) ([PDF](Synopsis_ANUMAAN.pdf)) | Read, update after the review, signature of the guide |
 | 28 Feb 2027 | SRS | [SRS](SRS_ANUMAAN.docx) ([PDF](SRS_ANUMAAN.pdf)) | Read, sign |
 | 28 Feb 2027 | One-page report | [One-page report](One_Page_Report_ANUMAAN.docx) ([PDF](One_Page_Report_ANUMAAN.pdf)) | Read |
 | 28 Feb 2027 | Project workbook | [Workbook](Project_Workbook_ANUMAAN.docx) ([PDF](Project_Workbook_ANUMAAN.pdf)) | Own contributions, meetings, signatures |
