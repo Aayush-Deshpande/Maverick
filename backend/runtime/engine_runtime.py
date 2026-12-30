@@ -263,7 +263,7 @@ class EngineRuntime:
         """Start monitoring with a tail's calibration (just learned, or stored from an earlier day)."""
         with self._lock:
             self.detector, self.sensor_fdi = detector, sensor_fdi
-            self.isolator = BayesianIsolator(self.engine_id, self.detector.cal.channel_names())
+            self.isolator = BayesianIsolator(self.engine_id, self.detector.cal.channel_names(), self.detector.healthy_cov)
             self.fly_memory = FlyMemory(self.isolator)
             if self.lesson_book is not None:
                 self.lesson_book.teach(self.fly_memory, self.isolator.channels)

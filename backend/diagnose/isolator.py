@@ -16,6 +16,9 @@ Occam penalty: a hypothesis that could explain anything pays for it. Priors come
 fault's mode (docs/reliability/fmeca.json, mapping in configs/diagnose/isolation.json). Posterior over all
 hypotheses = softmax(log prior + log marginal likelihood). Signatures closer than the ambiguity cosine form one
 ambiguity group (they cannot be separated by these channels; the report says so instead of guessing).
+A real engine differs from its twin a little on every healthy flight, and several readings then move together. When the
+detector has seen enough separate healthy flights (healthy_covariance) that spread C is part of the noise: zbar ~ N(mean,
+v I + C). A pattern that healthy flights show as well is then weak evidence. Without such a record C = 0.
 Reads only the residual vector: no plant truth, no injected-fault list (tests/test_no_truth_leak.py).
 """
 from __future__ import annotations
@@ -82,11 +85,13 @@ def _log_marginal(z: np.ndarray, m: np.ndarray, var: float, lo: float, hi: float
 
 
 class BayesianIsolator:
-    def __init__(self, engine_id: str, channels: Sequence[str]) -> None:
+    def __init__(self, engine_id: str, channels: Sequence[str], healthy_cov: Optional[np.ndarray] = None) -> None:
         self.engine_id = engine_id
         self.channels = list(channels)
         cfg = json.loads(SETTINGS.read_text(encoding="utf-8"))
         self.var = float(_v(cfg, "residual_var"))
+        # W with W'W = inverse of (v I + C): whitened vectors have unit variance
+        self.whiten = None if healthy_cov is None else np.linalg.inv(np.linalg.cholesky(self.var * np.eye(len(self.channels)) + healthy_cov))
         self.s_max = float(_v(cfg, "severity_max"))
         self.b_max = float(_v(cfg, "sensor_bias_max_z"))
         self.corroborate_z = float(_v(cfg, "hazard_corroboration_z"))
@@ -235,7 +240,9 @@ class BayesianIsolator:
     def _rank(self, coupling: Optional[np.ndarray], t: Optional[float], lone_sensor: bool = False,
               without: Optional[str] = None) -> List[IsolationHypothesis]:
         z = self.zbar
-        logs = [self.nominal_prior - 0.5 * float(z @ z) / self.var]
+        W = self.whiten
+        zw, var = (z, self.var) if W is None else (W @ z, 1.0)
+        logs = [self.nominal_prior - 0.5 * float(zw @ zw) / var]
         sev = [None]
         idx = {c: i for i, c in enumerate(self.channels)}
         for fid, kind, cyl, ch, m, prior in self.hyp:
@@ -246,7 +253,7 @@ class BayesianIsolator:
             else:
                 hi = self._bias_bound(z, m) if lone_sensor else self.b_max
                 lo = -hi
-            ll, s = _log_marginal(z, m, self.var, lo, hi) if fid != without else (-math.inf, None)
+            ll, s = _log_marginal(zw, m if W is None else W @ m, var, lo, hi) if fid != without else (-math.inf, None)
             logs.append(prior + ll)
             sev.append(s)
         logs = np.array(logs)

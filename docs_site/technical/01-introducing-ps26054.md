@@ -91,7 +91,7 @@ graph TD
 | **A digital twin of the engine** | A thermodynamic model of the healthy engine follows the same lever, altitude and air temperature | [Residual Analysis](08-residual-analysis.md) |
 | **Real-time telemetry** | A live engine link over a CAN bus (shown with a simulated engine as a separate program), the built-in simulator, or a recorded flight | 2.4 ms from state to screen (95th percentile) |
 | **Injection timing, efficiency trends** | Timing from the engine control unit beside its nominal value; thermal efficiency over the last hour | On the engineer screens |
-| **Monitoring** | Sensor check, alarms, slow-drift detection | 0.53 false alarms per hour on 17 hours of real NASA flights; our goal is 0.1 |
+| **Monitoring** | Sensor check, alarms, slow-drift detection | 0.35 false main alarms per hour on 17 hours of real NASA flights; our goal is 0.1 |
 | **Fault prediction** | Ranked faults with probabilities; time to each engine limit | 246 of 284 faults in the first three, 221 first (simulation) |
 | **Degradation and remaining life** | Rate of use per part from published laws; remaining life from simulated engines | [Degradation](13-degradation-modeling.md), [Remaining life](14-remaining-useful-life.md) |
 | **Mission reliability** | Chance of reaching no engine limit; chance of no power loss for Rotax engines from a published rate; glide range | [Mission reliability](17-mission-reliability.md) |

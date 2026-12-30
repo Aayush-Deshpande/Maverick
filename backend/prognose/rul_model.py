@@ -9,7 +9,9 @@ s_ij = |y_ij - f(x_ij)| / scale(x_ij) of sample i of calibration engine j (K eng
               Lee, Barber and Willett 2023, arXiv 2306.06342). This is the interval shown in service.
   whole life  "inside at EVERY check of a new engine's life": the score of an engine is its largest s_ij; the quantile is
               the ceil((K + 1)(1 - alpha))-th smallest. Wider; reported in the evaluation.
-scale(x) grows with the predicted life. Both hold only for engines drawn from the same population; coverage is MEASURED on
+scale(x) is the error to expect at x. fit_cross learns it with a second small model from the errors on engines the point model
+had not seen, so the interval is wide only where the estimate really is poor (locally weighted conformal prediction, Lei et
+al. 2018, sec. 5.2). With fit + calibrate it is the predicted life. Both targets hold only for engines drawn from the same population; coverage is MEASURED on
 other engines and reported per engine.
 """
 from __future__ import annotations
@@ -21,6 +23,10 @@ from typing import Dict, Optional, Sequence
 import numpy as np
 from sklearn.base import clone
 from sklearn.ensemble import HistGradientBoostingRegressor
+
+
+SPREAD_MODEL = {"max_leaf_nodes": 6, "learning_rate": 0.05, "max_iter": 80, "min_samples_leaf": 20}      # small: errors are noisy
+SPREAD_FLOOR = 0.2            # no expected error below this share of the average one
 
 
 @dataclass
@@ -36,12 +42,16 @@ class ConformalRUL:
         self.alpha = alpha
         self.scale_floor = scale_floor            # RUL units: scale(x) = max(floor, predicted RUL) * ...
         self.model = HistGradientBoostingRegressor(random_state=random_state, **(model_params or {}))
+        self.spread: Optional[HistGradientBoostingRegressor] = None      # expected |error|, learned by fit_cross
+        self.spread_floor: float = 0.0
         self.q: Optional[float] = None            # one check of a new engine
         self.q_life: Optional[float] = None       # every check of a new engine
         self.engines: int = 0                     # calibration engines behind both
 
-    def _scale(self, pred: np.ndarray) -> np.ndarray:
-        return np.maximum(pred, self.scale_floor)
+    def _scale(self, pred: np.ndarray, X: Optional[np.ndarray] = None) -> np.ndarray:
+        if getattr(self, "spread", None) is None:                         # also models saved before the spread was learned
+            return np.maximum(pred, self.scale_floor)
+        return np.maximum(self.spread.predict(np.c_[X, pred]), self.spread_floor)
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> "ConformalRUL":
         self.model.fit(X, y)
@@ -59,16 +69,25 @@ class ConformalRUL:
         g = np.asarray(groups)
         ids = np.unique(g)
         np.random.default_rng(seed).shuffle(ids)
-        pred = np.empty(len(y))
-        for part in np.array_split(ids, folds):
-            out = np.isin(g, part)
-            pred[out] = clone(self.model).fit(X[~out], y[~out]).predict(X[out])
-        self._set_quantiles(pred, y, g)
+        parts = [np.isin(g, part) for part in np.array_split(ids, folds)]
+
+        def unseen(model, inputs: np.ndarray, target: np.ndarray) -> np.ndarray:
+            got = np.empty(len(target))
+            for out in parts:
+                got[out] = clone(model).fit(inputs[~out], target[~out]).predict(inputs[out])
+            return got
+
+        pred = np.maximum(unseen(self.model, X, y), 0.0)
+        error, seen = np.abs(y - pred), np.c_[X, pred]
+        spread = HistGradientBoostingRegressor(random_state=self.model.random_state, **SPREAD_MODEL)
+        self.spread_floor = max(SPREAD_FLOOR * float(error.mean()), 1e-9)
+        self._set_quantiles(pred, y, g, np.maximum(unseen(spread, seen, error), self.spread_floor))
+        self.spread = spread.fit(seen, error)
         self.model.fit(X, y)
         return self
 
-    def _set_quantiles(self, pred: np.ndarray, y_cal: np.ndarray, groups: Sequence) -> float:
-        score, g = np.abs(y_cal - pred) / self._scale(pred), np.asarray(groups)
+    def _set_quantiles(self, pred: np.ndarray, y_cal: np.ndarray, groups: Sequence, scale: Optional[np.ndarray] = None) -> float:
+        score, g = np.abs(y_cal - pred) / (self._scale(pred) if scale is None else scale), np.asarray(groups)
         ids, idx, n = np.unique(g, return_inverse=True, return_counts=True)
         k = len(ids)
         need = int(math.ceil(1.0 / self.alpha)) - 1
@@ -84,7 +103,7 @@ class ConformalRUL:
 
     def predict(self, X: np.ndarray, whole_life: bool = False) -> RULInterval:
         p = np.maximum(self.model.predict(X), 0.0)
-        half = (self.q_life if whole_life else self.q) * self._scale(p)
+        half = (self.q_life if whole_life else self.q) * self._scale(p, X)
         return RULInterval(p, np.maximum(p - half, 0.0), p + half)
 
 

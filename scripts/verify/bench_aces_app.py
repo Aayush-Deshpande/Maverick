@@ -87,7 +87,7 @@ def runtime(path, day):
 def fly(a):
     path, day = a
     rt, F = runtime(path, day), frames("test")[day]
-    conf, drift, level, names, off, why = [], [], Counter(), Counter(), Counter(), Counter()
+    conf, drift, level, names, off, why, mild, top_drift = [], [], Counter(), Counter(), Counter(), Counter(), Counter(), Counter()
     gone = combustion_losses(F)
     for f in F:
         f.engine_config_id = ENGINE
@@ -99,6 +99,9 @@ def fly(a):
         level[k.status["level"]] += 1
         off.update(k.sanity["failed_channels"])
         why.update({f"{r['code']} {r.get('channel') or r.get('fault_id') or ''}".strip() for r in k.status["reasons"] if r["level"] in ("CAUTION", "NO-GO")})
+        mild.update({f"{r['code']} {r.get('channel') or r.get('fault_id') or ''}".strip() for r in k.status["reasons"] if r["level"] == "ADVISORY"})
+        if drift[-1]:
+            top_drift[k.detection.drift["top"][0][0]] += 1
         top = next((h for h in k.hypotheses if h["name"] != "NOMINAL"), None)
         if top and top["posterior"] >= rt.status_evaluator.posterior_min:
             names[top["name"]] += 1
@@ -111,7 +114,7 @@ def fly(a):
         near = t[(conf | drift) & (t >= a - 120) & (t <= b)]
         noticed.append((a, b - a + 1, near[0] - a if len(near) else None))
     return day, {"n": int(ok.sum()), "all": len(F), "confirmed": np.sum(conf & ok), "drift": np.sum(drift & ok), "ep": sum(is_healthy(x, lost) for x in starts),
-                 "ep_all": len(starts), "drift_ep": episodes(drift & ok, t), "level": level, "names": names, "off": off, "why": why, "lost": noticed}
+                 "ep_all": len(starts), "drift_ep": episodes(drift & ok, t), "level": level, "names": names, "off": off, "why": why, "mild": mild, "top_drift": top_drift, "lost": noticed}
 
 
 def changed(a):
@@ -166,6 +169,7 @@ def main():
          f"| Slow-drift alarm: share of time | {100 * sum(r['drift'] for r in R) / n:.2f} % | 1 % |",
          f"| Slow-drift alarm episodes per flight hour | {dep / h:.2f} (95 % range {dlo:.2f} to {dhi:.2f}) | {TARGET_PER_H} |",
          f"| Status, share of time | {pct(tot('level'))} | no NO-GO |", f"| Reasons for CAUTION and NO-GO | {pct(tot('why'))} | |",
+         f"| Reasons for ADVISORY | {pct(tot('mild'))} | |", f"| Reading that caused the slow-drift alarm | {pct(tot('top_drift'))} | none |",
          f"| Confident fault names (all wrong here) | {pct(tot('names'))} | none |", f"| Sensors switched off | {pct(tot('off'))} | none |", "",
          f"To show a rate below {TARGET_PER_H} per hour with 95 % confidence takes at least {3 / TARGET_PER_H:.0f} healthy flight hours without a single false alarm.", "",
          "## Slow changes added to real flights (SEMI_SYNTHETIC)", "",

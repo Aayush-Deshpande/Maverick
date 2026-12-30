@@ -46,7 +46,7 @@ it is never an input at runtime.
 - The interval is calibrated **per engine**. Fifteen checks of one engine are not fifteen engines, so every engine has the
   same weight, however long it lived (hierarchical conformal prediction, Lee, Barber and Willett 2023).
 - Every engine is used: five groups take turns, and each is scored by a model that never saw it. The final model learns from all 120.
-- The interval grows with the predicted life, because far from failure there is less evidence.
+- A second small model learns how far the estimate is usually off, so the interval is wide only where the estimate is poor.
 - With this way of using all engines the 95 % is no longer a theorem, so it is **measured** on engines the models never saw.
 
 **What 95 % means here.** You look at a new engine once. The true remaining life should be inside the interval 95 times in 100. It does *not* mean that the interval is right at every check of an engine's life; that holds for fewer engines and needs a wider interval.
@@ -55,17 +55,18 @@ it is never an input at runtime.
 
 | Engine | Mean life (h) | Inside, 20 unseen engines | Inside, 8 random splits | Inside at higher power than trained on | Interval width (h) | Mean error (h) | RMSE / always answering the average (h) |
 |---|---|---|---|---|---|---|---|
-| Austro AE300 | 765 | 97.0 % (95 to 99) | 97.0 % | 97.4 % | 610 | 98 | 125 / 275 |
-| Rotax 912 iS | 884 | 96.8 % (93 to 100) | 96.5 % | 97.0 % | 783 | 104 | 173 / 308 |
-| Rotax 914 | 553 | 97.2 % (94 to 100) | 95.7 % | 95.3 % | 483 | 90 | 116 / 223 |
-| Rotax 915 iS | 528 | 94.4 % (87 to 100) | 94.5 % | 95.4 % | 442 | 105 | 115 / 208 |
-| VRDE 2.2 L | 736 | 95.8 % (93 to 98) | 94.6 % | 94.5 % | 631 | 88 | 132 / 266 |
+| Austro AE300 | 765 | 93.9 % (87 to 99) | 96.6 % | 93.7 % | 410 | 98 | 134 / 283 |
+| Rotax 912 iS | 884 | 98.3 % (95 to 100) | 95.8 % | 99.1 % | 517 | 80 | 113 / 294 |
+| Rotax 914 | 718 | 98.2 % (97 to 100) | 96.3 % | 97.0 % | 427 | 88 | 128 / 268 |
+| Rotax 915 iS | 706 | 95.0 % (87 to 99) | 95.3 % | 95.9 % | 465 | 86 | 122 / 269 |
+| VRDE 2.2 L | 736 | 94.8 % (90 to 99) | 95.9 % | 98.2 % | 392 | 87 | 129 / 272 |
 
 **What the numbers mean.**
 
-- Coverage lies between 94 and 97 % for every engine type. Before December 26 it was calibrated on single checks; the 915 iS then stayed at about 92 %.
+- Coverage lies between 94 and 98 % for every engine type.
+- Until December 30 the interval simply grew with the predicted life. On the same unseen engines it was 575 h wide on average, now 442 h. In the last 200 hours of life it is about 15 % wider than before.
 - "Higher power" trains on engines cruising below 77 % lever and tests on those above it.
-- The intervals are wide, about 80 to 90 % of the mean life. Early in life a healthy engine looks like any other, and the model says so.
+- The intervals are still wide, about 55 to 65 % of the mean life. Early in life a healthy engine looks like any other, and the model says so.
 - **These are simulated engines with assumed wear speeds.** The interval is honest about the simulator. It is not a measured engine life, and the screens say SIMULATION next to the hours.
 
 **In service.** `backend/prognose/rul_service.py` loads the engine type's model (tracked in `data/models/`, or a newer local
