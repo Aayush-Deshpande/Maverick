@@ -78,7 +78,7 @@ Playback Dynamic Step: t_next = t_current + Δt_wall · Speed_Multiplier`}
                 ]}
                 sensorInputs={['telemetry_log.csv', 'Recorded CAN 2.0B Frames', 'Event Severity Tags', 'Timestamp Epoch']}
                 thresholds="Replay Rates: 1x (Real-time), 2x, 5x, 10x | Scrub Resolution: 1.0 s step"
-                provenance="DRDO PS-26054 Blackbox Log Specification & MAVLink Mission Protocol"
+                provenance="Flight recordings of this application (backend/recording)"
               />
             </div>
             <p className="text-xs text-slate-500">Scrub any recorded sortie - gauges and event markers sync to the exact timestamp.</p>

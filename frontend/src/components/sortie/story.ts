@@ -26,7 +26,7 @@ export const CHAPTERS: Chapter[] = [
   { id: 'approach', movement: 2, dur: 10, title: '', body: '' },
   { id: 'inside', movement: 2, dur: 10, title: 'Every part. Every sensor.', body: '109 named components, the same model in Blender and on the web.' },
   { id: 'signal', movement: 3, dur: 10, title: 'Oil pressure slips. Every gauge: green.', body: 'But the twin expected more. That gap is the first warning.' },
-  { id: 'pipeline', movement: 3, dur: 14, title: 'Heard on board. Sent as 29 bytes.', body: 'Raw vibration cannot fit down the datalink. So the aircraft does the listening, and sends only what it heard.' },
+  { id: 'pipeline', movement: 3, dur: 14, title: 'Heard on board. Sent as 29 bytes.', body: 'Raw vibration cannot fit down the datalink. The next step: the aircraft does the listening, and sends only what it heard.' },
   { id: 'detect', movement: 3, dur: 12, title: 'Borrowed from a fruit fly’s brain.', body: 'A fly knows a smell it has never met. ANUMAAN knows an engine going wrong without ever being shown a fault.' },
   { id: 'memory', movement: 3, dur: 7, title: 'It remembers how it got here.', body: 'A 500-node reservoir reads the path of the drift, and names the fault.' },
   { id: 'decide', movement: 4, dur: 14, title: 'Detection is half the job.', body: 'Every option, with its cost. Then: where can it still glide?' },
