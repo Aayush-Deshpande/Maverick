@@ -30,6 +30,7 @@ Every PPTX and DOCX has a PDF beside it.
 | File | Purpose |
 |---|---|
 | [Literature_Survey.docx](Literature_Survey.docx) ([PDF](Literature_Survey.pdf), [supplement S1](Literature_Survey_Supplement_S1.docx)) | **The literature survey: our survey paper, one for the whole team** |
+| [Literature_Survey_v4.docx](Literature_Survey_v4.docx) ([PDF](Literature_Survey_v4.pdf)) | New version in classic survey format: taxonomy, comparison tables, two columns |
 | [Publishing the survey paper](../research/RESEARCH_PAPERS/Survey_Paper/PUBLISHING_NEXT_STEPS.md) | What is left to do, which journals, checklist |
 | [Combined_Project_Report_All_20_Papers.docx](Combined_Project_Report_All_20_Papers.docx) | Project report of the team |
 | [Shared/Synopsis_ANUMAAN.docx](Shared/Synopsis_ANUMAAN.docx) | Synopsis |

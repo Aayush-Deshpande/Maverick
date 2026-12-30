@@ -1,0 +1,1532 @@
+{
+ "10.2514/3.60240": {
+  "title": "Gas Path Analysis Applied to Turbine Engine Condition Monitoring",
+  "authors": [
+   [
+    "Louis A.",
+    "Urban"
+   ]
+  ],
+  "year": 1973,
+  "venue": "Journal of Aircraft",
+  "volume": "10",
+  "issue": "7",
+  "page": "400-406",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "American Institute of Aeronautics and Astronautics (AIAA)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.2514/3.11413": {
+  "title": "Robust fault detection of jet engine sensor systems using eigenstructure assignment",
+  "authors": [
+   [
+    "R. J.",
+    "Patton"
+   ],
+   [
+    "J.",
+    "Chen"
+   ]
+  ],
+  "year": 1992,
+  "venue": "Journal of Guidance, Control, and Dynamics",
+  "volume": "15",
+  "issue": "6",
+  "page": "1491-1497",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "American Institute of Aeronautics and Astronautics (AIAA)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1115/gt2003-38550": {
+  "title": "Application of a Bank of Kalman Filters for Aircraft Engine Fault Diagnostics",
+  "authors": [
+   [
+    "Takahisa",
+    "Kobayashi"
+   ],
+   [
+    "Donald L.",
+    "Simon"
+   ]
+  ],
+  "year": 2003,
+  "venue": "Volume 1: Turbo Expo 2003",
+  "volume": null,
+  "issue": null,
+  "page": "461-470",
+  "article": null,
+  "type": "proceedings-article",
+  "publisher": "ASMEDC",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1115/1.2718572": {
+  "title": "Hybrid Kalman Filter Approach for Aircraft Engine In‐Flight Diagnostics: Sensor Fault Detection Case",
+  "authors": [
+   [
+    "Takahisa",
+    "Kobayashi"
+   ],
+   [
+    "Donald L.",
+    "Simon"
+   ]
+  ],
+  "year": 2006,
+  "venue": "Journal of Engineering for Gas Turbines and Power",
+  "volume": "129",
+  "issue": "3",
+  "page": "746-754",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Wiley",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/tcst.2011.2177981": {
+  "title": "A Multiple Model-Based Approach for Fault Diagnosis of Jet Engines",
+  "authors": [
+   [
+    "N.",
+    "Meskin"
+   ],
+   [
+    "E.",
+    "Naderi"
+   ],
+   [
+    "K.",
+    "Khorasani"
+   ]
+  ],
+  "year": 2013,
+  "venue": "IEEE Transactions on Control Systems Technology",
+  "volume": "21",
+  "issue": "1",
+  "page": "254-262",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/tcst.2015.2480003": {
+  "title": "Sensor Fault Detection, Isolation, and Identification Using Multiple-Model-Based Hybrid Kalman Filter for Gas Turbine Engines",
+  "authors": [
+   [
+    "Bahareh",
+    "Pourbabaee"
+   ],
+   [
+    "Nader",
+    "Meskin"
+   ],
+   [
+    "Khashayar",
+    "Khorasani"
+   ]
+  ],
+  "year": 2016,
+  "venue": "IEEE Transactions on Control Systems Technology",
+  "volume": "24",
+  "issue": "4",
+  "page": "1184-1200",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.ins.2013.05.032": {
+  "title": "Fault detection and isolation of a dual spool gas turbine engine using dynamic neural networks and multiple model approach",
+  "authors": [
+   [
+    "Z.N.",
+    "Sadough Vanini"
+   ],
+   [
+    "K.",
+    "Khorasani"
+   ],
+   [
+    "N.",
+    "Meskin"
+   ]
+  ],
+  "year": 2014,
+  "venue": "Information Sciences",
+  "volume": "259",
+  "issue": null,
+  "page": "234-251",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": ""
+ },
+ "10.2514/6.1999-2528": {
+  "title": "A survey of aircraft engine health monitoring systems",
+  "authors": [
+   [
+    "Irem",
+    "Tumer"
+   ],
+   [
+    "Anupa",
+    "Bajwa"
+   ]
+  ],
+  "year": 1999,
+  "venue": "35th Joint Propulsion Conference and Exhibit",
+  "volume": null,
+  "issue": null,
+  "page": null,
+  "article": null,
+  "type": "proceedings-article",
+  "publisher": "American Institute of Aeronautics and Astronautics",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.apenergy.2017.04.048": {
+  "title": "Performance-based health monitoring, diagnostics and prognostics for condition-based maintenance of gas turbines: A review",
+  "authors": [
+   [
+    "Mohammadreza",
+    "Tahan"
+   ],
+   [
+    "Elias",
+    "Tsoutsanis"
+   ],
+   [
+    "Masdi",
+    "Muhammad"
+   ],
+   [
+    "Z.A.",
+    "Abdul Karim"
+   ]
+  ],
+  "year": 2017,
+  "venue": "Applied Energy",
+  "volume": "198",
+  "issue": null,
+  "page": "122-144",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.3390/aerospace6070083": {
+  "title": "A Review on Gas Turbine Gas-Path Diagnostics: State-of-the-Art Methods, Challenges and Opportunities",
+  "authors": [
+   [
+    "Amare D.",
+    "Fentaye"
+   ],
+   [
+    "Aklilu T.",
+    "Baheta"
+   ],
+   [
+    "Syed I.",
+    "Gilani"
+   ],
+   [
+    "Konstantinos G.",
+    "Kyprianidis"
+   ]
+  ],
+  "year": 2019,
+  "venue": "Aerospace",
+  "volume": "6",
+  "issue": "7",
+  "page": "83",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "MDPI AG",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.ifacol.2024.07.193": {
+  "title": "A Survey on Data-Driven Fault Diagnostic Techniques for Marine Diesel Engines",
+  "authors": [
+   [
+    "A.",
+    "Youssef"
+   ],
+   [
+    "H.",
+    "Noura"
+   ],
+   [
+    "A.",
+    "El Amrani"
+   ],
+   [
+    "E.",
+    "El Adel"
+   ],
+   [
+    "M.",
+    "Ouladsine"
+   ]
+  ],
+  "year": 2024,
+  "venue": "IFAC-PapersOnLine",
+  "volume": "58",
+  "issue": "4",
+  "page": "55-60",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.ymssp.2005.09.012": {
+  "title": "A review on machinery diagnostics and prognostics implementing condition-based maintenance",
+  "authors": [
+   [
+    "Andrew K.S.",
+    "Jardine"
+   ],
+   [
+    "Daming",
+    "Lin"
+   ],
+   [
+    "Dragan",
+    "Banjevic"
+   ]
+  ],
+  "year": 2006,
+  "venue": "Mechanical Systems and Signal Processing",
+  "volume": "20",
+  "issue": "7",
+  "page": "1483-1510",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": ""
+ },
+ "10.1155/2011/154798": {
+  "title": "Reengineering Aircraft Structural Life Prediction Using a Digital Twin",
+  "authors": [
+   [
+    "Eric J.",
+    "Tuegel"
+   ],
+   [
+    "Anthony R.",
+    "Ingraffea"
+   ],
+   [
+    "Thomas G.",
+    "Eason"
+   ],
+   [
+    "S. Michael",
+    "Spottswood"
+   ]
+  ],
+  "year": 2011,
+  "venue": "International Journal of Aerospace Engineering",
+  "volume": "2011",
+  "issue": null,
+  "page": "1-14",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Wiley",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.2514/1.j055201": {
+  "title": "Dynamic Bayesian Network for Aircraft Wing Health Monitoring Digital Twin",
+  "authors": [
+   [
+    "Chenzhao",
+    "Li"
+   ],
+   [
+    "Sankaran",
+    "Mahadevan"
+   ],
+   [
+    "You",
+    "Ling"
+   ],
+   [
+    "Sergio",
+    "Choze"
+   ],
+   [
+    "Liping",
+    "Wang"
+   ]
+  ],
+  "year": 2017,
+  "venue": "AIAA Journal",
+  "volume": "55",
+  "issue": "3",
+  "page": "930-941",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "American Institute of Aeronautics and Astronautics (AIAA)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1007/s00170-021-06976-w": {
+  "title": "Digital twin–driven aero-engine intelligent predictive maintenance",
+  "authors": [
+   [
+    "Minglan",
+    "Xiong"
+   ],
+   [
+    "Huawei",
+    "Wang"
+   ],
+   [
+    "Qiang",
+    "Fu"
+   ],
+   [
+    "Yi",
+    "Xu"
+   ]
+  ],
+  "year": 2021,
+  "venue": "The International Journal of Advanced Manufacturing Technology",
+  "volume": "114",
+  "issue": "11-12",
+  "page": "3751-3761",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Springer Science and Business Media LLC",
+  "update": [],
+  "abstract": ""
+ },
+ "10.1016/j.energy.2023.126894": {
+  "title": "A novel digital twin approach based on deep multimodal information fusion for aero-engine fault diagnosis",
+  "authors": [
+   [
+    "Yufeng",
+    "Huang"
+   ],
+   [
+    "Jun",
+    "Tao"
+   ],
+   [
+    "Gang",
+    "Sun"
+   ],
+   [
+    "Tengyun",
+    "Wu"
+   ],
+   [
+    "Liling",
+    "Yu"
+   ],
+   [
+    "Xinbin",
+    "Zhao"
+   ]
+  ],
+  "year": 2023,
+  "venue": "Energy",
+  "volume": "270",
+  "issue": null,
+  "page": "126894",
+  "article": "126894",
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": ""
+ },
+ "10.1115/gt2018-76414": {
+  "title": "Fleet Monitoring and Diagnostics Framework Based on Digital Twin of Aero-Engines",
+  "authors": [
+   [
+    "Valentina",
+    "Zaccaria"
+   ],
+   [
+    "Mikael",
+    "Stenfelt"
+   ],
+   [
+    "Ioanna",
+    "Aslanidou"
+   ],
+   [
+    "Konstantinos G.",
+    "Kyprianidis"
+   ]
+  ],
+  "year": 2018,
+  "venue": "Volume 6: Ceramics; Controls, Diagnostics, and Instrumentation; Education; Manufacturing Materials and Metallurgy",
+  "volume": null,
+  "issue": null,
+  "page": null,
+  "article": "V006T05A021",
+  "type": "proceedings-article",
+  "publisher": "American Society of Mechanical Engineers",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.3390/aerospace10090789": {
+  "title": "A Novel Digital Twin Framework for Aeroengine Performance Diagnosis",
+  "authors": [
+   [
+    "Zepeng",
+    "Wang"
+   ],
+   [
+    "Ye",
+    "Wang"
+   ],
+   [
+    "Xizhen",
+    "Wang"
+   ],
+   [
+    "Kaiqiang",
+    "Yang"
+   ],
+   [
+    "Yongjun",
+    "Zhao"
+   ]
+  ],
+  "year": 2023,
+  "venue": "Aerospace",
+  "volume": "10",
+  "issue": "9",
+  "page": "789",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "MDPI AG",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/jsen.2024.3400249": {
+  "title": "Digital Twin-Assisted Multiview Reconstruction Enhanced Domain Adaptation Graph Networks for Aero-Engine Gas Path Fault Diagnosis",
+  "authors": [
+   [
+    "Changyi",
+    "Xu"
+   ],
+   [
+    "Xuecheng",
+    "Gui"
+   ],
+   [
+    "Ying",
+    "Zhao"
+   ]
+  ],
+  "year": 2024,
+  "venue": "IEEE Sensors Journal",
+  "volume": "24",
+  "issue": "13",
+  "page": "21694-21705",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1038/s41598-021-04545-5": {
+  "title": "A digital twin auxiliary approach based on adaptive sparse attention network for diesel engine fault diagnosis",
+  "authors": [
+   [
+    "Jiajie",
+    "Jiang"
+   ],
+   [
+    "Hui",
+    "Li"
+   ],
+   [
+    "Zhiwei",
+    "Mao"
+   ],
+   [
+    "Fengchun",
+    "Liu"
+   ],
+   [
+    "Jinjie",
+    "Zhang"
+   ],
+   [
+    "Zhinong",
+    "Jiang"
+   ],
+   [
+    "He",
+    "Li"
+   ]
+  ],
+  "year": 2022,
+  "venue": "Scientific Reports",
+  "volume": "12",
+  "issue": "1",
+  "page": null,
+  "article": "675",
+  "type": "journal-article",
+  "publisher": "Springer Science and Business Media LLC",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/tr.2026.3686412": {
+  "title": "Digital Twin Framework for Interpretable Aero-Engine RUL Prediction via Multibranch LSTM and Unity Visualization",
+  "authors": [
+   [
+    "Anping",
+    "Wan"
+   ],
+   [
+    "Zengzhen",
+    "Zhu"
+   ],
+   [
+    "Khalil",
+    "Al-Bukhaiti"
+   ],
+   [
+    "Rui",
+    "Yin"
+   ],
+   [
+    "Jiantao",
+    "Yuan"
+   ],
+   [
+    "Xiaomin",
+    "Cheng"
+   ],
+   [
+    "Xiaosheng",
+    "Ji"
+   ]
+  ],
+  "year": 2026,
+  "venue": "IEEE Transactions on Reliability",
+  "volume": "75",
+  "issue": null,
+  "page": "1709-1719",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.4271/950003": {
+  "title": "Engine Misfire Detection by Ionization Current Monitoring",
+  "authors": [
+   [
+    "Anson",
+    "Lee"
+   ],
+   [
+    "Jan S.",
+    "Pyko"
+   ]
+  ],
+  "year": 1995,
+  "venue": "SAE Technical Paper Series",
+  "volume": "1",
+  "issue": null,
+  "page": null,
+  "article": "950003",
+  "type": "proceedings-article",
+  "publisher": "SAE International",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.ymssp.2015.02.027": {
+  "title": "Improved automated diagnosis of misfire in internal combustion engines based on simulation models",
+  "authors": [
+   [
+    "Jian",
+    "Chen"
+   ],
+   [
+    "Robert",
+    "Bond Randall"
+   ]
+  ],
+  "year": 2015,
+  "venue": "Mechanical Systems and Signal Processing",
+  "volume": "64-65",
+  "issue": null,
+  "page": "58-83",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.measurement.2014.01.018": {
+  "title": "Misfire detection in an IC engine using vibration signal and decision tree algorithms",
+  "authors": [
+   [
+    "Abhishek",
+    "Sharma"
+   ],
+   [
+    "V.",
+    "Sugumaran"
+   ],
+   [
+    "S.",
+    "Babu Devasenapati"
+   ]
+  ],
+  "year": 2014,
+  "venue": "Measurement",
+  "volume": "50",
+  "issue": null,
+  "page": "370-380",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": ""
+ },
+ "10.1016/j.measurement.2018.04.062": {
+  "title": "Misfire and valve clearance faults detection in the combustion engines based on a multi-sensor vibration signal monitoring",
+  "authors": [
+   [
+    "Kamal",
+    "Jafarian"
+   ],
+   [
+    "Mohammadsadegh",
+    "Mobin"
+   ],
+   [
+    "Ruholla",
+    "Jafari-Marandi"
+   ],
+   [
+    "Elaheh",
+    "Rabiei"
+   ]
+  ],
+  "year": 2018,
+  "venue": "Measurement",
+  "volume": "128",
+  "issue": null,
+  "page": "527-536",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1049/cit2.12170": {
+  "title": "Anti‐noise diesel engine misfire diagnosis using a multi‐scale CNN‐LSTM neural network with denoising module",
+  "authors": [
+   [
+    "Chengjin",
+    "Qin"
+   ],
+   [
+    "Yanrui",
+    "Jin"
+   ],
+   [
+    "Zhinan",
+    "Zhang"
+   ],
+   [
+    "Honggan",
+    "Yu"
+   ],
+   [
+    "Jianfeng",
+    "Tao"
+   ],
+   [
+    "Hao",
+    "Sun"
+   ],
+   [
+    "Chengliang",
+    "Liu"
+   ]
+  ],
+  "year": 2023,
+  "venue": "CAAI Transactions on Intelligence Technology",
+  "volume": "8",
+  "issue": "3",
+  "page": "963-986",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Institution of Engineering and Technology (IET)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/tvt.2014.2317736": {
+  "title": "Automotive Internal-Combustion-Engine Fault Detection and Classification Using Artificial Neural Network Techniques",
+  "authors": [
+   [
+    "Ryan",
+    "Ahmed"
+   ],
+   [
+    "Mohammed",
+    "El Sayed"
+   ],
+   [
+    "S. Andrew",
+    "Gadsden"
+   ],
+   [
+    "Jimi",
+    "Tjong"
+   ],
+   [
+    "Saeid",
+    "Habibi"
+   ]
+  ],
+  "year": 2015,
+  "venue": "IEEE Transactions on Vehicular Technology",
+  "volume": "64",
+  "issue": "1",
+  "page": "21-33",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.measurement.2024.114338": {
+  "title": "Diesel engine fault diagnosis for multiple industrial scenarios based on transfer learning",
+  "authors": [
+   [
+    "Junhong",
+    "Zhang"
+   ],
+   [
+    "Guobin",
+    "Pei"
+   ],
+   [
+    "Xiaolong",
+    "Zhu"
+   ],
+   [
+    "Xin",
+    "Gou"
+   ],
+   [
+    "Linlong",
+    "Deng"
+   ],
+   [
+    "Lang",
+    "Gao"
+   ],
+   [
+    "Zewei",
+    "Liu"
+   ],
+   [
+    "Qing",
+    "Ni"
+   ],
+   [
+    "Jiewei",
+    "Lin"
+   ]
+  ],
+  "year": 2024,
+  "venue": "Measurement",
+  "volume": "228",
+  "issue": null,
+  "page": "114338",
+  "article": "114338",
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/tie.2012.2193855": {
+  "title": "Combustion Torque Estimation and Misfire Detection for Calibration of Combustion Engines by Parametric Kalman Filtering",
+  "authors": [
+   [
+    "Siegfried",
+    "Helm"
+   ],
+   [
+    "Martin",
+    "Kozek"
+   ],
+   [
+    "Stefan",
+    "Jakubek"
+   ]
+  ],
+  "year": 2012,
+  "venue": "IEEE Transactions on Industrial Electronics",
+  "volume": "59",
+  "issue": "11",
+  "page": "4326-4337",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.cja.2018.12.011": {
+  "title": "Aircraft engine fault detection based on grouped convolutional denoising autoencoders",
+  "authors": [
+   [
+    "Xuyun",
+    "FU"
+   ],
+   [
+    "Hui",
+    "LUO"
+   ],
+   [
+    "Shisheng",
+    "ZHONG"
+   ],
+   [
+    "Lin",
+    "LIN"
+   ]
+  ],
+  "year": 2019,
+  "venue": "Chinese Journal of Aeronautics",
+  "volume": "32",
+  "issue": "2",
+  "page": "296-307",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1177/0278364920966642": {
+  "title": "ALFA: A dataset for UAV fault and anomaly detection",
+  "authors": [
+   [
+    "Azarakhsh",
+    "Keipour"
+   ],
+   [
+    "Mohammadreza",
+    "Mousaei"
+   ],
+   [
+    "Sebastian",
+    "Scherer"
+   ]
+  ],
+  "year": 2020,
+  "venue": "The International Journal of Robotics Research",
+  "volume": "40",
+  "issue": "2-3",
+  "page": "515-520",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "SAGE Publications",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/phm.2017.8079278": {
+  "title": "UAV engine fault and diagnosis with parameter models based on telemetry data",
+  "authors": [
+   [
+    "Huanzhen",
+    "Fan"
+   ],
+   [
+    "Hongzheng",
+    "Fang"
+   ],
+   [
+    "Yunfan",
+    "Dong"
+   ],
+   [
+    "Hui",
+    "Shi"
+   ],
+   [
+    "Shuai",
+    "Ren"
+   ]
+  ],
+  "year": 2017,
+  "venue": "2017 Prognostics and System Health Management Conference (PHM-Harbin)",
+  "volume": null,
+  "issue": null,
+  "page": "1-6",
+  "article": null,
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.3390/drones9060408": {
+  "title": "Unmanned Aerial Vehicle Anomaly Detection Based on Causality-Enhanced Graph Neural Networks",
+  "authors": [
+   [
+    "Chen",
+    "Feng"
+   ],
+   [
+    "Jun",
+    "Fan"
+   ],
+   [
+    "Zhiliang",
+    "Liu"
+   ],
+   [
+    "Guang",
+    "Jin"
+   ],
+   [
+    "Siya",
+    "Chen"
+   ]
+  ],
+  "year": 2025,
+  "venue": "Drones",
+  "volume": "9",
+  "issue": "6",
+  "page": "408",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "MDPI AG",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.3390/aerospace8040103": {
+  "title": "Aircraft Fleet Health Monitoring with Anomaly Detection Techniques",
+  "authors": [
+   [
+    "Luis",
+    "Basora"
+   ],
+   [
+    "Paloma",
+    "Bry"
+   ],
+   [
+    "Xavier",
+    "Olive"
+   ],
+   [
+    "Floris",
+    "Freeman"
+   ]
+  ],
+  "year": 2021,
+  "venue": "Aerospace",
+  "volume": "8",
+  "issue": "4",
+  "page": "103",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "MDPI AG",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.3390/s21155200": {
+  "title": "Explainable Anomaly Detection Framework for Maritime Main Engine Sensor Data",
+  "authors": [
+   [
+    "Donghyun",
+    "Kim"
+   ],
+   [
+    "Gian",
+    "Antariksa"
+   ],
+   [
+    "Melia Putri",
+    "Handayani"
+   ],
+   [
+    "Sangbong",
+    "Lee"
+   ],
+   [
+    "Jihwan",
+    "Lee"
+   ]
+  ],
+  "year": 2021,
+  "venue": "Sensors",
+  "volume": "21",
+  "issue": "15",
+  "page": "5200",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "MDPI AG",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/icemi.2009.5274711": {
+  "title": "Research of UAV engine fault prediction based on particle filter",
+  "authors": [
+   [
+    "Li",
+    "Baoan"
+   ],
+   [
+    "Liu",
+    "Zhihua"
+   ],
+   [
+    "Li",
+    "Xinjun"
+   ]
+  ],
+  "year": 2009,
+  "venue": "2009 9th International Conference on Electronic Measurement &amp; Instruments",
+  "volume": null,
+  "issue": null,
+  "page": "4-813-4-817",
+  "article": null,
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.21595/jve.2022.22479": {
+  "title": "Carbon deposition fault diagnosis of small piston engine based on optimized VMD",
+  "authors": [
+   [
+    "Jun",
+    "Gu"
+   ],
+   [
+    "Fei",
+    "Zhao"
+   ],
+   [
+    "Yao",
+    "Zhang"
+   ]
+  ],
+  "year": 2022,
+  "venue": "Journal of Vibroengineering",
+  "volume": "24",
+  "issue": "6",
+  "page": "1056-1071",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "JVE International Ltd.",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/tii.2026.3758264": {
+  "title": "Probabilistic Adaptive Reinforcement Learning Network for UAV Flight Data Anomaly Detection",
+  "authors": [
+   [
+    "Jinhui",
+    "Yang"
+   ],
+   [
+    "Yujie",
+    "Zhang"
+   ],
+   [
+    "Qiang",
+    "Miao"
+   ]
+  ],
+  "year": 2026,
+  "venue": "IEEE Transactions on Industrial Informatics",
+  "volume": null,
+  "issue": null,
+  "page": "1-12",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.ast.2021.107311": {
+  "title": "Extreme learning machine based transfer learning for aero engine fault diagnosis",
+  "authors": [
+   [
+    "Yong-Ping",
+    "Zhao"
+   ],
+   [
+    "Yao-Bin",
+    "Chen"
+   ]
+  ],
+  "year": 2022,
+  "venue": "Aerospace Science and Technology",
+  "volume": "121",
+  "issue": null,
+  "page": "107311",
+  "article": "107311",
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": ""
+ },
+ "10.1016/j.ast.2021.107031": {
+  "title": "Unilateral alignment transfer neural network for fault diagnosis of aircraft engine",
+  "authors": [
+   [
+    "Bing",
+    "Li"
+   ],
+   [
+    "Yong-Ping",
+    "Zhao"
+   ],
+   [
+    "Yao-Bin",
+    "Chen"
+   ]
+  ],
+  "year": 2021,
+  "venue": "Aerospace Science and Technology",
+  "volume": "118",
+  "issue": null,
+  "page": "107031",
+  "article": "107031",
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": ""
+ },
+ "10.3390/machines9120337": {
+  "title": "Aircraft Engine Performance Monitoring and Diagnostics Based on Deep Convolutional Neural Networks",
+  "authors": [
+   [
+    "Amare Desalegn",
+    "Fentaye"
+   ],
+   [
+    "Valentina",
+    "Zaccaria"
+   ],
+   [
+    "Konstantinos",
+    "Kyprianidis"
+   ]
+  ],
+  "year": 2021,
+  "venue": "Machines",
+  "volume": "9",
+  "issue": "12",
+  "page": "337",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "MDPI AG",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/phm.2008.4711414": {
+  "title": "Damage propagation modeling for aircraft engine run-to-failure simulation",
+  "authors": [
+   [
+    "Abhinav",
+    "Saxena"
+   ],
+   [
+    "Kai",
+    "Goebel"
+   ],
+   [
+    "Don",
+    "Simon"
+   ],
+   [
+    "Neil",
+    "Eklund"
+   ]
+  ],
+  "year": 2008,
+  "venue": "2008 International Conference on Prognostics and Health Management",
+  "volume": null,
+  "issue": null,
+  "page": "1-9",
+  "article": null,
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/aus.2016.7748035": {
+  "title": "Fault diagnosis and remaining useful life estimation of aero engine using LSTM neural network",
+  "authors": [
+   [
+    "Mei",
+    "Yuan"
+   ],
+   [
+    "Yuting",
+    "Wu"
+   ],
+   [
+    "Li",
+    "Lin"
+   ]
+  ],
+  "year": 2016,
+  "venue": "2016 IEEE International Conference on Aircraft Utility Systems (AUS)",
+  "volume": null,
+  "issue": null,
+  "page": "135-140",
+  "article": null,
+  "type": "proceedings-article",
+  "publisher": "IEEE",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.ress.2018.11.027": {
+  "title": "Remaining useful life predictions for turbofan engine degradation using semi-supervised deep architecture",
+  "authors": [
+   [
+    "André",
+    "Listou Ellefsen"
+   ],
+   [
+    "Emil",
+    "Bjørlykhaug"
+   ],
+   [
+    "Vilmar",
+    "Æsøy"
+   ],
+   [
+    "Sergey",
+    "Ushakov"
+   ],
+   [
+    "Houxiang",
+    "Zhang"
+   ]
+  ],
+  "year": 2019,
+  "venue": "Reliability Engineering &amp; System Safety",
+  "volume": "183",
+  "issue": null,
+  "page": "240-251",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/tim.2021.3126006": {
+  "title": "Prediction Interval Estimation of Aeroengine Remaining Useful Life Based on Bidirectional Long Short-Term Memory Network",
+  "authors": [
+   [
+    "Chuang",
+    "Chen"
+   ],
+   [
+    "Ningyun",
+    "Lu"
+   ],
+   [
+    "Bin",
+    "Jiang"
+   ],
+   [
+    "Yin",
+    "Xing"
+   ],
+   [
+    "Zheng Hong",
+    "Zhu"
+   ]
+  ],
+  "year": 2021,
+  "venue": "IEEE Transactions on Instrumentation and Measurement",
+  "volume": "70",
+  "issue": null,
+  "page": "1-13",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.eswa.2023.121859": {
+  "title": "Bayesian gated-transformer model for risk-aware prediction of aero-engine remaining useful life",
+  "authors": [
+   [
+    "Feifan",
+    "Xiang"
+   ],
+   [
+    "Yiming",
+    "Zhang"
+   ],
+   [
+    "Shuyou",
+    "Zhang"
+   ],
+   [
+    "Zili",
+    "Wang"
+   ],
+   [
+    "Lemiao",
+    "Qiu"
+   ],
+   [
+    "Joo-Ho",
+    "Choi"
+   ]
+  ],
+  "year": 2024,
+  "venue": "Expert Systems with Applications",
+  "volume": "238",
+  "issue": null,
+  "page": "121859",
+  "article": "121859",
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": ""
+ },
+ "10.1109/tcyb.2021.3124838": {
+  "title": "Deep Bidirectional Recurrent Neural Networks Ensemble for Remaining Useful Life Prediction of Aircraft Engine",
+  "authors": [
+   [
+    "Kui",
+    "Hu"
+   ],
+   [
+    "Yiwei",
+    "Cheng"
+   ],
+   [
+    "Jun",
+    "Wu"
+   ],
+   [
+    "Haiping",
+    "Zhu"
+   ],
+   [
+    "Xinyu",
+    "Shao"
+   ]
+  ],
+  "year": 2023,
+  "venue": "IEEE Transactions on Cybernetics",
+  "volume": "53",
+  "issue": "4",
+  "page": "2531-2543",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.ress.2022.108341": {
+  "title": "Alarm-based predictive maintenance scheduling for aircraft engines with imperfect Remaining Useful Life prognostics",
+  "authors": [
+   [
+    "Ingeborg",
+    "de Pater"
+   ],
+   [
+    "Arthur",
+    "Reijns"
+   ],
+   [
+    "Mihaela",
+    "Mitici"
+   ]
+  ],
+  "year": 2022,
+  "venue": "Reliability Engineering &amp; System Safety",
+  "volume": "221",
+  "issue": null,
+  "page": "108341",
+  "article": "108341",
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1016/j.ress.2022.108908": {
+  "title": "Deep reinforcement learning for predictive aircraft maintenance using probabilistic Remaining-Useful-Life prognostics",
+  "authors": [
+   [
+    "Juseong",
+    "Lee"
+   ],
+   [
+    "Mihaela",
+    "Mitici"
+   ]
+  ],
+  "year": 2023,
+  "venue": "Reliability Engineering &amp; System Safety",
+  "volume": "230",
+  "issue": null,
+  "page": "108908",
+  "article": "108908",
+  "type": "journal-article",
+  "publisher": "Elsevier BV",
+  "update": [],
+  "abstract": "read"
+ },
+ "10.1109/tim.2023.3322481": {
+  "title": "Comprehensive Dynamic Structure Graph Neural Network for Aero-Engine Remaining Useful Life Prediction",
+  "authors": [
+   [
+    "Hongfei",
+    "Wang"
+   ],
+   [
+    "Zhuo",
+    "Zhang"
+   ],
+   [
+    "Xiang",
+    "Li"
+   ],
+   [
+    "Xinyang",
+    "Deng"
+   ],
+   [
+    "Wen",
+    "Jiang"
+   ]
+  ],
+  "year": 2023,
+  "venue": "IEEE Transactions on Instrumentation and Measurement",
+  "volume": "72",
+  "issue": null,
+  "page": "1-16",
+  "article": null,
+  "type": "journal-article",
+  "publisher": "Institute of Electrical and Electronics Engineers (IEEE)",
+  "update": [],
+  "abstract": "read"
+ }
+}

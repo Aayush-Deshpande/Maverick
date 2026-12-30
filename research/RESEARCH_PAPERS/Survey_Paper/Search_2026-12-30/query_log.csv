@@ -1,0 +1,33 @@
+date,source,query,records_taken,total_hits
+2026-12-30,OpenAlex,UAV piston engine fault diagnosis,155,155
+2026-12-30,Crossref,UAV piston engine fault diagnosis,200,1034830
+2026-12-30,OpenAlex,aircraft piston engine health monitoring,200,1658
+2026-12-30,Crossref,aircraft piston engine health monitoring,200,4207207
+2026-12-30,OpenAlex,general aviation engine anomaly detection,200,3916
+2026-12-30,Crossref,general aviation engine anomaly detection,200,2352831
+2026-12-30,OpenAlex,aero engine digital twin,200,3233
+2026-12-30,Crossref,aero engine digital twin,200,1198668
+2026-12-30,OpenAlex,digital twin aircraft health management,200,8711
+2026-12-30,Crossref,digital twin aircraft health management,200,7677037
+2026-12-30,OpenAlex,UAV telemetry anomaly detection deep learning,200,3191
+2026-12-30,Crossref,UAV telemetry anomaly detection deep learning,200,3835207
+2026-12-30,OpenAlex,gas turbine engine model-based fault detection Kalman filter,200,1421
+2026-12-30,Crossref,gas turbine engine model-based fault detection Kalman filter,200,10202313
+2026-12-30,OpenAlex,aircraft engine sensor fault detection,200,11180
+2026-12-30,Crossref,aircraft engine sensor fault detection,200,2181902
+2026-12-30,OpenAlex,aircraft engine fault diagnosis deep learning,200,5581
+2026-12-30,Crossref,aircraft engine fault diagnosis deep learning,200,3523513
+2026-12-30,OpenAlex,internal combustion engine misfire detection neural network,200,373
+2026-12-30,Crossref,internal combustion engine misfire detection neural network,200,3652102
+2026-12-30,OpenAlex,transfer learning engine fault diagnosis simulation to real,200,12169
+2026-12-30,Crossref,transfer learning engine fault diagnosis simulation to real,200,5115057
+2026-12-30,OpenAlex,aero engine remaining useful life prediction,200,4917
+2026-12-30,Crossref,aero engine remaining useful life prediction,200,1922633
+2026-12-30,OpenAlex,remaining useful life uncertainty prediction interval turbofan,200,1037
+2026-12-30,Crossref,remaining useful life uncertainty prediction interval turbofan,200,2012927
+2026-12-30,OpenAlex,predictive maintenance aircraft engine decision,200,17735
+2026-12-30,Crossref,predictive maintenance aircraft engine decision,200,1088000
+2026-12-30,OpenAlex,UAV propulsion system prognostics health management,200,408
+2026-12-30,Crossref,UAV propulsion system prognostics health management,200,9521464
+2026-12-30,OpenAlex,large language model maintenance fault diagnosis,200,24301
+2026-12-30,Crossref,large language model maintenance fault diagnosis,200,5215746
