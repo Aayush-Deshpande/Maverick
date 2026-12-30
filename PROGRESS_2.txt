@@ -8,11 +8,11 @@ Part 1 historical session log (Phases 0 through 7, 19 Nov - 22 Nov 2026) is pres
 =====================================================================================================================
 RESUME HERE  (last updated 27 Dec 2026: Phases 1-5, 7-10 done; Phase 6 realism and deferred features remain)
 =====================================================================================================================
-Latest (30 Dec, branch drift-warning from Beta, NOT merged, NOT released): fixes only, no new features (D126-D128).
+Latest (30 Dec, merged into Beta, NOT released): fixes only, no new features (D126-D128).
               - Real flights: confident wrong fault names nearly gone, drift alarms halved in number but on for longer (goal not reached).
               - Remaining-life ranges 23 % narrower; five models retrained (fleet data: D:/AI/handoff/fleet_2026-12-30).
               - Film, README, docs home and replay box name planned parts as planned.
-              - NEXT: Prasad decides on merging into Beta and on a release. Then: more recorded flights at great height; real faults.
+              - NEXT: Prasad pushes Beta and decides on a release. Then: more recorded flights at great height; real faults.
 Latest (27 Dec, late): docs viewer showed two engines in one another when another was chosen while the first still loaded; repaired,
               with the application's light and views. 912 iS: stainless exhaust instead of brown, calmer light parts. Both sites published.
 Latest (27 Dec evening): RELEASED. Oracle runs f027077 (D116-D125), website published by hand (Vercel, anumaan-7421-2e3n5na7z).
