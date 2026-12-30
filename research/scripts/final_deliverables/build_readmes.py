@@ -33,6 +33,7 @@ Every PPTX and DOCX has a PDF beside it.
 | [Literature_Survey_v4.docx](Literature_Survey_v4.docx) ([PDF](Literature_Survey_v4.pdf)) | New version in classic survey format: taxonomy, comparison tables, two columns |
 | [Publishing the survey paper](../research/RESEARCH_PAPERS/Survey_Paper/PUBLISHING_NEXT_STEPS.md) | What is left to do, which journals, checklist |
 | [Combined_Project_Report_All_20_Papers.docx](Combined_Project_Report_All_20_Papers.docx) | Project report of the team |
+| [EIS_Submission](EIS_Submission/README.md) | **College schedule January to March 2027**: SRS, one-page report, workbook, conference plan, survey check |
 | [Shared/Synopsis_ANUMAAN.docx](Shared/Synopsis_ANUMAAN.docx) | Synopsis |
 | [Shared/Study_Guide](Shared/Study_Guide/00_Start_Here.md) | Basics, architecture explained, questions and answers |
 | [Shared/diagrams](Shared/diagrams) | Editable diagrams and pictures of them |
