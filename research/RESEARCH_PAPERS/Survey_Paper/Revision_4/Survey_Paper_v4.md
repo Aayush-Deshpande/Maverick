@@ -278,208 +278,208 @@ For a practical system this suggests an order of work. Healthy flights of the re
 
 These conclusions are limited by the search in two services and by the 37 studies that were read as abstracts. The main gap is nevertheless visible: we found no study that tests the complete chain on an engine it has not seen before. Closing this gap does not require a new algorithm as much as shared healthy recordings, a common way of reporting, and tests that connect the stages. The checklist in Table IX is a proposal for this step.
 
-[1] L. A. Urban, “Gas Path Analysis Applied to Turbine Engine Condition Monitoring”, Journal of Aircraft, vol. 10, no. 7, pp. 400-406, 1973. https://doi.org/10.2514/3.60240
+[1] L. A. Urban, “Gas path analysis applied to turbine engine condition monitoring,” *J. Aircr.*, vol. 10, no. 7, pp. 400–406, 1973, doi: 10.2514/3.60240.
 
-[2] T. Kobayashi, D. L. Simon, “Application of a Bank of Kalman Filters for Aircraft Engine Fault Diagnostics”, Proceedings of ASME Turbo Expo 2003, pp. 461-470, 2003. https://doi.org/10.1115/gt2003-38550
+[2] T. Kobayashi and D. L. Simon, “Application of a bank of Kalman filters for aircraft engine fault diagnostics,” in *Proc. ASME Turbo Expo*, 2003, Paper GT2003-38550, pp. 461–470, doi: 10.1115/gt2003-38550.
 
-[3] A. K. S. Jardine, D. Lin, D. Banjevic, “A review on machinery diagnostics and prognostics implementing condition-based maintenance”, Mechanical Systems and Signal Processing, vol. 20, no. 7, pp. 1483-1510, 2006. https://doi.org/10.1016/j.ymssp.2005.09.012
+[3] A. K. S. Jardine, D. Lin, and D. Banjevic, “A review on machinery diagnostics and prognostics implementing condition-based maintenance,” *Mech. Syst. Signal Process.*, vol. 20, no. 7, pp. 1483–1510, 2006, doi: 10.1016/j.ymssp.2005.09.012.
 
-[4] I. Tumer, A. Bajwa, “A survey of aircraft engine health monitoring systems”, 35th Joint Propulsion Conference and Exhibit, 1999. https://doi.org/10.2514/6.1999-2528
+[4] I. Tumer and A. Bajwa, “A survey of aircraft engine health monitoring systems,” in *Proc. 35th Joint Propulsion Conf. Exhibit*, 1999, Paper AIAA-99-2528, doi: 10.2514/6.1999-2528.
 
-[5] M. Tahan, E. Tsoutsanis, M. Muhammad, Z. A. Abdul Karim, “Performance-based health monitoring, diagnostics and prognostics for condition-based maintenance of gas turbines: A review”, Applied Energy, vol. 198, pp. 122-144, 2017. https://doi.org/10.1016/j.apenergy.2017.04.048
+[5] M. Tahan, E. Tsoutsanis, M. Muhammad, and Z. A. Abdul Karim, “Performance-based health monitoring, diagnostics and prognostics for condition-based maintenance of gas turbines: A review,” *Appl. Energy*, vol. 198, pp. 122–144, 2017, doi: 10.1016/j.apenergy.2017.04.048.
 
-[6] A. D. Fentaye, A. T. Baheta, S. I. Gilani, K. G. Kyprianidis, “A Review on Gas Turbine Gas-Path Diagnostics: State-of-the-Art Methods, Challenges and Opportunities”, Aerospace, vol. 6, no. 7, Art. 83, 2019. https://doi.org/10.3390/aerospace6070083
+[6] A. D. Fentaye, A. T. Baheta, S. I. Gilani, and K. G. Kyprianidis, “A review on gas turbine gas-path diagnostics: State-of-the-art methods, challenges and opportunities,” *Aerospace*, vol. 6, no. 7, Art. no. 83, 2019, doi: 10.3390/aerospace6070083.
 
-[7] A. Youssef, H. Noura, A. El Amrani, E. El Adel, M. Ouladsine, “A Survey on Data-Driven Fault Diagnostic Techniques for Marine Diesel Engines”, IFAC-PapersOnLine, vol. 58, no. 4, pp. 55-60, 2024. https://doi.org/10.1016/j.ifacol.2024.07.193
+[7] A. Youssef, H. Noura, A. El Amrani, E. El Adel, and M. Ouladsine, “A survey on data-driven fault diagnostic techniques for marine diesel engines,” *IFAC-PapersOnLine*, vol. 58, no. 4, pp. 55–60, 2024, doi: 10.1016/j.ifacol.2024.07.193.
 
-[8] L. Yang, S. Li, Y. Zhang, C. Zhu, Z. Liao, “Deep Learning-Assisted Unmanned Aerial Vehicle Flight Data Anomaly Detection: A Review”, IEEE Sensors Journal, vol. 24, no. 20, pp. 31681-31695, 2024. https://doi.org/10.1109/jsen.2024.3451648
+[8] L. Yang, S. Li, Y. Zhang, C. Zhu, and Z. Liao, “Deep learning-assisted unmanned aerial vehicle flight data anomaly detection: A review,” *IEEE Sensors J.*, vol. 24, no. 20, pp. 31681–31695, 2024, doi: 10.1109/jsen.2024.3451648.
 
-[9] Y. Wang, R. He, F. Wang, T. Liu, Y. Zhang, Z. Wei, “Flight Data Anomaly Detection for General Aviation: Evidence Requirements for Performance Degradation Assessment and Continuing Airworthiness-A Review”, Electronics, vol. 15, no. 23, Art. 5502, 2026. https://doi.org/10.3390/electronics15235502
+[9] Y. Wang, R. He, F. Wang, T. Liu, Y. Zhang, and Z. Wei, “Flight data anomaly detection for general aviation: Evidence requirements for performance degradation assessment and continuing airworthiness: A review,” *Electronics*, vol. 15, no. 23, Art. no. 5502, 2026, doi: 10.3390/electronics15235502.
 
-[10] M. Hedayati, A. Barzegar, A. Rahimi, “Fault Diagnosis and Prognosis of Satellites and Unmanned Aerial Vehicles: A Review”, Applied Sciences, vol. 14, no. 20, Art. 9487, 2024. https://doi.org/10.3390/app14209487
+[10] M. Hedayati, A. Barzegar, and A. Rahimi, “Fault diagnosis and prognosis of satellites and unmanned aerial vehicles: A review,” *Appl. Sci.*, vol. 14, no. 20, Art. no. 9487, 2024, doi: 10.3390/app14209487.
 
-[11] S. Mehdipour et al., “Integrating Digital Twins, Data Management and Artificial Intelligence for Predictive Maintenance in Aviation: A Comprehensive Review”, Digital Twins and Applications, vol. 3, no. 1, Art. e70029, 2026. https://doi.org/10.1049/dgt2.70029
+[11] S. Mehdipour et al., “Integrating digital twins, data management and artificial intelligence for predictive maintenance in aviation: A comprehensive review,” *Digit. Twins Appl.*, vol. 3, no. 1, Art. no. e70029, 2026, doi: 10.1049/dgt2.70029.
 
-[12] Q. Nie, J. Geng, C. Liu, “A Review of Fault Diagnosis Methods: From Traditional Machine Learning to Large Language Model Fusion Paradigm”, Sensors, vol. 26, no. 2, Art. 702, 2026. https://doi.org/10.3390/s26020702
+[12] Q. Nie, J. Geng, and C. Liu, “A review of fault diagnosis methods: From traditional machine learning to large language model fusion paradigm,” *Sensors*, vol. 26, no. 2, Art. no. 702, 2026, doi: 10.3390/s26020702.
 
-[13] L. G. Di Maggio, “Toward Autonomous LLM-Based AI Agents for Predictive Maintenance: State of the Art, Challenges, and Future Perspectives”, Applied Sciences, vol. 15, no. 21, Art. 11515, 2025. https://doi.org/10.3390/app152111515
+[13] L. G. Di Maggio, “Toward autonomous LLM-based AI agents for predictive maintenance: State of the art, challenges, and future perspectives,” *Appl. Sci.*, vol. 15, no. 21, Art. no. 11515, 2025, doi: 10.3390/app152111515.
 
-[14] R. J. Patton, J. Chen, “Robust fault detection of jet engine sensor systems using eigenstructure assignment”, Journal of Guidance, Control, and Dynamics, vol. 15, no. 6, pp. 1491-1497, 1992. https://doi.org/10.2514/3.11413
+[14] R. J. Patton and J. Chen, “Robust fault detection of jet engine sensor systems using eigenstructure assignment,” *J. Guid., Control, Dyn.*, vol. 15, no. 6, pp. 1491–1497, 1992, doi: 10.2514/3.11413.
 
-[15] A. Lee, J. S. Pyko, “Engine Misfire Detection by Ionization Current Monitoring”, SAE Technical Paper Series, Art. 950003, 1995. https://doi.org/10.4271/950003
+[15] A. Lee and J. S. Pyko, “Engine misfire detection by ionization current monitoring,” *SAE Tech. Paper 950003*, 1995, doi: 10.4271/950003.
 
-[16] A. Saxena, K. Goebel, D. Simon, N. Eklund, “Damage propagation modeling for aircraft engine run-to-failure simulation”, 2008 International Conference on Prognostics and Health Management, pp. 1-9, 2008. https://doi.org/10.1109/phm.2008.4711414
+[16] A. Saxena, K. Goebel, D. Simon, and N. Eklund, “Damage propagation modeling for aircraft engine run-to-failure simulation,” in *Proc. Int. Conf. Prognostics Health Manage. (PHM)*, 2008, pp. 1–9, doi: 10.1109/phm.2008.4711414.
 
-[17] M. Yuan, Y. Wu, L. Lin, “Fault diagnosis and remaining useful life estimation of aero engine using LSTM neural network”, 2016 IEEE International Conference on Aircraft Utility Systems (AUS), pp. 135-140, 2016. https://doi.org/10.1109/aus.2016.7748035
+[17] M. Yuan, Y. Wu, and L. Lin, “Fault diagnosis and remaining useful life estimation of aero engine using LSTM neural network,” in *Proc. IEEE Int. Conf. Aircraft Utility Syst. (AUS)*, 2016, pp. 135–140, doi: 10.1109/aus.2016.7748035.
 
-[18] E. J. Tuegel, A. R. Ingraffea, T. G. Eason, S. M. Spottswood, “Reengineering Aircraft Structural Life Prediction Using a Digital Twin”, International Journal of Aerospace Engineering, vol. 2011, pp. 1-14, 2011. https://doi.org/10.1155/2011/154798
+[18] E. J. Tuegel, A. R. Ingraffea, T. G. Eason, and S. M. Spottswood, “Reengineering aircraft structural life prediction using a digital twin,” *Int. J. Aerosp. Eng.*, vol. 2011, pp. 1–14, 2011, doi: 10.1155/2011/154798.
 
-[19] Faizanbasha A., U. Rizwan, “Deep learning-stochastic ensemble for RUL prediction and predictive maintenance with dynamic mission abort policies”, Reliability Engineering & System Safety, vol. 259, Art. 110919, 2025. https://doi.org/10.1016/j.ress.2025.110919
+[19] Faizanbasha A. and U. Rizwan, “Deep learning-stochastic ensemble for RUL prediction and predictive maintenance with dynamic mission abort policies,” *Rel. Eng. Syst. Saf.*, vol. 259, Art. no. 110919, 2025, doi: 10.1016/j.ress.2025.110919.
 
-[20] Z. Wei, Y. Hu, X. Chen, Y. Zhang, J. Liu, W. Wang, “An intelligent fault diagnosis method for general aviation aircraft based on multi-fidelity digital twin with LLM-driven multi-agent calibration and hybrid-provenance failure-mode knowledge injection”, Chinese Journal of Aeronautics, Art. 104600, 2026. https://doi.org/10.1016/j.cja.2026.104600
+[20] Z. Wei, Y. Hu, X. Chen, Y. Zhang, J. Liu, and W. Wang, “An intelligent fault diagnosis method for general aviation aircraft based on multi-fidelity digital twin with LLM-driven multi-agent calibration and hybrid-provenance failure-mode knowledge injection,” *Chin. J. Aeronaut.*, Art. no. 104600, 2026, doi: 10.1016/j.cja.2026.104600.
 
-[21] A. Heddoub, L. Homri, A. Siadat, “Class-conditional conformal prediction with discriminant-analysis backbones for reliable open-set fault diagnosis in safety-critical industrial systems”, Journal of Process Control, vol. 161, Art. 103701, 2026. https://doi.org/10.1016/j.jprocont.2026.103701
+[21] A. Heddoub, L. Homri, and A. Siadat, “Class-conditional conformal prediction with discriminant-analysis backbones for reliable open-set fault diagnosis in safety-critical industrial systems,” *J. Process Control*, vol. 161, Art. no. 103701, 2026, doi: 10.1016/j.jprocont.2026.103701.
 
-[22] T. Kobayashi, D. L. Simon, “Hybrid Kalman Filter Approach for Aircraft Engine In-Flight Diagnostics: Sensor Fault Detection Case”, Journal of Engineering for Gas Turbines and Power, vol. 129, no. 3, pp. 746-754, 2007. https://doi.org/10.1115/1.2718572
+[22] T. Kobayashi and D. L. Simon, “Hybrid Kalman filter approach for aircraft engine in-flight diagnostics: Sensor fault detection case,” *J. Eng. Gas Turbines Power*, vol. 129, no. 3, pp. 746–754, 2007, doi: 10.1115/1.2718572.
 
-[23] N. Meskin, E. Naderi, K. Khorasani, “A Multiple Model-Based Approach for Fault Diagnosis of Jet Engines”, IEEE Transactions on Control Systems Technology, vol. 21, no. 1, pp. 254-262, 2013. https://doi.org/10.1109/tcst.2011.2177981
+[23] N. Meskin, E. Naderi, and K. Khorasani, “A multiple model-based approach for fault diagnosis of jet engines,” *IEEE Trans. Control Syst. Technol.*, vol. 21, no. 1, pp. 254–262, 2013, doi: 10.1109/tcst.2011.2177981.
 
-[24] B. Pourbabaee, N. Meskin, K. Khorasani, “Sensor Fault Detection, Isolation, and Identification Using Multiple-Model-Based Hybrid Kalman Filter for Gas Turbine Engines”, IEEE Transactions on Control Systems Technology, vol. 24, no. 4, pp. 1184-1200, 2016. https://doi.org/10.1109/tcst.2015.2480003
+[24] B. Pourbabaee, N. Meskin, and K. Khorasani, “Sensor fault detection, isolation, and identification using multiple-model-based hybrid Kalman filter for gas turbine engines,” *IEEE Trans. Control Syst. Technol.*, vol. 24, no. 4, pp. 1184–1200, 2016, doi: 10.1109/tcst.2015.2480003.
 
-[25] S. Helm, M. Kozek, S. Jakubek, “Combustion Torque Estimation and Misfire Detection for Calibration of Combustion Engines by Parametric Kalman Filtering”, IEEE Transactions on Industrial Electronics, vol. 59, no. 11, pp. 4326-4337, 2012. https://doi.org/10.1109/tie.2012.2193855
+[25] S. Helm, M. Kozek, and S. Jakubek, “Combustion torque estimation and misfire detection for calibration of combustion engines by parametric Kalman filtering,” *IEEE Trans. Ind. Electron.*, vol. 59, no. 11, pp. 4326–4337, 2012, doi: 10.1109/tie.2012.2193855.
 
-[26] D. L. Simon, A. W. Rinehart, “A Model-Based Anomaly Detection Approach for Analyzing Streaming Aircraft Engine Measurement Data”, Proceedings of ASME Turbo Expo 2014, Paper GT2014-27172, 2014. https://doi.org/10.1115/gt2014-27172
+[26] D. L. Simon and A. W. Rinehart, “A model-based anomaly detection approach for analyzing streaming aircraft engine measurement data,” in *Proc. ASME Turbo Expo*, 2014, Paper GT2014-27172, doi: 10.1115/gt2014-27172.
 
-[27] C. Li, S. Mahadevan, Y. Ling, S. Choze, L. Wang, “Dynamic Bayesian Network for Aircraft Wing Health Monitoring Digital Twin”, AIAA Journal, vol. 55, no. 3, pp. 930-941, 2017. https://doi.org/10.2514/1.j055201
+[27] C. Li, S. Mahadevan, Y. Ling, S. Choze, and L. Wang, “Dynamic Bayesian network for aircraft wing health monitoring digital twin,” *AIAA J.*, vol. 55, no. 3, pp. 930–941, 2017, doi: 10.2514/1.j055201.
 
-[28] M. G. Kapteyn, J. V. R. Pretorius, K. E. Willcox, “A probabilistic graphical model foundation for enabling predictive digital twins at scale”, Nature Computational Science, vol. 1, no. 5, pp. 337-347, 2021. https://doi.org/10.1038/s43588-021-00069-0
+[28] M. G. Kapteyn, J. V. R. Pretorius, and K. E. Willcox, “A probabilistic graphical model foundation for enabling predictive digital twins at scale,” *Nat. Comput. Sci.*, vol. 1, no. 5, pp. 337–347, 2021, doi: 10.1038/s43588-021-00069-0.
 
-[29] Z. Wang, Y. Wang, X. Wang, K. Yang, Y. Zhao, “A Novel Digital Twin Framework for Aeroengine Performance Diagnosis”, Aerospace, vol. 10, no. 9, Art. 789, 2023. https://doi.org/10.3390/aerospace10090789
+[29] Z. Wang, Y. Wang, X. Wang, K. Yang, and Y. Zhao, “A novel digital twin framework for aeroengine performance diagnosis,” *Aerospace*, vol. 10, no. 9, Art. no. 789, 2023, doi: 10.3390/aerospace10090789.
 
-[30] A. Hartwell, F. Montana, W. Jacobs, V. Kadirkamanathan, N. Ameri, A. R. Mills, “Distributed digital twins for health monitoring: resource constrained aero-engine fleet management”, The Aeronautical Journal, vol. 128, no. 1325, pp. 1556-1575, 2024. https://doi.org/10.1017/aer.2024.23
+[30] A. Hartwell, F. Montana, W. Jacobs, V. Kadirkamanathan, N. Ameri, and A. R. Mills, “Distributed digital twins for health monitoring: Resource constrained aero-engine fleet management,” *Aeronaut. J.*, vol. 128, no. 1325, pp. 1556–1575, 2024, doi: 10.1017/aer.2024.23.
 
-[31] V. Zaccaria, M. Stenfelt, I. Aslanidou, K. G. Kyprianidis, “Fleet Monitoring and Diagnostics Framework Based on Digital Twin of Aero-Engines”, Proceedings of ASME Turbo Expo 2018, Art. V006T05A021, 2018. https://doi.org/10.1115/gt2018-76414
+[31] V. Zaccaria, M. Stenfelt, I. Aslanidou, and K. G. Kyprianidis, “Fleet monitoring and diagnostics framework based on digital twin of aero-engines,” in *Proc. ASME Turbo Expo*, 2018, Paper GT2018-76414, doi: 10.1115/gt2018-76414.
 
-[32] M. J. C. S. Reis, A. J. D. Reis, “Edge-Based Real-Time Fault Detection in UAV Systems via B-Spline Telemetry Reconstruction and Lightweight Hybrid AI”, Sensors, vol. 25, no. 16, Art. 4944, 2025. https://doi.org/10.3390/s25164944
+[32] M. J. C. S. Reis and A. J. D. Reis, “Edge-based real-time fault detection in UAV systems via B-spline telemetry reconstruction and lightweight hybrid AI,” *Sensors*, vol. 25, no. 16, Art. no. 4944, 2025, doi: 10.3390/s25164944.
 
-[33] R. Hossain, F. Ahmed, K. Kobayashi, S. Koric, D. Abueidda, S. B. Alam, “Virtual sensing-enabled digital twin framework for real-time monitoring of nuclear systems leveraging deep neural operators”, npj Materials Degradation, vol. 9, no. 1, Art. 21, 2025. https://doi.org/10.1038/s41529-025-00557-y
+[33] R. Hossain, F. Ahmed, K. Kobayashi, S. Koric, D. Abueidda, and S. B. Alam, “Virtual sensing-enabled digital twin framework for real-time monitoring of nuclear systems leveraging deep neural operators,” *npj Mater. Degrad.*, vol. 9, no. 1, Art. no. 21, 2025, doi: 10.1038/s41529-025-00557-y.
 
-[34] B. Erdem, S. A. Hatipoğlu, M. Konar, K. El Haloui, E. C. Ozkat, “Machine Learning Baselines of Engine Fuel Flow and Exhaust Gas Temperature Validated on Unseen Boeing 747-400F Flights”, Aerospace, vol. 13, no. 12, Art. 1156, 2026. https://doi.org/10.3390/aerospace13121156
+[34] B. Erdem, S. A. Hatipoğlu, M. Konar, K. El Haloui, and E. C. Ozkat, “Machine learning baselines of engine fuel flow and exhaust gas temperature validated on unseen Boeing 747-400F flights,” *Aerospace*, vol. 13, no. 12, Art. no. 1156, 2026, doi: 10.3390/aerospace13121156.
 
-[35] O. Grigore-Müler, Ș. A. Costea, “Hybrid Deep Learning and Decision-Logic Framework for Predictive Health Monitoring of General Aviation Aircraft”, Technologies, vol. 14, no. 12, Art. 794, 2026. https://doi.org/10.3390/technologies14120794
+[35] O. Grigore-Müler and Ș. A. Costea, “Hybrid deep learning and decision-logic framework for predictive health monitoring of general aviation aircraft,” *Technologies*, vol. 14, no. 12, Art. no. 794, 2026, doi: 10.3390/technologies14120794.
 
-[36] H. Fan, H. Fang, Y. Dong, H. Shi, S. Ren, “UAV engine fault and diagnosis with parameter models based on telemetry data”, 2017 Prognostics and System Health Management Conference (PHM-Harbin), pp. 1-6, 2017. https://doi.org/10.1109/phm.2017.8079278
+[36] H. Fan, H. Fang, Y. Dong, H. Shi, and S. Ren, “UAV engine fault and diagnosis with parameter models based on telemetry data,” in *Proc. Prognostics Syst. Health Manage. Conf. (PHM-Harbin)*, 2017, pp. 1–6, doi: 10.1109/phm.2017.8079278.
 
-[37] X. Fu, H. Luo, S. Zhong, L. Lin, “Aircraft engine fault detection based on grouped convolutional denoising autoencoders”, Chinese Journal of Aeronautics, vol. 32, no. 2, pp. 296-307, 2019. https://doi.org/10.1016/j.cja.2018.12.011
+[37] X. Fu, H. Luo, S. Zhong, and L. Lin, “Aircraft engine fault detection based on grouped convolutional denoising autoencoders,” *Chin. J. Aeronaut.*, vol. 32, no. 2, pp. 296–307, 2019, doi: 10.1016/j.cja.2018.12.011.
 
-[38] L. Basora, P. Bry, X. Olive, F. Freeman, “Aircraft Fleet Health Monitoring with Anomaly Detection Techniques”, Aerospace, vol. 8, no. 4, Art. 103, 2021. https://doi.org/10.3390/aerospace8040103
+[38] L. Basora, P. Bry, X. Olive, and F. Freeman, “Aircraft fleet health monitoring with anomaly detection techniques,” *Aerospace*, vol. 8, no. 4, Art. no. 103, 2021, doi: 10.3390/aerospace8040103.
 
-[39] D. Upadrashta, T. Wijaya, “AI/ML Based Anomaly Detection and Fault Diagnosis of Turbocharged Marine Diesel Engines: Experimental Study on Engine of an Operational Vessel”, Information, vol. 17, no. 1, Art. 16, 2025. https://doi.org/10.3390/info17010016
+[39] D. Upadrashta and T. Wijaya, “AI/ML based anomaly detection and fault diagnosis of turbocharged marine diesel engines: Experimental study on engine of an operational vessel,” *Information*, vol. 17, no. 1, Art. no. 16, 2025, doi: 10.3390/info17010016.
 
-[40] D. Kim, G. Antariksa, M. P. Handayani, S. Lee, J. Lee, “Explainable Anomaly Detection Framework for Maritime Main Engine Sensor Data”, Sensors, vol. 21, no. 15, Art. 5200, 2021. https://doi.org/10.3390/s21155200
+[40] D. Kim, G. Antariksa, M. P. Handayani, S. Lee, and J. Lee, “Explainable anomaly detection framework for maritime main engine sensor data,” *Sensors*, vol. 21, no. 15, Art. no. 5200, 2021, doi: 10.3390/s21155200.
 
-[41] W. R. Khattak, A. Salman, S. Ghafoor, S. Latif, “Multi-modal LSTM network for anomaly prediction in piston engine aircraft”, Heliyon, vol. 10, no. 3, Art. e25120, 2024. https://doi.org/10.1016/j.heliyon.2024.e25120
+[41] W. R. Khattak, A. Salman, S. Ghafoor, and S. Latif, “Multi-modal LSTM network for anomaly prediction in piston engine aircraft,” *Heliyon*, vol. 10, no. 3, Art. no. e25120, 2024, doi: 10.1016/j.heliyon.2024.e25120.
 
-[42] S. Hochreiter, J. Schmidhuber, “Long Short-Term Memory”, Neural Computation, vol. 9, no. 8, pp. 1735-1780, 1997. https://doi.org/10.1162/neco.1997.9.8.1735
+[42] S. Hochreiter and J. Schmidhuber, “Long short-term memory,” *Neural Comput.*, vol. 9, no. 8, pp. 1735–1780, 1997, doi: 10.1162/neco.1997.9.8.1735.
 
-[43] A. Sezgin, “Federated Flight Anomaly Detection with Self-Supervised Forecasting: A Flight-Disjoint Evaluation”, Sensors, vol. 26, no. 20, Art. 6376, 2026. https://doi.org/10.3390/s26206376
+[43] A. Sezgin, “Federated flight anomaly detection with self-supervised forecasting: A flight-disjoint evaluation,” *Sensors*, vol. 26, no. 20, Art. no. 6376, 2026, doi: 10.3390/s26206376.
 
-[44] S. K. Jasra, G. Valentino, A. Muscat, R. Camilleri, “A Comparative Study of Unsupervised Deep Learning Methods for Anomaly Detection in Flight Data”, Aerospace, vol. 12, no. 7, Art. 645, 2025. https://doi.org/10.3390/aerospace12070645
+[44] S. K. Jasra, G. Valentino, A. Muscat, and R. Camilleri, “A comparative study of unsupervised deep learning methods for anomaly detection in flight data,” *Aerospace*, vol. 12, no. 7, Art. no. 645, 2025, doi: 10.3390/aerospace12070645.
 
-[45] S. Yan, Y. Zhang, X. Gong, “A Physics-Guided Spatio-Temporal Attention Graph Network for Unsupervised Aircraft Engine Anomaly Detection”, Mathematics, vol. 14, no. 18, Art. 3413, 2026. https://doi.org/10.3390/math14183413
+[45] S. Yan, Y. Zhang, and X. Gong, “A physics-guided spatio-temporal attention graph network for unsupervised aircraft engine anomaly detection,” *Mathematics*, vol. 14, no. 18, Art. no. 3413, 2026, doi: 10.3390/math14183413.
 
-[46] C. Feng, J. Fan, Z. Liu, G. Jin, S. Chen, “Unmanned Aerial Vehicle Anomaly Detection Based on Causality-Enhanced Graph Neural Networks”, Drones, vol. 9, no. 6, Art. 408, 2025. https://doi.org/10.3390/drones9060408
+[46] C. Feng, J. Fan, Z. Liu, G. Jin, and S. Chen, “Unmanned aerial vehicle anomaly detection based on causality-enhanced graph neural networks,” *Drones*, vol. 9, no. 6, Art. no. 408, 2025, doi: 10.3390/drones9060408.
 
-[47] S. Dasgupta, C. F. Stevens, S. Navlakha, “A neural algorithm for a fundamental computing problem”, Science, vol. 358, no. 6364, pp. 793-796, 2017. https://doi.org/10.1126/science.aam9868
+[47] S. Dasgupta, C. F. Stevens, and S. Navlakha, “A neural algorithm for a fundamental computing problem,” *Science*, vol. 358, no. 6364, pp. 793–796, 2017, doi: 10.1126/science.aam9868.
 
-[48] S. Dasgupta, T. C. Sheehan, C. F. Stevens, S. Navlakha, “A neural data structure for novelty detection”, Proceedings of the National Academy of Sciences, vol. 115, no. 51, pp. 13093-13098, 2018. https://doi.org/10.1073/pnas.1814448115
+[48] S. Dasgupta, T. C. Sheehan, C. F. Stevens, and S. Navlakha, “A neural data structure for novelty detection,” *Proc. Nat. Acad. Sci. USA*, vol. 115, no. 51, pp. 13093–13098, 2018, doi: 10.1073/pnas.1814448115.
 
-[49] S. Bates, E. Candès, L. Lei, Y. Romano, M. Sesia, “Testing for outliers with conformal p-values”, The Annals of Statistics, vol. 51, no. 1, pp. 149-178, 2023. https://doi.org/10.1214/22-aos2244
+[49] S. Bates, E. Candès, L. Lei, Y. Romano, and M. Sesia, “Testing for outliers with conformal p-values,” *Ann. Statist.*, vol. 51, no. 1, pp. 149–178, 2023, doi: 10.1214/22-aos2244.
 
-[50] M. Mudasir et al., “RBC-AD: conformal anomaly detection with explicit false-alarm control for the Tennessee Eastman Process”, Connection Science, vol. 38, no. 1, Art. 2707826, 2026. https://doi.org/10.1080/09540091.2026.2707826
+[50] M. Mudasir et al., “RBC-AD: Conformal anomaly detection with explicit false-alarm control for the Tennessee Eastman process,” *Connect. Sci.*, vol. 38, no. 1, Art. no. 2707826, 2026, doi: 10.1080/09540091.2026.2707826.
 
-[51] W. F. Nogueira, M. A. d. C. Michalski, A. H. d. A. Melani, L. D. R. d. S. Custodio, D. C. Zachariadis, G. F. M. d. Souza, “Anomaly Detection in Wind Turbines: Persistence-Based Alarm Confirmation for False-Alarm Mitigation and Detection-Latency Trade-Offs”, Sensors, vol. 26, no. 12, Art. 3896, 2026. https://doi.org/10.3390/s26123896
+[51] W. F. Nogueira, M. A. d. C. Michalski, A. H. d. A. Melani, L. D. R. d. S. Custodio, D. C. Zachariadis, and G. F. M. d. Souza, “Anomaly detection in wind turbines: Persistence-based alarm confirmation for false-alarm mitigation and detection-latency trade-offs,” *Sensors*, vol. 26, no. 12, Art. no. 3896, 2026, doi: 10.3390/s26123896.
 
-[52] K. Hundman, V. Constantinou, C. Laporte, I. Colwell, T. Soderstrom, “Detecting Spacecraft Anomalies Using LSTMs and Nonparametric Dynamic Thresholding”, Proceedings of the 24th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining, pp. 387-395, 2018. https://doi.org/10.1145/3219819.3219845
+[52] K. Hundman, V. Constantinou, C. Laporte, I. Colwell, and T. Soderstrom, “Detecting spacecraft anomalies using LSTMs and nonparametric dynamic thresholding,” in *Proc. 24th ACM SIGKDD Int. Conf. Knowl. Discovery Data Mining*, 2018, pp. 387–395, doi: 10.1145/3219819.3219845.
 
-[53] J. Yang, Y. Zhang, Q. Miao, “Probabilistic Adaptive Reinforcement Learning Network for UAV Flight Data Anomaly Detection”, IEEE Transactions on Industrial Informatics, pp. 1-12, 2026. https://doi.org/10.1109/tii.2026.3758264
+[53] J. Yang, Y. Zhang, and Q. Miao, “Probabilistic adaptive reinforcement learning network for UAV flight data anomaly detection,” *IEEE Trans. Ind. Informat.*, pp. 1–12, 2026, doi: 10.1109/tii.2026.3758264.
 
-[54] S. Kim, K. Choi, H.-S. Choi, B. Lee, S. Yoon, “Towards a Rigorous Evaluation of Time-Series Anomaly Detection”, Proceedings of the AAAI Conference on Artificial Intelligence, vol. 36, no. 7, pp. 7194-7201, 2022. https://doi.org/10.1609/aaai.v36i7.20680
+[54] S. Kim, K. Choi, H.-S. Choi, B. Lee, and S. Yoon, “Towards a rigorous evaluation of time-series anomaly detection,” in *Proc. AAAI Conf. Artif. Intell.*, vol. 36, no. 7, 2022, pp. 7194–7201, doi: 10.1609/aaai.v36i7.20680.
 
-[55] A. Keipour, M. Mousaei, S. Scherer, “ALFA: A dataset for UAV fault and anomaly detection”, The International Journal of Robotics Research, vol. 40, no. 2-3, pp. 515-520, 2020. https://doi.org/10.1177/0278364920966642
+[55] A. Keipour, M. Mousaei, and S. Scherer, “ALFA: A dataset for UAV fault and anomaly detection,” *Int. J. Robot. Res.*, vol. 40, no. 2–3, pp. 515–520, 2021, doi: 10.1177/0278364920966642.
 
-[56] R. Ahmed, M. El Sayed, S. A. Gadsden, J. Tjong, S. Habibi, “Automotive Internal-Combustion-Engine Fault Detection and Classification Using Artificial Neural Network Techniques”, IEEE Transactions on Vehicular Technology, vol. 64, no. 1, pp. 21-33, 2015. https://doi.org/10.1109/tvt.2014.2317736
+[56] R. Ahmed, M. El Sayed, S. A. Gadsden, J. Tjong, and S. Habibi, “Automotive internal-combustion-engine fault detection and classification using artificial neural network techniques,” *IEEE Trans. Veh. Technol.*, vol. 64, no. 1, pp. 21–33, 2015, doi: 10.1109/tvt.2014.2317736.
 
-[57] K. Jafarian, M. Mobin, R. Jafari-Marandi, E. Rabiei, “Misfire and valve clearance faults detection in the combustion engines based on a multi-sensor vibration signal monitoring”, Measurement, vol. 128, pp. 527-536, 2018. https://doi.org/10.1016/j.measurement.2018.04.062
+[57] K. Jafarian, M. Mobin, R. Jafari-Marandi, and E. Rabiei, “Misfire and valve clearance faults detection in the combustion engines based on a multi-sensor vibration signal monitoring,” *Measurement*, vol. 128, pp. 527–536, 2018, doi: 10.1016/j.measurement.2018.04.062.
 
-[58] J. Gu, F. Zhao, Y. Zhang, “Carbon deposition fault diagnosis of small piston engine based on optimized VMD”, Journal of Vibroengineering, vol. 24, no. 6, pp. 1056-1071, 2022. https://doi.org/10.21595/jve.2022.22479
+[58] J. Gu, F. Zhao, and Y. Zhang, “Carbon deposition fault diagnosis of small piston engine based on optimized VMD,” *J. Vibroeng.*, vol. 24, no. 6, pp. 1056–1071, 2022, doi: 10.21595/jve.2022.22479.
 
-[59] C. Qin et al., “Anti-noise diesel engine misfire diagnosis using a multi-scale CNN-LSTM neural network with denoising module”, CAAI Transactions on Intelligence Technology, vol. 8, no. 3, pp. 963-986, 2023. https://doi.org/10.1049/cit2.12170
+[59] C. Qin et al., “Anti-noise diesel engine misfire diagnosis using a multi-scale CNN-LSTM neural network with denoising module,” *CAAI Trans. Intell. Technol.*, vol. 8, no. 3, pp. 963–986, 2023, doi: 10.1049/cit2.12170.
 
-[60] J. Jiang et al., “A digital twin auxiliary approach based on adaptive sparse attention network for diesel engine fault diagnosis”, Scientific Reports, vol. 12, no. 1, Art. 675, 2022. https://doi.org/10.1038/s41598-021-04545-5
+[60] J. Jiang et al., “A digital twin auxiliary approach based on adaptive sparse attention network for diesel engine fault diagnosis,” *Sci. Rep.*, vol. 12, no. 1, Art. no. 675, 2022, doi: 10.1038/s41598-021-04545-5.
 
-[61] A. D. Fentaye, V. Zaccaria, K. Kyprianidis, “Aircraft Engine Performance Monitoring and Diagnostics Based on Deep Convolutional Neural Networks”, Machines, vol. 9, no. 12, Art. 337, 2021. https://doi.org/10.3390/machines9120337
+[61] A. D. Fentaye, V. Zaccaria, and K. Kyprianidis, “Aircraft engine performance monitoring and diagnostics based on deep convolutional neural networks,” *Machines*, vol. 9, no. 12, Art. no. 337, 2021, doi: 10.3390/machines9120337.
 
-[62] Y. Yang et al., “Acoustic emission-based intelligent identification of piston aero-engine ignition advance angle anomalies”, Scientific Reports, vol. 13, no. 1, Art. 17980, 2023. https://doi.org/10.1038/s41598-023-44755-7
+[62] Y. Yang et al., “Acoustic emission-based intelligent identification of piston aero-engine ignition advance angle anomalies,” *Sci. Rep.*, vol. 13, no. 1, Art. no. 17980, 2023, doi: 10.1038/s41598-023-44755-7.
 
-[63] H. A. Phoulady, A. Phoulady, “Retrospective Detection and Temporal Localization of Sensor-Fault and Valve-Sticking Signatures in Piston Aircraft Flight Logs”, IEEE Access, vol. 14, pp. 111554-111570, 2026. https://doi.org/10.1109/access.2026.3715214
+[63] H. A. Phoulady and A. Phoulady, “Retrospective detection and temporal localization of sensor-fault and valve-sticking signatures in piston aircraft flight logs,” *IEEE Access*, vol. 14, pp. 111554–111570, 2026, doi: 10.1109/access.2026.3715214.
 
-[64] N. Aslan, A. Altinors, “Acoustic Fault Diagnosis in UAV Propulsion Systems Using GA-Optimized Bio-Inspired Liquid Neural Networks”, Biomimetics, vol. 11, no. 11, Art. 838, 2026. https://doi.org/10.3390/biomimetics11110838
+[64] N. Aslan and A. Altinors, “Acoustic fault diagnosis in UAV propulsion systems using GA-optimized bio-inspired liquid neural networks,” *Biomimetics*, vol. 11, no. 11, Art. no. 838, 2026, doi: 10.3390/biomimetics11110838.
 
-[65] S. Li et al., “Research on a Small-Sample Fault Diagnosis Method for UAV Engines Based on an MSSST and ACS-BPNN Optimized Deep Convolutional Network”, Processes, vol. 12, no. 2, Art. 367, 2024. https://doi.org/10.3390/pr12020367
+[65] S. Li et al., “Research on a small-sample fault diagnosis method for UAV engines based on an MSSST and ACS-BPNN optimized deep convolutional network,” *Processes*, vol. 12, no. 2, Art. no. 367, 2024, doi: 10.3390/pr12020367.
 
-[66] J. Zhang et al., “Diesel engine fault diagnosis for multiple industrial scenarios based on transfer learning”, Measurement, vol. 228, Art. 114338, 2024. https://doi.org/10.1016/j.measurement.2024.114338
+[66] J. Zhang et al., “Diesel engine fault diagnosis for multiple industrial scenarios based on transfer learning,” *Measurement*, vol. 228, Art. no. 114338, 2024, doi: 10.1016/j.measurement.2024.114338.
 
-[67] P. Shen, F. Bi, X. Bi, Y. Lu, “Measuring Domain Shift in Vibration Signals to Improve Cross-Domain Diagnosis of Piston Aero Engine Faults”, Processes, vol. 12, no. 9, Art. 1902, 2024. https://doi.org/10.3390/pr12091902
+[67] P. Shen, F. Bi, X. Bi, and Y. Lu, “Measuring domain shift in vibration signals to improve cross-domain diagnosis of piston aero engine faults,” *Processes*, vol. 12, no. 9, Art. no. 1902, 2024, doi: 10.3390/pr12091902.
 
-[68] C. Xu, X. Gui, Y. Zhao, “Digital Twin-Assisted Multiview Reconstruction Enhanced Domain Adaptation Graph Networks for Aero-Engine Gas Path Fault Diagnosis”, IEEE Sensors Journal, vol. 24, no. 13, pp. 21694-21705, 2024. https://doi.org/10.1109/jsen.2024.3400249
+[68] C. Xu, X. Gui, and Y. Zhao, “Digital twin-assisted multiview reconstruction enhanced domain adaptation graph networks for aero-engine gas path fault diagnosis,” *IEEE Sensors J.*, vol. 24, no. 13, pp. 21694–21705, 2024, doi: 10.1109/jsen.2024.3400249.
 
-[69] J. Chen, R. B. Randall, “Improved automated diagnosis of misfire in internal combustion engines based on simulation models”, Mechanical Systems and Signal Processing, vol. 64-65, pp. 58-83, 2015. https://doi.org/10.1016/j.ymssp.2015.02.027
+[69] J. Chen and R. B. Randall, “Improved automated diagnosis of misfire in internal combustion engines based on simulation models,” *Mech. Syst. Signal Process.*, vol. 64–65, pp. 58–83, 2015, doi: 10.1016/j.ymssp.2015.02.027.
 
-[70] A. Karhinen, A. Hämäläinen, C. Palestini, V. Kyrki, R. Viitala, “Data-driven torsional vibration-based fault diagnosis of large internal combustion engines without real fault data”, Engineering Applications of Artificial Intelligence, vol. 164, Art. 113342, 2026. https://doi.org/10.1016/j.engappai.2025.113342
+[70] A. Karhinen, A. Hämäläinen, C. Palestini, V. Kyrki, and R. Viitala, “Data-driven torsional vibration-based fault diagnosis of large internal combustion engines without real fault data,” *Eng. Appl. Artif. Intell.*, vol. 164, Art. no. 113342, 2026, doi: 10.1016/j.engappai.2025.113342.
 
-[71] A. Kiakojouri, L. Wang, “A Generalized Convolutional Neural Network Model Trained on Simulated Data for Fault Diagnosis in a Wide Range of Bearing Designs”, Sensors, vol. 25, no. 8, Art. 2378, 2025. https://doi.org/10.3390/s25082378
+[71] A. Kiakojouri and L. Wang, “A generalized convolutional neural network model trained on simulated data for fault diagnosis in a wide range of bearing designs,” *Sensors*, vol. 25, no. 8, Art. no. 2378, 2025, doi: 10.3390/s25082378.
 
-[72] A. Karkadakattil, “Physics-Informed Telemetry Simulation and Shap-Based Explainable Machine Learning for Multi-Sensor UAV Fault Diagnosis”, Transactions on Aerospace Research, vol. 2026, no. 2, pp. 1-37, 2026. https://doi.org/10.2478/tar-2026-0007
+[72] A. Karkadakattil, “Physics-informed telemetry simulation and SHAP-based explainable machine learning for multi-sensor UAV fault diagnosis,” *Trans. Aerosp. Res.*, vol. 2026, no. 2, pp. 1–37, 2026, doi: 10.2478/tar-2026-0007.
 
-[73] L. Yuan, G. Han, P. Dong, “Improved bayesian network with graph attention and prior algorithm for aircraft engine fault root cause analysis”, Scientific Reports, vol. 16, no. 1, Art. 5924, 2026. https://doi.org/10.1038/s41598-026-36883-7
+[73] L. Yuan, G. Han, and P. Dong, “Improved Bayesian network with graph attention and prior algorithm for aircraft engine fault root cause analysis,” *Sci. Rep.*, vol. 16, no. 1, Art. no. 5924, 2026, doi: 10.1038/s41598-026-36883-7.
 
-[74] S. M. Lundberg, S.-I. Lee, “A Unified Approach to Interpreting Model Predictions”, Advances in Neural Information Processing Systems 30, 2017. https://proceedings.neurips.cc/paper_files/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html
+[74] S. M. Lundberg and S.-I. Lee, “A unified approach to interpreting model predictions,” in *Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)*, vol. 30, 2017, pp. 4765–4774.
 
-[75] C. Rudin, “Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead”, Nature Machine Intelligence, vol. 1, no. 5, pp. 206-215, 2019. https://doi.org/10.1038/s42256-019-0048-x
+[75] C. Rudin, “Stop explaining black box machine learning models for high stakes decisions and use interpretable models instead,” *Nat. Mach. Intell.*, vol. 1, no. 5, pp. 206–215, 2019, doi: 10.1038/s42256-019-0048-x.
 
-[76] M. Arias Chao, C. Kulkarni, K. Goebel, O. Fink, “Aircraft Engine Run-to-Failure Dataset under Real Flight Conditions for Prognostics and Diagnostics”, Data, vol. 6, no. 1, Art. 5, 2021. https://doi.org/10.3390/data6010005
+[76] M. Arias Chao, C. Kulkarni, K. Goebel, and O. Fink, “Aircraft engine run-to-failure dataset under real flight conditions for prognostics and diagnostics,” *Data*, vol. 6, no. 1, Art. no. 5, 2021, doi: 10.3390/data6010005.
 
-[77] P. He, W. Yu, S. Deng, H. Dong, Z. Huang, “A Multi-Sensor Fusion-Based Remaining Useful Life Prediction Model for UAV Engines”, Drones, vol. 10, no. 9, Art. 705, 2026. https://doi.org/10.3390/drones10090705
+[77] P. He, W. Yu, S. Deng, H. Dong, and Z. Huang, “A multi-sensor fusion-based remaining useful life prediction model for UAV engines,” *Drones*, vol. 10, no. 9, Art. no. 705, 2026, doi: 10.3390/drones10090705.
 
-[78] B. Li, Z. Liu, X. Li, “Research of UAV engine fault prediction based on particle filter”, 2009 9th International Conference on Electronic Measurement & Instruments, pp. 4-813-4-817, 2009. https://doi.org/10.1109/icemi.2009.5274711
+[78] B. Li, Z. Liu, and X. Li, “Research of UAV engine fault prediction based on particle filter,” in *Proc. 9th Int. Conf. Electron. Meas. Instrum. (ICEMI)*, 2009, pp. 4-813–4-817, doi: 10.1109/icemi.2009.5274711.
 
-[79] K. Hu, Y. Cheng, J. Wu, H. Zhu, X. Shao, “Deep Bidirectional Recurrent Neural Networks Ensemble for Remaining Useful Life Prediction of Aircraft Engine”, IEEE Transactions on Cybernetics, vol. 53, no. 4, pp. 2531-2543, 2023. https://doi.org/10.1109/tcyb.2021.3124838
+[79] K. Hu, Y. Cheng, J. Wu, H. Zhu, and X. Shao, “Deep bidirectional recurrent neural networks ensemble for remaining useful life prediction of aircraft engine,” *IEEE Trans. Cybern.*, vol. 53, no. 4, pp. 2531–2543, 2023, doi: 10.1109/tcyb.2021.3124838.
 
-[80] A. Listou Ellefsen, E. Bjørlykhaug, V. Æsøy, S. Ushakov, H. Zhang, “Remaining useful life predictions for turbofan engine degradation using semi-supervised deep architecture”, Reliability Engineering & System Safety, vol. 183, pp. 240-251, 2019. https://doi.org/10.1016/j.ress.2018.11.027
+[80] A. Listou Ellefsen, E. Bjørlykhaug, V. Æsøy, S. Ushakov, and H. Zhang, “Remaining useful life predictions for turbofan engine degradation using semi-supervised deep architecture,” *Rel. Eng. Syst. Saf.*, vol. 183, pp. 240–251, 2019, doi: 10.1016/j.ress.2018.11.027.
 
-[81] H. Wang, Z. Zhang, X. Li, X. Deng, W. Jiang, “Comprehensive Dynamic Structure Graph Neural Network for Aero-Engine Remaining Useful Life Prediction”, IEEE Transactions on Instrumentation and Measurement, vol. 72, pp. 1-16, 2023. https://doi.org/10.1109/tim.2023.3322481
+[81] H. Wang, Z. Zhang, X. Li, X. Deng, and W. Jiang, “Comprehensive dynamic structure graph neural network for aero-engine remaining useful life prediction,” *IEEE Trans. Instrum. Meas.*, vol. 72, pp. 1–16, 2023, doi: 10.1109/tim.2023.3322481.
 
-[82] M. Wu, H. Zhou, R. Yao, S. Ren, “Life prediction and health assessment of aero-engine gas path using digital twin and deep learning”, Complex & Intelligent Systems, vol. 11, no. 9, Art. 399, 2025. https://doi.org/10.1007/s40747-025-02027-z
+[82] M. Wu, H. Zhou, R. Yao, and S. Ren, “Life prediction and health assessment of aero-engine gas path using digital twin and deep learning,” *Complex Intell. Syst.*, vol. 11, no. 9, Art. no. 399, 2025, doi: 10.1007/s40747-025-02027-z.
 
-[83] A. Wan et al., “Digital Twin Framework for Interpretable Aero-Engine RUL Prediction via Multibranch LSTM and Unity Visualization”, IEEE Transactions on Reliability, vol. 75, pp. 1709-1719, 2026. https://doi.org/10.1109/tr.2026.3686412
+[83] A. Wan et al., “Digital twin framework for interpretable aero-engine RUL prediction via multibranch LSTM and Unity visualization,” *IEEE Trans. Rel.*, vol. 75, pp. 1709–1719, 2026, doi: 10.1109/tr.2026.3686412.
 
-[84] K. Wang, M. Yan, D. Yu, G. Xu, Y. Sun, “Bearing Remaining Useful Life Prediction and Maintenance Decision Support Using a Large Language Model”, Applied Sciences, vol. 16, no. 21, Art. 10864, 2026. https://doi.org/10.3390/app162110864
+[84] K. Wang, M. Yan, D. Yu, G. Xu, and Y. Sun, “Bearing remaining useful life prediction and maintenance decision support using a large language model,” *Appl. Sci.*, vol. 16, no. 21, Art. no. 10864, 2026, doi: 10.3390/app162110864.
 
-[85] H. Özcan, “Interpretable ensemble remaining useful life prediction enables dynamic maintenance scheduling for aircraft engines”, Scientific Reports, vol. 15, no. 1, Art. 39795, 2025. https://doi.org/10.1038/s41598-025-23473-2
+[85] H. Özcan, “Interpretable ensemble remaining useful life prediction enables dynamic maintenance scheduling for aircraft engines,” *Sci. Rep.*, vol. 15, no. 1, Art. no. 39795, 2025, doi: 10.1038/s41598-025-23473-2.
 
-[86] C. Chen, N. Lu, B. Jiang, Y. Xing, Z. H. Zhu, “Prediction Interval Estimation of Aeroengine Remaining Useful Life Based on Bidirectional Long Short-Term Memory Network”, IEEE Transactions on Instrumentation and Measurement, vol. 70, pp. 1-13, 2021. https://doi.org/10.1109/tim.2021.3126006
+[86] C. Chen, N. Lu, B. Jiang, Y. Xing, and Z. H. Zhu, “Prediction interval estimation of aeroengine remaining useful life based on bidirectional long short-term memory network,” *IEEE Trans. Instrum. Meas.*, vol. 70, pp. 1–13, 2021, doi: 10.1109/tim.2021.3126006.
 
-[87] R. Diao, M. Zhou, G. Meng, S. Wang, “Turbofan Engine Remaining Useful Life Prediction with Reliable Prediction Intervals via LSTM-Based Quantile Regression and Conformal Calibration”, Sensors, vol. 26, no. 7, Art. 2249, 2026. https://doi.org/10.3390/s26072249
+[87] R. Diao, M. Zhou, G. Meng, and S. Wang, “Turbofan engine remaining useful life prediction with reliable prediction intervals via LSTM-based quantile regression and conformal calibration,” *Sensors*, vol. 26, no. 7, Art. no. 2249, 2026, doi: 10.3390/s26072249.
 
-[88] L. Lang, Z. Wei, K. Zhang, Z. Qiu, “Multi-Sensor Ensembles With Uncertainty-Adaptive Conformal Calibration for Aero-Engine Remaining Useful Life Prediction”, IEEE Access, vol. 14, pp. 176872-176888, 2026. https://doi.org/10.1109/access.2026.3751338
+[88] L. Lang, Z. Wei, K. Zhang, and Z. Qiu, “Multi-sensor ensembles with uncertainty-adaptive conformal calibration for aero-engine remaining useful life prediction,” *IEEE Access*, vol. 14, pp. 176872–176888, 2026, doi: 10.1109/access.2026.3751338.
 
-[89] D. Tang, “A deep learning framework for remaining useful life prediction of turbofan engines with partial sensor failure”, PLOS One, vol. 21, no. 4, Art. e0347312, 2026. https://doi.org/10.1371/journal.pone.0347312
+[89] D. Tang, “A deep learning framework for remaining useful life prediction of turbofan engines with partial sensor failure,” *PLoS One*, vol. 21, no. 4, Art. no. e0347312, 2026, doi: 10.1371/journal.pone.0347312.
 
-[90] I. de Pater, A. Reijns, M. Mitici, “Alarm-based predictive maintenance scheduling for aircraft engines with imperfect Remaining Useful Life prognostics”, Reliability Engineering & System Safety, vol. 221, Art. 108341, 2022. https://doi.org/10.1016/j.ress.2022.108341
+[90] I. de Pater, A. Reijns, and M. Mitici, “Alarm-based predictive maintenance scheduling for aircraft engines with imperfect remaining useful life prognostics,” *Rel. Eng. Syst. Saf.*, vol. 221, Art. no. 108341, 2022, doi: 10.1016/j.ress.2022.108341.
 
-[91] J. Lee, M. Mitici, “Deep reinforcement learning for predictive aircraft maintenance using probabilistic Remaining-Useful-Life prognostics”, Reliability Engineering & System Safety, vol. 230, Art. 108908, 2023. https://doi.org/10.1016/j.ress.2022.108908
+[91] J. Lee and M. Mitici, “Deep reinforcement learning for predictive aircraft maintenance using probabilistic remaining-useful-life prognostics,” *Rel. Eng. Syst. Saf.*, vol. 230, Art. no. 108908, 2023, doi: 10.1016/j.ress.2022.108908.
 
-[92] F. Xue, G. Jin, L. Tan, C. Zhang, Y. Yu, “Predictive maintenance programs for aircraft engines based on remaining useful life prediction”, Scientific Reports, vol. 15, no. 1, Art. 41756, 2025. https://doi.org/10.1038/s41598-025-19957-w
+[92] F. Xue, G. Jin, L. Tan, C. Zhang, and Y. Yu, “Predictive maintenance programs for aircraft engines based on remaining useful life prediction,” *Sci. Rep.*, vol. 15, no. 1, Art. no. 41756, 2025, doi: 10.1038/s41598-025-19957-w.
 
-[93] X. He, C. Su, Y. Zhang, J. Tang, “Optimal Imperfect Predictive Maintenance Based on Interval Remaining Useful Life Prediction”, Eksploatacja i Niezawodność – Maintenance and Reliability, vol. 27, no. 4, Art. 203458, 2025. https://doi.org/10.17531/ein/203458
+[93] X. He, C. Su, Y. Zhang, and J. Tang, “Optimal imperfect predictive maintenance based on interval remaining useful life prediction,” *Eksploat. Niezawodn.*, vol. 27, no. 4, Art. no. 203458, 2025, doi: 10.17531/ein/203458.
 
-[94] K. Jiang et al., “Health Status Assessment of Unmanned Aerial Vehicle Engine Based on AHP Enhancement and Multimodal Fusion”, Computers, Materials & Continua, vol. 87, no. 3, Art. 44, 2026. https://doi.org/10.32604/cmc.2026.077392
+[94] K. Jiang et al., “Health status assessment of unmanned aerial vehicle engine based on AHP enhancement and multimodal fusion,” *Comput., Mater. Continua*, vol. 87, no. 3, Art. no. 44, 2026, doi: 10.32604/cmc.2026.077392.
 
-[95] P. Lewis et al., “Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks”, Advances in Neural Information Processing Systems 33, 2020. https://proceedings.neurips.cc/paper/2020/hash/6b493230205f780e1bc26945df7481e5-Abstract.html
+[95] P. Lewis et al., “Retrieval-augmented generation for knowledge-intensive NLP tasks,” in *Proc. Adv. Neural Inf. Process. Syst. (NeurIPS)*, vol. 33, 2020, pp. 9459–9474.
 
-[96] X. Xie, X. Tang, S. Gu, L. Cui, “An intelligent guided troubleshooting method for aircraft based on HybirdRAG”, Scientific Reports, vol. 15, no. 1, Art. 17752, 2025. https://doi.org/10.1038/s41598-025-02643-2
+[96] X. Xie, X. Tang, S. Gu, and L. Cui, “An intelligent guided troubleshooting method for aircraft based on HybirdRAG,” *Sci. Rep.*, vol. 15, no. 1, Art. no. 17752, 2025, doi: 10.1038/s41598-025-02643-2.
 
-[97] B. Zhu, H. Huang, Z. Chen, “A Digital-Twin-Based and RAG-Based LLM Agent Framework for Intelligent Bearing Diagnosis and Maintenance”, Applied Sciences, vol. 16, no. 18, Art. 9247, 2026. https://doi.org/10.3390/app16189247
+[97] B. Zhu, H. Huang, and Z. Chen, “A digital-twin-based and RAG-based LLM agent framework for intelligent bearing diagnosis and maintenance,” *Appl. Sci.*, vol. 16, no. 18, Art. no. 9247, 2026, doi: 10.3390/app16189247.
 
-[98] S. Yao et al., “ReAct: Synergizing Reasoning and Acting in Language Models”, International Conference on Learning Representations, 2023. https://arxiv.org/abs/2210.03629
+[98] S. Yao et al., “ReAct: Synergizing reasoning and acting in language models,” in *Proc. Int. Conf. Learn. Represent. (ICLR)*, 2023, arXiv:2210.03629.
 
-[99] L. G. Di Maggio, “Predictive Maintenance MCP: An Open-Source Framework for Bridging Large Language Models and Industrial Condition Monitoring via the Model Context Protocol”, Applied Sciences, vol. 16, no. 6, Art. 2812, 2026. https://doi.org/10.3390/app16062812
+[99] L. G. Di Maggio, “Predictive maintenance MCP: An open-source framework for bridging large language models and industrial condition monitoring via the Model Context Protocol,” *Appl. Sci.*, vol. 16, no. 6, Art. no. 2812, 2026, doi: 10.3390/app16062812.
 
-[100] F. Maione, S. S. Arici, A. Hasan, M. Sukarevicius, E. Akyuz, A. Karlsen, “Agentic AI for autonomous condition monitoring and predictive maintenance of marine vessels”, Ocean Engineering, vol. 364, Art. 127078, 2026. https://doi.org/10.1016/j.oceaneng.2026.127078
+[100] F. Maione, S. S. Arici, A. Hasan, M. Sukarevicius, E. Akyuz, and A. Karlsen, “Agentic AI for autonomous condition monitoring and predictive maintenance of marine vessels,” *Ocean Eng.*, vol. 364, Art. no. 127078, 2026, doi: 10.1016/j.oceaneng.2026.127078.
 
-[101] A. Papacharalampopoulos, O. M. Karagianni, P. Stavropoulos, “Cognitive Supervisory Control with LLM Reasoning Agent for Fault-Tolerant Process Systems: A Digital Twin Perspective”, Processes, vol. 14, no. 14, Art. 2298, 2026. https://doi.org/10.3390/pr14142298
+[101] A. Papacharalampopoulos, O. M. Karagianni, and P. Stavropoulos, “Cognitive supervisory control with LLM reasoning agent for fault-tolerant process systems: A digital twin perspective,” *Processes*, vol. 14, no. 14, Art. no. 2298, 2026, doi: 10.3390/pr14142298.
 
-[102] M. M. U. Fahim, M. A. Siddique, S. M. Pol, A. J. Lopes, “Bearing Fault Diagnosis with Tool-Augmented LLM Agents: A Rule-Verified Multi-Agent System for Collaborative Manufacturing”, Information, vol. 17, no. 12, Art. 1197, 2026. https://doi.org/10.3390/info17121197
+[102] M. M. U. Fahim, M. A. Siddique, S. M. Pol, and A. J. Lopes, “Bearing fault diagnosis with tool-augmented LLM agents: A rule-verified multi-agent system for collaborative manufacturing,” *Information*, vol. 17, no. 12, Art. no. 1197, 2026, doi: 10.3390/info17121197.
 
-[103] B. Galitsky, A. Rybalov, “Neuro-Symbolic Verification for Preventing LLM Hallucinations in Process Control”, Processes, vol. 14, no. 2, Art. 322, 2026. https://doi.org/10.3390/pr14020322
+[103] B. Galitsky and A. Rybalov, “Neuro-symbolic verification for preventing LLM hallucinations in process control,” *Processes*, vol. 14, no. 2, Art. no. 322, 2026, doi: 10.3390/pr14020322.

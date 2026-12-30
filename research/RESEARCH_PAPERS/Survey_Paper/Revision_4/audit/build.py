@@ -64,10 +64,10 @@ def sty(n, size, bold=False, ital=False, al=AL.JUSTIFY, before=0, after=0, line=
     s = d.styles[n] if n in [x.name for x in d.styles] else d.styles.add_style(n, 1); f = s.font; f.name = FONT; f.size = Pt(size); f.bold = bold; f.italic = ital; f.color.rgb = RGBColor(0, 0, 0); rf = s.element.get_or_add_rPr().get_or_add_rFonts()
     for a in ("asciiTheme", "hAnsiTheme", "eastAsiaTheme", "cstheme"): rf.attrib.pop(qn("w:" + a), None)
     rf.set(qn("w:eastAsia"), FONT); p = s.paragraph_format; p.alignment = al; p.space_before, p.space_after, p.line_spacing, p.keep_with_next, p.first_line_indent = Pt(before), Pt(after), line, keep, Mm(ind); return s
-sty("Normal", 10, after=0, ind=3.5); sty("First", 10); sty("Title", 20, al=AL.CENTER, after=8); sty("Heading 1", 10, al=AL.CENTER, before=9, after=4, keep=True); sty("Heading 2", 10, ital=True, al=AL.LEFT, before=6, after=3, keep=True); sty("Abs", 9, True, after=5); sty("Center", 10, al=AL.CENTER)
-sty("TabCap", 8, al=AL.CENTER, before=6, after=3, keep=True); sty("FigCap", 8, before=2, after=7); sty("Cell", 7.5, al=AL.LEFT, before=.5, after=.5); sty("Ref", 8, al=AL.LEFT, after=1.5); sty("Item", 10, after=1); sty("Eq", 10, ital=True, al=AL.CENTER, before=4, after=4)
+sty("Normal", 10, after=0, ind=3.5); sty("First", 10); sty("Title", 24, al=AL.CENTER, after=8); sty("Heading 1", 10, al=AL.CENTER, before=9, after=4, keep=True); sty("Heading 2", 10, ital=True, al=AL.LEFT, before=6, after=3, keep=True); sty("Abs", 9, True, after=5); sty("Center", 10, al=AL.CENTER)
+sty("TabCap", 8, al=AL.CENTER, before=6, after=3, keep=True); sty("FigCap", 8, before=2, after=7); sty("Cell", 8, al=AL.LEFT, before=.5, after=.5); sty("Ref", 8, al=AL.LEFT, after=.6); sty("Item", 10, after=1); sty("Eq", 10, ital=True, al=AL.CENTER, before=4, after=4)
 for b in d.styles["Title"].element.pPr.findall(qn("w:pBdr")): d.styles["Title"].element.pPr.remove(b)
-def page(s): s.page_width, s.page_height = Mm(210), Mm(297); s.top_margin = Mm(19); s.bottom_margin = Mm(20); s.left_margin = s.right_margin = Mm(16); s.footer_distance = Mm(9)
+def page(s): s.page_width, s.page_height = Mm(210), Mm(297); s.top_margin = Mm(19); s.bottom_margin = Mm(20); s.left_margin = s.right_margin = Mm(14.3); s.footer_distance = Mm(9)
 cur = 1
 def cols(n):
     global cur
@@ -75,7 +75,18 @@ def cols(n):
     pr = d.sections[-1]._sectPr; c = pr.find(qn("w:cols")); c.set(qn("w:num"), str(cur)); c.set(qn("w:space"), "340"); s = d.add_section(WD_SECTION.CONTINUOUS); page(s); cur = n
     c = s._sectPr.find(qn("w:cols")); c.set(qn("w:num"), str(n)); c.set(qn("w:space"), "340")
 page(d.sections[0]); fp = d.sections[0].footer.paragraphs[0]; fp.style = "Center"; fp.paragraph_format.first_line_indent = 0; e = OxmlElement("w:fldSimple"); e.set(qn("w:instr"), "PAGE"); fp._p.append(e)
-def para(t, st="Normal"): return d.add_paragraph(cite(t), st)
+def hyper(p, text, anchor=None, url=None, italic=False):
+    h = OxmlElement("w:hyperlink")
+    if anchor: h.set(qn("w:anchor"), anchor)
+    else: h.set(qn("r:id"), d.part.relate_to(url, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True))
+    r = p.add_run(text); r.italic = italic; h.append(r._r); p._p.append(h); return r
+def rich(p, t, bold=None):
+    """text with [n] linked to entry n of the reference list"""
+    for x in re.split(r"(\[\d+\])", t):
+        if re.fullmatch(r"\[\d+\]", x): hyper(p, x, anchor="ref" + x[1:-1]).bold = bold
+        elif x: p.add_run(x).bold = bold
+    return p
+def para(t, st="Normal"): return rich(d.add_paragraph(style=st), cite(t))
 def caps(q, t):
     for i, w in enumerate(t.split(" ")): r = q.add_run((" " if i else "") + w); r.font.small_caps = True
 def edge(c, **k):
@@ -92,7 +103,7 @@ def table(cap, rows, w, bold0=False, groups=False):
         row = t.add_row(); pr = row._tr.get_or_add_trPr(); pr.append(OxmlElement("w:cantSplit"))
         if j == 0: pr.append(OxmlElement("w:tblHeader"))
         for k, v in enumerate(r):
-            c = row.cells[k]; c.width = Mm(w[k]); edge(c, **({"top": 8, "bottom": 5} if j == 0 else {"bottom": 8} if j == len(rows) - 1 else {"bottom": 2})); p = c.paragraphs[0]; p.style = "Cell"; p.paragraph_format.first_line_indent = 0; p.paragraph_format.keep_with_next = j < len(rows) - 1 and (len(rows) < 13 or j == 0); x = p.add_run(cite(v)); x.bold = j == 0 or (bold0 and k == 0)
+            c = row.cells[k]; c.width = Mm(w[k]); edge(c, **({"top": 8, "bottom": 5} if j == 0 else {"bottom": 8} if j == len(rows) - 1 else {"bottom": 2})); p = c.paragraphs[0]; p.style = "Cell"; p.paragraph_format.first_line_indent = 0; p.paragraph_format.keep_with_next = j < len(rows) - 1 and (len(rows) < 13 or j == 0); rich(p, cite(v), bold=True if j == 0 or (bold0 and k == 0) else None)
     g = d.add_paragraph(style="First"); g.paragraph_format.line_spacing = Pt(6)
 def note(t):
     e = d.paragraphs[-1]; e.style = "Cell"; e.paragraph_format.first_line_indent = 0; e.paragraph_format.line_spacing = 1.0; e.paragraph_format.space_after = Pt(8); e.paragraph_format.space_before = Pt(2); e.add_run(t).italic = True
@@ -102,7 +113,7 @@ def study(g):
         if s[1] == g: r.append(["%s [%s]%s" % (short(s[0]), s[0], "" if s[0][0] == "v" and s[0][1].isdigit() else " †"), s[2], s[4], s[5], s[6], s[7]])
     return r
 def fig(n, wide):
-    q = d.add_paragraph(style="Center"); q.paragraph_format.first_line_indent = 0; q.paragraph_format.keep_with_next = True; q.paragraph_format.space_before = Pt(5); q.add_run().add_picture(str(O / "FIGURES" / f"Fig{n}.png"), width=Mm(177 if wide else 85.5)); c = d.add_paragraph("Fig. %s. %s." % (n, FC[n]), "FigCap"); c.paragraph_format.first_line_indent = 0; c.alignment = AL.CENTER if wide else AL.JUSTIFY
+    q = d.add_paragraph(style="Center"); q.paragraph_format.first_line_indent = 0; q.paragraph_format.keep_with_next = True; q.paragraph_format.space_before = Pt(5); q.add_run().add_picture(str(O / "FIGURES" / f"Fig{n}.png"), width=Mm(180 if wide else 87)); c = d.add_paragraph("Fig. %s. %s." % (n, FC[n]), "FigCap"); c.paragraph_format.first_line_indent = 0; c.alignment = AL.CENTER if wide else AL.JUSTIFY
 d.add_paragraph(TITLE, "Title"); q = d.add_paragraph("Aayush Deshpande, Prasad Bhalerao, Krushna Bade and Suyash Deshmukh", "Center"); q.runs[0].font.size = Pt(11)
 for t in ("Department of Computer Science and Business Systems", "JSPM’s Rajarshi Shahu College of Engineering, Tathawade, Pune, India"): q = d.add_paragraph(style="Center"); q.add_run(t).italic = True
 q.paragraph_format.space_after = Pt(10); first = True; mdout = ["# " + TITLE]
@@ -117,23 +128,31 @@ for l in body.splitlines():
     elif l.startswith("@FIG"): n = l[4]; w = n in "14"; cols(1 if w else 2); fig(n, w); cols(2)
     elif l.startswith("@TAB"):
         k = l[1:].strip(); wide = k != "TAB2"; cols(1 if wide else 2)
-        if k == "TAB1": table(CAP[k], T1, [27, 11, 52, 16, 12, 16, 17, 11, 13])
-        elif k == "TAB2": table(CAP[k], T2, [17, 68], True)
-        elif k == "TAB8": table(CAP[k], T8, [31, 30, 37, 39, 40], True)
-        elif k == "TAB9": table(CAP[k], T9, [25, 52, 50, 50], True)
-        else: table(CAP[k] + LEG.get(k, ""), study(k[3]), [29, 11, 35, 37, 39, 28])
+        if k == "TAB1": table(CAP[k], T1, [32, 11, 56, 15, 12, 15, 17, 10, 12])
+        elif k == "TAB2": table(CAP[k], T2, [16, 71], True)
+        elif k == "TAB8": table(CAP[k], T8, [33, 30, 38, 40, 40], True)
+        elif k == "TAB9": table(CAP[k], T9, [25, 54, 50, 52], True)
+        else: table(CAP[k] + LEG.get(k, ""), study(k[3]), [30, 10, 35, 37, 41, 28])
         if k in ("TABA", "TABB", "TABC", "TABD", "TABE"): note("Type of data. P: aviation piston engine, C: other combustion engine, T: gas turbine, real data, S: simulated gas turbine, U: UAV or aircraft, O: other field." + (" † Read as abstract." if k != "TABE" else ""))
         cols(2)
     else: para(l); mdout.append(cite(l))
 d.add_heading(level=1); caps(d.paragraphs[-1], "Declarations")
 para("Data availability: the search queries, all records, the screening rules and the study table are supplied as supplementary files. Use of AI tools: AI tools supported the literature search, the screening, the drafting of the text and the figures. The authors are responsible for the content. Funding and conflicts of interest: to be completed by the authors before submission.")
 d.add_heading(level=1); caps(d.paragraphs[-1], "References")
-def link(p, u): rid = d.part.relate_to(u, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink", is_external=True); h = OxmlElement("w:hyperlink"); h.set(qn("r:id"), rid); r = p.add_run(re.sub("https://doi.org/", "doi: ", u)); h.append(r._r); p._p.append(h)
+import ieee
 for i, k in enumerate(order, 1):
-    t = ref(k); a, u = re.match(r"(.*?)\s*(https://\S+)$", t, re.S).groups(); p = d.add_paragraph("[%d] " % i, "Ref"); p.paragraph_format.left_indent = Mm(6); p.paragraph_format.first_line_indent = Mm(-6); p.add_run(a + " "); link(p, u); mdout.append("[%d] %s" % (i, t))
+    p = d.add_paragraph("[%d]\t" % i, "Ref"); p.paragraph_format.left_indent = Mm(7.6); p.paragraph_format.first_line_indent = Mm(-7.6); p.paragraph_format.tab_stops.add_tab_stop(Mm(7.6)); L = ieee.ref(re.search(r"https?://\S+$", ref(k))[0])
+    b1, b2 = OxmlElement("w:bookmarkStart"), OxmlElement("w:bookmarkEnd"); b1.set(qn("w:id"), str(i)); b1.set(qn("w:name"), "ref%d" % i); b2.set(qn("w:id"), str(i)); p._p.insert(1, b1); p._p.append(b2); u = re.search(r"https?://\S+$", ref(k))[0]
+    for t, it in L:
+        t = re.sub(r", doi: \S+$", ".", t); m = re.match(r"(.*?)(“.+,”)(.*)$", t, re.S); a, q, z = m.groups() if m else (t, None, "")
+        if a: p.add_run(a).italic = it
+        if q: hyper(p, q, url=u)
+        if z: p.add_run(z).italic = it
+    mdout.append("[%d] %s" % (i, "".join("*%s*" % t if it else t for t, it in L)))
+cols(1); d.add_paragraph(style="Cell")  # balances the two columns of the last page
 d.core_properties.title = TITLE; d.core_properties.author = "Aayush Deshpande, Prasad Bhalerao, Krushna Bade, Suyash Deshmukh"; f = O / "Survey_Paper_v4.docx"; d.save(f); open(O / "Survey_Paper_v4.md", "w", encoding="utf-8").write("\n\n".join(mdout) + "\n")
 assert len(order) == 103, len(order); print(len(order), "sources", len(d.tables), "tables")
 import csv
 with open(O / "Study_Table_v4.csv", "w", newline="", encoding="utf-8-sig") as fh:
     w = csv.writer(fh); w.writerow(["Ref", "Study", "Branch", "Data origin", "Method group", "Data", "Method", "Reported result", "Limitation", "Read as", "Source"])
-    for s in S: w.writerow([N[s[0]], short(s[0]), CAP["TAB" + s[1]], ON[s[2]], *s[3:], "full text" if re.match(r"v\d", s[0]) else "abstract", ref(s[0])])
+    for s in S: w.writerow([N[s[0]], short(s[0]), CAP["TAB" + s[1]], ON[s[2]], *s[3:], "full text" if re.match(r"v\d", s[0]) else "abstract", "".join(t for t, _ in ieee.ref(re.search(r"https?://\S+$", ref(s[0]))[0]))])

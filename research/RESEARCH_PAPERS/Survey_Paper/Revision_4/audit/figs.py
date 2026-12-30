@@ -13,7 +13,7 @@ def box(a, x, y, w, h, t, fc=PALE, tc="black", fs=8, b=False, ec=NAVY): a.add_pa
 def arrow(a, x1, y1, x2, y2): a.annotate("", (x2, y2), (x1, y1), arrowprops=dict(arrowstyle="-|>", lw=.8, color=NAVY, mutation_scale=8, shrinkA=0, shrinkB=0))
 def save(f, n): f.savefig(F / n); plt.close(f)
 def flow():
-    f, a = ax0(3.4, 3.75)
+    f, a = ax0(3.4, 3.05)
     st = ["6,355 records\n16 queries, OpenAlex and Crossref", "5,370 unique records", "1,845 records\ntitle names a monitoring task", "1,489 records\nengine or aircraft health", "245 titles read in five topic groups", "43 sources added"]
     out = ["985 duplicates", "147 unusable entries,\n3,378 other topics", "356 other aircraft parts", "Ranked below the\ncitation cut of the group", "Off topic, no abstract,\nor covered by a better source"]
     ys = [88, 74, 57.5, 43, 28.5, 14]; hs = [10, 7, 10, 8.5, 7, 7]
@@ -22,7 +22,7 @@ def flow():
         arrow(a, 27, ys[i], 27, ys[i + 1] + hs[i + 1]); ym = (ys[i] + ys[i + 1] + hs[i + 1]) / 2; a.plot([27, 57], [ym, ym], lw=.6, color=NAVY); a.text(58, ym, t, fontsize=6.8, va="center")
     box(a, 58, 14, 41, 7, "60 sources kept from the\nearlier project collection", fs=7); box(a, 14, 1, 72, 7.5, "103 sources, 81 application studies", BLUE, "white", 8.5, True); arrow(a, 27, 14, 27, 8.5); arrow(a, 78, 14, 78, 8.5); save(f, "Fig3.png")
 def tax():
-    f, a = ax0(7.0, 3.55, 200, 100); box(a, 55, 90, 90, 8.5, "AI methods for UAV engine health monitoring", NAVY, "white", 10, True)
+    f, a = ax0(7.0, 3.3, 200, 100); box(a, 55, 90, 90, 8.5, "AI methods for UAV engine health monitoring", NAVY, "white", 10, True)
     col = [("Reference models\nand digital twins", [("Physical model", "gas path analysis, observer"), ("Kalman filter", "single, bank, hybrid"), ("Probabilistic twin", "Bayesian network"), ("Learned, hybrid twin", "regression, network, fusion"), ("Signal repair", "splines, virtual sensors")]),
            ("Anomaly\ndetection", [("Classical ML", "isolation forest, SVM"), ("Autoencoder", "dense, convolutional"), ("Forecasting", "LSTM, Transformer"), ("Graph network", "physical and causal links"), ("Alarm rule", "conformal, persistence")]),
            ("Fault\ndiagnosis", [("Classical ML", "ANN, SVM, trees"), ("Deep network", "CNN, LSTM, attention"), ("Transfer learning", "machine, load, sensor"), ("Simulation to real", "adaptation, healthy data"), ("Probabilistic", "Bayesian, conformal")]),
