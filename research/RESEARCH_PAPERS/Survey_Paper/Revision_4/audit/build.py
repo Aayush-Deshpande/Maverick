@@ -83,7 +83,7 @@ def edge(c, **k):
     for s in ("top", "bottom"):
         if s in k: x = OxmlElement("w:" + s); x.set(qn("w:val"), "single"); x.set(qn("w:sz"), str(k[s])); x.set(qn("w:color"), "000000" if k[s] > 3 else "BBBBBB"); b.append(x)
     pr.append(b)
-LEG = {x: " († Read as Abstract)" for x in ("TABA", "TABB", "TABC", "TABD")}
+LEG = {x: "" for x in ("TABA", "TABB", "TABC", "TABD")}
 ROM = "I II III IV V VI VII VIII IX X XI XII".split(); nt = 0; nh = [0, 0]
 def table(cap, rows, w, bold0=False, groups=False):
     global nt
@@ -94,6 +94,8 @@ def table(cap, rows, w, bold0=False, groups=False):
         for k, v in enumerate(r):
             c = row.cells[k]; c.width = Mm(w[k]); edge(c, **({"top": 8, "bottom": 5} if j == 0 else {"bottom": 8} if j == len(rows) - 1 else {"bottom": 2})); p = c.paragraphs[0]; p.style = "Cell"; p.paragraph_format.first_line_indent = 0; p.paragraph_format.keep_with_next = j < len(rows) - 1 and (len(rows) < 13 or j == 0); x = p.add_run(cite(v)); x.bold = j == 0 or (bold0 and k == 0)
     g = d.add_paragraph(style="First"); g.paragraph_format.line_spacing = Pt(6)
+def note(t):
+    e = d.paragraphs[-1]; e.style = "Cell"; e.paragraph_format.first_line_indent = 0; e.paragraph_format.line_spacing = 1.0; e.paragraph_format.space_after = Pt(8); e.paragraph_format.space_before = Pt(2); e.add_run(t).italic = True
 def study(g):
     r = [["Study", "Type", "Data", "Method", "Reported result", "Limitation"]]
     for s in S:
@@ -120,6 +122,7 @@ for l in body.splitlines():
         elif k == "TAB8": table(CAP[k], T8, [31, 30, 37, 39, 40], True)
         elif k == "TAB9": table(CAP[k], T9, [25, 52, 50, 50], True)
         else: table(CAP[k] + LEG.get(k, ""), study(k[3]), [29, 11, 35, 37, 39, 28])
+        if k in ("TABA", "TABB", "TABC", "TABD", "TABE"): note("Type of data. P: aviation piston engine, C: other combustion engine, T: gas turbine, real data, S: simulated gas turbine, U: UAV or aircraft, O: other field." + (" † Read as abstract." if k != "TABE" else ""))
         cols(2)
     else: para(l); mdout.append(cite(l))
 d.add_heading(level=1); caps(d.paragraphs[-1], "Declarations")

@@ -11,12 +11,12 @@ Made after a professor called version 3 "completely wrong". The exact words are 
 | 64 sources, 46 application studies | 103 sources, 81 application studies |
 | 3 IEEE sources, little history | More IEEE sources, history from 1973, timeline |
 | ANUMAAN mentioned six times | Not mentioned |
-| One column, 25 pages | Two columns in IEEE style |
+| One column, 25 pages | Two columns in IEEE style, 15 pages |
 
 Removed as off topic: fusion reactor control, walking fly, vehicle bus attacks, general time series models.
 
 ## Open before submission
-- 37 new studies and 5 new reviews were read as abstracts only (marked with a dagger). Read the full texts of the important ones first: Chen and Randall 2015, Kobayashi and Simon 2003, Pourbabaee 2016, Gu 2022, Fentaye 2021, Baoan 2009.
+- 37 new studies and 4 new reviews were read as abstracts only (studies marked with a dagger). Of Jardine et al. only the bibliographic record was available, and the paper says so. Read the full texts of the important ones first: Chen and Randall 2015, Kobayashi and Simon 2003, Pourbabaee 2016, Gu 2022, Fentaye 2021, Baoan 2009.
 - The selection was made with AI support. One team member should check it, at least the 245 titles.
 - Funding and conflicts of interest in the Declarations.
 - The template of the journal or the college.
